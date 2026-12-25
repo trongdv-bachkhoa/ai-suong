@@ -6,6 +6,7 @@ import { CLASSES, MAX_LEVEL } from '../src/data/classes.js';
 import { UNITS } from '../src/data/units.js';
 import { TERRAIN } from '../src/data/terrain.js';
 import { CHAPTERS } from '../src/data/maps/index.js';
+import { MUSIC, parseLead, noteHz } from '../src/data/music.js';
 import { World } from '../src/core/World.js';
 import { Grid, distance } from '../src/core/Grid.js';
 import { planTurn, applyWeapon } from '../src/core/AI.js';
@@ -42,6 +43,14 @@ test('dữ liệu tham chiếu đúng nhau và đúng ảnh trong manifest', () 
     c.shop.forEach(i => assert.ok(ITEMS[i]));
   }
   for (const t of Object.values(TERRAIN)) has(`scene_${t.scene}_0`);
+});
+
+test('nhạc: mỗi hợp âm ứng với đúng 8 bước giai điệu', () => {
+  for (const [name, m] of Object.entries(MUSIC)) {
+    assert.equal(parseLead(m.lead).steps, m.chords.length * 8, name);
+    assert.equal(m.drums.length, 8, name);
+    m.chords.flat().forEach(noteHz);
+  }
 });
 
 test('sát thương và trúng đòn theo đúng công thức', () => {

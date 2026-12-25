@@ -7,6 +7,7 @@ const PARADE = ['cavalier', 'archer', 'lord', 'mage', 'cleric'];
 
 export class TitleState {
   enter() {
+    this.engine.audio.music('title');
     const saved = Save.read();
     const items = [{ label: 'NEW GAME', value: 'new' }];
     if (saved) items.unshift({ label: 'CONTINUE', value: 'continue' });
@@ -35,6 +36,6 @@ export class TitleState {
     PARADE.forEach((c, i) => assets.stand(ctx, `battle_${c}_idle_0`, 24 + i * 48, 204, {}));
     this.menu.draw(ctx);
     if (tick % 60 < 42) assets.text(ctx, 'Z / ENTER / CLICK', 120, 270, { align: 'center', color: YELLOW, shadow: INK });
-    assets.text(ctx, 'v0.2', 236, 304, { align: 'right', color: '#5f6f9c' });
+    assets.text(ctx, 'v0.3', 236, 304, { align: 'right', color: '#5f6f9c' });
   }
 }

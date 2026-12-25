@@ -35,6 +35,7 @@ export class MapState {
   async enter() {
     this.paintGround();
     const { world } = this;
+    this.engine.audio.music('map');
     if (this.fresh) {
       await this.talk('intro');
       await this.notice(`${world.chapter.title}: ${world.chapter.win.text}`);
@@ -47,7 +48,7 @@ export class MapState {
   notice(text, opt) { return this.engine.open(new Notice(text, opt)); }
   async showBanner(text, tone) {
     this.banner = { text, tone, k: 0 };
-    await this.engine.tween(1100, k => { this.banner.k = k; });
+    await this.engine.tween(850, k => { this.banner.k = k; });
     this.banner = null;
   }
 
@@ -261,6 +262,7 @@ export class MapState {
       { label: `DANGER ${on(this.danger)}`, value: 'danger' },
       { label: `FAST ${on(engine.speed > 1)}`, value: 'fast' },
       { label: `SOUND ${on(engine.audio.on)}`, value: 'sound' },
+      { label: `MUSIC ${on(engine.audio.musicOn)}`, value: 'music' },
       { label: 'TITLE', value: 'title' },
     ], v => {
       this.mode = 'idle';
@@ -268,6 +270,7 @@ export class MapState {
       if (v === 'danger') { this.danger = this.danger ? null : this.dangerZone(); return; }
       if (v === 'fast') engine.speed = engine.speed > 1 ? 1 : 2.5;
       if (v === 'sound') engine.audio.on = !engine.audio.on;
+      if (v === 'music') { engine.audio.musicOn = !engine.audio.musicOn; engine.audio.schedule(); }
       if (v === 'title') engine.reset(new TitleState());
     }, () => { this.mode = 'idle'; });
   }
@@ -342,6 +345,7 @@ export class MapState {
   async enemyPhase() {
     const { world, engine } = this;
     this.mode = 'busy';
+    engine.audio.music('enemy');
     await this.showBanner('ENEMY PHASE', 'red');
     const near = u => Math.min(...world.team('player').map(p => distance(u, p)));
     const order = world.team('enemy').filter(u => !u.acted).sort((a, b) => near(a) - near(b)).map(u => u.uid);
@@ -351,12 +355,12 @@ export class MapState {
       const plan = planTurn(world, u);
       if (plan.target || plan.node.prev) {
         this.cursor = { x: u.x, y: u.y };
-        await engine.wait(260);
+        await engine.wait(180);
         if (plan.node.prev) await this.walk(u, plan.node);
         if (plan.target) {
           applyWeapon(u, plan);
           this.cursor = { x: plan.target.x, y: plan.target.y };
-          await engine.wait(300);
+          await engine.wait(200);
           await this.fight(u, plan.target);
         }
       }
@@ -366,6 +370,7 @@ export class MapState {
     }
     const healed = world.nextPhase();
     this.persist();
+    engine.audio.music('map');
     await this.showBanner('PLAYER PHASE', 'blue');
     await this.showHeals(healed);
     const lead = world.find(world.chapter.lose.unit);
@@ -382,6 +387,7 @@ export class MapState {
     const win = this.world.outcome() === 'win';
     this.mode = 'busy';
     Save.clear();
+    this.engine.audio.music(null);
     this.engine.audio.play(win ? 'win' : 'lose');
     await this.showBanner(win ? 'VICTORY!' : 'GAME OVER', win ? 'blue' : 'red');
     await this.talk(win ? 'win' : 'lose');

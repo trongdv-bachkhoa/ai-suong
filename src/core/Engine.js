@@ -1,5 +1,5 @@
 // Vòng lặp game cố định 60 FPS và ngăn xếp màn hình (state).
-// State có thể cài: enter(), update(), draw(ctx), key(action), move(x, y), click(x, y), overlay = true nếu vẽ đè lên state dưới.
+// State có thể cài: enter(), update(), still() (thay update khi hình khựng), draw(ctx), key(action), move(x, y), click(x, y), overlay = true nếu vẽ đè lên state dưới.
 export const WIDTH = 240, HEIGHT = 320;
 const STEP = 1000 / 60;
 
@@ -15,7 +15,10 @@ export class Engine {
     this.tick = 0;
     this.speed = 1;       // tùy chọn FAST trong menu
     this.rush = 1;        // tăng tạm thời khi giữ/bấm OK lúc xem giao tranh
-    this.shake = 0;
+    this.shake = 0;       // số nhịp còn rung
+    this.shakePower = 2;
+    this.freeze = 0;      // khựng hình khi trúng đòn (số nhịp)
+    this.slow = 1;        // < 1 là quay chậm
     this.last = 0;
     this.lag = 0;
   }
@@ -36,7 +39,9 @@ export class Engine {
     const events = this.queue;
     this.queue = [];
     for (const [type, ...args] of events) this.top?.[type]?.(...args);
-    const dt = STEP * this.speed * this.rush;
+    if (this.shake > 0) this.shake--;
+    if (this.freeze > 0) { this.freeze -= this.speed * this.rush; this.tick--; this.top?.still?.(); return; }
+    const dt = STEP * this.speed * this.rush * this.slow;
     for (const t of this.timers) {
       t.time += dt;
       t.fn?.(Math.min(1, t.time / t.length));
@@ -44,7 +49,6 @@ export class Engine {
     const done = this.timers.filter(t => t.time >= t.length);
     this.timers = this.timers.filter(t => t.time < t.length);
     done.forEach(t => t.resolve());
-    if (this.shake > 0) this.shake--;
     this.top?.update?.();
   }
   render() {
@@ -54,11 +58,17 @@ export class Engine {
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#0b0d14';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    if (this.shake) ctx.translate(this.tick % 2 ? 2 : -2, this.tick % 3 - 1);
+    if (this.shake) {   // rung tắt dần
+      const p = Math.max(1, Math.round(this.shakePower * Math.min(1, this.shake / 10)));
+      ctx.translate(this.shake % 2 ? p : -p, (this.shake % 3 - 1) * Math.ceil(p / 2));
+    }
     let from = this.stack.length - 1;
     while (from > 0 && this.stack[from].overlay) from--;
     for (const s of this.stack.slice(Math.max(0, from))) s.draw(ctx);
   }
+
+  /** Đòn trúng: khựng `stop` nhịp rồi rung `shake` nhịp. */
+  punch(stop, shake, power = 2) { this.freeze = stop; this.shake = shake; this.shakePower = power; }
 
   /** Đưa sự kiện nhập vào hàng đợi; state trên cùng nhận ở nhịp kế tiếp. */
   send(type, ...args) {
@@ -82,7 +92,8 @@ export class Engine {
     this.stack = [];
     this.timers = [];
     this.queue = [];
-    this.rush = 1;
+    this.rush = this.slow = 1;
+    this.freeze = this.shake = 0;
     this.push(state);
   }
   wait(ms) { return this.tween(ms, null); }

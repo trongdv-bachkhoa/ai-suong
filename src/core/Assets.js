@@ -26,7 +26,7 @@ export class Assets {
   has(name) { return name in this.manifest.sprites; }
   count(group) { return this.manifest.groups[group]?.length || 0; }
 
-  /** Vẽ sprite, góc trên trái tại (x, y). mode: 'gray' | 'white' | 'red' cho bản đổi màu. */
+  /** Vẽ sprite, góc trên trái tại (x, y). mode: 'gray' | 'white' | 'red' | 'blue' | 'gold' cho bản đổi màu. */
   draw(ctx, name, x, y, { flip = false, alpha = 1, mode = null, scale = 1 } = {}) {
     const s = this.manifest.sprites[name];
     if (!s) throw new Error(`Thiếu sprite ${name}`);
@@ -50,6 +50,21 @@ export class Assets {
     if (!s) throw new Error(`Thiếu sprite ${name}`);
     this.draw(ctx, name, x - s.w / 2, y - s.h, opt);
   }
+  /** Tan biến theo từng dòng điểm ảnh, k chạy 0 -> 1. drift là hướng gió. */
+  dissolve(ctx, name, x, y, k, { flip = false, drift = 1 } = {}) {
+    const s = this.manifest.sprites[name], src = k < 0.35 ? this.recolored(name, s, 'white') : this.atlas;
+    const [ox, oy] = k < 0.35 ? [0, 0] : [s.x, s.y];
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y) - s.h);
+    if (flip) ctx.scale(-1, 1);
+    for (let j = 0; j < s.h; j++) {
+      const r = Math.abs(Math.sin(j * 91.7) * 437.5) % 1, t = Math.max(0, (k * 1.5 - (j / s.h) * 0.5) / (0.35 + r * 0.65));
+      if (t >= 1) continue;
+      ctx.globalAlpha = 1 - t;
+      ctx.drawImage(src, ox, oy + j, s.w, 1, Math.round(-s.w / 2 + (flip ? -drift : drift) * t * t * 40 * (r + 0.3)), Math.round(j - t * t * 22 * r), s.w, 1);
+    }
+    ctx.restore();
+  }
   recolored(name, s, mode) {
     const key = `${mode}:${name}`;
     let c = this.tinted.get(key);
@@ -64,7 +79,7 @@ export class Assets {
       g.drawImage(this.atlas, s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
     } else {
       g.globalCompositeOperation = 'source-in';
-      g.fillStyle = mode === 'white' ? '#fff' : '#e33';
+      g.fillStyle = { white: '#fff', red: '#ff4a3a', blue: '#6ab4ff', gold: '#ffd84a' }[mode];
       g.fillRect(0, 0, s.w, s.h);
     }
     this.tinted.set(key, c);

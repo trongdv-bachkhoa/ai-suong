@@ -22,6 +22,7 @@ assets/sliced/             từng ảnh đã cắt: map_lord_idle_0.png, battle_
 assets/manifest.json       danh sách ảnh, đường dẫn và vị trí trong atlas.png
 src/main.js                khởi động
 src/data/                  weapons, classes, units, terrain, maps/chapter1
+src/data/music.js          Nhạc nền viết bằng tên nốt (cách ghi ở đầu tệp)
 src/core/                  Engine, Input, Assets, UI, Audio, Save | Grid, Unit, Combat, AI, World (luật chơi, không đụng màn hình)
 src/states/                TitleState, MapState, InventoryState, BattleState
 tests/rules.test.js

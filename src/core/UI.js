@@ -32,14 +32,15 @@ function mix(a, b, k) {
   return cache.get(key);
 }
 
-/** Thanh máu chia vạch: xanh lá, vàng, đỏ theo lượng còn lại. */
-export function hpBar(ctx, x, y, w, h, value, max) {
+/** Thanh máu chia vạch: xanh lá, vàng, đỏ theo lượng còn lại. trail: phần vừa mất, hiện màu trắng rồi rút dần. */
+export function hpBar(ctx, x, y, w, h, value, max, trail = value) {
   ctx.fillStyle = INK;
   ctx.fillRect(x, y, w, h);
   const k = Math.max(0, value / max), fill = value > 0 ? Math.max(1, Math.round((w - 2) * k)) : 0;
   const [hi, lo] = k > 0.5 ? ['#b6f04a', '#4fae2a'] : k > 0.25 ? ['#ffe14a', '#d08a18'] : ['#ff8a6a', '#c8281e'];
   ctx.fillStyle = '#33405e';
   ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  if (trail > value) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, y + 1, Math.round((w - 2) * Math.min(1, trail / max)), h - 2); }
   ctx.fillStyle = lo;
   ctx.fillRect(x + 1, y + 1, fill, h - 2);
   ctx.fillStyle = hi;
