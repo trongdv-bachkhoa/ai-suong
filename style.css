@@ -1,0 +1,25 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#11131a;color:#8f9ab8;font:14px/1.4 system-ui,sans-serif;display:grid;place-items:center;overflow-x:hidden}
+main{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0}
+/* Phóng to theo bội số nguyên của 240x320: src/main.js đặt --zoom là 2, 3... tùy màn hình */
+#screen{
+  width:calc(240px*var(--zoom,1));height:calc(320px*var(--zoom,1));
+  image-rendering:crisp-edges;image-rendering:pixelated;
+  display:block;background:#000;box-shadow:0 0 0 3px #2b3350,0 0 0 5px #0a0c12;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer
+}
+#screen:focus{outline:none}
+#screen:focus-visible{box-shadow:0 0 0 3px #c9a23c,0 0 0 5px #0a0c12}
+#keys{margin:4px 12px 0;text-align:center;max-width:46em}
+#pad{display:none}
+#pad button{font:600 15px system-ui,sans-serif;color:#dfe6ff;background:#26304d;border:1px solid #45558a;border-radius:8px;min-width:48px;height:44px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#pad button:active{background:#c9a23c;color:#141824}
+.cross{display:grid;grid-template-columns:repeat(3,56px);gap:4px}
+.cross{grid-template-areas:". up ." "left ok right" ". down ."}
+.cross [data-key=up]{grid-area:up}.cross [data-key=left]{grid-area:left}.cross [data-key=ok]{grid-area:ok}.cross [data-key=right]{grid-area:right}.cross [data-key=down]{grid-area:down}
+@media (pointer:coarse){
+  #pad{display:flex;align-items:center;gap:14px}
+  #keys{display:none}
+}

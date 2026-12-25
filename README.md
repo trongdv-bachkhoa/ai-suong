@@ -1,13 +1,49 @@
 # Ải Sương
 
-Game chiến thuật theo lượt 2D chạy trên trình duyệt. Không cần bước build, không dùng ảnh ngoài.
+Game chiến thuật theo lượt phong cách Java J2ME: Canvas 240x320, JavaScript ES6 Modules thuần, không thư viện ngoài, không bước build.
 
-- Chơi thử: `npm start`, rồi mở http://localhost:8080
-- Kiểm thử luật chơi và độ cân bằng: `npm test`
+```
+npm start        # mở http://localhost:8080 (phải chạy qua máy chủ web, không mở file trực tiếp)
+npm test         # kiểm thử luật chơi, dữ liệu và độ cân bằng
+npm run assets   # cắt lại ảnh từ assets/raw (cần: pip install pillow numpy scipy)
+```
 
-| Tệp | Nội dung |
-| --- | --- |
-| `js/data.js` | Bản đồ, chỉ số, vũ khí, lời thoại |
-| `js/engine.js` | Luật chơi và AI, không phụ thuộc màn hình |
-| `js/sprites.js` | Hình pixel vẽ bằng mã |
-| `js/game.js` | Hiển thị, điều khiển, hoạt cảnh, lưu trận |
+Phím: mũi tên di chuyển, `Z`/`Enter` chọn, `X`/`Esc` quay lại, `Q` quân kế tiếp. Chuột: trái chọn, phải quay lại.
+Mở `/#debug` để có biến `game` trong console.
+
+## Cấu trúc
+
+```
+index.html, style.css
+tools/slice_assets.py      xóa nền, cắt, căn chân, đóng gói atlas + manifest
+tools/build_font.py        tạo phông bitmap có dấu tiếng Việt
+assets/raw/                sprite sheet gốc
+assets/sliced/             từng ảnh đã cắt: map_lord_idle_0.png, battle_lord_atk_1.png, tile_grass_0.png, icon_sword_iron_0.png
+assets/manifest.json       danh sách ảnh, đường dẫn và vị trí trong atlas.png
+src/main.js                khởi động
+src/data/                  weapons, classes, units, terrain, maps/chapter1
+src/core/                  Engine, Input, Assets, UI, Audio, Save | Grid, Unit, Combat, AI, World (luật chơi, không đụng màn hình)
+src/states/                TitleState, MapState, InventoryState, BattleState
+tests/rules.test.js
+```
+
+Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa tay ảnh trong `assets/sliced/` thì chạy
+`python3 tools/slice_assets.py --pack-only`; chạy không có cờ này sẽ cắt lại từ đầu và ghi đè.
+
+## Mở rộng
+
+- **Tướng mới:** thêm một mục vào `src/data/units.js`, đặt vị trí trong `players` hoặc `enemies` của màn.
+- **Lớp mới:** thêm vào `classes.js`, `sprite` là tên bộ hình trong manifest.
+- **Vũ khí mới:** thêm một dòng vào `weapons.js`, `icon` là tên ảnh `icon_*`.
+- **Màn mới:** chép `maps/chapter1.js`, rồi thêm vào `maps/index.js`.
+
+`npm test` báo ngay nếu dữ liệu trỏ tới ảnh, lớp hay vật phẩm không tồn tại.
+
+## Quy tắc đáng chú ý
+
+- Công thức DMG, HIT, tam giác vũ khí và đánh đúp nằm trong `src/core/Combat.js`. Chí mạng nhân 3.
+- `weight` của vũ khí chỉ hiển thị, chưa trừ vào SPD.
+- Núi và sông chặn mọi quân trừ quân bay. Tường chặn tất cả.
+- Sprite giao tranh dùng khung 96x64 (cao 64) để kiếm và mũi tên không bị cắt; điểm neo ở giữa cạnh dưới.
+
+Phông chữ dẫn xuất từ Terminus Font, giấy phép SIL OFL 1.1 (`assets/font/LICENSE-Terminus-OFL.txt`).

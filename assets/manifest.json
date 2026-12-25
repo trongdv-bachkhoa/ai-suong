@@ -1,0 +1,2564 @@
+{
+ "atlas": "assets/atlas.png",
+ "pivot": "bottom-center",
+ "groups": {
+  "battle_archer_atk": [
+   "battle_archer_atk_0",
+   "battle_archer_atk_1",
+   "battle_archer_atk_2",
+   "battle_archer_atk_3",
+   "battle_archer_atk_4"
+  ],
+  "battle_archer_idle": [
+   "battle_archer_idle_0",
+   "battle_archer_idle_1"
+  ],
+  "battle_archer_recover": [
+   "battle_archer_recover_0"
+  ],
+  "battle_archer_red_atk": [
+   "battle_archer_red_atk_0",
+   "battle_archer_red_atk_1",
+   "battle_archer_red_atk_2",
+   "battle_archer_red_atk_3",
+   "battle_archer_red_atk_4"
+  ],
+  "battle_archer_red_idle": [
+   "battle_archer_red_idle_0",
+   "battle_archer_red_idle_1"
+  ],
+  "battle_archer_red_recover": [
+   "battle_archer_red_recover_0"
+  ],
+  "battle_assassin_atk": [
+   "battle_assassin_atk_0",
+   "battle_assassin_atk_1",
+   "battle_assassin_atk_2",
+   "battle_assassin_atk_3",
+   "battle_assassin_atk_4"
+  ],
+  "battle_assassin_idle": [
+   "battle_assassin_idle_0",
+   "battle_assassin_idle_1"
+  ],
+  "battle_assassin_recover": [
+   "battle_assassin_recover_0"
+  ],
+  "battle_berserker_atk": [
+   "battle_berserker_atk_0",
+   "battle_berserker_atk_1",
+   "battle_berserker_atk_2",
+   "battle_berserker_atk_3",
+   "battle_berserker_atk_4"
+  ],
+  "battle_berserker_idle": [
+   "battle_berserker_idle_0",
+   "battle_berserker_idle_1"
+  ],
+  "battle_berserker_recover": [
+   "battle_berserker_recover_0"
+  ],
+  "battle_cavalier_atk": [
+   "battle_cavalier_atk_0",
+   "battle_cavalier_atk_1",
+   "battle_cavalier_atk_2",
+   "battle_cavalier_atk_3",
+   "battle_cavalier_atk_4"
+  ],
+  "battle_cavalier_idle": [
+   "battle_cavalier_idle_0",
+   "battle_cavalier_idle_1"
+  ],
+  "battle_cavalier_recover": [
+   "battle_cavalier_recover_0"
+  ],
+  "battle_cleric_atk": [
+   "battle_cleric_atk_0",
+   "battle_cleric_atk_1",
+   "battle_cleric_atk_2",
+   "battle_cleric_atk_3",
+   "battle_cleric_atk_4"
+  ],
+  "battle_cleric_idle": [
+   "battle_cleric_idle_0",
+   "battle_cleric_idle_1"
+  ],
+  "battle_cleric_recover": [
+   "battle_cleric_recover_0"
+  ],
+  "battle_dragon_atk": [
+   "battle_dragon_atk_0",
+   "battle_dragon_atk_1",
+   "battle_dragon_atk_2",
+   "battle_dragon_atk_3",
+   "battle_dragon_atk_4"
+  ],
+  "battle_dragon_idle": [
+   "battle_dragon_idle_0",
+   "battle_dragon_idle_1"
+  ],
+  "battle_dragon_recover": [
+   "battle_dragon_recover_0"
+  ],
+  "battle_general_atk": [
+   "battle_general_atk_0",
+   "battle_general_atk_1",
+   "battle_general_atk_2",
+   "battle_general_atk_3",
+   "battle_general_atk_4"
+  ],
+  "battle_general_idle": [
+   "battle_general_idle_0",
+   "battle_general_idle_1"
+  ],
+  "battle_general_recover": [
+   "battle_general_recover_0"
+  ],
+  "battle_general_red_atk": [
+   "battle_general_red_atk_0",
+   "battle_general_red_atk_1",
+   "battle_general_red_atk_2",
+   "battle_general_red_atk_3",
+   "battle_general_red_atk_4"
+  ],
+  "battle_general_red_idle": [
+   "battle_general_red_idle_0",
+   "battle_general_red_idle_1"
+  ],
+  "battle_general_red_recover": [
+   "battle_general_red_recover_0"
+  ],
+  "battle_lich_atk": [
+   "battle_lich_atk_0",
+   "battle_lich_atk_1",
+   "battle_lich_atk_2",
+   "battle_lich_atk_3",
+   "battle_lich_atk_4"
+  ],
+  "battle_lich_idle": [
+   "battle_lich_idle_0",
+   "battle_lich_idle_1"
+  ],
+  "battle_lich_recover": [
+   "battle_lich_recover_0"
+  ],
+  "battle_lord_atk": [
+   "battle_lord_atk_0",
+   "battle_lord_atk_1",
+   "battle_lord_atk_2",
+   "battle_lord_atk_3",
+   "battle_lord_atk_4"
+  ],
+  "battle_lord_hurt": [
+   "battle_lord_hurt_0"
+  ],
+  "battle_lord_idle": [
+   "battle_lord_idle_0",
+   "battle_lord_idle_1"
+  ],
+  "battle_mage_atk": [
+   "battle_mage_atk_0",
+   "battle_mage_atk_1",
+   "battle_mage_atk_2",
+   "battle_mage_atk_3",
+   "battle_mage_atk_4"
+  ],
+  "battle_mage_idle": [
+   "battle_mage_idle_0",
+   "battle_mage_idle_1"
+  ],
+  "battle_mage_recover": [
+   "battle_mage_recover_0"
+  ],
+  "battle_mage_red_atk": [
+   "battle_mage_red_atk_0",
+   "battle_mage_red_atk_1",
+   "battle_mage_red_atk_2",
+   "battle_mage_red_atk_3",
+   "battle_mage_red_atk_4"
+  ],
+  "battle_mage_red_idle": [
+   "battle_mage_red_idle_0",
+   "battle_mage_red_idle_1"
+  ],
+  "battle_mage_red_recover": [
+   "battle_mage_red_recover_0"
+  ],
+  "battle_watcher_atk": [
+   "battle_watcher_atk_0",
+   "battle_watcher_atk_1",
+   "battle_watcher_atk_2",
+   "battle_watcher_atk_3",
+   "battle_watcher_atk_4"
+  ],
+  "battle_watcher_idle": [
+   "battle_watcher_idle_0",
+   "battle_watcher_idle_1"
+  ],
+  "battle_watcher_recover": [
+   "battle_watcher_recover_0"
+  ],
+  "face_accor": [
+   "face_accor_0"
+  ],
+  "face_archer": [
+   "face_archer_0"
+  ],
+  "face_assassin": [
+   "face_assassin_0"
+  ],
+  "face_barbarian": [
+   "face_barbarian_0"
+  ],
+  "face_blackknight": [
+   "face_blackknight_0"
+  ],
+  "face_cleric": [
+   "face_cleric_0"
+  ],
+  "face_cultist": [
+   "face_cultist_0"
+  ],
+  "face_demonlord": [
+   "face_demonlord_0"
+  ],
+  "face_dragoness": [
+   "face_dragoness_0"
+  ],
+  "face_duke": [
+   "face_duke_0"
+  ],
+  "face_elf": [
+   "face_elf_0"
+  ],
+  "face_knight": [
+   "face_knight_0"
+  ],
+  "face_lich": [
+   "face_lich_0"
+  ],
+  "face_mage": [
+   "face_mage_0"
+  ],
+  "face_maid": [
+   "face_maid_0"
+  ],
+  "face_prince": [
+   "face_prince_0"
+  ],
+  "face_princess": [
+   "face_princess_0"
+  ],
+  "face_ranger": [
+   "face_ranger_0"
+  ],
+  "face_redhead": [
+   "face_redhead_0"
+  ],
+  "face_rogue": [
+   "face_rogue_0"
+  ],
+  "face_sage": [
+   "face_sage_0"
+  ],
+  "face_vampire": [
+   "face_vampire_0"
+  ],
+  "face_veteran": [
+   "face_veteran_0"
+  ],
+  "face_viking": [
+   "face_viking_0"
+  ],
+  "face_wolf": [
+   "face_wolf_0"
+  ],
+  "fx_dark": [
+   "fx_dark_0",
+   "fx_dark_1",
+   "fx_dark_2",
+   "fx_dark_3",
+   "fx_dark_4",
+   "fx_dark_5",
+   "fx_dark_6",
+   "fx_dark_7",
+   "fx_dark_8"
+  ],
+  "fx_fire": [
+   "fx_fire_0",
+   "fx_fire_1",
+   "fx_fire_2",
+   "fx_fire_3",
+   "fx_fire_4",
+   "fx_fire_5",
+   "fx_fire_6",
+   "fx_fire_7",
+   "fx_fire_8"
+  ],
+  "fx_heal": [
+   "fx_heal_0",
+   "fx_heal_1",
+   "fx_heal_2",
+   "fx_heal_3",
+   "fx_heal_4",
+   "fx_heal_5",
+   "fx_heal_6",
+   "fx_heal_7",
+   "fx_heal_8"
+  ],
+  "fx_holy": [
+   "fx_holy_0",
+   "fx_holy_1",
+   "fx_holy_2",
+   "fx_holy_3",
+   "fx_holy_4",
+   "fx_holy_5",
+   "fx_holy_6",
+   "fx_holy_7",
+   "fx_holy_8"
+  ],
+  "fx_ice": [
+   "fx_ice_0",
+   "fx_ice_1",
+   "fx_ice_2",
+   "fx_ice_3",
+   "fx_ice_4",
+   "fx_ice_5",
+   "fx_ice_6",
+   "fx_ice_7",
+   "fx_ice_8"
+  ],
+  "fx_slash": [
+   "fx_slash_0",
+   "fx_slash_1",
+   "fx_slash_2",
+   "fx_slash_3",
+   "fx_slash_4",
+   "fx_slash_5",
+   "fx_slash_6",
+   "fx_slash_7",
+   "fx_slash_8"
+  ],
+  "fx_thunder": [
+   "fx_thunder_0",
+   "fx_thunder_1",
+   "fx_thunder_2",
+   "fx_thunder_3",
+   "fx_thunder_4",
+   "fx_thunder_5",
+   "fx_thunder_6",
+   "fx_thunder_7",
+   "fx_thunder_8"
+  ],
+  "fx_wind": [
+   "fx_wind_0",
+   "fx_wind_1",
+   "fx_wind_2",
+   "fx_wind_3",
+   "fx_wind_4",
+   "fx_wind_5",
+   "fx_wind_6",
+   "fx_wind_7",
+   "fx_wind_8"
+  ],
+  "icon_armor": [
+   "icon_armor_0",
+   "icon_armor_1",
+   "icon_armor_2"
+  ],
+  "icon_arrow": [
+   "icon_arrow_0",
+   "icon_arrow_1"
+  ],
+  "icon_arrow_light": [
+   "icon_arrow_light_0"
+  ],
+  "icon_axe": [
+   "icon_axe_0",
+   "icon_axe_1",
+   "icon_axe_2",
+   "icon_axe_3",
+   "icon_axe_4",
+   "icon_axe_5",
+   "icon_axe_6",
+   "icon_axe_7",
+   "icon_axe_8"
+  ],
+  "icon_axe_gold": [
+   "icon_axe_gold_0"
+  ],
+  "icon_axe_great": [
+   "icon_axe_great_0",
+   "icon_axe_great_1",
+   "icon_axe_great_2",
+   "icon_axe_great_3",
+   "icon_axe_great_4",
+   "icon_axe_great_5",
+   "icon_axe_great_6",
+   "icon_axe_great_7",
+   "icon_axe_great_8",
+   "icon_axe_great_9",
+   "icon_axe_great_10",
+   "icon_axe_great_11",
+   "icon_axe_great_12"
+  ],
+  "icon_axe_hand": [
+   "icon_axe_hand_0"
+  ],
+  "icon_axe_iron": [
+   "icon_axe_iron_0"
+  ],
+  "icon_axe_red": [
+   "icon_axe_red_0",
+   "icon_axe_red_1",
+   "icon_axe_red_2",
+   "icon_axe_red_3",
+   "icon_axe_red_4"
+  ],
+  "icon_axe_steel": [
+   "icon_axe_steel_0"
+  ],
+  "icon_belt": [
+   "icon_belt_0"
+  ],
+  "icon_boots": [
+   "icon_boots_0",
+   "icon_boots_1"
+  ],
+  "icon_bow": [
+   "icon_bow_0",
+   "icon_bow_1",
+   "icon_bow_2",
+   "icon_bow_3",
+   "icon_bow_4",
+   "icon_bow_5",
+   "icon_bow_6"
+  ],
+  "icon_bow_iron": [
+   "icon_bow_iron_0"
+  ],
+  "icon_bow_silver": [
+   "icon_bow_silver_0"
+  ],
+  "icon_bow_steel": [
+   "icon_bow_steel_0"
+  ],
+  "icon_brooch": [
+   "icon_brooch_0"
+  ],
+  "icon_chain": [
+   "icon_chain_0",
+   "icon_chain_1"
+  ],
+  "icon_charm": [
+   "icon_charm_0",
+   "icon_charm_1",
+   "icon_charm_2",
+   "icon_charm_3",
+   "icon_charm_4",
+   "icon_charm_5",
+   "icon_charm_6"
+  ],
+  "icon_chest": [
+   "icon_chest_0",
+   "icon_chest_1"
+  ],
+  "icon_cloak": [
+   "icon_cloak_0",
+   "icon_cloak_1",
+   "icon_cloak_2"
+  ],
+  "icon_crossbow": [
+   "icon_crossbow_0",
+   "icon_crossbow_1",
+   "icon_crossbow_2",
+   "icon_crossbow_3"
+  ],
+  "icon_dagger": [
+   "icon_dagger_0",
+   "icon_dagger_1",
+   "icon_dagger_2",
+   "icon_dagger_3",
+   "icon_dagger_4",
+   "icon_dagger_5",
+   "icon_dagger_6",
+   "icon_dagger_7",
+   "icon_dagger_8",
+   "icon_dagger_9",
+   "icon_dagger_10"
+  ],
+  "icon_dart": [
+   "icon_dart_0",
+   "icon_dart_1"
+  ],
+  "icon_feather": [
+   "icon_feather_0"
+  ],
+  "icon_gear": [
+   "icon_gear_0"
+  ],
+  "icon_gem": [
+   "icon_gem_0",
+   "icon_gem_1",
+   "icon_gem_2",
+   "icon_gem_3",
+   "icon_gem_4",
+   "icon_gem_5",
+   "icon_gem_6",
+   "icon_gem_7",
+   "icon_gem_8",
+   "icon_gem_9",
+   "icon_gem_10"
+  ],
+  "icon_glove": [
+   "icon_glove_0"
+  ],
+  "icon_gold_bag": [
+   "icon_gold_bag_0"
+  ],
+  "icon_gold_coin": [
+   "icon_gold_coin_0"
+  ],
+  "icon_halberd": [
+   "icon_halberd_0",
+   "icon_halberd_1",
+   "icon_halberd_2",
+   "icon_halberd_3"
+  ],
+  "icon_hammer": [
+   "icon_hammer_0",
+   "icon_hammer_1"
+  ],
+  "icon_helm": [
+   "icon_helm_0",
+   "icon_helm_1",
+   "icon_helm_2"
+  ],
+  "icon_javelin": [
+   "icon_javelin_0",
+   "icon_javelin_1",
+   "icon_javelin_2",
+   "icon_javelin_3"
+  ],
+  "icon_key": [
+   "icon_key_0",
+   "icon_key_1",
+   "icon_key_2"
+  ],
+  "icon_key_gold": [
+   "icon_key_gold_0"
+  ],
+  "icon_lance": [
+   "icon_lance_0",
+   "icon_lance_1",
+   "icon_lance_2",
+   "icon_lance_3",
+   "icon_lance_4",
+   "icon_lance_5",
+   "icon_lance_6",
+   "icon_lance_7",
+   "icon_lance_8"
+  ],
+  "icon_lance_gold": [
+   "icon_lance_gold_0"
+  ],
+  "icon_lance_heavy": [
+   "icon_lance_heavy_0",
+   "icon_lance_heavy_1"
+  ],
+  "icon_lance_iron": [
+   "icon_lance_iron_0"
+  ],
+  "icon_lance_silver": [
+   "icon_lance_silver_0"
+  ],
+  "icon_lance_steel": [
+   "icon_lance_steel_0"
+  ],
+  "icon_letter": [
+   "icon_letter_0"
+  ],
+  "icon_lockpick": [
+   "icon_lockpick_0"
+  ],
+  "icon_master_seal": [
+   "icon_master_seal_0"
+  ],
+  "icon_medal": [
+   "icon_medal_0"
+  ],
+  "icon_pick": [
+   "icon_pick_0",
+   "icon_pick_1",
+   "icon_pick_2"
+  ],
+  "icon_potion_amber": [
+   "icon_potion_amber_0"
+  ],
+  "icon_potion_blue": [
+   "icon_potion_blue_0"
+  ],
+  "icon_potion_green": [
+   "icon_potion_green_0"
+  ],
+  "icon_potion_jar": [
+   "icon_potion_jar_0"
+  ],
+  "icon_potion_purple": [
+   "icon_potion_purple_0"
+  ],
+  "icon_quiver": [
+   "icon_quiver_0"
+  ],
+  "icon_rapier": [
+   "icon_rapier_0",
+   "icon_rapier_1",
+   "icon_rapier_2"
+  ],
+  "icon_ring": [
+   "icon_ring_0",
+   "icon_ring_1",
+   "icon_ring_2",
+   "icon_ring_3",
+   "icon_ring_4",
+   "icon_ring_5",
+   "icon_ring_6",
+   "icon_ring_7",
+   "icon_ring_8",
+   "icon_ring_9",
+   "icon_ring_10"
+  ],
+  "icon_saber": [
+   "icon_saber_0",
+   "icon_saber_1",
+   "icon_saber_2",
+   "icon_saber_3"
+  ],
+  "icon_scroll": [
+   "icon_scroll_0",
+   "icon_scroll_1",
+   "icon_scroll_2",
+   "icon_scroll_3",
+   "icon_scroll_4",
+   "icon_scroll_5"
+  ],
+  "icon_seal": [
+   "icon_seal_0",
+   "icon_seal_1",
+   "icon_seal_2"
+  ],
+  "icon_shield": [
+   "icon_shield_0",
+   "icon_shield_1",
+   "icon_shield_2",
+   "icon_shield_3",
+   "icon_shield_4",
+   "icon_shield_5",
+   "icon_shield_6"
+  ],
+  "icon_shuriken": [
+   "icon_shuriken_0",
+   "icon_shuriken_1",
+   "icon_shuriken_2"
+  ],
+  "icon_staff": [
+   "icon_staff_0",
+   "icon_staff_1",
+   "icon_staff_2",
+   "icon_staff_3",
+   "icon_staff_4",
+   "icon_staff_5",
+   "icon_staff_6",
+   "icon_staff_7",
+   "icon_staff_8",
+   "icon_staff_9",
+   "icon_staff_10",
+   "icon_staff_11",
+   "icon_staff_12",
+   "icon_staff_13",
+   "icon_staff_14",
+   "icon_staff_15",
+   "icon_staff_16",
+   "icon_staff_17",
+   "icon_staff_18",
+   "icon_staff_19",
+   "icon_staff_20",
+   "icon_staff_21",
+   "icon_staff_22"
+  ],
+  "icon_staff_heal": [
+   "icon_staff_heal_0",
+   "icon_staff_heal_1"
+  ],
+  "icon_sword": [
+   "icon_sword_0",
+   "icon_sword_1",
+   "icon_sword_2",
+   "icon_sword_3",
+   "icon_sword_4",
+   "icon_sword_5",
+   "icon_sword_6",
+   "icon_sword_7",
+   "icon_sword_8",
+   "icon_sword_9",
+   "icon_sword_10",
+   "icon_sword_11",
+   "icon_sword_12",
+   "icon_sword_13",
+   "icon_sword_14",
+   "icon_sword_15",
+   "icon_sword_16",
+   "icon_sword_17",
+   "icon_sword_18",
+   "icon_sword_19",
+   "icon_sword_20",
+   "icon_sword_21",
+   "icon_sword_22",
+   "icon_sword_23",
+   "icon_sword_24",
+   "icon_sword_25",
+   "icon_sword_26",
+   "icon_sword_27",
+   "icon_sword_28",
+   "icon_sword_29",
+   "icon_sword_30",
+   "icon_sword_31",
+   "icon_sword_32",
+   "icon_sword_33",
+   "icon_sword_34"
+  ],
+  "icon_sword_dark": [
+   "icon_sword_dark_0"
+  ],
+  "icon_sword_fire": [
+   "icon_sword_fire_0",
+   "icon_sword_fire_1",
+   "icon_sword_fire_2"
+  ],
+  "icon_sword_gold": [
+   "icon_sword_gold_0",
+   "icon_sword_gold_1"
+  ],
+  "icon_sword_ice": [
+   "icon_sword_ice_0",
+   "icon_sword_ice_1"
+  ],
+  "icon_sword_iron": [
+   "icon_sword_iron_0"
+  ],
+  "icon_sword_jade": [
+   "icon_sword_jade_0"
+  ],
+  "icon_sword_light": [
+   "icon_sword_light_0"
+  ],
+  "icon_sword_silver": [
+   "icon_sword_silver_0"
+  ],
+  "icon_sword_steel": [
+   "icon_sword_steel_0"
+  ],
+  "icon_sword_twin": [
+   "icon_sword_twin_0",
+   "icon_sword_twin_1",
+   "icon_sword_twin_2",
+   "icon_sword_twin_3",
+   "icon_sword_twin_4"
+  ],
+  "icon_sword_wind": [
+   "icon_sword_wind_0"
+  ],
+  "icon_sword_wood": [
+   "icon_sword_wood_0"
+  ],
+  "icon_tome": [
+   "icon_tome_0",
+   "icon_tome_1",
+   "icon_tome_2",
+   "icon_tome_3",
+   "icon_tome_4",
+   "icon_tome_5",
+   "icon_tome_6"
+  ],
+  "icon_tome_dark": [
+   "icon_tome_dark_0",
+   "icon_tome_dark_1",
+   "icon_tome_dark_2",
+   "icon_tome_dark_3",
+   "icon_tome_dark_4"
+  ],
+  "icon_tome_fire": [
+   "icon_tome_fire_0",
+   "icon_tome_fire_1",
+   "icon_tome_fire_2"
+  ],
+  "icon_tome_ice": [
+   "icon_tome_ice_0",
+   "icon_tome_ice_1",
+   "icon_tome_ice_2"
+  ],
+  "icon_tome_light": [
+   "icon_tome_light_0",
+   "icon_tome_light_1",
+   "icon_tome_light_2",
+   "icon_tome_light_3"
+  ],
+  "icon_tome_seal": [
+   "icon_tome_seal_0"
+  ],
+  "icon_tome_thunder": [
+   "icon_tome_thunder_0",
+   "icon_tome_thunder_1",
+   "icon_tome_thunder_2"
+  ],
+  "icon_tome_wind": [
+   "icon_tome_wind_0",
+   "icon_tome_wind_1"
+  ],
+  "icon_torch": [
+   "icon_torch_0"
+  ],
+  "icon_trident": [
+   "icon_trident_0",
+   "icon_trident_1"
+  ],
+  "icon_whip": [
+   "icon_whip_0",
+   "icon_whip_1",
+   "icon_whip_2",
+   "icon_whip_3",
+   "icon_whip_4"
+  ],
+  "map_archer_back": [
+   "map_archer_back_0",
+   "map_archer_back_1",
+   "map_archer_back_2",
+   "map_archer_back_3"
+  ],
+  "map_archer_idle": [
+   "map_archer_idle_0",
+   "map_archer_idle_1",
+   "map_archer_idle_2",
+   "map_archer_idle_3"
+  ],
+  "map_archer_red_back": [
+   "map_archer_red_back_0",
+   "map_archer_red_back_1",
+   "map_archer_red_back_2",
+   "map_archer_red_back_3"
+  ],
+  "map_archer_red_idle": [
+   "map_archer_red_idle_0",
+   "map_archer_red_idle_1",
+   "map_archer_red_idle_2",
+   "map_archer_red_idle_3"
+  ],
+  "map_archer_red_side": [
+   "map_archer_red_side_0",
+   "map_archer_red_side_1",
+   "map_archer_red_side_2"
+  ],
+  "map_archer_red_walk": [
+   "map_archer_red_walk_0",
+   "map_archer_red_walk_1"
+  ],
+  "map_archer_side": [
+   "map_archer_side_0",
+   "map_archer_side_1",
+   "map_archer_side_2"
+  ],
+  "map_archer_walk": [
+   "map_archer_walk_0",
+   "map_archer_walk_1"
+  ],
+  "map_assassin_back": [
+   "map_assassin_back_0",
+   "map_assassin_back_1",
+   "map_assassin_back_2",
+   "map_assassin_back_3"
+  ],
+  "map_assassin_idle": [
+   "map_assassin_idle_0",
+   "map_assassin_idle_1",
+   "map_assassin_idle_2",
+   "map_assassin_idle_3"
+  ],
+  "map_assassin_side": [
+   "map_assassin_side_0",
+   "map_assassin_side_1",
+   "map_assassin_side_2"
+  ],
+  "map_assassin_walk": [
+   "map_assassin_walk_0",
+   "map_assassin_walk_1"
+  ],
+  "map_berserker_back": [
+   "map_berserker_back_0",
+   "map_berserker_back_1",
+   "map_berserker_back_2",
+   "map_berserker_back_3"
+  ],
+  "map_berserker_idle": [
+   "map_berserker_idle_0",
+   "map_berserker_idle_1",
+   "map_berserker_idle_2",
+   "map_berserker_idle_3"
+  ],
+  "map_berserker_side": [
+   "map_berserker_side_0",
+   "map_berserker_side_1",
+   "map_berserker_side_2"
+  ],
+  "map_berserker_walk": [
+   "map_berserker_walk_0",
+   "map_berserker_walk_1"
+  ],
+  "map_cavalier_back": [
+   "map_cavalier_back_0",
+   "map_cavalier_back_1",
+   "map_cavalier_back_2",
+   "map_cavalier_back_3"
+  ],
+  "map_cavalier_idle": [
+   "map_cavalier_idle_0",
+   "map_cavalier_idle_1",
+   "map_cavalier_idle_2",
+   "map_cavalier_idle_3"
+  ],
+  "map_cavalier_side": [
+   "map_cavalier_side_0",
+   "map_cavalier_side_1",
+   "map_cavalier_side_2"
+  ],
+  "map_cavalier_walk": [
+   "map_cavalier_walk_0",
+   "map_cavalier_walk_1"
+  ],
+  "map_cleric_back": [
+   "map_cleric_back_0",
+   "map_cleric_back_1",
+   "map_cleric_back_2",
+   "map_cleric_back_3"
+  ],
+  "map_cleric_idle": [
+   "map_cleric_idle_0",
+   "map_cleric_idle_1",
+   "map_cleric_idle_2",
+   "map_cleric_idle_3"
+  ],
+  "map_cleric_side": [
+   "map_cleric_side_0",
+   "map_cleric_side_1",
+   "map_cleric_side_2"
+  ],
+  "map_cleric_walk": [
+   "map_cleric_walk_0",
+   "map_cleric_walk_1"
+  ],
+  "map_demon_back": [
+   "map_demon_back_0",
+   "map_demon_back_1",
+   "map_demon_back_2",
+   "map_demon_back_3"
+  ],
+  "map_demon_idle": [
+   "map_demon_idle_0",
+   "map_demon_idle_1",
+   "map_demon_idle_2",
+   "map_demon_idle_3"
+  ],
+  "map_demon_side": [
+   "map_demon_side_0",
+   "map_demon_side_1",
+   "map_demon_side_2"
+  ],
+  "map_demon_walk": [
+   "map_demon_walk_0",
+   "map_demon_walk_1"
+  ],
+  "map_dragon_back": [
+   "map_dragon_back_0",
+   "map_dragon_back_1",
+   "map_dragon_back_2",
+   "map_dragon_back_3"
+  ],
+  "map_dragon_idle": [
+   "map_dragon_idle_0",
+   "map_dragon_idle_1",
+   "map_dragon_idle_2",
+   "map_dragon_idle_3"
+  ],
+  "map_dragon_side": [
+   "map_dragon_side_0",
+   "map_dragon_side_1",
+   "map_dragon_side_2"
+  ],
+  "map_dragon_walk": [
+   "map_dragon_walk_0",
+   "map_dragon_walk_1"
+  ],
+  "map_general_back": [
+   "map_general_back_0",
+   "map_general_back_1",
+   "map_general_back_2",
+   "map_general_back_3"
+  ],
+  "map_general_idle": [
+   "map_general_idle_0",
+   "map_general_idle_1",
+   "map_general_idle_2",
+   "map_general_idle_3"
+  ],
+  "map_general_red_back": [
+   "map_general_red_back_0",
+   "map_general_red_back_1",
+   "map_general_red_back_2",
+   "map_general_red_back_3"
+  ],
+  "map_general_red_idle": [
+   "map_general_red_idle_0",
+   "map_general_red_idle_1",
+   "map_general_red_idle_2",
+   "map_general_red_idle_3"
+  ],
+  "map_general_red_side": [
+   "map_general_red_side_0",
+   "map_general_red_side_1",
+   "map_general_red_side_2"
+  ],
+  "map_general_red_walk": [
+   "map_general_red_walk_0",
+   "map_general_red_walk_1"
+  ],
+  "map_general_side": [
+   "map_general_side_0",
+   "map_general_side_1",
+   "map_general_side_2"
+  ],
+  "map_general_walk": [
+   "map_general_walk_0",
+   "map_general_walk_1"
+  ],
+  "map_lich_idle": [
+   "map_lich_idle_0",
+   "map_lich_idle_1",
+   "map_lich_idle_2",
+   "map_lich_idle_3"
+  ],
+  "map_lich_side": [
+   "map_lich_side_0",
+   "map_lich_side_1",
+   "map_lich_side_2",
+   "map_lich_side_3"
+  ],
+  "map_lord_back": [
+   "map_lord_back_0",
+   "map_lord_back_1",
+   "map_lord_back_2",
+   "map_lord_back_3"
+  ],
+  "map_lord_idle": [
+   "map_lord_idle_0",
+   "map_lord_idle_1",
+   "map_lord_idle_2",
+   "map_lord_idle_3"
+  ],
+  "map_lord_side": [
+   "map_lord_side_0",
+   "map_lord_side_1",
+   "map_lord_side_2"
+  ],
+  "map_lord_walk": [
+   "map_lord_walk_0",
+   "map_lord_walk_1"
+  ],
+  "map_mage_back": [
+   "map_mage_back_0",
+   "map_mage_back_1",
+   "map_mage_back_2",
+   "map_mage_back_3"
+  ],
+  "map_mage_idle": [
+   "map_mage_idle_0",
+   "map_mage_idle_1",
+   "map_mage_idle_2",
+   "map_mage_idle_3"
+  ],
+  "map_mage_red_back": [
+   "map_mage_red_back_0",
+   "map_mage_red_back_1",
+   "map_mage_red_back_2",
+   "map_mage_red_back_3"
+  ],
+  "map_mage_red_idle": [
+   "map_mage_red_idle_0",
+   "map_mage_red_idle_1",
+   "map_mage_red_idle_2",
+   "map_mage_red_idle_3"
+  ],
+  "map_mage_red_side": [
+   "map_mage_red_side_0",
+   "map_mage_red_side_1",
+   "map_mage_red_side_2"
+  ],
+  "map_mage_red_walk": [
+   "map_mage_red_walk_0",
+   "map_mage_red_walk_1"
+  ],
+  "map_mage_side": [
+   "map_mage_side_0",
+   "map_mage_side_1",
+   "map_mage_side_2"
+  ],
+  "map_mage_walk": [
+   "map_mage_walk_0",
+   "map_mage_walk_1"
+  ],
+  "map_skeleton_idle": [
+   "map_skeleton_idle_0",
+   "map_skeleton_idle_1",
+   "map_skeleton_idle_2",
+   "map_skeleton_idle_3"
+  ],
+  "map_skeleton_side": [
+   "map_skeleton_side_0",
+   "map_skeleton_side_1",
+   "map_skeleton_side_2",
+   "map_skeleton_side_3"
+  ],
+  "map_watcher_idle": [
+   "map_watcher_idle_0",
+   "map_watcher_idle_1",
+   "map_watcher_idle_2",
+   "map_watcher_idle_3"
+  ],
+  "map_watcher_side": [
+   "map_watcher_side_0",
+   "map_watcher_side_1",
+   "map_watcher_side_2",
+   "map_watcher_side_3"
+  ],
+  "map_wyrm_idle": [
+   "map_wyrm_idle_0",
+   "map_wyrm_idle_1",
+   "map_wyrm_idle_2",
+   "map_wyrm_idle_3"
+  ],
+  "map_wyrm_side": [
+   "map_wyrm_side_0",
+   "map_wyrm_side_1",
+   "map_wyrm_side_2",
+   "map_wyrm_side_3"
+  ],
+  "scene_castle": [
+   "scene_castle_0"
+  ],
+  "scene_chapel": [
+   "scene_chapel_0"
+  ],
+  "scene_desert": [
+   "scene_desert_0"
+  ],
+  "scene_dungeon": [
+   "scene_dungeon_0"
+  ],
+  "scene_field": [
+   "scene_field_0"
+  ],
+  "scene_forest": [
+   "scene_forest_0"
+  ],
+  "scene_lava": [
+   "scene_lava_0"
+  ],
+  "scene_night": [
+   "scene_night_0"
+  ],
+  "scene_ship": [
+   "scene_ship_0"
+  ],
+  "scene_snow": [
+   "scene_snow_0"
+  ],
+  "scene_swamp": [
+   "scene_swamp_0"
+  ],
+  "scene_throne": [
+   "scene_throne_0"
+  ],
+  "tile_board": [
+   "tile_board_0"
+  ],
+  "tile_bridge_stone": [
+   "tile_bridge_stone_0",
+   "tile_bridge_stone_1",
+   "tile_bridge_stone_2",
+   "tile_bridge_stone_3"
+  ],
+  "tile_bridge_v": [
+   "tile_bridge_v_0",
+   "tile_bridge_v_1",
+   "tile_bridge_v_2",
+   "tile_bridge_v_3"
+  ],
+  "tile_bush": [
+   "tile_bush_0",
+   "tile_bush_1"
+  ],
+  "tile_bush_grass": [
+   "tile_bush_grass_0",
+   "tile_bush_grass_1",
+   "tile_bush_grass_2"
+  ],
+  "tile_canopy": [
+   "tile_canopy_0",
+   "tile_canopy_1",
+   "tile_canopy_2",
+   "tile_canopy_3",
+   "tile_canopy_4",
+   "tile_canopy_5",
+   "tile_canopy_6",
+   "tile_canopy_7",
+   "tile_canopy_8",
+   "tile_canopy_9"
+  ],
+  "tile_cart": [
+   "tile_cart_0",
+   "tile_cart_1"
+  ],
+  "tile_cave": [
+   "tile_cave_0",
+   "tile_cave_1"
+  ],
+  "tile_chest_closed": [
+   "tile_chest_closed_0"
+  ],
+  "tile_chest_open": [
+   "tile_chest_open_0"
+  ],
+  "tile_cliff": [
+   "tile_cliff_0",
+   "tile_cliff_1",
+   "tile_cliff_2",
+   "tile_cliff_3",
+   "tile_cliff_4",
+   "tile_cliff_5",
+   "tile_cliff_6",
+   "tile_cliff_7",
+   "tile_cliff_8",
+   "tile_cliff_9"
+  ],
+  "tile_coffer": [
+   "tile_coffer_0",
+   "tile_coffer_1",
+   "tile_coffer_2",
+   "tile_coffer_3"
+  ],
+  "tile_crop": [
+   "tile_crop_0",
+   "tile_crop_1",
+   "tile_crop_2",
+   "tile_crop_3"
+  ],
+  "tile_dirt": [
+   "tile_dirt_0",
+   "tile_dirt_1",
+   "tile_dirt_2",
+   "tile_dirt_3"
+  ],
+  "tile_door": [
+   "tile_door_0",
+   "tile_door_1",
+   "tile_door_2"
+  ],
+  "tile_dungeon": [
+   "tile_dungeon_0",
+   "tile_dungeon_1",
+   "tile_dungeon_2",
+   "tile_dungeon_3",
+   "tile_dungeon_4",
+   "tile_dungeon_5",
+   "tile_dungeon_6",
+   "tile_dungeon_7",
+   "tile_dungeon_8",
+   "tile_dungeon_9"
+  ],
+  "tile_dungeon_door": [
+   "tile_dungeon_door_0",
+   "tile_dungeon_door_1",
+   "tile_dungeon_door_2",
+   "tile_dungeon_door_3",
+   "tile_dungeon_door_4",
+   "tile_dungeon_door_5",
+   "tile_dungeon_door_6"
+  ],
+  "tile_dungeon_gate": [
+   "tile_dungeon_gate_0"
+  ],
+  "tile_dungeon_wall": [
+   "tile_dungeon_wall_0",
+   "tile_dungeon_wall_1",
+   "tile_dungeon_wall_2",
+   "tile_dungeon_wall_3"
+  ],
+  "tile_fence": [
+   "tile_fence_0",
+   "tile_fence_1",
+   "tile_fence_2",
+   "tile_fence_3"
+  ],
+  "tile_flag": [
+   "tile_flag_0",
+   "tile_flag_1"
+  ],
+  "tile_floor": [
+   "tile_floor_0",
+   "tile_floor_1",
+   "tile_floor_2",
+   "tile_floor_3",
+   "tile_floor_4",
+   "tile_floor_5"
+  ],
+  "tile_flower": [
+   "tile_flower_0",
+   "tile_flower_1",
+   "tile_flower_2",
+   "tile_flower_3"
+  ],
+  "tile_forest": [
+   "tile_forest_0",
+   "tile_forest_1",
+   "tile_forest_2",
+   "tile_forest_3"
+  ],
+  "tile_gate_bars": [
+   "tile_gate_bars_0"
+  ],
+  "tile_gate_closed": [
+   "tile_gate_closed_0",
+   "tile_gate_closed_1"
+  ],
+  "tile_gate_iron": [
+   "tile_gate_iron_0",
+   "tile_gate_iron_1"
+  ],
+  "tile_grass": [
+   "tile_grass_0",
+   "tile_grass_1",
+   "tile_grass_2",
+   "tile_grass_3",
+   "tile_grass_4",
+   "tile_grass_5",
+   "tile_grass_6",
+   "tile_grass_7",
+   "tile_grass_8",
+   "tile_grass_9",
+   "tile_grass_10",
+   "tile_grass_11"
+  ],
+  "tile_grass_dark": [
+   "tile_grass_dark_0",
+   "tile_grass_dark_1"
+  ],
+  "tile_grass_pebble": [
+   "tile_grass_pebble_0",
+   "tile_grass_pebble_1"
+  ],
+  "tile_grass_tuft": [
+   "tile_grass_tuft_0",
+   "tile_grass_tuft_1",
+   "tile_grass_tuft_2",
+   "tile_grass_tuft_3"
+  ],
+  "tile_gravel": [
+   "tile_gravel_0",
+   "tile_gravel_1"
+  ],
+  "tile_house": [
+   "tile_house_0",
+   "tile_house_1",
+   "tile_house_2",
+   "tile_house_3",
+   "tile_house_4",
+   "tile_house_5",
+   "tile_house_6",
+   "tile_house_7",
+   "tile_house_8",
+   "tile_house_9"
+  ],
+  "tile_log": [
+   "tile_log_0",
+   "tile_log_1"
+  ],
+  "tile_mountain": [
+   "tile_mountain_0",
+   "tile_mountain_1",
+   "tile_mountain_2",
+   "tile_mountain_3",
+   "tile_mountain_4",
+   "tile_mountain_5"
+  ],
+  "tile_pier": [
+   "tile_pier_0",
+   "tile_pier_1",
+   "tile_pier_2"
+  ],
+  "tile_pillar": [
+   "tile_pillar_0",
+   "tile_pillar_1",
+   "tile_pillar_2",
+   "tile_pillar_3"
+  ],
+  "tile_pine": [
+   "tile_pine_0",
+   "tile_pine_1",
+   "tile_pine_2",
+   "tile_pine_3"
+  ],
+  "tile_post": [
+   "tile_post_0",
+   "tile_post_1"
+  ],
+  "tile_road_diag": [
+   "tile_road_diag_0"
+  ],
+  "tile_road_dl": [
+   "tile_road_dl_0"
+  ],
+  "tile_road_dr": [
+   "tile_road_dr_0",
+   "tile_road_dr_1"
+  ],
+  "tile_road_end_d": [
+   "tile_road_end_d_0",
+   "tile_road_end_d_1"
+  ],
+  "tile_road_end_l": [
+   "tile_road_end_l_0"
+  ],
+  "tile_road_h": [
+   "tile_road_h_0",
+   "tile_road_h_1",
+   "tile_road_h_2",
+   "tile_road_h_3",
+   "tile_road_h_4",
+   "tile_road_h_5",
+   "tile_road_h_6"
+  ],
+  "tile_road_patch": [
+   "tile_road_patch_0",
+   "tile_road_patch_1"
+  ],
+  "tile_road_ul": [
+   "tile_road_ul_0"
+  ],
+  "tile_road_ur": [
+   "tile_road_ur_0",
+   "tile_road_ur_1"
+  ],
+  "tile_road_v": [
+   "tile_road_v_0",
+   "tile_road_v_1"
+  ],
+  "tile_road_x": [
+   "tile_road_x_0",
+   "tile_road_x_1",
+   "tile_road_x_2",
+   "tile_road_x_3",
+   "tile_road_x_4",
+   "tile_road_x_5"
+  ],
+  "tile_rock": [
+   "tile_rock_0",
+   "tile_rock_1",
+   "tile_rock_2",
+   "tile_rock_3"
+  ],
+  "tile_rubble": [
+   "tile_rubble_0",
+   "tile_rubble_1",
+   "tile_rubble_2",
+   "tile_rubble_3"
+  ],
+  "tile_shallow": [
+   "tile_shallow_0",
+   "tile_shallow_1",
+   "tile_shallow_2",
+   "tile_shallow_3"
+  ],
+  "tile_shop": [
+   "tile_shop_0",
+   "tile_shop_1",
+   "tile_shop_2"
+  ],
+  "tile_shore": [
+   "tile_shore_0",
+   "tile_shore_1",
+   "tile_shore_2",
+   "tile_shore_3",
+   "tile_shore_4",
+   "tile_shore_5",
+   "tile_shore_6",
+   "tile_shore_7",
+   "tile_shore_8",
+   "tile_shore_9"
+  ],
+  "tile_sign": [
+   "tile_sign_0",
+   "tile_sign_1"
+  ],
+  "tile_slope": [
+   "tile_slope_0",
+   "tile_slope_1",
+   "tile_slope_2",
+   "tile_slope_3",
+   "tile_slope_4",
+   "tile_slope_5"
+  ],
+  "tile_stairs": [
+   "tile_stairs_0",
+   "tile_stairs_1",
+   "tile_stairs_2"
+  ],
+  "tile_stones": [
+   "tile_stones_0",
+   "tile_stones_1",
+   "tile_stones_2",
+   "tile_stones_3"
+  ],
+  "tile_stump": [
+   "tile_stump_0",
+   "tile_stump_1"
+  ],
+  "tile_thicket": [
+   "tile_thicket_0",
+   "tile_thicket_1",
+   "tile_thicket_2",
+   "tile_thicket_3",
+   "tile_thicket_4",
+   "tile_thicket_5"
+  ],
+  "tile_torch": [
+   "tile_torch_0"
+  ],
+  "tile_tower_base": [
+   "tile_tower_base_0"
+  ],
+  "tile_tower_top": [
+   "tile_tower_top_0"
+  ],
+  "tile_tree_low": [
+   "tile_tree_low_0"
+  ],
+  "tile_tree_top": [
+   "tile_tree_top_0"
+  ],
+  "tile_wall": [
+   "tile_wall_0",
+   "tile_wall_1",
+   "tile_wall_2",
+   "tile_wall_3",
+   "tile_wall_4",
+   "tile_wall_5",
+   "tile_wall_6",
+   "tile_wall_7",
+   "tile_wall_8"
+  ],
+  "tile_wall_door": [
+   "tile_wall_door_0"
+  ],
+  "tile_wall_low": [
+   "tile_wall_low_0",
+   "tile_wall_low_1",
+   "tile_wall_low_2"
+  ],
+  "tile_water": [
+   "tile_water_0",
+   "tile_water_1",
+   "tile_water_2",
+   "tile_water_3",
+   "tile_water_4",
+   "tile_water_5",
+   "tile_water_6"
+  ],
+  "tile_well": [
+   "tile_well_0"
+  ]
+ },
+ "sprites": {
+  "battle_archer_atk_0": {"path": "assets/sliced/battle_archer_atk_0.png", "x": 0, "y": 555, "w": 96, "h": 64},
+  "battle_archer_atk_1": {"path": "assets/sliced/battle_archer_atk_1.png", "x": 97, "y": 555, "w": 96, "h": 64},
+  "battle_archer_atk_2": {"path": "assets/sliced/battle_archer_atk_2.png", "x": 194, "y": 555, "w": 96, "h": 64},
+  "battle_archer_atk_3": {"path": "assets/sliced/battle_archer_atk_3.png", "x": 291, "y": 555, "w": 96, "h": 64},
+  "battle_archer_atk_4": {"path": "assets/sliced/battle_archer_atk_4.png", "x": 388, "y": 555, "w": 96, "h": 64},
+  "battle_archer_idle_0": {"path": "assets/sliced/battle_archer_idle_0.png", "x": 485, "y": 555, "w": 96, "h": 64},
+  "battle_archer_idle_1": {"path": "assets/sliced/battle_archer_idle_1.png", "x": 582, "y": 555, "w": 96, "h": 64},
+  "battle_archer_recover_0": {"path": "assets/sliced/battle_archer_recover_0.png", "x": 679, "y": 555, "w": 96, "h": 64},
+  "battle_archer_red_atk_0": {"path": "assets/sliced/battle_archer_red_atk_0.png", "x": 776, "y": 555, "w": 96, "h": 64},
+  "battle_archer_red_atk_1": {"path": "assets/sliced/battle_archer_red_atk_1.png", "x": 873, "y": 555, "w": 96, "h": 64},
+  "battle_archer_red_atk_2": {"path": "assets/sliced/battle_archer_red_atk_2.png", "x": 0, "y": 620, "w": 96, "h": 64},
+  "battle_archer_red_atk_3": {"path": "assets/sliced/battle_archer_red_atk_3.png", "x": 97, "y": 620, "w": 96, "h": 64},
+  "battle_archer_red_atk_4": {"path": "assets/sliced/battle_archer_red_atk_4.png", "x": 194, "y": 620, "w": 96, "h": 64},
+  "battle_archer_red_idle_0": {"path": "assets/sliced/battle_archer_red_idle_0.png", "x": 291, "y": 620, "w": 96, "h": 64},
+  "battle_archer_red_idle_1": {"path": "assets/sliced/battle_archer_red_idle_1.png", "x": 388, "y": 620, "w": 96, "h": 64},
+  "battle_archer_red_recover_0": {"path": "assets/sliced/battle_archer_red_recover_0.png", "x": 485, "y": 620, "w": 96, "h": 64},
+  "battle_assassin_atk_0": {"path": "assets/sliced/battle_assassin_atk_0.png", "x": 582, "y": 620, "w": 96, "h": 64},
+  "battle_assassin_atk_1": {"path": "assets/sliced/battle_assassin_atk_1.png", "x": 679, "y": 620, "w": 96, "h": 64},
+  "battle_assassin_atk_2": {"path": "assets/sliced/battle_assassin_atk_2.png", "x": 776, "y": 620, "w": 96, "h": 64},
+  "battle_assassin_atk_3": {"path": "assets/sliced/battle_assassin_atk_3.png", "x": 873, "y": 620, "w": 96, "h": 64},
+  "battle_assassin_atk_4": {"path": "assets/sliced/battle_assassin_atk_4.png", "x": 0, "y": 685, "w": 96, "h": 64},
+  "battle_assassin_idle_0": {"path": "assets/sliced/battle_assassin_idle_0.png", "x": 97, "y": 685, "w": 96, "h": 64},
+  "battle_assassin_idle_1": {"path": "assets/sliced/battle_assassin_idle_1.png", "x": 194, "y": 685, "w": 96, "h": 64},
+  "battle_assassin_recover_0": {"path": "assets/sliced/battle_assassin_recover_0.png", "x": 291, "y": 685, "w": 96, "h": 64},
+  "battle_berserker_atk_0": {"path": "assets/sliced/battle_berserker_atk_0.png", "x": 388, "y": 685, "w": 96, "h": 64},
+  "battle_berserker_atk_1": {"path": "assets/sliced/battle_berserker_atk_1.png", "x": 485, "y": 685, "w": 96, "h": 64},
+  "battle_berserker_atk_2": {"path": "assets/sliced/battle_berserker_atk_2.png", "x": 582, "y": 685, "w": 96, "h": 64},
+  "battle_berserker_atk_3": {"path": "assets/sliced/battle_berserker_atk_3.png", "x": 679, "y": 685, "w": 96, "h": 64},
+  "battle_berserker_atk_4": {"path": "assets/sliced/battle_berserker_atk_4.png", "x": 776, "y": 685, "w": 96, "h": 64},
+  "battle_berserker_idle_0": {"path": "assets/sliced/battle_berserker_idle_0.png", "x": 873, "y": 685, "w": 96, "h": 64},
+  "battle_berserker_idle_1": {"path": "assets/sliced/battle_berserker_idle_1.png", "x": 0, "y": 750, "w": 96, "h": 64},
+  "battle_berserker_recover_0": {"path": "assets/sliced/battle_berserker_recover_0.png", "x": 97, "y": 750, "w": 96, "h": 64},
+  "battle_cavalier_atk_0": {"path": "assets/sliced/battle_cavalier_atk_0.png", "x": 194, "y": 750, "w": 96, "h": 64},
+  "battle_cavalier_atk_1": {"path": "assets/sliced/battle_cavalier_atk_1.png", "x": 291, "y": 750, "w": 96, "h": 64},
+  "battle_cavalier_atk_2": {"path": "assets/sliced/battle_cavalier_atk_2.png", "x": 388, "y": 750, "w": 96, "h": 64},
+  "battle_cavalier_atk_3": {"path": "assets/sliced/battle_cavalier_atk_3.png", "x": 485, "y": 750, "w": 96, "h": 64},
+  "battle_cavalier_atk_4": {"path": "assets/sliced/battle_cavalier_atk_4.png", "x": 582, "y": 750, "w": 96, "h": 64},
+  "battle_cavalier_idle_0": {"path": "assets/sliced/battle_cavalier_idle_0.png", "x": 679, "y": 750, "w": 96, "h": 64},
+  "battle_cavalier_idle_1": {"path": "assets/sliced/battle_cavalier_idle_1.png", "x": 776, "y": 750, "w": 96, "h": 64},
+  "battle_cavalier_recover_0": {"path": "assets/sliced/battle_cavalier_recover_0.png", "x": 873, "y": 750, "w": 96, "h": 64},
+  "battle_cleric_atk_0": {"path": "assets/sliced/battle_cleric_atk_0.png", "x": 0, "y": 815, "w": 96, "h": 64},
+  "battle_cleric_atk_1": {"path": "assets/sliced/battle_cleric_atk_1.png", "x": 97, "y": 815, "w": 96, "h": 64},
+  "battle_cleric_atk_2": {"path": "assets/sliced/battle_cleric_atk_2.png", "x": 194, "y": 815, "w": 96, "h": 64},
+  "battle_cleric_atk_3": {"path": "assets/sliced/battle_cleric_atk_3.png", "x": 291, "y": 815, "w": 96, "h": 64},
+  "battle_cleric_atk_4": {"path": "assets/sliced/battle_cleric_atk_4.png", "x": 388, "y": 815, "w": 96, "h": 64},
+  "battle_cleric_idle_0": {"path": "assets/sliced/battle_cleric_idle_0.png", "x": 485, "y": 815, "w": 96, "h": 64},
+  "battle_cleric_idle_1": {"path": "assets/sliced/battle_cleric_idle_1.png", "x": 582, "y": 815, "w": 96, "h": 64},
+  "battle_cleric_recover_0": {"path": "assets/sliced/battle_cleric_recover_0.png", "x": 679, "y": 815, "w": 96, "h": 64},
+  "battle_dragon_atk_0": {"path": "assets/sliced/battle_dragon_atk_0.png", "x": 776, "y": 815, "w": 96, "h": 64},
+  "battle_dragon_atk_1": {"path": "assets/sliced/battle_dragon_atk_1.png", "x": 873, "y": 815, "w": 96, "h": 64},
+  "battle_dragon_atk_2": {"path": "assets/sliced/battle_dragon_atk_2.png", "x": 0, "y": 880, "w": 96, "h": 64},
+  "battle_dragon_atk_3": {"path": "assets/sliced/battle_dragon_atk_3.png", "x": 97, "y": 880, "w": 96, "h": 64},
+  "battle_dragon_atk_4": {"path": "assets/sliced/battle_dragon_atk_4.png", "x": 194, "y": 880, "w": 96, "h": 64},
+  "battle_dragon_idle_0": {"path": "assets/sliced/battle_dragon_idle_0.png", "x": 291, "y": 880, "w": 96, "h": 64},
+  "battle_dragon_idle_1": {"path": "assets/sliced/battle_dragon_idle_1.png", "x": 388, "y": 880, "w": 96, "h": 64},
+  "battle_dragon_recover_0": {"path": "assets/sliced/battle_dragon_recover_0.png", "x": 485, "y": 880, "w": 96, "h": 64},
+  "battle_general_atk_0": {"path": "assets/sliced/battle_general_atk_0.png", "x": 582, "y": 880, "w": 96, "h": 64},
+  "battle_general_atk_1": {"path": "assets/sliced/battle_general_atk_1.png", "x": 679, "y": 880, "w": 96, "h": 64},
+  "battle_general_atk_2": {"path": "assets/sliced/battle_general_atk_2.png", "x": 776, "y": 880, "w": 96, "h": 64},
+  "battle_general_atk_3": {"path": "assets/sliced/battle_general_atk_3.png", "x": 873, "y": 880, "w": 96, "h": 64},
+  "battle_general_atk_4": {"path": "assets/sliced/battle_general_atk_4.png", "x": 0, "y": 945, "w": 96, "h": 64},
+  "battle_general_idle_0": {"path": "assets/sliced/battle_general_idle_0.png", "x": 97, "y": 945, "w": 96, "h": 64},
+  "battle_general_idle_1": {"path": "assets/sliced/battle_general_idle_1.png", "x": 194, "y": 945, "w": 96, "h": 64},
+  "battle_general_recover_0": {"path": "assets/sliced/battle_general_recover_0.png", "x": 291, "y": 945, "w": 96, "h": 64},
+  "battle_general_red_atk_0": {"path": "assets/sliced/battle_general_red_atk_0.png", "x": 388, "y": 945, "w": 96, "h": 64},
+  "battle_general_red_atk_1": {"path": "assets/sliced/battle_general_red_atk_1.png", "x": 485, "y": 945, "w": 96, "h": 64},
+  "battle_general_red_atk_2": {"path": "assets/sliced/battle_general_red_atk_2.png", "x": 582, "y": 945, "w": 96, "h": 64},
+  "battle_general_red_atk_3": {"path": "assets/sliced/battle_general_red_atk_3.png", "x": 679, "y": 945, "w": 96, "h": 64},
+  "battle_general_red_atk_4": {"path": "assets/sliced/battle_general_red_atk_4.png", "x": 776, "y": 945, "w": 96, "h": 64},
+  "battle_general_red_idle_0": {"path": "assets/sliced/battle_general_red_idle_0.png", "x": 873, "y": 945, "w": 96, "h": 64},
+  "battle_general_red_idle_1": {"path": "assets/sliced/battle_general_red_idle_1.png", "x": 0, "y": 1010, "w": 96, "h": 64},
+  "battle_general_red_recover_0": {"path": "assets/sliced/battle_general_red_recover_0.png", "x": 97, "y": 1010, "w": 96, "h": 64},
+  "battle_lich_atk_0": {"path": "assets/sliced/battle_lich_atk_0.png", "x": 194, "y": 1010, "w": 96, "h": 64},
+  "battle_lich_atk_1": {"path": "assets/sliced/battle_lich_atk_1.png", "x": 291, "y": 1010, "w": 96, "h": 64},
+  "battle_lich_atk_2": {"path": "assets/sliced/battle_lich_atk_2.png", "x": 388, "y": 1010, "w": 96, "h": 64},
+  "battle_lich_atk_3": {"path": "assets/sliced/battle_lich_atk_3.png", "x": 485, "y": 1010, "w": 96, "h": 64},
+  "battle_lich_atk_4": {"path": "assets/sliced/battle_lich_atk_4.png", "x": 582, "y": 1010, "w": 96, "h": 64},
+  "battle_lich_idle_0": {"path": "assets/sliced/battle_lich_idle_0.png", "x": 679, "y": 1010, "w": 96, "h": 64},
+  "battle_lich_idle_1": {"path": "assets/sliced/battle_lich_idle_1.png", "x": 776, "y": 1010, "w": 96, "h": 64},
+  "battle_lich_recover_0": {"path": "assets/sliced/battle_lich_recover_0.png", "x": 873, "y": 1010, "w": 96, "h": 64},
+  "battle_lord_atk_0": {"path": "assets/sliced/battle_lord_atk_0.png", "x": 0, "y": 1075, "w": 96, "h": 64},
+  "battle_lord_atk_1": {"path": "assets/sliced/battle_lord_atk_1.png", "x": 97, "y": 1075, "w": 96, "h": 64},
+  "battle_lord_atk_2": {"path": "assets/sliced/battle_lord_atk_2.png", "x": 194, "y": 1075, "w": 96, "h": 64},
+  "battle_lord_atk_3": {"path": "assets/sliced/battle_lord_atk_3.png", "x": 291, "y": 1075, "w": 96, "h": 64},
+  "battle_lord_atk_4": {"path": "assets/sliced/battle_lord_atk_4.png", "x": 388, "y": 1075, "w": 96, "h": 64},
+  "battle_lord_hurt_0": {"path": "assets/sliced/battle_lord_hurt_0.png", "x": 485, "y": 1075, "w": 96, "h": 64},
+  "battle_lord_idle_0": {"path": "assets/sliced/battle_lord_idle_0.png", "x": 582, "y": 1075, "w": 96, "h": 64},
+  "battle_lord_idle_1": {"path": "assets/sliced/battle_lord_idle_1.png", "x": 679, "y": 1075, "w": 96, "h": 64},
+  "battle_mage_atk_0": {"path": "assets/sliced/battle_mage_atk_0.png", "x": 776, "y": 1075, "w": 96, "h": 64},
+  "battle_mage_atk_1": {"path": "assets/sliced/battle_mage_atk_1.png", "x": 873, "y": 1075, "w": 96, "h": 64},
+  "battle_mage_atk_2": {"path": "assets/sliced/battle_mage_atk_2.png", "x": 0, "y": 1140, "w": 96, "h": 64},
+  "battle_mage_atk_3": {"path": "assets/sliced/battle_mage_atk_3.png", "x": 97, "y": 1140, "w": 96, "h": 64},
+  "battle_mage_atk_4": {"path": "assets/sliced/battle_mage_atk_4.png", "x": 194, "y": 1140, "w": 96, "h": 64},
+  "battle_mage_idle_0": {"path": "assets/sliced/battle_mage_idle_0.png", "x": 291, "y": 1140, "w": 96, "h": 64},
+  "battle_mage_idle_1": {"path": "assets/sliced/battle_mage_idle_1.png", "x": 388, "y": 1140, "w": 96, "h": 64},
+  "battle_mage_recover_0": {"path": "assets/sliced/battle_mage_recover_0.png", "x": 485, "y": 1140, "w": 96, "h": 64},
+  "battle_mage_red_atk_0": {"path": "assets/sliced/battle_mage_red_atk_0.png", "x": 582, "y": 1140, "w": 96, "h": 64},
+  "battle_mage_red_atk_1": {"path": "assets/sliced/battle_mage_red_atk_1.png", "x": 679, "y": 1140, "w": 96, "h": 64},
+  "battle_mage_red_atk_2": {"path": "assets/sliced/battle_mage_red_atk_2.png", "x": 776, "y": 1140, "w": 96, "h": 64},
+  "battle_mage_red_atk_3": {"path": "assets/sliced/battle_mage_red_atk_3.png", "x": 873, "y": 1140, "w": 96, "h": 64},
+  "battle_mage_red_atk_4": {"path": "assets/sliced/battle_mage_red_atk_4.png", "x": 0, "y": 1205, "w": 96, "h": 64},
+  "battle_mage_red_idle_0": {"path": "assets/sliced/battle_mage_red_idle_0.png", "x": 97, "y": 1205, "w": 96, "h": 64},
+  "battle_mage_red_idle_1": {"path": "assets/sliced/battle_mage_red_idle_1.png", "x": 194, "y": 1205, "w": 96, "h": 64},
+  "battle_mage_red_recover_0": {"path": "assets/sliced/battle_mage_red_recover_0.png", "x": 291, "y": 1205, "w": 96, "h": 64},
+  "battle_watcher_atk_0": {"path": "assets/sliced/battle_watcher_atk_0.png", "x": 388, "y": 1205, "w": 96, "h": 64},
+  "battle_watcher_atk_1": {"path": "assets/sliced/battle_watcher_atk_1.png", "x": 485, "y": 1205, "w": 96, "h": 64},
+  "battle_watcher_atk_2": {"path": "assets/sliced/battle_watcher_atk_2.png", "x": 582, "y": 1205, "w": 96, "h": 64},
+  "battle_watcher_atk_3": {"path": "assets/sliced/battle_watcher_atk_3.png", "x": 679, "y": 1205, "w": 96, "h": 64},
+  "battle_watcher_atk_4": {"path": "assets/sliced/battle_watcher_atk_4.png", "x": 776, "y": 1205, "w": 96, "h": 64},
+  "battle_watcher_idle_0": {"path": "assets/sliced/battle_watcher_idle_0.png", "x": 873, "y": 1205, "w": 96, "h": 64},
+  "battle_watcher_idle_1": {"path": "assets/sliced/battle_watcher_idle_1.png", "x": 0, "y": 1270, "w": 96, "h": 64},
+  "battle_watcher_recover_0": {"path": "assets/sliced/battle_watcher_recover_0.png", "x": 97, "y": 1270, "w": 96, "h": 64},
+  "face_accor_0": {"path": "assets/sliced/face_accor_0.png", "x": 194, "y": 1270, "w": 48, "h": 48},
+  "face_archer_0": {"path": "assets/sliced/face_archer_0.png", "x": 243, "y": 1270, "w": 48, "h": 48},
+  "face_assassin_0": {"path": "assets/sliced/face_assassin_0.png", "x": 292, "y": 1270, "w": 48, "h": 48},
+  "face_barbarian_0": {"path": "assets/sliced/face_barbarian_0.png", "x": 341, "y": 1270, "w": 48, "h": 48},
+  "face_blackknight_0": {"path": "assets/sliced/face_blackknight_0.png", "x": 390, "y": 1270, "w": 48, "h": 48},
+  "face_cleric_0": {"path": "assets/sliced/face_cleric_0.png", "x": 439, "y": 1270, "w": 48, "h": 48},
+  "face_cultist_0": {"path": "assets/sliced/face_cultist_0.png", "x": 488, "y": 1270, "w": 48, "h": 48},
+  "face_demonlord_0": {"path": "assets/sliced/face_demonlord_0.png", "x": 537, "y": 1270, "w": 48, "h": 48},
+  "face_dragoness_0": {"path": "assets/sliced/face_dragoness_0.png", "x": 586, "y": 1270, "w": 48, "h": 48},
+  "face_duke_0": {"path": "assets/sliced/face_duke_0.png", "x": 635, "y": 1270, "w": 48, "h": 48},
+  "face_elf_0": {"path": "assets/sliced/face_elf_0.png", "x": 684, "y": 1270, "w": 48, "h": 48},
+  "face_knight_0": {"path": "assets/sliced/face_knight_0.png", "x": 733, "y": 1270, "w": 48, "h": 48},
+  "face_lich_0": {"path": "assets/sliced/face_lich_0.png", "x": 782, "y": 1270, "w": 48, "h": 48},
+  "face_mage_0": {"path": "assets/sliced/face_mage_0.png", "x": 831, "y": 1270, "w": 48, "h": 48},
+  "face_maid_0": {"path": "assets/sliced/face_maid_0.png", "x": 880, "y": 1270, "w": 48, "h": 48},
+  "face_prince_0": {"path": "assets/sliced/face_prince_0.png", "x": 929, "y": 1270, "w": 48, "h": 48},
+  "face_princess_0": {"path": "assets/sliced/face_princess_0.png", "x": 0, "y": 1335, "w": 48, "h": 48},
+  "face_ranger_0": {"path": "assets/sliced/face_ranger_0.png", "x": 49, "y": 1335, "w": 48, "h": 48},
+  "face_redhead_0": {"path": "assets/sliced/face_redhead_0.png", "x": 98, "y": 1335, "w": 48, "h": 48},
+  "face_rogue_0": {"path": "assets/sliced/face_rogue_0.png", "x": 147, "y": 1335, "w": 48, "h": 48},
+  "face_sage_0": {"path": "assets/sliced/face_sage_0.png", "x": 196, "y": 1335, "w": 48, "h": 48},
+  "face_vampire_0": {"path": "assets/sliced/face_vampire_0.png", "x": 245, "y": 1335, "w": 48, "h": 48},
+  "face_veteran_0": {"path": "assets/sliced/face_veteran_0.png", "x": 294, "y": 1335, "w": 48, "h": 48},
+  "face_viking_0": {"path": "assets/sliced/face_viking_0.png", "x": 343, "y": 1335, "w": 48, "h": 48},
+  "face_wolf_0": {"path": "assets/sliced/face_wolf_0.png", "x": 392, "y": 1335, "w": 48, "h": 48},
+  "fx_dark_0": {"path": "assets/sliced/fx_dark_0.png", "x": 441, "y": 1335, "w": 32, "h": 32},
+  "fx_dark_1": {"path": "assets/sliced/fx_dark_1.png", "x": 474, "y": 1335, "w": 32, "h": 32},
+  "fx_dark_2": {"path": "assets/sliced/fx_dark_2.png", "x": 507, "y": 1335, "w": 32, "h": 32},
+  "fx_dark_3": {"path": "assets/sliced/fx_dark_3.png", "x": 540, "y": 1335, "w": 32, "h": 32},
+  "fx_dark_4": {"path": "assets/sliced/fx_dark_4.png", "x": 573, "y": 1335, "w": 32, "h": 32},
+  "fx_dark_5": {"path": "assets/sliced/fx_dark_5.png", "x": 606, "y": 1335, "w": 32, "h": 32},
+  "fx_dark_6": {"path": "assets/sliced/fx_dark_6.png", "x": 639, "y": 1335, "w": 32, "h": 32},
+  "fx_dark_7": {"path": "assets/sliced/fx_dark_7.png", "x": 672, "y": 1335, "w": 32, "h": 32},
+  "fx_dark_8": {"path": "assets/sliced/fx_dark_8.png", "x": 705, "y": 1335, "w": 32, "h": 32},
+  "fx_fire_0": {"path": "assets/sliced/fx_fire_0.png", "x": 738, "y": 1335, "w": 32, "h": 32},
+  "fx_fire_1": {"path": "assets/sliced/fx_fire_1.png", "x": 771, "y": 1335, "w": 32, "h": 32},
+  "fx_fire_2": {"path": "assets/sliced/fx_fire_2.png", "x": 804, "y": 1335, "w": 32, "h": 32},
+  "fx_fire_3": {"path": "assets/sliced/fx_fire_3.png", "x": 837, "y": 1335, "w": 32, "h": 32},
+  "fx_fire_4": {"path": "assets/sliced/fx_fire_4.png", "x": 870, "y": 1335, "w": 32, "h": 32},
+  "fx_fire_5": {"path": "assets/sliced/fx_fire_5.png", "x": 903, "y": 1335, "w": 32, "h": 32},
+  "fx_fire_6": {"path": "assets/sliced/fx_fire_6.png", "x": 936, "y": 1335, "w": 32, "h": 32},
+  "fx_fire_7": {"path": "assets/sliced/fx_fire_7.png", "x": 969, "y": 1335, "w": 32, "h": 32},
+  "fx_fire_8": {"path": "assets/sliced/fx_fire_8.png", "x": 0, "y": 1384, "w": 32, "h": 32},
+  "fx_heal_0": {"path": "assets/sliced/fx_heal_0.png", "x": 33, "y": 1384, "w": 32, "h": 32},
+  "fx_heal_1": {"path": "assets/sliced/fx_heal_1.png", "x": 66, "y": 1384, "w": 32, "h": 32},
+  "fx_heal_2": {"path": "assets/sliced/fx_heal_2.png", "x": 99, "y": 1384, "w": 32, "h": 32},
+  "fx_heal_3": {"path": "assets/sliced/fx_heal_3.png", "x": 132, "y": 1384, "w": 32, "h": 32},
+  "fx_heal_4": {"path": "assets/sliced/fx_heal_4.png", "x": 165, "y": 1384, "w": 32, "h": 32},
+  "fx_heal_5": {"path": "assets/sliced/fx_heal_5.png", "x": 198, "y": 1384, "w": 32, "h": 32},
+  "fx_heal_6": {"path": "assets/sliced/fx_heal_6.png", "x": 231, "y": 1384, "w": 32, "h": 32},
+  "fx_heal_7": {"path": "assets/sliced/fx_heal_7.png", "x": 264, "y": 1384, "w": 32, "h": 32},
+  "fx_heal_8": {"path": "assets/sliced/fx_heal_8.png", "x": 297, "y": 1384, "w": 32, "h": 32},
+  "fx_holy_0": {"path": "assets/sliced/fx_holy_0.png", "x": 330, "y": 1384, "w": 32, "h": 32},
+  "fx_holy_1": {"path": "assets/sliced/fx_holy_1.png", "x": 363, "y": 1384, "w": 32, "h": 32},
+  "fx_holy_2": {"path": "assets/sliced/fx_holy_2.png", "x": 396, "y": 1384, "w": 32, "h": 32},
+  "fx_holy_3": {"path": "assets/sliced/fx_holy_3.png", "x": 429, "y": 1384, "w": 32, "h": 32},
+  "fx_holy_4": {"path": "assets/sliced/fx_holy_4.png", "x": 462, "y": 1384, "w": 32, "h": 32},
+  "fx_holy_5": {"path": "assets/sliced/fx_holy_5.png", "x": 495, "y": 1384, "w": 32, "h": 32},
+  "fx_holy_6": {"path": "assets/sliced/fx_holy_6.png", "x": 528, "y": 1384, "w": 32, "h": 32},
+  "fx_holy_7": {"path": "assets/sliced/fx_holy_7.png", "x": 561, "y": 1384, "w": 32, "h": 32},
+  "fx_holy_8": {"path": "assets/sliced/fx_holy_8.png", "x": 594, "y": 1384, "w": 32, "h": 32},
+  "fx_ice_0": {"path": "assets/sliced/fx_ice_0.png", "x": 627, "y": 1384, "w": 32, "h": 32},
+  "fx_ice_1": {"path": "assets/sliced/fx_ice_1.png", "x": 660, "y": 1384, "w": 32, "h": 32},
+  "fx_ice_2": {"path": "assets/sliced/fx_ice_2.png", "x": 693, "y": 1384, "w": 32, "h": 32},
+  "fx_ice_3": {"path": "assets/sliced/fx_ice_3.png", "x": 726, "y": 1384, "w": 32, "h": 32},
+  "fx_ice_4": {"path": "assets/sliced/fx_ice_4.png", "x": 759, "y": 1384, "w": 32, "h": 32},
+  "fx_ice_5": {"path": "assets/sliced/fx_ice_5.png", "x": 792, "y": 1384, "w": 32, "h": 32},
+  "fx_ice_6": {"path": "assets/sliced/fx_ice_6.png", "x": 825, "y": 1384, "w": 32, "h": 32},
+  "fx_ice_7": {"path": "assets/sliced/fx_ice_7.png", "x": 858, "y": 1384, "w": 32, "h": 32},
+  "fx_ice_8": {"path": "assets/sliced/fx_ice_8.png", "x": 891, "y": 1384, "w": 32, "h": 32},
+  "fx_slash_0": {"path": "assets/sliced/fx_slash_0.png", "x": 924, "y": 1384, "w": 32, "h": 32},
+  "fx_slash_1": {"path": "assets/sliced/fx_slash_1.png", "x": 957, "y": 1384, "w": 32, "h": 32},
+  "fx_slash_2": {"path": "assets/sliced/fx_slash_2.png", "x": 990, "y": 1384, "w": 32, "h": 32},
+  "fx_slash_3": {"path": "assets/sliced/fx_slash_3.png", "x": 0, "y": 1417, "w": 32, "h": 32},
+  "fx_slash_4": {"path": "assets/sliced/fx_slash_4.png", "x": 33, "y": 1417, "w": 32, "h": 32},
+  "fx_slash_5": {"path": "assets/sliced/fx_slash_5.png", "x": 66, "y": 1417, "w": 32, "h": 32},
+  "fx_slash_6": {"path": "assets/sliced/fx_slash_6.png", "x": 99, "y": 1417, "w": 32, "h": 32},
+  "fx_slash_7": {"path": "assets/sliced/fx_slash_7.png", "x": 132, "y": 1417, "w": 32, "h": 32},
+  "fx_slash_8": {"path": "assets/sliced/fx_slash_8.png", "x": 165, "y": 1417, "w": 32, "h": 32},
+  "fx_thunder_0": {"path": "assets/sliced/fx_thunder_0.png", "x": 198, "y": 1417, "w": 32, "h": 32},
+  "fx_thunder_1": {"path": "assets/sliced/fx_thunder_1.png", "x": 231, "y": 1417, "w": 32, "h": 32},
+  "fx_thunder_2": {"path": "assets/sliced/fx_thunder_2.png", "x": 264, "y": 1417, "w": 32, "h": 32},
+  "fx_thunder_3": {"path": "assets/sliced/fx_thunder_3.png", "x": 297, "y": 1417, "w": 32, "h": 32},
+  "fx_thunder_4": {"path": "assets/sliced/fx_thunder_4.png", "x": 330, "y": 1417, "w": 32, "h": 32},
+  "fx_thunder_5": {"path": "assets/sliced/fx_thunder_5.png", "x": 363, "y": 1417, "w": 32, "h": 32},
+  "fx_thunder_6": {"path": "assets/sliced/fx_thunder_6.png", "x": 396, "y": 1417, "w": 32, "h": 32},
+  "fx_thunder_7": {"path": "assets/sliced/fx_thunder_7.png", "x": 429, "y": 1417, "w": 32, "h": 32},
+  "fx_thunder_8": {"path": "assets/sliced/fx_thunder_8.png", "x": 462, "y": 1417, "w": 32, "h": 32},
+  "fx_wind_0": {"path": "assets/sliced/fx_wind_0.png", "x": 495, "y": 1417, "w": 32, "h": 32},
+  "fx_wind_1": {"path": "assets/sliced/fx_wind_1.png", "x": 528, "y": 1417, "w": 32, "h": 32},
+  "fx_wind_2": {"path": "assets/sliced/fx_wind_2.png", "x": 561, "y": 1417, "w": 32, "h": 32},
+  "fx_wind_3": {"path": "assets/sliced/fx_wind_3.png", "x": 594, "y": 1417, "w": 32, "h": 32},
+  "fx_wind_4": {"path": "assets/sliced/fx_wind_4.png", "x": 627, "y": 1417, "w": 32, "h": 32},
+  "fx_wind_5": {"path": "assets/sliced/fx_wind_5.png", "x": 660, "y": 1417, "w": 32, "h": 32},
+  "fx_wind_6": {"path": "assets/sliced/fx_wind_6.png", "x": 693, "y": 1417, "w": 32, "h": 32},
+  "fx_wind_7": {"path": "assets/sliced/fx_wind_7.png", "x": 726, "y": 1417, "w": 32, "h": 32},
+  "fx_wind_8": {"path": "assets/sliced/fx_wind_8.png", "x": 759, "y": 1417, "w": 32, "h": 32},
+  "icon_armor_0": {"path": "assets/sliced/icon_armor_0.png", "x": 700, "y": 1550, "w": 16, "h": 16},
+  "icon_armor_1": {"path": "assets/sliced/icon_armor_1.png", "x": 717, "y": 1550, "w": 16, "h": 16},
+  "icon_armor_2": {"path": "assets/sliced/icon_armor_2.png", "x": 734, "y": 1550, "w": 16, "h": 16},
+  "icon_arrow_0": {"path": "assets/sliced/icon_arrow_0.png", "x": 751, "y": 1550, "w": 16, "h": 16},
+  "icon_arrow_1": {"path": "assets/sliced/icon_arrow_1.png", "x": 768, "y": 1550, "w": 16, "h": 16},
+  "icon_arrow_light_0": {"path": "assets/sliced/icon_arrow_light_0.png", "x": 785, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_0": {"path": "assets/sliced/icon_axe_0.png", "x": 802, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_1": {"path": "assets/sliced/icon_axe_1.png", "x": 819, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_2": {"path": "assets/sliced/icon_axe_2.png", "x": 836, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_3": {"path": "assets/sliced/icon_axe_3.png", "x": 853, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_4": {"path": "assets/sliced/icon_axe_4.png", "x": 870, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_5": {"path": "assets/sliced/icon_axe_5.png", "x": 887, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_6": {"path": "assets/sliced/icon_axe_6.png", "x": 904, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_7": {"path": "assets/sliced/icon_axe_7.png", "x": 921, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_8": {"path": "assets/sliced/icon_axe_8.png", "x": 938, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_gold_0": {"path": "assets/sliced/icon_axe_gold_0.png", "x": 955, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_great_0": {"path": "assets/sliced/icon_axe_great_0.png", "x": 972, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_great_1": {"path": "assets/sliced/icon_axe_great_1.png", "x": 989, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_great_2": {"path": "assets/sliced/icon_axe_great_2.png", "x": 1006, "y": 1550, "w": 16, "h": 16},
+  "icon_axe_great_3": {"path": "assets/sliced/icon_axe_great_3.png", "x": 0, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_great_4": {"path": "assets/sliced/icon_axe_great_4.png", "x": 17, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_great_5": {"path": "assets/sliced/icon_axe_great_5.png", "x": 34, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_great_6": {"path": "assets/sliced/icon_axe_great_6.png", "x": 51, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_great_7": {"path": "assets/sliced/icon_axe_great_7.png", "x": 68, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_great_8": {"path": "assets/sliced/icon_axe_great_8.png", "x": 85, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_great_9": {"path": "assets/sliced/icon_axe_great_9.png", "x": 102, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_great_10": {"path": "assets/sliced/icon_axe_great_10.png", "x": 119, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_great_11": {"path": "assets/sliced/icon_axe_great_11.png", "x": 136, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_great_12": {"path": "assets/sliced/icon_axe_great_12.png", "x": 153, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_hand_0": {"path": "assets/sliced/icon_axe_hand_0.png", "x": 170, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_iron_0": {"path": "assets/sliced/icon_axe_iron_0.png", "x": 187, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_red_0": {"path": "assets/sliced/icon_axe_red_0.png", "x": 204, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_red_1": {"path": "assets/sliced/icon_axe_red_1.png", "x": 221, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_red_2": {"path": "assets/sliced/icon_axe_red_2.png", "x": 238, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_red_3": {"path": "assets/sliced/icon_axe_red_3.png", "x": 255, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_red_4": {"path": "assets/sliced/icon_axe_red_4.png", "x": 272, "y": 1575, "w": 16, "h": 16},
+  "icon_axe_steel_0": {"path": "assets/sliced/icon_axe_steel_0.png", "x": 289, "y": 1575, "w": 16, "h": 16},
+  "icon_belt_0": {"path": "assets/sliced/icon_belt_0.png", "x": 306, "y": 1575, "w": 16, "h": 16},
+  "icon_boots_0": {"path": "assets/sliced/icon_boots_0.png", "x": 323, "y": 1575, "w": 16, "h": 16},
+  "icon_boots_1": {"path": "assets/sliced/icon_boots_1.png", "x": 340, "y": 1575, "w": 16, "h": 16},
+  "icon_bow_0": {"path": "assets/sliced/icon_bow_0.png", "x": 357, "y": 1575, "w": 16, "h": 16},
+  "icon_bow_1": {"path": "assets/sliced/icon_bow_1.png", "x": 374, "y": 1575, "w": 16, "h": 16},
+  "icon_bow_2": {"path": "assets/sliced/icon_bow_2.png", "x": 391, "y": 1575, "w": 16, "h": 16},
+  "icon_bow_3": {"path": "assets/sliced/icon_bow_3.png", "x": 408, "y": 1575, "w": 16, "h": 16},
+  "icon_bow_4": {"path": "assets/sliced/icon_bow_4.png", "x": 425, "y": 1575, "w": 16, "h": 16},
+  "icon_bow_5": {"path": "assets/sliced/icon_bow_5.png", "x": 442, "y": 1575, "w": 16, "h": 16},
+  "icon_bow_6": {"path": "assets/sliced/icon_bow_6.png", "x": 459, "y": 1575, "w": 16, "h": 16},
+  "icon_bow_iron_0": {"path": "assets/sliced/icon_bow_iron_0.png", "x": 476, "y": 1575, "w": 16, "h": 16},
+  "icon_bow_silver_0": {"path": "assets/sliced/icon_bow_silver_0.png", "x": 493, "y": 1575, "w": 16, "h": 16},
+  "icon_bow_steel_0": {"path": "assets/sliced/icon_bow_steel_0.png", "x": 510, "y": 1575, "w": 16, "h": 16},
+  "icon_brooch_0": {"path": "assets/sliced/icon_brooch_0.png", "x": 527, "y": 1575, "w": 16, "h": 16},
+  "icon_chain_0": {"path": "assets/sliced/icon_chain_0.png", "x": 544, "y": 1575, "w": 16, "h": 16},
+  "icon_chain_1": {"path": "assets/sliced/icon_chain_1.png", "x": 561, "y": 1575, "w": 16, "h": 16},
+  "icon_charm_0": {"path": "assets/sliced/icon_charm_0.png", "x": 578, "y": 1575, "w": 16, "h": 16},
+  "icon_charm_1": {"path": "assets/sliced/icon_charm_1.png", "x": 595, "y": 1575, "w": 16, "h": 16},
+  "icon_charm_2": {"path": "assets/sliced/icon_charm_2.png", "x": 612, "y": 1575, "w": 16, "h": 16},
+  "icon_charm_3": {"path": "assets/sliced/icon_charm_3.png", "x": 629, "y": 1575, "w": 16, "h": 16},
+  "icon_charm_4": {"path": "assets/sliced/icon_charm_4.png", "x": 646, "y": 1575, "w": 16, "h": 16},
+  "icon_charm_5": {"path": "assets/sliced/icon_charm_5.png", "x": 663, "y": 1575, "w": 16, "h": 16},
+  "icon_charm_6": {"path": "assets/sliced/icon_charm_6.png", "x": 680, "y": 1575, "w": 16, "h": 16},
+  "icon_chest_0": {"path": "assets/sliced/icon_chest_0.png", "x": 697, "y": 1575, "w": 16, "h": 16},
+  "icon_chest_1": {"path": "assets/sliced/icon_chest_1.png", "x": 714, "y": 1575, "w": 16, "h": 16},
+  "icon_cloak_0": {"path": "assets/sliced/icon_cloak_0.png", "x": 731, "y": 1575, "w": 16, "h": 16},
+  "icon_cloak_1": {"path": "assets/sliced/icon_cloak_1.png", "x": 748, "y": 1575, "w": 16, "h": 16},
+  "icon_cloak_2": {"path": "assets/sliced/icon_cloak_2.png", "x": 765, "y": 1575, "w": 16, "h": 16},
+  "icon_crossbow_0": {"path": "assets/sliced/icon_crossbow_0.png", "x": 782, "y": 1575, "w": 16, "h": 16},
+  "icon_crossbow_1": {"path": "assets/sliced/icon_crossbow_1.png", "x": 799, "y": 1575, "w": 16, "h": 16},
+  "icon_crossbow_2": {"path": "assets/sliced/icon_crossbow_2.png", "x": 816, "y": 1575, "w": 16, "h": 16},
+  "icon_crossbow_3": {"path": "assets/sliced/icon_crossbow_3.png", "x": 833, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_0": {"path": "assets/sliced/icon_dagger_0.png", "x": 850, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_1": {"path": "assets/sliced/icon_dagger_1.png", "x": 867, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_2": {"path": "assets/sliced/icon_dagger_2.png", "x": 884, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_3": {"path": "assets/sliced/icon_dagger_3.png", "x": 901, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_4": {"path": "assets/sliced/icon_dagger_4.png", "x": 918, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_5": {"path": "assets/sliced/icon_dagger_5.png", "x": 935, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_6": {"path": "assets/sliced/icon_dagger_6.png", "x": 952, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_7": {"path": "assets/sliced/icon_dagger_7.png", "x": 969, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_8": {"path": "assets/sliced/icon_dagger_8.png", "x": 986, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_9": {"path": "assets/sliced/icon_dagger_9.png", "x": 1003, "y": 1575, "w": 16, "h": 16},
+  "icon_dagger_10": {"path": "assets/sliced/icon_dagger_10.png", "x": 0, "y": 1592, "w": 16, "h": 16},
+  "icon_dart_0": {"path": "assets/sliced/icon_dart_0.png", "x": 17, "y": 1592, "w": 16, "h": 16},
+  "icon_dart_1": {"path": "assets/sliced/icon_dart_1.png", "x": 34, "y": 1592, "w": 16, "h": 16},
+  "icon_feather_0": {"path": "assets/sliced/icon_feather_0.png", "x": 51, "y": 1592, "w": 16, "h": 16},
+  "icon_gear_0": {"path": "assets/sliced/icon_gear_0.png", "x": 68, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_0": {"path": "assets/sliced/icon_gem_0.png", "x": 85, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_1": {"path": "assets/sliced/icon_gem_1.png", "x": 102, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_2": {"path": "assets/sliced/icon_gem_2.png", "x": 119, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_3": {"path": "assets/sliced/icon_gem_3.png", "x": 136, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_4": {"path": "assets/sliced/icon_gem_4.png", "x": 153, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_5": {"path": "assets/sliced/icon_gem_5.png", "x": 170, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_6": {"path": "assets/sliced/icon_gem_6.png", "x": 187, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_7": {"path": "assets/sliced/icon_gem_7.png", "x": 204, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_8": {"path": "assets/sliced/icon_gem_8.png", "x": 221, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_9": {"path": "assets/sliced/icon_gem_9.png", "x": 238, "y": 1592, "w": 16, "h": 16},
+  "icon_gem_10": {"path": "assets/sliced/icon_gem_10.png", "x": 255, "y": 1592, "w": 16, "h": 16},
+  "icon_glove_0": {"path": "assets/sliced/icon_glove_0.png", "x": 272, "y": 1592, "w": 16, "h": 16},
+  "icon_gold_bag_0": {"path": "assets/sliced/icon_gold_bag_0.png", "x": 289, "y": 1592, "w": 16, "h": 16},
+  "icon_gold_coin_0": {"path": "assets/sliced/icon_gold_coin_0.png", "x": 306, "y": 1592, "w": 16, "h": 16},
+  "icon_halberd_0": {"path": "assets/sliced/icon_halberd_0.png", "x": 323, "y": 1592, "w": 16, "h": 16},
+  "icon_halberd_1": {"path": "assets/sliced/icon_halberd_1.png", "x": 340, "y": 1592, "w": 16, "h": 16},
+  "icon_halberd_2": {"path": "assets/sliced/icon_halberd_2.png", "x": 357, "y": 1592, "w": 16, "h": 16},
+  "icon_halberd_3": {"path": "assets/sliced/icon_halberd_3.png", "x": 374, "y": 1592, "w": 16, "h": 16},
+  "icon_hammer_0": {"path": "assets/sliced/icon_hammer_0.png", "x": 391, "y": 1592, "w": 16, "h": 16},
+  "icon_hammer_1": {"path": "assets/sliced/icon_hammer_1.png", "x": 408, "y": 1592, "w": 16, "h": 16},
+  "icon_helm_0": {"path": "assets/sliced/icon_helm_0.png", "x": 425, "y": 1592, "w": 16, "h": 16},
+  "icon_helm_1": {"path": "assets/sliced/icon_helm_1.png", "x": 442, "y": 1592, "w": 16, "h": 16},
+  "icon_helm_2": {"path": "assets/sliced/icon_helm_2.png", "x": 459, "y": 1592, "w": 16, "h": 16},
+  "icon_javelin_0": {"path": "assets/sliced/icon_javelin_0.png", "x": 476, "y": 1592, "w": 16, "h": 16},
+  "icon_javelin_1": {"path": "assets/sliced/icon_javelin_1.png", "x": 493, "y": 1592, "w": 16, "h": 16},
+  "icon_javelin_2": {"path": "assets/sliced/icon_javelin_2.png", "x": 510, "y": 1592, "w": 16, "h": 16},
+  "icon_javelin_3": {"path": "assets/sliced/icon_javelin_3.png", "x": 527, "y": 1592, "w": 16, "h": 16},
+  "icon_key_0": {"path": "assets/sliced/icon_key_0.png", "x": 544, "y": 1592, "w": 16, "h": 16},
+  "icon_key_1": {"path": "assets/sliced/icon_key_1.png", "x": 561, "y": 1592, "w": 16, "h": 16},
+  "icon_key_2": {"path": "assets/sliced/icon_key_2.png", "x": 578, "y": 1592, "w": 16, "h": 16},
+  "icon_key_gold_0": {"path": "assets/sliced/icon_key_gold_0.png", "x": 595, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_0": {"path": "assets/sliced/icon_lance_0.png", "x": 612, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_1": {"path": "assets/sliced/icon_lance_1.png", "x": 629, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_2": {"path": "assets/sliced/icon_lance_2.png", "x": 646, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_3": {"path": "assets/sliced/icon_lance_3.png", "x": 663, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_4": {"path": "assets/sliced/icon_lance_4.png", "x": 680, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_5": {"path": "assets/sliced/icon_lance_5.png", "x": 697, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_6": {"path": "assets/sliced/icon_lance_6.png", "x": 714, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_7": {"path": "assets/sliced/icon_lance_7.png", "x": 731, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_8": {"path": "assets/sliced/icon_lance_8.png", "x": 748, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_gold_0": {"path": "assets/sliced/icon_lance_gold_0.png", "x": 765, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_heavy_0": {"path": "assets/sliced/icon_lance_heavy_0.png", "x": 782, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_heavy_1": {"path": "assets/sliced/icon_lance_heavy_1.png", "x": 799, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_iron_0": {"path": "assets/sliced/icon_lance_iron_0.png", "x": 816, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_silver_0": {"path": "assets/sliced/icon_lance_silver_0.png", "x": 833, "y": 1592, "w": 16, "h": 16},
+  "icon_lance_steel_0": {"path": "assets/sliced/icon_lance_steel_0.png", "x": 850, "y": 1592, "w": 16, "h": 16},
+  "icon_letter_0": {"path": "assets/sliced/icon_letter_0.png", "x": 867, "y": 1592, "w": 16, "h": 16},
+  "icon_lockpick_0": {"path": "assets/sliced/icon_lockpick_0.png", "x": 884, "y": 1592, "w": 16, "h": 16},
+  "icon_master_seal_0": {"path": "assets/sliced/icon_master_seal_0.png", "x": 901, "y": 1592, "w": 16, "h": 16},
+  "icon_medal_0": {"path": "assets/sliced/icon_medal_0.png", "x": 918, "y": 1592, "w": 16, "h": 16},
+  "icon_pick_0": {"path": "assets/sliced/icon_pick_0.png", "x": 935, "y": 1592, "w": 16, "h": 16},
+  "icon_pick_1": {"path": "assets/sliced/icon_pick_1.png", "x": 952, "y": 1592, "w": 16, "h": 16},
+  "icon_pick_2": {"path": "assets/sliced/icon_pick_2.png", "x": 969, "y": 1592, "w": 16, "h": 16},
+  "icon_potion_amber_0": {"path": "assets/sliced/icon_potion_amber_0.png", "x": 986, "y": 1592, "w": 16, "h": 16},
+  "icon_potion_blue_0": {"path": "assets/sliced/icon_potion_blue_0.png", "x": 1003, "y": 1592, "w": 16, "h": 16},
+  "icon_potion_green_0": {"path": "assets/sliced/icon_potion_green_0.png", "x": 0, "y": 1609, "w": 16, "h": 16},
+  "icon_potion_jar_0": {"path": "assets/sliced/icon_potion_jar_0.png", "x": 17, "y": 1609, "w": 16, "h": 16},
+  "icon_potion_purple_0": {"path": "assets/sliced/icon_potion_purple_0.png", "x": 34, "y": 1609, "w": 16, "h": 16},
+  "icon_quiver_0": {"path": "assets/sliced/icon_quiver_0.png", "x": 51, "y": 1609, "w": 16, "h": 16},
+  "icon_rapier_0": {"path": "assets/sliced/icon_rapier_0.png", "x": 68, "y": 1609, "w": 16, "h": 16},
+  "icon_rapier_1": {"path": "assets/sliced/icon_rapier_1.png", "x": 85, "y": 1609, "w": 16, "h": 16},
+  "icon_rapier_2": {"path": "assets/sliced/icon_rapier_2.png", "x": 102, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_0": {"path": "assets/sliced/icon_ring_0.png", "x": 119, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_1": {"path": "assets/sliced/icon_ring_1.png", "x": 136, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_2": {"path": "assets/sliced/icon_ring_2.png", "x": 153, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_3": {"path": "assets/sliced/icon_ring_3.png", "x": 170, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_4": {"path": "assets/sliced/icon_ring_4.png", "x": 187, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_5": {"path": "assets/sliced/icon_ring_5.png", "x": 204, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_6": {"path": "assets/sliced/icon_ring_6.png", "x": 221, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_7": {"path": "assets/sliced/icon_ring_7.png", "x": 238, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_8": {"path": "assets/sliced/icon_ring_8.png", "x": 255, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_9": {"path": "assets/sliced/icon_ring_9.png", "x": 272, "y": 1609, "w": 16, "h": 16},
+  "icon_ring_10": {"path": "assets/sliced/icon_ring_10.png", "x": 289, "y": 1609, "w": 16, "h": 16},
+  "icon_saber_0": {"path": "assets/sliced/icon_saber_0.png", "x": 306, "y": 1609, "w": 16, "h": 16},
+  "icon_saber_1": {"path": "assets/sliced/icon_saber_1.png", "x": 323, "y": 1609, "w": 16, "h": 16},
+  "icon_saber_2": {"path": "assets/sliced/icon_saber_2.png", "x": 340, "y": 1609, "w": 16, "h": 16},
+  "icon_saber_3": {"path": "assets/sliced/icon_saber_3.png", "x": 357, "y": 1609, "w": 16, "h": 16},
+  "icon_scroll_0": {"path": "assets/sliced/icon_scroll_0.png", "x": 374, "y": 1609, "w": 16, "h": 16},
+  "icon_scroll_1": {"path": "assets/sliced/icon_scroll_1.png", "x": 391, "y": 1609, "w": 16, "h": 16},
+  "icon_scroll_2": {"path": "assets/sliced/icon_scroll_2.png", "x": 408, "y": 1609, "w": 16, "h": 16},
+  "icon_scroll_3": {"path": "assets/sliced/icon_scroll_3.png", "x": 425, "y": 1609, "w": 16, "h": 16},
+  "icon_scroll_4": {"path": "assets/sliced/icon_scroll_4.png", "x": 442, "y": 1609, "w": 16, "h": 16},
+  "icon_scroll_5": {"path": "assets/sliced/icon_scroll_5.png", "x": 459, "y": 1609, "w": 16, "h": 16},
+  "icon_seal_0": {"path": "assets/sliced/icon_seal_0.png", "x": 476, "y": 1609, "w": 16, "h": 16},
+  "icon_seal_1": {"path": "assets/sliced/icon_seal_1.png", "x": 493, "y": 1609, "w": 16, "h": 16},
+  "icon_seal_2": {"path": "assets/sliced/icon_seal_2.png", "x": 510, "y": 1609, "w": 16, "h": 16},
+  "icon_shield_0": {"path": "assets/sliced/icon_shield_0.png", "x": 527, "y": 1609, "w": 16, "h": 16},
+  "icon_shield_1": {"path": "assets/sliced/icon_shield_1.png", "x": 544, "y": 1609, "w": 16, "h": 16},
+  "icon_shield_2": {"path": "assets/sliced/icon_shield_2.png", "x": 561, "y": 1609, "w": 16, "h": 16},
+  "icon_shield_3": {"path": "assets/sliced/icon_shield_3.png", "x": 578, "y": 1609, "w": 16, "h": 16},
+  "icon_shield_4": {"path": "assets/sliced/icon_shield_4.png", "x": 595, "y": 1609, "w": 16, "h": 16},
+  "icon_shield_5": {"path": "assets/sliced/icon_shield_5.png", "x": 612, "y": 1609, "w": 16, "h": 16},
+  "icon_shield_6": {"path": "assets/sliced/icon_shield_6.png", "x": 629, "y": 1609, "w": 16, "h": 16},
+  "icon_shuriken_0": {"path": "assets/sliced/icon_shuriken_0.png", "x": 646, "y": 1609, "w": 16, "h": 16},
+  "icon_shuriken_1": {"path": "assets/sliced/icon_shuriken_1.png", "x": 663, "y": 1609, "w": 16, "h": 16},
+  "icon_shuriken_2": {"path": "assets/sliced/icon_shuriken_2.png", "x": 680, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_0": {"path": "assets/sliced/icon_staff_0.png", "x": 697, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_1": {"path": "assets/sliced/icon_staff_1.png", "x": 714, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_2": {"path": "assets/sliced/icon_staff_2.png", "x": 731, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_3": {"path": "assets/sliced/icon_staff_3.png", "x": 748, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_4": {"path": "assets/sliced/icon_staff_4.png", "x": 765, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_5": {"path": "assets/sliced/icon_staff_5.png", "x": 782, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_6": {"path": "assets/sliced/icon_staff_6.png", "x": 799, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_7": {"path": "assets/sliced/icon_staff_7.png", "x": 816, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_8": {"path": "assets/sliced/icon_staff_8.png", "x": 833, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_9": {"path": "assets/sliced/icon_staff_9.png", "x": 850, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_10": {"path": "assets/sliced/icon_staff_10.png", "x": 867, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_11": {"path": "assets/sliced/icon_staff_11.png", "x": 884, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_12": {"path": "assets/sliced/icon_staff_12.png", "x": 901, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_13": {"path": "assets/sliced/icon_staff_13.png", "x": 918, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_14": {"path": "assets/sliced/icon_staff_14.png", "x": 935, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_15": {"path": "assets/sliced/icon_staff_15.png", "x": 952, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_16": {"path": "assets/sliced/icon_staff_16.png", "x": 969, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_17": {"path": "assets/sliced/icon_staff_17.png", "x": 986, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_18": {"path": "assets/sliced/icon_staff_18.png", "x": 1003, "y": 1609, "w": 16, "h": 16},
+  "icon_staff_19": {"path": "assets/sliced/icon_staff_19.png", "x": 0, "y": 1626, "w": 16, "h": 16},
+  "icon_staff_20": {"path": "assets/sliced/icon_staff_20.png", "x": 17, "y": 1626, "w": 16, "h": 16},
+  "icon_staff_21": {"path": "assets/sliced/icon_staff_21.png", "x": 34, "y": 1626, "w": 16, "h": 16},
+  "icon_staff_22": {"path": "assets/sliced/icon_staff_22.png", "x": 51, "y": 1626, "w": 16, "h": 16},
+  "icon_staff_heal_0": {"path": "assets/sliced/icon_staff_heal_0.png", "x": 68, "y": 1626, "w": 16, "h": 16},
+  "icon_staff_heal_1": {"path": "assets/sliced/icon_staff_heal_1.png", "x": 85, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_0": {"path": "assets/sliced/icon_sword_0.png", "x": 102, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_1": {"path": "assets/sliced/icon_sword_1.png", "x": 119, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_2": {"path": "assets/sliced/icon_sword_2.png", "x": 136, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_3": {"path": "assets/sliced/icon_sword_3.png", "x": 153, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_4": {"path": "assets/sliced/icon_sword_4.png", "x": 170, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_5": {"path": "assets/sliced/icon_sword_5.png", "x": 187, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_6": {"path": "assets/sliced/icon_sword_6.png", "x": 204, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_7": {"path": "assets/sliced/icon_sword_7.png", "x": 221, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_8": {"path": "assets/sliced/icon_sword_8.png", "x": 238, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_9": {"path": "assets/sliced/icon_sword_9.png", "x": 255, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_10": {"path": "assets/sliced/icon_sword_10.png", "x": 272, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_11": {"path": "assets/sliced/icon_sword_11.png", "x": 289, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_12": {"path": "assets/sliced/icon_sword_12.png", "x": 306, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_13": {"path": "assets/sliced/icon_sword_13.png", "x": 323, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_14": {"path": "assets/sliced/icon_sword_14.png", "x": 340, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_15": {"path": "assets/sliced/icon_sword_15.png", "x": 357, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_16": {"path": "assets/sliced/icon_sword_16.png", "x": 374, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_17": {"path": "assets/sliced/icon_sword_17.png", "x": 391, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_18": {"path": "assets/sliced/icon_sword_18.png", "x": 408, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_19": {"path": "assets/sliced/icon_sword_19.png", "x": 425, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_20": {"path": "assets/sliced/icon_sword_20.png", "x": 442, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_21": {"path": "assets/sliced/icon_sword_21.png", "x": 459, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_22": {"path": "assets/sliced/icon_sword_22.png", "x": 476, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_23": {"path": "assets/sliced/icon_sword_23.png", "x": 493, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_24": {"path": "assets/sliced/icon_sword_24.png", "x": 510, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_25": {"path": "assets/sliced/icon_sword_25.png", "x": 527, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_26": {"path": "assets/sliced/icon_sword_26.png", "x": 544, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_27": {"path": "assets/sliced/icon_sword_27.png", "x": 561, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_28": {"path": "assets/sliced/icon_sword_28.png", "x": 578, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_29": {"path": "assets/sliced/icon_sword_29.png", "x": 595, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_30": {"path": "assets/sliced/icon_sword_30.png", "x": 612, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_31": {"path": "assets/sliced/icon_sword_31.png", "x": 629, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_32": {"path": "assets/sliced/icon_sword_32.png", "x": 646, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_33": {"path": "assets/sliced/icon_sword_33.png", "x": 663, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_34": {"path": "assets/sliced/icon_sword_34.png", "x": 680, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_dark_0": {"path": "assets/sliced/icon_sword_dark_0.png", "x": 697, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_fire_0": {"path": "assets/sliced/icon_sword_fire_0.png", "x": 714, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_fire_1": {"path": "assets/sliced/icon_sword_fire_1.png", "x": 731, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_fire_2": {"path": "assets/sliced/icon_sword_fire_2.png", "x": 748, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_gold_0": {"path": "assets/sliced/icon_sword_gold_0.png", "x": 765, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_gold_1": {"path": "assets/sliced/icon_sword_gold_1.png", "x": 782, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_ice_0": {"path": "assets/sliced/icon_sword_ice_0.png", "x": 799, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_ice_1": {"path": "assets/sliced/icon_sword_ice_1.png", "x": 816, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_iron_0": {"path": "assets/sliced/icon_sword_iron_0.png", "x": 833, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_jade_0": {"path": "assets/sliced/icon_sword_jade_0.png", "x": 850, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_light_0": {"path": "assets/sliced/icon_sword_light_0.png", "x": 867, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_silver_0": {"path": "assets/sliced/icon_sword_silver_0.png", "x": 884, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_steel_0": {"path": "assets/sliced/icon_sword_steel_0.png", "x": 901, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_twin_0": {"path": "assets/sliced/icon_sword_twin_0.png", "x": 918, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_twin_1": {"path": "assets/sliced/icon_sword_twin_1.png", "x": 935, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_twin_2": {"path": "assets/sliced/icon_sword_twin_2.png", "x": 952, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_twin_3": {"path": "assets/sliced/icon_sword_twin_3.png", "x": 969, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_twin_4": {"path": "assets/sliced/icon_sword_twin_4.png", "x": 986, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_wind_0": {"path": "assets/sliced/icon_sword_wind_0.png", "x": 1003, "y": 1626, "w": 16, "h": 16},
+  "icon_sword_wood_0": {"path": "assets/sliced/icon_sword_wood_0.png", "x": 0, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_0": {"path": "assets/sliced/icon_tome_0.png", "x": 17, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_1": {"path": "assets/sliced/icon_tome_1.png", "x": 34, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_2": {"path": "assets/sliced/icon_tome_2.png", "x": 51, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_3": {"path": "assets/sliced/icon_tome_3.png", "x": 68, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_4": {"path": "assets/sliced/icon_tome_4.png", "x": 85, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_5": {"path": "assets/sliced/icon_tome_5.png", "x": 102, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_6": {"path": "assets/sliced/icon_tome_6.png", "x": 119, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_dark_0": {"path": "assets/sliced/icon_tome_dark_0.png", "x": 136, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_dark_1": {"path": "assets/sliced/icon_tome_dark_1.png", "x": 153, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_dark_2": {"path": "assets/sliced/icon_tome_dark_2.png", "x": 170, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_dark_3": {"path": "assets/sliced/icon_tome_dark_3.png", "x": 187, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_dark_4": {"path": "assets/sliced/icon_tome_dark_4.png", "x": 204, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_fire_0": {"path": "assets/sliced/icon_tome_fire_0.png", "x": 221, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_fire_1": {"path": "assets/sliced/icon_tome_fire_1.png", "x": 238, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_fire_2": {"path": "assets/sliced/icon_tome_fire_2.png", "x": 255, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_ice_0": {"path": "assets/sliced/icon_tome_ice_0.png", "x": 272, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_ice_1": {"path": "assets/sliced/icon_tome_ice_1.png", "x": 289, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_ice_2": {"path": "assets/sliced/icon_tome_ice_2.png", "x": 306, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_light_0": {"path": "assets/sliced/icon_tome_light_0.png", "x": 323, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_light_1": {"path": "assets/sliced/icon_tome_light_1.png", "x": 340, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_light_2": {"path": "assets/sliced/icon_tome_light_2.png", "x": 357, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_light_3": {"path": "assets/sliced/icon_tome_light_3.png", "x": 374, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_seal_0": {"path": "assets/sliced/icon_tome_seal_0.png", "x": 391, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_thunder_0": {"path": "assets/sliced/icon_tome_thunder_0.png", "x": 408, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_thunder_1": {"path": "assets/sliced/icon_tome_thunder_1.png", "x": 425, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_thunder_2": {"path": "assets/sliced/icon_tome_thunder_2.png", "x": 442, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_wind_0": {"path": "assets/sliced/icon_tome_wind_0.png", "x": 459, "y": 1643, "w": 16, "h": 16},
+  "icon_tome_wind_1": {"path": "assets/sliced/icon_tome_wind_1.png", "x": 476, "y": 1643, "w": 16, "h": 16},
+  "icon_torch_0": {"path": "assets/sliced/icon_torch_0.png", "x": 493, "y": 1643, "w": 16, "h": 16},
+  "icon_trident_0": {"path": "assets/sliced/icon_trident_0.png", "x": 510, "y": 1643, "w": 16, "h": 16},
+  "icon_trident_1": {"path": "assets/sliced/icon_trident_1.png", "x": 527, "y": 1643, "w": 16, "h": 16},
+  "icon_whip_0": {"path": "assets/sliced/icon_whip_0.png", "x": 544, "y": 1643, "w": 16, "h": 16},
+  "icon_whip_1": {"path": "assets/sliced/icon_whip_1.png", "x": 561, "y": 1643, "w": 16, "h": 16},
+  "icon_whip_2": {"path": "assets/sliced/icon_whip_2.png", "x": 578, "y": 1643, "w": 16, "h": 16},
+  "icon_whip_3": {"path": "assets/sliced/icon_whip_3.png", "x": 595, "y": 1643, "w": 16, "h": 16},
+  "icon_whip_4": {"path": "assets/sliced/icon_whip_4.png", "x": 612, "y": 1643, "w": 16, "h": 16},
+  "map_archer_back_0": {"path": "assets/sliced/map_archer_back_0.png", "x": 792, "y": 1417, "w": 24, "h": 24},
+  "map_archer_back_1": {"path": "assets/sliced/map_archer_back_1.png", "x": 817, "y": 1417, "w": 24, "h": 24},
+  "map_archer_back_2": {"path": "assets/sliced/map_archer_back_2.png", "x": 842, "y": 1417, "w": 24, "h": 24},
+  "map_archer_back_3": {"path": "assets/sliced/map_archer_back_3.png", "x": 867, "y": 1417, "w": 24, "h": 24},
+  "map_archer_idle_0": {"path": "assets/sliced/map_archer_idle_0.png", "x": 892, "y": 1417, "w": 24, "h": 24},
+  "map_archer_idle_1": {"path": "assets/sliced/map_archer_idle_1.png", "x": 917, "y": 1417, "w": 24, "h": 24},
+  "map_archer_idle_2": {"path": "assets/sliced/map_archer_idle_2.png", "x": 942, "y": 1417, "w": 24, "h": 24},
+  "map_archer_idle_3": {"path": "assets/sliced/map_archer_idle_3.png", "x": 967, "y": 1417, "w": 24, "h": 24},
+  "map_archer_red_back_0": {"path": "assets/sliced/map_archer_red_back_0.png", "x": 992, "y": 1417, "w": 24, "h": 24},
+  "map_archer_red_back_1": {"path": "assets/sliced/map_archer_red_back_1.png", "x": 0, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_back_2": {"path": "assets/sliced/map_archer_red_back_2.png", "x": 25, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_back_3": {"path": "assets/sliced/map_archer_red_back_3.png", "x": 50, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_idle_0": {"path": "assets/sliced/map_archer_red_idle_0.png", "x": 75, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_idle_1": {"path": "assets/sliced/map_archer_red_idle_1.png", "x": 100, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_idle_2": {"path": "assets/sliced/map_archer_red_idle_2.png", "x": 125, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_idle_3": {"path": "assets/sliced/map_archer_red_idle_3.png", "x": 150, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_side_0": {"path": "assets/sliced/map_archer_red_side_0.png", "x": 175, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_side_1": {"path": "assets/sliced/map_archer_red_side_1.png", "x": 200, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_side_2": {"path": "assets/sliced/map_archer_red_side_2.png", "x": 225, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_walk_0": {"path": "assets/sliced/map_archer_red_walk_0.png", "x": 250, "y": 1450, "w": 24, "h": 24},
+  "map_archer_red_walk_1": {"path": "assets/sliced/map_archer_red_walk_1.png", "x": 275, "y": 1450, "w": 24, "h": 24},
+  "map_archer_side_0": {"path": "assets/sliced/map_archer_side_0.png", "x": 300, "y": 1450, "w": 24, "h": 24},
+  "map_archer_side_1": {"path": "assets/sliced/map_archer_side_1.png", "x": 325, "y": 1450, "w": 24, "h": 24},
+  "map_archer_side_2": {"path": "assets/sliced/map_archer_side_2.png", "x": 350, "y": 1450, "w": 24, "h": 24},
+  "map_archer_walk_0": {"path": "assets/sliced/map_archer_walk_0.png", "x": 375, "y": 1450, "w": 24, "h": 24},
+  "map_archer_walk_1": {"path": "assets/sliced/map_archer_walk_1.png", "x": 400, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_back_0": {"path": "assets/sliced/map_assassin_back_0.png", "x": 425, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_back_1": {"path": "assets/sliced/map_assassin_back_1.png", "x": 450, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_back_2": {"path": "assets/sliced/map_assassin_back_2.png", "x": 475, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_back_3": {"path": "assets/sliced/map_assassin_back_3.png", "x": 500, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_idle_0": {"path": "assets/sliced/map_assassin_idle_0.png", "x": 525, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_idle_1": {"path": "assets/sliced/map_assassin_idle_1.png", "x": 550, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_idle_2": {"path": "assets/sliced/map_assassin_idle_2.png", "x": 575, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_idle_3": {"path": "assets/sliced/map_assassin_idle_3.png", "x": 600, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_side_0": {"path": "assets/sliced/map_assassin_side_0.png", "x": 625, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_side_1": {"path": "assets/sliced/map_assassin_side_1.png", "x": 650, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_side_2": {"path": "assets/sliced/map_assassin_side_2.png", "x": 675, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_walk_0": {"path": "assets/sliced/map_assassin_walk_0.png", "x": 700, "y": 1450, "w": 24, "h": 24},
+  "map_assassin_walk_1": {"path": "assets/sliced/map_assassin_walk_1.png", "x": 725, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_back_0": {"path": "assets/sliced/map_berserker_back_0.png", "x": 750, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_back_1": {"path": "assets/sliced/map_berserker_back_1.png", "x": 775, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_back_2": {"path": "assets/sliced/map_berserker_back_2.png", "x": 800, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_back_3": {"path": "assets/sliced/map_berserker_back_3.png", "x": 825, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_idle_0": {"path": "assets/sliced/map_berserker_idle_0.png", "x": 850, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_idle_1": {"path": "assets/sliced/map_berserker_idle_1.png", "x": 875, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_idle_2": {"path": "assets/sliced/map_berserker_idle_2.png", "x": 900, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_idle_3": {"path": "assets/sliced/map_berserker_idle_3.png", "x": 925, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_side_0": {"path": "assets/sliced/map_berserker_side_0.png", "x": 950, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_side_1": {"path": "assets/sliced/map_berserker_side_1.png", "x": 975, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_side_2": {"path": "assets/sliced/map_berserker_side_2.png", "x": 1000, "y": 1450, "w": 24, "h": 24},
+  "map_berserker_walk_0": {"path": "assets/sliced/map_berserker_walk_0.png", "x": 0, "y": 1475, "w": 24, "h": 24},
+  "map_berserker_walk_1": {"path": "assets/sliced/map_berserker_walk_1.png", "x": 25, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_back_0": {"path": "assets/sliced/map_cavalier_back_0.png", "x": 50, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_back_1": {"path": "assets/sliced/map_cavalier_back_1.png", "x": 75, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_back_2": {"path": "assets/sliced/map_cavalier_back_2.png", "x": 100, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_back_3": {"path": "assets/sliced/map_cavalier_back_3.png", "x": 125, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_idle_0": {"path": "assets/sliced/map_cavalier_idle_0.png", "x": 150, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_idle_1": {"path": "assets/sliced/map_cavalier_idle_1.png", "x": 175, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_idle_2": {"path": "assets/sliced/map_cavalier_idle_2.png", "x": 200, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_idle_3": {"path": "assets/sliced/map_cavalier_idle_3.png", "x": 225, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_side_0": {"path": "assets/sliced/map_cavalier_side_0.png", "x": 250, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_side_1": {"path": "assets/sliced/map_cavalier_side_1.png", "x": 275, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_side_2": {"path": "assets/sliced/map_cavalier_side_2.png", "x": 300, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_walk_0": {"path": "assets/sliced/map_cavalier_walk_0.png", "x": 325, "y": 1475, "w": 24, "h": 24},
+  "map_cavalier_walk_1": {"path": "assets/sliced/map_cavalier_walk_1.png", "x": 350, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_back_0": {"path": "assets/sliced/map_cleric_back_0.png", "x": 375, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_back_1": {"path": "assets/sliced/map_cleric_back_1.png", "x": 400, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_back_2": {"path": "assets/sliced/map_cleric_back_2.png", "x": 425, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_back_3": {"path": "assets/sliced/map_cleric_back_3.png", "x": 450, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_idle_0": {"path": "assets/sliced/map_cleric_idle_0.png", "x": 475, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_idle_1": {"path": "assets/sliced/map_cleric_idle_1.png", "x": 500, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_idle_2": {"path": "assets/sliced/map_cleric_idle_2.png", "x": 525, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_idle_3": {"path": "assets/sliced/map_cleric_idle_3.png", "x": 550, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_side_0": {"path": "assets/sliced/map_cleric_side_0.png", "x": 575, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_side_1": {"path": "assets/sliced/map_cleric_side_1.png", "x": 600, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_side_2": {"path": "assets/sliced/map_cleric_side_2.png", "x": 625, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_walk_0": {"path": "assets/sliced/map_cleric_walk_0.png", "x": 650, "y": 1475, "w": 24, "h": 24},
+  "map_cleric_walk_1": {"path": "assets/sliced/map_cleric_walk_1.png", "x": 675, "y": 1475, "w": 24, "h": 24},
+  "map_demon_back_0": {"path": "assets/sliced/map_demon_back_0.png", "x": 700, "y": 1475, "w": 24, "h": 24},
+  "map_demon_back_1": {"path": "assets/sliced/map_demon_back_1.png", "x": 725, "y": 1475, "w": 24, "h": 24},
+  "map_demon_back_2": {"path": "assets/sliced/map_demon_back_2.png", "x": 750, "y": 1475, "w": 24, "h": 24},
+  "map_demon_back_3": {"path": "assets/sliced/map_demon_back_3.png", "x": 775, "y": 1475, "w": 24, "h": 24},
+  "map_demon_idle_0": {"path": "assets/sliced/map_demon_idle_0.png", "x": 800, "y": 1475, "w": 24, "h": 24},
+  "map_demon_idle_1": {"path": "assets/sliced/map_demon_idle_1.png", "x": 825, "y": 1475, "w": 24, "h": 24},
+  "map_demon_idle_2": {"path": "assets/sliced/map_demon_idle_2.png", "x": 850, "y": 1475, "w": 24, "h": 24},
+  "map_demon_idle_3": {"path": "assets/sliced/map_demon_idle_3.png", "x": 875, "y": 1475, "w": 24, "h": 24},
+  "map_demon_side_0": {"path": "assets/sliced/map_demon_side_0.png", "x": 900, "y": 1475, "w": 24, "h": 24},
+  "map_demon_side_1": {"path": "assets/sliced/map_demon_side_1.png", "x": 925, "y": 1475, "w": 24, "h": 24},
+  "map_demon_side_2": {"path": "assets/sliced/map_demon_side_2.png", "x": 950, "y": 1475, "w": 24, "h": 24},
+  "map_demon_walk_0": {"path": "assets/sliced/map_demon_walk_0.png", "x": 975, "y": 1475, "w": 24, "h": 24},
+  "map_demon_walk_1": {"path": "assets/sliced/map_demon_walk_1.png", "x": 1000, "y": 1475, "w": 24, "h": 24},
+  "map_dragon_back_0": {"path": "assets/sliced/map_dragon_back_0.png", "x": 0, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_back_1": {"path": "assets/sliced/map_dragon_back_1.png", "x": 25, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_back_2": {"path": "assets/sliced/map_dragon_back_2.png", "x": 50, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_back_3": {"path": "assets/sliced/map_dragon_back_3.png", "x": 75, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_idle_0": {"path": "assets/sliced/map_dragon_idle_0.png", "x": 100, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_idle_1": {"path": "assets/sliced/map_dragon_idle_1.png", "x": 125, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_idle_2": {"path": "assets/sliced/map_dragon_idle_2.png", "x": 150, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_idle_3": {"path": "assets/sliced/map_dragon_idle_3.png", "x": 175, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_side_0": {"path": "assets/sliced/map_dragon_side_0.png", "x": 200, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_side_1": {"path": "assets/sliced/map_dragon_side_1.png", "x": 225, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_side_2": {"path": "assets/sliced/map_dragon_side_2.png", "x": 250, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_walk_0": {"path": "assets/sliced/map_dragon_walk_0.png", "x": 275, "y": 1500, "w": 24, "h": 24},
+  "map_dragon_walk_1": {"path": "assets/sliced/map_dragon_walk_1.png", "x": 300, "y": 1500, "w": 24, "h": 24},
+  "map_general_back_0": {"path": "assets/sliced/map_general_back_0.png", "x": 325, "y": 1500, "w": 24, "h": 24},
+  "map_general_back_1": {"path": "assets/sliced/map_general_back_1.png", "x": 350, "y": 1500, "w": 24, "h": 24},
+  "map_general_back_2": {"path": "assets/sliced/map_general_back_2.png", "x": 375, "y": 1500, "w": 24, "h": 24},
+  "map_general_back_3": {"path": "assets/sliced/map_general_back_3.png", "x": 400, "y": 1500, "w": 24, "h": 24},
+  "map_general_idle_0": {"path": "assets/sliced/map_general_idle_0.png", "x": 425, "y": 1500, "w": 24, "h": 24},
+  "map_general_idle_1": {"path": "assets/sliced/map_general_idle_1.png", "x": 450, "y": 1500, "w": 24, "h": 24},
+  "map_general_idle_2": {"path": "assets/sliced/map_general_idle_2.png", "x": 475, "y": 1500, "w": 24, "h": 24},
+  "map_general_idle_3": {"path": "assets/sliced/map_general_idle_3.png", "x": 500, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_back_0": {"path": "assets/sliced/map_general_red_back_0.png", "x": 525, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_back_1": {"path": "assets/sliced/map_general_red_back_1.png", "x": 550, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_back_2": {"path": "assets/sliced/map_general_red_back_2.png", "x": 575, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_back_3": {"path": "assets/sliced/map_general_red_back_3.png", "x": 600, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_idle_0": {"path": "assets/sliced/map_general_red_idle_0.png", "x": 625, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_idle_1": {"path": "assets/sliced/map_general_red_idle_1.png", "x": 650, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_idle_2": {"path": "assets/sliced/map_general_red_idle_2.png", "x": 675, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_idle_3": {"path": "assets/sliced/map_general_red_idle_3.png", "x": 700, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_side_0": {"path": "assets/sliced/map_general_red_side_0.png", "x": 725, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_side_1": {"path": "assets/sliced/map_general_red_side_1.png", "x": 750, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_side_2": {"path": "assets/sliced/map_general_red_side_2.png", "x": 775, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_walk_0": {"path": "assets/sliced/map_general_red_walk_0.png", "x": 800, "y": 1500, "w": 24, "h": 24},
+  "map_general_red_walk_1": {"path": "assets/sliced/map_general_red_walk_1.png", "x": 825, "y": 1500, "w": 24, "h": 24},
+  "map_general_side_0": {"path": "assets/sliced/map_general_side_0.png", "x": 850, "y": 1500, "w": 24, "h": 24},
+  "map_general_side_1": {"path": "assets/sliced/map_general_side_1.png", "x": 875, "y": 1500, "w": 24, "h": 24},
+  "map_general_side_2": {"path": "assets/sliced/map_general_side_2.png", "x": 900, "y": 1500, "w": 24, "h": 24},
+  "map_general_walk_0": {"path": "assets/sliced/map_general_walk_0.png", "x": 925, "y": 1500, "w": 24, "h": 24},
+  "map_general_walk_1": {"path": "assets/sliced/map_general_walk_1.png", "x": 950, "y": 1500, "w": 24, "h": 24},
+  "map_lich_idle_0": {"path": "assets/sliced/map_lich_idle_0.png", "x": 975, "y": 1500, "w": 24, "h": 24},
+  "map_lich_idle_1": {"path": "assets/sliced/map_lich_idle_1.png", "x": 1000, "y": 1500, "w": 24, "h": 24},
+  "map_lich_idle_2": {"path": "assets/sliced/map_lich_idle_2.png", "x": 0, "y": 1525, "w": 24, "h": 24},
+  "map_lich_idle_3": {"path": "assets/sliced/map_lich_idle_3.png", "x": 25, "y": 1525, "w": 24, "h": 24},
+  "map_lich_side_0": {"path": "assets/sliced/map_lich_side_0.png", "x": 50, "y": 1525, "w": 24, "h": 24},
+  "map_lich_side_1": {"path": "assets/sliced/map_lich_side_1.png", "x": 75, "y": 1525, "w": 24, "h": 24},
+  "map_lich_side_2": {"path": "assets/sliced/map_lich_side_2.png", "x": 100, "y": 1525, "w": 24, "h": 24},
+  "map_lich_side_3": {"path": "assets/sliced/map_lich_side_3.png", "x": 125, "y": 1525, "w": 24, "h": 24},
+  "map_lord_back_0": {"path": "assets/sliced/map_lord_back_0.png", "x": 150, "y": 1525, "w": 24, "h": 24},
+  "map_lord_back_1": {"path": "assets/sliced/map_lord_back_1.png", "x": 175, "y": 1525, "w": 24, "h": 24},
+  "map_lord_back_2": {"path": "assets/sliced/map_lord_back_2.png", "x": 200, "y": 1525, "w": 24, "h": 24},
+  "map_lord_back_3": {"path": "assets/sliced/map_lord_back_3.png", "x": 225, "y": 1525, "w": 24, "h": 24},
+  "map_lord_idle_0": {"path": "assets/sliced/map_lord_idle_0.png", "x": 250, "y": 1525, "w": 24, "h": 24},
+  "map_lord_idle_1": {"path": "assets/sliced/map_lord_idle_1.png", "x": 275, "y": 1525, "w": 24, "h": 24},
+  "map_lord_idle_2": {"path": "assets/sliced/map_lord_idle_2.png", "x": 300, "y": 1525, "w": 24, "h": 24},
+  "map_lord_idle_3": {"path": "assets/sliced/map_lord_idle_3.png", "x": 325, "y": 1525, "w": 24, "h": 24},
+  "map_lord_side_0": {"path": "assets/sliced/map_lord_side_0.png", "x": 350, "y": 1525, "w": 24, "h": 24},
+  "map_lord_side_1": {"path": "assets/sliced/map_lord_side_1.png", "x": 375, "y": 1525, "w": 24, "h": 24},
+  "map_lord_side_2": {"path": "assets/sliced/map_lord_side_2.png", "x": 400, "y": 1525, "w": 24, "h": 24},
+  "map_lord_walk_0": {"path": "assets/sliced/map_lord_walk_0.png", "x": 425, "y": 1525, "w": 24, "h": 24},
+  "map_lord_walk_1": {"path": "assets/sliced/map_lord_walk_1.png", "x": 450, "y": 1525, "w": 24, "h": 24},
+  "map_mage_back_0": {"path": "assets/sliced/map_mage_back_0.png", "x": 475, "y": 1525, "w": 24, "h": 24},
+  "map_mage_back_1": {"path": "assets/sliced/map_mage_back_1.png", "x": 500, "y": 1525, "w": 24, "h": 24},
+  "map_mage_back_2": {"path": "assets/sliced/map_mage_back_2.png", "x": 525, "y": 1525, "w": 24, "h": 24},
+  "map_mage_back_3": {"path": "assets/sliced/map_mage_back_3.png", "x": 550, "y": 1525, "w": 24, "h": 24},
+  "map_mage_idle_0": {"path": "assets/sliced/map_mage_idle_0.png", "x": 575, "y": 1525, "w": 24, "h": 24},
+  "map_mage_idle_1": {"path": "assets/sliced/map_mage_idle_1.png", "x": 600, "y": 1525, "w": 24, "h": 24},
+  "map_mage_idle_2": {"path": "assets/sliced/map_mage_idle_2.png", "x": 625, "y": 1525, "w": 24, "h": 24},
+  "map_mage_idle_3": {"path": "assets/sliced/map_mage_idle_3.png", "x": 650, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_back_0": {"path": "assets/sliced/map_mage_red_back_0.png", "x": 675, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_back_1": {"path": "assets/sliced/map_mage_red_back_1.png", "x": 700, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_back_2": {"path": "assets/sliced/map_mage_red_back_2.png", "x": 725, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_back_3": {"path": "assets/sliced/map_mage_red_back_3.png", "x": 750, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_idle_0": {"path": "assets/sliced/map_mage_red_idle_0.png", "x": 775, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_idle_1": {"path": "assets/sliced/map_mage_red_idle_1.png", "x": 800, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_idle_2": {"path": "assets/sliced/map_mage_red_idle_2.png", "x": 825, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_idle_3": {"path": "assets/sliced/map_mage_red_idle_3.png", "x": 850, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_side_0": {"path": "assets/sliced/map_mage_red_side_0.png", "x": 875, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_side_1": {"path": "assets/sliced/map_mage_red_side_1.png", "x": 900, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_side_2": {"path": "assets/sliced/map_mage_red_side_2.png", "x": 925, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_walk_0": {"path": "assets/sliced/map_mage_red_walk_0.png", "x": 950, "y": 1525, "w": 24, "h": 24},
+  "map_mage_red_walk_1": {"path": "assets/sliced/map_mage_red_walk_1.png", "x": 975, "y": 1525, "w": 24, "h": 24},
+  "map_mage_side_0": {"path": "assets/sliced/map_mage_side_0.png", "x": 1000, "y": 1525, "w": 24, "h": 24},
+  "map_mage_side_1": {"path": "assets/sliced/map_mage_side_1.png", "x": 0, "y": 1550, "w": 24, "h": 24},
+  "map_mage_side_2": {"path": "assets/sliced/map_mage_side_2.png", "x": 25, "y": 1550, "w": 24, "h": 24},
+  "map_mage_walk_0": {"path": "assets/sliced/map_mage_walk_0.png", "x": 50, "y": 1550, "w": 24, "h": 24},
+  "map_mage_walk_1": {"path": "assets/sliced/map_mage_walk_1.png", "x": 75, "y": 1550, "w": 24, "h": 24},
+  "map_skeleton_idle_0": {"path": "assets/sliced/map_skeleton_idle_0.png", "x": 100, "y": 1550, "w": 24, "h": 24},
+  "map_skeleton_idle_1": {"path": "assets/sliced/map_skeleton_idle_1.png", "x": 125, "y": 1550, "w": 24, "h": 24},
+  "map_skeleton_idle_2": {"path": "assets/sliced/map_skeleton_idle_2.png", "x": 150, "y": 1550, "w": 24, "h": 24},
+  "map_skeleton_idle_3": {"path": "assets/sliced/map_skeleton_idle_3.png", "x": 175, "y": 1550, "w": 24, "h": 24},
+  "map_skeleton_side_0": {"path": "assets/sliced/map_skeleton_side_0.png", "x": 200, "y": 1550, "w": 24, "h": 24},
+  "map_skeleton_side_1": {"path": "assets/sliced/map_skeleton_side_1.png", "x": 225, "y": 1550, "w": 24, "h": 24},
+  "map_skeleton_side_2": {"path": "assets/sliced/map_skeleton_side_2.png", "x": 250, "y": 1550, "w": 24, "h": 24},
+  "map_skeleton_side_3": {"path": "assets/sliced/map_skeleton_side_3.png", "x": 275, "y": 1550, "w": 24, "h": 24},
+  "map_watcher_idle_0": {"path": "assets/sliced/map_watcher_idle_0.png", "x": 300, "y": 1550, "w": 24, "h": 24},
+  "map_watcher_idle_1": {"path": "assets/sliced/map_watcher_idle_1.png", "x": 325, "y": 1550, "w": 24, "h": 24},
+  "map_watcher_idle_2": {"path": "assets/sliced/map_watcher_idle_2.png", "x": 350, "y": 1550, "w": 24, "h": 24},
+  "map_watcher_idle_3": {"path": "assets/sliced/map_watcher_idle_3.png", "x": 375, "y": 1550, "w": 24, "h": 24},
+  "map_watcher_side_0": {"path": "assets/sliced/map_watcher_side_0.png", "x": 400, "y": 1550, "w": 24, "h": 24},
+  "map_watcher_side_1": {"path": "assets/sliced/map_watcher_side_1.png", "x": 425, "y": 1550, "w": 24, "h": 24},
+  "map_watcher_side_2": {"path": "assets/sliced/map_watcher_side_2.png", "x": 450, "y": 1550, "w": 24, "h": 24},
+  "map_watcher_side_3": {"path": "assets/sliced/map_watcher_side_3.png", "x": 475, "y": 1550, "w": 24, "h": 24},
+  "map_wyrm_idle_0": {"path": "assets/sliced/map_wyrm_idle_0.png", "x": 500, "y": 1550, "w": 24, "h": 24},
+  "map_wyrm_idle_1": {"path": "assets/sliced/map_wyrm_idle_1.png", "x": 525, "y": 1550, "w": 24, "h": 24},
+  "map_wyrm_idle_2": {"path": "assets/sliced/map_wyrm_idle_2.png", "x": 550, "y": 1550, "w": 24, "h": 24},
+  "map_wyrm_idle_3": {"path": "assets/sliced/map_wyrm_idle_3.png", "x": 575, "y": 1550, "w": 24, "h": 24},
+  "map_wyrm_side_0": {"path": "assets/sliced/map_wyrm_side_0.png", "x": 600, "y": 1550, "w": 24, "h": 24},
+  "map_wyrm_side_1": {"path": "assets/sliced/map_wyrm_side_1.png", "x": 625, "y": 1550, "w": 24, "h": 24},
+  "map_wyrm_side_2": {"path": "assets/sliced/map_wyrm_side_2.png", "x": 650, "y": 1550, "w": 24, "h": 24},
+  "map_wyrm_side_3": {"path": "assets/sliced/map_wyrm_side_3.png", "x": 675, "y": 1550, "w": 24, "h": 24},
+  "scene_castle_0": {"path": "assets/sliced/scene_castle_0.png", "x": 0, "y": 0, "w": 240, "h": 184},
+  "scene_chapel_0": {"path": "assets/sliced/scene_chapel_0.png", "x": 241, "y": 0, "w": 240, "h": 184},
+  "scene_desert_0": {"path": "assets/sliced/scene_desert_0.png", "x": 482, "y": 0, "w": 240, "h": 184},
+  "scene_dungeon_0": {"path": "assets/sliced/scene_dungeon_0.png", "x": 723, "y": 0, "w": 240, "h": 184},
+  "scene_field_0": {"path": "assets/sliced/scene_field_0.png", "x": 0, "y": 185, "w": 240, "h": 184},
+  "scene_forest_0": {"path": "assets/sliced/scene_forest_0.png", "x": 241, "y": 185, "w": 240, "h": 184},
+  "scene_lava_0": {"path": "assets/sliced/scene_lava_0.png", "x": 482, "y": 185, "w": 240, "h": 184},
+  "scene_night_0": {"path": "assets/sliced/scene_night_0.png", "x": 723, "y": 185, "w": 240, "h": 184},
+  "scene_ship_0": {"path": "assets/sliced/scene_ship_0.png", "x": 0, "y": 370, "w": 240, "h": 184},
+  "scene_snow_0": {"path": "assets/sliced/scene_snow_0.png", "x": 241, "y": 370, "w": 240, "h": 184},
+  "scene_swamp_0": {"path": "assets/sliced/scene_swamp_0.png", "x": 482, "y": 370, "w": 240, "h": 184},
+  "scene_throne_0": {"path": "assets/sliced/scene_throne_0.png", "x": 723, "y": 370, "w": 240, "h": 184},
+  "tile_board_0": {"path": "assets/sliced/tile_board_0.png", "x": 629, "y": 1643, "w": 16, "h": 16},
+  "tile_bridge_stone_0": {"path": "assets/sliced/tile_bridge_stone_0.png", "x": 646, "y": 1643, "w": 16, "h": 16},
+  "tile_bridge_stone_1": {"path": "assets/sliced/tile_bridge_stone_1.png", "x": 663, "y": 1643, "w": 16, "h": 16},
+  "tile_bridge_stone_2": {"path": "assets/sliced/tile_bridge_stone_2.png", "x": 680, "y": 1643, "w": 16, "h": 16},
+  "tile_bridge_stone_3": {"path": "assets/sliced/tile_bridge_stone_3.png", "x": 697, "y": 1643, "w": 16, "h": 16},
+  "tile_bridge_v_0": {"path": "assets/sliced/tile_bridge_v_0.png", "x": 714, "y": 1643, "w": 16, "h": 16},
+  "tile_bridge_v_1": {"path": "assets/sliced/tile_bridge_v_1.png", "x": 731, "y": 1643, "w": 16, "h": 16},
+  "tile_bridge_v_2": {"path": "assets/sliced/tile_bridge_v_2.png", "x": 748, "y": 1643, "w": 16, "h": 16},
+  "tile_bridge_v_3": {"path": "assets/sliced/tile_bridge_v_3.png", "x": 765, "y": 1643, "w": 16, "h": 16},
+  "tile_bush_0": {"path": "assets/sliced/tile_bush_0.png", "x": 782, "y": 1643, "w": 16, "h": 16},
+  "tile_bush_1": {"path": "assets/sliced/tile_bush_1.png", "x": 799, "y": 1643, "w": 16, "h": 16},
+  "tile_bush_grass_0": {"path": "assets/sliced/tile_bush_grass_0.png", "x": 816, "y": 1643, "w": 16, "h": 16},
+  "tile_bush_grass_1": {"path": "assets/sliced/tile_bush_grass_1.png", "x": 833, "y": 1643, "w": 16, "h": 16},
+  "tile_bush_grass_2": {"path": "assets/sliced/tile_bush_grass_2.png", "x": 850, "y": 1643, "w": 16, "h": 16},
+  "tile_canopy_0": {"path": "assets/sliced/tile_canopy_0.png", "x": 867, "y": 1643, "w": 16, "h": 16},
+  "tile_canopy_1": {"path": "assets/sliced/tile_canopy_1.png", "x": 884, "y": 1643, "w": 16, "h": 16},
+  "tile_canopy_2": {"path": "assets/sliced/tile_canopy_2.png", "x": 901, "y": 1643, "w": 16, "h": 16},
+  "tile_canopy_3": {"path": "assets/sliced/tile_canopy_3.png", "x": 918, "y": 1643, "w": 16, "h": 16},
+  "tile_canopy_4": {"path": "assets/sliced/tile_canopy_4.png", "x": 935, "y": 1643, "w": 16, "h": 16},
+  "tile_canopy_5": {"path": "assets/sliced/tile_canopy_5.png", "x": 952, "y": 1643, "w": 16, "h": 16},
+  "tile_canopy_6": {"path": "assets/sliced/tile_canopy_6.png", "x": 969, "y": 1643, "w": 16, "h": 16},
+  "tile_canopy_7": {"path": "assets/sliced/tile_canopy_7.png", "x": 986, "y": 1643, "w": 16, "h": 16},
+  "tile_canopy_8": {"path": "assets/sliced/tile_canopy_8.png", "x": 1003, "y": 1643, "w": 16, "h": 16},
+  "tile_canopy_9": {"path": "assets/sliced/tile_canopy_9.png", "x": 0, "y": 1660, "w": 16, "h": 16},
+  "tile_cart_0": {"path": "assets/sliced/tile_cart_0.png", "x": 17, "y": 1660, "w": 16, "h": 16},
+  "tile_cart_1": {"path": "assets/sliced/tile_cart_1.png", "x": 34, "y": 1660, "w": 16, "h": 16},
+  "tile_cave_0": {"path": "assets/sliced/tile_cave_0.png", "x": 51, "y": 1660, "w": 16, "h": 16},
+  "tile_cave_1": {"path": "assets/sliced/tile_cave_1.png", "x": 68, "y": 1660, "w": 16, "h": 16},
+  "tile_chest_closed_0": {"path": "assets/sliced/tile_chest_closed_0.png", "x": 85, "y": 1660, "w": 16, "h": 16},
+  "tile_chest_open_0": {"path": "assets/sliced/tile_chest_open_0.png", "x": 102, "y": 1660, "w": 16, "h": 16},
+  "tile_cliff_0": {"path": "assets/sliced/tile_cliff_0.png", "x": 119, "y": 1660, "w": 16, "h": 16},
+  "tile_cliff_1": {"path": "assets/sliced/tile_cliff_1.png", "x": 136, "y": 1660, "w": 16, "h": 16},
+  "tile_cliff_2": {"path": "assets/sliced/tile_cliff_2.png", "x": 153, "y": 1660, "w": 16, "h": 16},
+  "tile_cliff_3": {"path": "assets/sliced/tile_cliff_3.png", "x": 170, "y": 1660, "w": 16, "h": 16},
+  "tile_cliff_4": {"path": "assets/sliced/tile_cliff_4.png", "x": 187, "y": 1660, "w": 16, "h": 16},
+  "tile_cliff_5": {"path": "assets/sliced/tile_cliff_5.png", "x": 204, "y": 1660, "w": 16, "h": 16},
+  "tile_cliff_6": {"path": "assets/sliced/tile_cliff_6.png", "x": 221, "y": 1660, "w": 16, "h": 16},
+  "tile_cliff_7": {"path": "assets/sliced/tile_cliff_7.png", "x": 238, "y": 1660, "w": 16, "h": 16},
+  "tile_cliff_8": {"path": "assets/sliced/tile_cliff_8.png", "x": 255, "y": 1660, "w": 16, "h": 16},
+  "tile_cliff_9": {"path": "assets/sliced/tile_cliff_9.png", "x": 272, "y": 1660, "w": 16, "h": 16},
+  "tile_coffer_0": {"path": "assets/sliced/tile_coffer_0.png", "x": 289, "y": 1660, "w": 16, "h": 16},
+  "tile_coffer_1": {"path": "assets/sliced/tile_coffer_1.png", "x": 306, "y": 1660, "w": 16, "h": 16},
+  "tile_coffer_2": {"path": "assets/sliced/tile_coffer_2.png", "x": 323, "y": 1660, "w": 16, "h": 16},
+  "tile_coffer_3": {"path": "assets/sliced/tile_coffer_3.png", "x": 340, "y": 1660, "w": 16, "h": 16},
+  "tile_crop_0": {"path": "assets/sliced/tile_crop_0.png", "x": 357, "y": 1660, "w": 16, "h": 16},
+  "tile_crop_1": {"path": "assets/sliced/tile_crop_1.png", "x": 374, "y": 1660, "w": 16, "h": 16},
+  "tile_crop_2": {"path": "assets/sliced/tile_crop_2.png", "x": 391, "y": 1660, "w": 16, "h": 16},
+  "tile_crop_3": {"path": "assets/sliced/tile_crop_3.png", "x": 408, "y": 1660, "w": 16, "h": 16},
+  "tile_dirt_0": {"path": "assets/sliced/tile_dirt_0.png", "x": 425, "y": 1660, "w": 16, "h": 16},
+  "tile_dirt_1": {"path": "assets/sliced/tile_dirt_1.png", "x": 442, "y": 1660, "w": 16, "h": 16},
+  "tile_dirt_2": {"path": "assets/sliced/tile_dirt_2.png", "x": 459, "y": 1660, "w": 16, "h": 16},
+  "tile_dirt_3": {"path": "assets/sliced/tile_dirt_3.png", "x": 476, "y": 1660, "w": 16, "h": 16},
+  "tile_door_0": {"path": "assets/sliced/tile_door_0.png", "x": 493, "y": 1660, "w": 16, "h": 16},
+  "tile_door_1": {"path": "assets/sliced/tile_door_1.png", "x": 510, "y": 1660, "w": 16, "h": 16},
+  "tile_door_2": {"path": "assets/sliced/tile_door_2.png", "x": 527, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_0": {"path": "assets/sliced/tile_dungeon_0.png", "x": 544, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_1": {"path": "assets/sliced/tile_dungeon_1.png", "x": 561, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_2": {"path": "assets/sliced/tile_dungeon_2.png", "x": 578, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_3": {"path": "assets/sliced/tile_dungeon_3.png", "x": 595, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_4": {"path": "assets/sliced/tile_dungeon_4.png", "x": 612, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_5": {"path": "assets/sliced/tile_dungeon_5.png", "x": 629, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_6": {"path": "assets/sliced/tile_dungeon_6.png", "x": 646, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_7": {"path": "assets/sliced/tile_dungeon_7.png", "x": 663, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_8": {"path": "assets/sliced/tile_dungeon_8.png", "x": 680, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_9": {"path": "assets/sliced/tile_dungeon_9.png", "x": 697, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_door_0": {"path": "assets/sliced/tile_dungeon_door_0.png", "x": 714, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_door_1": {"path": "assets/sliced/tile_dungeon_door_1.png", "x": 731, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_door_2": {"path": "assets/sliced/tile_dungeon_door_2.png", "x": 748, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_door_3": {"path": "assets/sliced/tile_dungeon_door_3.png", "x": 765, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_door_4": {"path": "assets/sliced/tile_dungeon_door_4.png", "x": 782, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_door_5": {"path": "assets/sliced/tile_dungeon_door_5.png", "x": 799, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_door_6": {"path": "assets/sliced/tile_dungeon_door_6.png", "x": 816, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_gate_0": {"path": "assets/sliced/tile_dungeon_gate_0.png", "x": 833, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_wall_0": {"path": "assets/sliced/tile_dungeon_wall_0.png", "x": 850, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_wall_1": {"path": "assets/sliced/tile_dungeon_wall_1.png", "x": 867, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_wall_2": {"path": "assets/sliced/tile_dungeon_wall_2.png", "x": 884, "y": 1660, "w": 16, "h": 16},
+  "tile_dungeon_wall_3": {"path": "assets/sliced/tile_dungeon_wall_3.png", "x": 901, "y": 1660, "w": 16, "h": 16},
+  "tile_fence_0": {"path": "assets/sliced/tile_fence_0.png", "x": 918, "y": 1660, "w": 16, "h": 16},
+  "tile_fence_1": {"path": "assets/sliced/tile_fence_1.png", "x": 935, "y": 1660, "w": 16, "h": 16},
+  "tile_fence_2": {"path": "assets/sliced/tile_fence_2.png", "x": 952, "y": 1660, "w": 16, "h": 16},
+  "tile_fence_3": {"path": "assets/sliced/tile_fence_3.png", "x": 969, "y": 1660, "w": 16, "h": 16},
+  "tile_flag_0": {"path": "assets/sliced/tile_flag_0.png", "x": 986, "y": 1660, "w": 16, "h": 16},
+  "tile_flag_1": {"path": "assets/sliced/tile_flag_1.png", "x": 1003, "y": 1660, "w": 16, "h": 16},
+  "tile_floor_0": {"path": "assets/sliced/tile_floor_0.png", "x": 0, "y": 1677, "w": 16, "h": 16},
+  "tile_floor_1": {"path": "assets/sliced/tile_floor_1.png", "x": 17, "y": 1677, "w": 16, "h": 16},
+  "tile_floor_2": {"path": "assets/sliced/tile_floor_2.png", "x": 34, "y": 1677, "w": 16, "h": 16},
+  "tile_floor_3": {"path": "assets/sliced/tile_floor_3.png", "x": 51, "y": 1677, "w": 16, "h": 16},
+  "tile_floor_4": {"path": "assets/sliced/tile_floor_4.png", "x": 68, "y": 1677, "w": 16, "h": 16},
+  "tile_floor_5": {"path": "assets/sliced/tile_floor_5.png", "x": 85, "y": 1677, "w": 16, "h": 16},
+  "tile_flower_0": {"path": "assets/sliced/tile_flower_0.png", "x": 102, "y": 1677, "w": 16, "h": 16},
+  "tile_flower_1": {"path": "assets/sliced/tile_flower_1.png", "x": 119, "y": 1677, "w": 16, "h": 16},
+  "tile_flower_2": {"path": "assets/sliced/tile_flower_2.png", "x": 136, "y": 1677, "w": 16, "h": 16},
+  "tile_flower_3": {"path": "assets/sliced/tile_flower_3.png", "x": 153, "y": 1677, "w": 16, "h": 16},
+  "tile_forest_0": {"path": "assets/sliced/tile_forest_0.png", "x": 170, "y": 1677, "w": 16, "h": 16},
+  "tile_forest_1": {"path": "assets/sliced/tile_forest_1.png", "x": 187, "y": 1677, "w": 16, "h": 16},
+  "tile_forest_2": {"path": "assets/sliced/tile_forest_2.png", "x": 204, "y": 1677, "w": 16, "h": 16},
+  "tile_forest_3": {"path": "assets/sliced/tile_forest_3.png", "x": 221, "y": 1677, "w": 16, "h": 16},
+  "tile_gate_bars_0": {"path": "assets/sliced/tile_gate_bars_0.png", "x": 238, "y": 1677, "w": 16, "h": 16},
+  "tile_gate_closed_0": {"path": "assets/sliced/tile_gate_closed_0.png", "x": 255, "y": 1677, "w": 16, "h": 16},
+  "tile_gate_closed_1": {"path": "assets/sliced/tile_gate_closed_1.png", "x": 272, "y": 1677, "w": 16, "h": 16},
+  "tile_gate_iron_0": {"path": "assets/sliced/tile_gate_iron_0.png", "x": 289, "y": 1677, "w": 16, "h": 16},
+  "tile_gate_iron_1": {"path": "assets/sliced/tile_gate_iron_1.png", "x": 306, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_0": {"path": "assets/sliced/tile_grass_0.png", "x": 323, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_1": {"path": "assets/sliced/tile_grass_1.png", "x": 340, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_2": {"path": "assets/sliced/tile_grass_2.png", "x": 357, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_3": {"path": "assets/sliced/tile_grass_3.png", "x": 374, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_4": {"path": "assets/sliced/tile_grass_4.png", "x": 391, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_5": {"path": "assets/sliced/tile_grass_5.png", "x": 408, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_6": {"path": "assets/sliced/tile_grass_6.png", "x": 425, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_7": {"path": "assets/sliced/tile_grass_7.png", "x": 442, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_8": {"path": "assets/sliced/tile_grass_8.png", "x": 459, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_9": {"path": "assets/sliced/tile_grass_9.png", "x": 476, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_10": {"path": "assets/sliced/tile_grass_10.png", "x": 493, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_11": {"path": "assets/sliced/tile_grass_11.png", "x": 510, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_dark_0": {"path": "assets/sliced/tile_grass_dark_0.png", "x": 527, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_dark_1": {"path": "assets/sliced/tile_grass_dark_1.png", "x": 544, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_pebble_0": {"path": "assets/sliced/tile_grass_pebble_0.png", "x": 561, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_pebble_1": {"path": "assets/sliced/tile_grass_pebble_1.png", "x": 578, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_tuft_0": {"path": "assets/sliced/tile_grass_tuft_0.png", "x": 595, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_tuft_1": {"path": "assets/sliced/tile_grass_tuft_1.png", "x": 612, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_tuft_2": {"path": "assets/sliced/tile_grass_tuft_2.png", "x": 629, "y": 1677, "w": 16, "h": 16},
+  "tile_grass_tuft_3": {"path": "assets/sliced/tile_grass_tuft_3.png", "x": 646, "y": 1677, "w": 16, "h": 16},
+  "tile_gravel_0": {"path": "assets/sliced/tile_gravel_0.png", "x": 663, "y": 1677, "w": 16, "h": 16},
+  "tile_gravel_1": {"path": "assets/sliced/tile_gravel_1.png", "x": 680, "y": 1677, "w": 16, "h": 16},
+  "tile_house_0": {"path": "assets/sliced/tile_house_0.png", "x": 697, "y": 1677, "w": 16, "h": 16},
+  "tile_house_1": {"path": "assets/sliced/tile_house_1.png", "x": 714, "y": 1677, "w": 16, "h": 16},
+  "tile_house_2": {"path": "assets/sliced/tile_house_2.png", "x": 731, "y": 1677, "w": 16, "h": 16},
+  "tile_house_3": {"path": "assets/sliced/tile_house_3.png", "x": 748, "y": 1677, "w": 16, "h": 16},
+  "tile_house_4": {"path": "assets/sliced/tile_house_4.png", "x": 765, "y": 1677, "w": 16, "h": 16},
+  "tile_house_5": {"path": "assets/sliced/tile_house_5.png", "x": 782, "y": 1677, "w": 16, "h": 16},
+  "tile_house_6": {"path": "assets/sliced/tile_house_6.png", "x": 799, "y": 1677, "w": 16, "h": 16},
+  "tile_house_7": {"path": "assets/sliced/tile_house_7.png", "x": 816, "y": 1677, "w": 16, "h": 16},
+  "tile_house_8": {"path": "assets/sliced/tile_house_8.png", "x": 833, "y": 1677, "w": 16, "h": 16},
+  "tile_house_9": {"path": "assets/sliced/tile_house_9.png", "x": 850, "y": 1677, "w": 16, "h": 16},
+  "tile_log_0": {"path": "assets/sliced/tile_log_0.png", "x": 867, "y": 1677, "w": 16, "h": 16},
+  "tile_log_1": {"path": "assets/sliced/tile_log_1.png", "x": 884, "y": 1677, "w": 16, "h": 16},
+  "tile_mountain_0": {"path": "assets/sliced/tile_mountain_0.png", "x": 901, "y": 1677, "w": 16, "h": 16},
+  "tile_mountain_1": {"path": "assets/sliced/tile_mountain_1.png", "x": 918, "y": 1677, "w": 16, "h": 16},
+  "tile_mountain_2": {"path": "assets/sliced/tile_mountain_2.png", "x": 935, "y": 1677, "w": 16, "h": 16},
+  "tile_mountain_3": {"path": "assets/sliced/tile_mountain_3.png", "x": 952, "y": 1677, "w": 16, "h": 16},
+  "tile_mountain_4": {"path": "assets/sliced/tile_mountain_4.png", "x": 969, "y": 1677, "w": 16, "h": 16},
+  "tile_mountain_5": {"path": "assets/sliced/tile_mountain_5.png", "x": 986, "y": 1677, "w": 16, "h": 16},
+  "tile_pier_0": {"path": "assets/sliced/tile_pier_0.png", "x": 1003, "y": 1677, "w": 16, "h": 16},
+  "tile_pier_1": {"path": "assets/sliced/tile_pier_1.png", "x": 0, "y": 1694, "w": 16, "h": 16},
+  "tile_pier_2": {"path": "assets/sliced/tile_pier_2.png", "x": 17, "y": 1694, "w": 16, "h": 16},
+  "tile_pillar_0": {"path": "assets/sliced/tile_pillar_0.png", "x": 34, "y": 1694, "w": 16, "h": 16},
+  "tile_pillar_1": {"path": "assets/sliced/tile_pillar_1.png", "x": 51, "y": 1694, "w": 16, "h": 16},
+  "tile_pillar_2": {"path": "assets/sliced/tile_pillar_2.png", "x": 68, "y": 1694, "w": 16, "h": 16},
+  "tile_pillar_3": {"path": "assets/sliced/tile_pillar_3.png", "x": 85, "y": 1694, "w": 16, "h": 16},
+  "tile_pine_0": {"path": "assets/sliced/tile_pine_0.png", "x": 102, "y": 1694, "w": 16, "h": 16},
+  "tile_pine_1": {"path": "assets/sliced/tile_pine_1.png", "x": 119, "y": 1694, "w": 16, "h": 16},
+  "tile_pine_2": {"path": "assets/sliced/tile_pine_2.png", "x": 136, "y": 1694, "w": 16, "h": 16},
+  "tile_pine_3": {"path": "assets/sliced/tile_pine_3.png", "x": 153, "y": 1694, "w": 16, "h": 16},
+  "tile_post_0": {"path": "assets/sliced/tile_post_0.png", "x": 170, "y": 1694, "w": 16, "h": 16},
+  "tile_post_1": {"path": "assets/sliced/tile_post_1.png", "x": 187, "y": 1694, "w": 16, "h": 16},
+  "tile_road_diag_0": {"path": "assets/sliced/tile_road_diag_0.png", "x": 204, "y": 1694, "w": 16, "h": 16},
+  "tile_road_dl_0": {"path": "assets/sliced/tile_road_dl_0.png", "x": 221, "y": 1694, "w": 16, "h": 16},
+  "tile_road_dr_0": {"path": "assets/sliced/tile_road_dr_0.png", "x": 238, "y": 1694, "w": 16, "h": 16},
+  "tile_road_dr_1": {"path": "assets/sliced/tile_road_dr_1.png", "x": 255, "y": 1694, "w": 16, "h": 16},
+  "tile_road_end_d_0": {"path": "assets/sliced/tile_road_end_d_0.png", "x": 272, "y": 1694, "w": 16, "h": 16},
+  "tile_road_end_d_1": {"path": "assets/sliced/tile_road_end_d_1.png", "x": 289, "y": 1694, "w": 16, "h": 16},
+  "tile_road_end_l_0": {"path": "assets/sliced/tile_road_end_l_0.png", "x": 306, "y": 1694, "w": 16, "h": 16},
+  "tile_road_h_0": {"path": "assets/sliced/tile_road_h_0.png", "x": 323, "y": 1694, "w": 16, "h": 16},
+  "tile_road_h_1": {"path": "assets/sliced/tile_road_h_1.png", "x": 340, "y": 1694, "w": 16, "h": 16},
+  "tile_road_h_2": {"path": "assets/sliced/tile_road_h_2.png", "x": 357, "y": 1694, "w": 16, "h": 16},
+  "tile_road_h_3": {"path": "assets/sliced/tile_road_h_3.png", "x": 374, "y": 1694, "w": 16, "h": 16},
+  "tile_road_h_4": {"path": "assets/sliced/tile_road_h_4.png", "x": 391, "y": 1694, "w": 16, "h": 16},
+  "tile_road_h_5": {"path": "assets/sliced/tile_road_h_5.png", "x": 408, "y": 1694, "w": 16, "h": 16},
+  "tile_road_h_6": {"path": "assets/sliced/tile_road_h_6.png", "x": 425, "y": 1694, "w": 16, "h": 16},
+  "tile_road_patch_0": {"path": "assets/sliced/tile_road_patch_0.png", "x": 442, "y": 1694, "w": 16, "h": 16},
+  "tile_road_patch_1": {"path": "assets/sliced/tile_road_patch_1.png", "x": 459, "y": 1694, "w": 16, "h": 16},
+  "tile_road_ul_0": {"path": "assets/sliced/tile_road_ul_0.png", "x": 476, "y": 1694, "w": 16, "h": 16},
+  "tile_road_ur_0": {"path": "assets/sliced/tile_road_ur_0.png", "x": 493, "y": 1694, "w": 16, "h": 16},
+  "tile_road_ur_1": {"path": "assets/sliced/tile_road_ur_1.png", "x": 510, "y": 1694, "w": 16, "h": 16},
+  "tile_road_v_0": {"path": "assets/sliced/tile_road_v_0.png", "x": 527, "y": 1694, "w": 16, "h": 16},
+  "tile_road_v_1": {"path": "assets/sliced/tile_road_v_1.png", "x": 544, "y": 1694, "w": 16, "h": 16},
+  "tile_road_x_0": {"path": "assets/sliced/tile_road_x_0.png", "x": 561, "y": 1694, "w": 16, "h": 16},
+  "tile_road_x_1": {"path": "assets/sliced/tile_road_x_1.png", "x": 578, "y": 1694, "w": 16, "h": 16},
+  "tile_road_x_2": {"path": "assets/sliced/tile_road_x_2.png", "x": 595, "y": 1694, "w": 16, "h": 16},
+  "tile_road_x_3": {"path": "assets/sliced/tile_road_x_3.png", "x": 612, "y": 1694, "w": 16, "h": 16},
+  "tile_road_x_4": {"path": "assets/sliced/tile_road_x_4.png", "x": 629, "y": 1694, "w": 16, "h": 16},
+  "tile_road_x_5": {"path": "assets/sliced/tile_road_x_5.png", "x": 646, "y": 1694, "w": 16, "h": 16},
+  "tile_rock_0": {"path": "assets/sliced/tile_rock_0.png", "x": 663, "y": 1694, "w": 16, "h": 16},
+  "tile_rock_1": {"path": "assets/sliced/tile_rock_1.png", "x": 680, "y": 1694, "w": 16, "h": 16},
+  "tile_rock_2": {"path": "assets/sliced/tile_rock_2.png", "x": 697, "y": 1694, "w": 16, "h": 16},
+  "tile_rock_3": {"path": "assets/sliced/tile_rock_3.png", "x": 714, "y": 1694, "w": 16, "h": 16},
+  "tile_rubble_0": {"path": "assets/sliced/tile_rubble_0.png", "x": 731, "y": 1694, "w": 16, "h": 16},
+  "tile_rubble_1": {"path": "assets/sliced/tile_rubble_1.png", "x": 748, "y": 1694, "w": 16, "h": 16},
+  "tile_rubble_2": {"path": "assets/sliced/tile_rubble_2.png", "x": 765, "y": 1694, "w": 16, "h": 16},
+  "tile_rubble_3": {"path": "assets/sliced/tile_rubble_3.png", "x": 782, "y": 1694, "w": 16, "h": 16},
+  "tile_shallow_0": {"path": "assets/sliced/tile_shallow_0.png", "x": 799, "y": 1694, "w": 16, "h": 16},
+  "tile_shallow_1": {"path": "assets/sliced/tile_shallow_1.png", "x": 816, "y": 1694, "w": 16, "h": 16},
+  "tile_shallow_2": {"path": "assets/sliced/tile_shallow_2.png", "x": 833, "y": 1694, "w": 16, "h": 16},
+  "tile_shallow_3": {"path": "assets/sliced/tile_shallow_3.png", "x": 850, "y": 1694, "w": 16, "h": 16},
+  "tile_shop_0": {"path": "assets/sliced/tile_shop_0.png", "x": 867, "y": 1694, "w": 16, "h": 16},
+  "tile_shop_1": {"path": "assets/sliced/tile_shop_1.png", "x": 884, "y": 1694, "w": 16, "h": 16},
+  "tile_shop_2": {"path": "assets/sliced/tile_shop_2.png", "x": 901, "y": 1694, "w": 16, "h": 16},
+  "tile_shore_0": {"path": "assets/sliced/tile_shore_0.png", "x": 918, "y": 1694, "w": 16, "h": 16},
+  "tile_shore_1": {"path": "assets/sliced/tile_shore_1.png", "x": 935, "y": 1694, "w": 16, "h": 16},
+  "tile_shore_2": {"path": "assets/sliced/tile_shore_2.png", "x": 952, "y": 1694, "w": 16, "h": 16},
+  "tile_shore_3": {"path": "assets/sliced/tile_shore_3.png", "x": 969, "y": 1694, "w": 16, "h": 16},
+  "tile_shore_4": {"path": "assets/sliced/tile_shore_4.png", "x": 986, "y": 1694, "w": 16, "h": 16},
+  "tile_shore_5": {"path": "assets/sliced/tile_shore_5.png", "x": 1003, "y": 1694, "w": 16, "h": 16},
+  "tile_shore_6": {"path": "assets/sliced/tile_shore_6.png", "x": 0, "y": 1711, "w": 16, "h": 16},
+  "tile_shore_7": {"path": "assets/sliced/tile_shore_7.png", "x": 17, "y": 1711, "w": 16, "h": 16},
+  "tile_shore_8": {"path": "assets/sliced/tile_shore_8.png", "x": 34, "y": 1711, "w": 16, "h": 16},
+  "tile_shore_9": {"path": "assets/sliced/tile_shore_9.png", "x": 51, "y": 1711, "w": 16, "h": 16},
+  "tile_sign_0": {"path": "assets/sliced/tile_sign_0.png", "x": 68, "y": 1711, "w": 16, "h": 16},
+  "tile_sign_1": {"path": "assets/sliced/tile_sign_1.png", "x": 85, "y": 1711, "w": 16, "h": 16},
+  "tile_slope_0": {"path": "assets/sliced/tile_slope_0.png", "x": 102, "y": 1711, "w": 16, "h": 16},
+  "tile_slope_1": {"path": "assets/sliced/tile_slope_1.png", "x": 119, "y": 1711, "w": 16, "h": 16},
+  "tile_slope_2": {"path": "assets/sliced/tile_slope_2.png", "x": 136, "y": 1711, "w": 16, "h": 16},
+  "tile_slope_3": {"path": "assets/sliced/tile_slope_3.png", "x": 153, "y": 1711, "w": 16, "h": 16},
+  "tile_slope_4": {"path": "assets/sliced/tile_slope_4.png", "x": 170, "y": 1711, "w": 16, "h": 16},
+  "tile_slope_5": {"path": "assets/sliced/tile_slope_5.png", "x": 187, "y": 1711, "w": 16, "h": 16},
+  "tile_stairs_0": {"path": "assets/sliced/tile_stairs_0.png", "x": 204, "y": 1711, "w": 16, "h": 16},
+  "tile_stairs_1": {"path": "assets/sliced/tile_stairs_1.png", "x": 221, "y": 1711, "w": 16, "h": 16},
+  "tile_stairs_2": {"path": "assets/sliced/tile_stairs_2.png", "x": 238, "y": 1711, "w": 16, "h": 16},
+  "tile_stones_0": {"path": "assets/sliced/tile_stones_0.png", "x": 255, "y": 1711, "w": 16, "h": 16},
+  "tile_stones_1": {"path": "assets/sliced/tile_stones_1.png", "x": 272, "y": 1711, "w": 16, "h": 16},
+  "tile_stones_2": {"path": "assets/sliced/tile_stones_2.png", "x": 289, "y": 1711, "w": 16, "h": 16},
+  "tile_stones_3": {"path": "assets/sliced/tile_stones_3.png", "x": 306, "y": 1711, "w": 16, "h": 16},
+  "tile_stump_0": {"path": "assets/sliced/tile_stump_0.png", "x": 323, "y": 1711, "w": 16, "h": 16},
+  "tile_stump_1": {"path": "assets/sliced/tile_stump_1.png", "x": 340, "y": 1711, "w": 16, "h": 16},
+  "tile_thicket_0": {"path": "assets/sliced/tile_thicket_0.png", "x": 357, "y": 1711, "w": 16, "h": 16},
+  "tile_thicket_1": {"path": "assets/sliced/tile_thicket_1.png", "x": 374, "y": 1711, "w": 16, "h": 16},
+  "tile_thicket_2": {"path": "assets/sliced/tile_thicket_2.png", "x": 391, "y": 1711, "w": 16, "h": 16},
+  "tile_thicket_3": {"path": "assets/sliced/tile_thicket_3.png", "x": 408, "y": 1711, "w": 16, "h": 16},
+  "tile_thicket_4": {"path": "assets/sliced/tile_thicket_4.png", "x": 425, "y": 1711, "w": 16, "h": 16},
+  "tile_thicket_5": {"path": "assets/sliced/tile_thicket_5.png", "x": 442, "y": 1711, "w": 16, "h": 16},
+  "tile_torch_0": {"path": "assets/sliced/tile_torch_0.png", "x": 459, "y": 1711, "w": 16, "h": 16},
+  "tile_tower_base_0": {"path": "assets/sliced/tile_tower_base_0.png", "x": 476, "y": 1711, "w": 16, "h": 16},
+  "tile_tower_top_0": {"path": "assets/sliced/tile_tower_top_0.png", "x": 493, "y": 1711, "w": 16, "h": 16},
+  "tile_tree_low_0": {"path": "assets/sliced/tile_tree_low_0.png", "x": 510, "y": 1711, "w": 16, "h": 16},
+  "tile_tree_top_0": {"path": "assets/sliced/tile_tree_top_0.png", "x": 527, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_0": {"path": "assets/sliced/tile_wall_0.png", "x": 544, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_1": {"path": "assets/sliced/tile_wall_1.png", "x": 561, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_2": {"path": "assets/sliced/tile_wall_2.png", "x": 578, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_3": {"path": "assets/sliced/tile_wall_3.png", "x": 595, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_4": {"path": "assets/sliced/tile_wall_4.png", "x": 612, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_5": {"path": "assets/sliced/tile_wall_5.png", "x": 629, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_6": {"path": "assets/sliced/tile_wall_6.png", "x": 646, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_7": {"path": "assets/sliced/tile_wall_7.png", "x": 663, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_8": {"path": "assets/sliced/tile_wall_8.png", "x": 680, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_door_0": {"path": "assets/sliced/tile_wall_door_0.png", "x": 697, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_low_0": {"path": "assets/sliced/tile_wall_low_0.png", "x": 714, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_low_1": {"path": "assets/sliced/tile_wall_low_1.png", "x": 731, "y": 1711, "w": 16, "h": 16},
+  "tile_wall_low_2": {"path": "assets/sliced/tile_wall_low_2.png", "x": 748, "y": 1711, "w": 16, "h": 16},
+  "tile_water_0": {"path": "assets/sliced/tile_water_0.png", "x": 765, "y": 1711, "w": 16, "h": 16},
+  "tile_water_1": {"path": "assets/sliced/tile_water_1.png", "x": 782, "y": 1711, "w": 16, "h": 16},
+  "tile_water_2": {"path": "assets/sliced/tile_water_2.png", "x": 799, "y": 1711, "w": 16, "h": 16},
+  "tile_water_3": {"path": "assets/sliced/tile_water_3.png", "x": 816, "y": 1711, "w": 16, "h": 16},
+  "tile_water_4": {"path": "assets/sliced/tile_water_4.png", "x": 833, "y": 1711, "w": 16, "h": 16},
+  "tile_water_5": {"path": "assets/sliced/tile_water_5.png", "x": 850, "y": 1711, "w": 16, "h": 16},
+  "tile_water_6": {"path": "assets/sliced/tile_water_6.png", "x": 867, "y": 1711, "w": 16, "h": 16},
+  "tile_well_0": {"path": "assets/sliced/tile_well_0.png", "x": 884, "y": 1711, "w": 16, "h": 16}
+ }
+}

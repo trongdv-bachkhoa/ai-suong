@@ -1,0 +1,24 @@
+// Nhân vật. Chỉ số thật = base của lớp + bonus + phần tăng theo level (growth %).
+// face: chân dung 48x48 trong manifest. bag: tối đa 5 món, món vũ khí dùng được đầu tiên là món trang bị.
+// ai (phe địch): advance = chủ động tiến công, guard = chỉ đánh khi có mục tiêu trong tầm, hold = đứng yên giữ chỗ
+
+const g = (hp, atk, skl, spd, lck, def, res) => ({ hp, atk, skl, spd, lck, def, res });
+
+export const UNITS = {
+  // ----- Phe ta -----
+  accor: { name: 'ACCOR', class: 'lord', level: 9, face: 'face_accor_0', bonus: { hp: 1, lck: 2 }, growth: g(85, 50, 55, 60, 50, 35, 25), bag: ['rapier', 'iron_sword', 'vulnerary'] },
+  sisa:  { name: 'SISA', class: 'cleric', level: 7, face: 'face_cleric_0', bonus: { res: 1 }, growth: g(55, 45, 45, 45, 70, 15, 60), bag: ['heal_staff', 'vulnerary'] },
+  dean:  { name: 'DEAN', class: 'archer', level: 8, face: 'face_archer_0', bonus: { skl: 1 }, growth: g(70, 45, 65, 50, 40, 25, 20), bag: ['iron_bow', 'steel_bow', 'vulnerary'] },
+  lucas: { name: 'LUCAS', class: 'cavalier', level: 8, face: 'face_knight_0', bonus: { def: 1 }, growth: g(80, 50, 45, 45, 35, 40, 15), bag: ['iron_lance', 'iron_sword', 'javelin', 'vulnerary'] },
+  silke: { name: 'SILKE', class: 'mage', level: 8, face: 'face_mage_0', bonus: { atk: 1 }, growth: g(55, 60, 50, 50, 40, 15, 50), bag: ['fire', 'thunder', 'vulnerary'] },
+
+  // ----- Phe địch -----
+  garm:    { name: 'GARM', class: 'general', level: 11, face: 'face_blackknight_0', boss: true, bonus: { hp: 4, skl: 3, spd: 1, res: 2 }, growth: g(80, 45, 45, 25, 20, 40, 20), bag: ['steel_axe', 'javelin'], ai: 'hold' },
+  gatekeeper: { name: 'VỆ BINH', class: 'general', level: 6, face: 'face_blackknight_0', growth: g(70, 40, 35, 20, 10, 40, 10), bag: ['iron_lance'], ai: 'hold' },
+  vesna:   { name: 'VESNA', class: 'dragon_knight', level: 7, face: 'face_dragoness_0', growth: g(70, 45, 40, 40, 20, 35, 15), bag: ['iron_lance'], ai: 'guard' },
+  rokh:    { name: 'ROKH', class: 'berserker', level: 6, face: 'face_barbarian_0', growth: g(80, 45, 35, 40, 10, 20, 10), bag: ['iron_axe', 'hand_axe'], ai: 'advance' },
+  nyx:     { name: 'NYX', class: 'assassin', level: 6, face: 'face_assassin_0', growth: g(55, 40, 50, 55, 20, 20, 15), bag: ['iron_sword'], ai: 'advance' },
+  bowman:  { name: 'XẠ THỦ', class: 'archer', level: 5, face: 'face_ranger_0', growth: g(60, 40, 45, 40, 10, 20, 10), bag: ['iron_bow'], ai: 'guard' },
+  hexer:   { name: 'PHÁP SƯ', class: 'mage', level: 6, face: 'face_cultist_0', growth: g(50, 45, 40, 40, 10, 10, 45), bag: ['fire'], ai: 'guard' },
+  watcher: { name: 'MẮT QUỶ', class: 'watcher', level: 6, face: null, growth: g(65, 40, 40, 30, 0, 25, 35), bag: ['shadow'], ai: 'advance' },
+};

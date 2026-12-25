@@ -1,0 +1,609 @@
+// Màn hình bản đồ chiến thuật: con trỏ, di chuyển, menu hành động, lượt địch.
+import { WIDTH, HEIGHT } from '../core/Engine.js';
+import { panel, Menu, Dialog, Notice, banner, INK, YELLOW, CREAM, GOLD } from '../core/UI.js';
+import { Grid, distance } from '../core/Grid.js';
+import { classOf, attackWeapon, equippedItem, staffOf, itemOf } from '../core/Unit.js';
+import { forecast, inRange, resolveBattle, resolveHeal } from '../core/Combat.js';
+import { planTurn, applyWeapon } from '../core/AI.js';
+import { UNITS } from '../data/units.js';
+import { Save } from '../core/Save.js';
+import { BattleState } from './BattleState.js';
+import { InventoryState } from './InventoryState.js';
+import { TitleState } from './TitleState.js';
+
+const TILE = 16;
+const MARGIN = 4;                     // số hàng ô vẽ thêm ngoài mép trên và dưới
+const PAD_TOP = 36, PAD_BOTTOM = 52;  // khoảng cuộn thêm để ô ở mép không bị HUD che
+
+export class MapState {
+  constructor(world, fresh = false) {
+    this.world = world;
+    this.fresh = fresh;
+    this.mode = 'busy';
+    this.selected = this.zone = this.hits = this.origin = this.menu = this.inspect = this.danger = null;
+    this.targets = [];
+    this.targetIndex = 0;
+    this.banner = null;
+    this.walkers = new Map();    // uid -> { x, y, dir } khi đang đi
+    this.pops = [];
+    const lead = world.team('player')[0];
+    this.cursor = { x: lead.x, y: lead.y };
+    this.cam = { x: 0, y: this.camTarget().y };
+  }
+  get units() { return this.world.units; }
+
+  async enter() {
+    this.paintGround();
+    const { world } = this;
+    if (this.fresh) {
+      await this.talk('intro');
+      await this.notice(`${world.chapter.title}: ${world.chapter.win.text}`);
+      await this.showBanner('PLAYER PHASE', 'blue');
+    }
+    if (world.state.phase === 'enemy') return this.enemyPhase();
+    this.afterAction();
+  }
+  talk(id) { return this.engine.open(new Dialog(this.world.chapter.talk[id], UNITS)); }
+  notice(text, opt) { return this.engine.open(new Notice(text, opt)); }
+  async showBanner(text, tone) {
+    this.banner = { text, tone, k: 0 };
+    await this.engine.tween(1100, k => { this.banner.k = k; });
+    this.banner = null;
+  }
+
+  // ------------------------------------------------------------ nhập liệu
+  key(action) {
+    const { audio } = this.engine;
+    if (this.mode === 'busy') return;
+    if (this.mode === 'menu') {
+      const r = this.menu.key(action);
+      if (r === 'move') audio.play('move');
+      if (r === 'ok') { audio.play('ok'); this.menu.run(this.menu.value); }
+      if (r === 'cancel') { audio.play('cancel'); this.menu.back(); }
+      return;
+    }
+    if (this.mode === 'target') {
+      const step = { left: -1, up: -1, right: 1, down: 1, next: 1 }[action];
+      if (step) this.aim(this.targetIndex + step);
+      if (action === 'ok') this.confirmTarget();
+      if (action === 'cancel') { audio.play('cancel'); this.openActions(); }
+      return;
+    }
+    const dir = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[action];
+    if (dir) {
+      const { grid } = this.world;
+      this.cursor.x = Math.max(0, Math.min(grid.w - 1, this.cursor.x + dir[0]));
+      this.cursor.y = Math.max(0, Math.min(grid.h - 1, this.cursor.y + dir[1]));
+      audio.play('move');
+    }
+    if (action === 'ok') this.press();
+    if (action === 'cancel') this.release();
+    if (action === 'next' && this.mode === 'idle') {
+      const free = this.world.team('player').filter(u => !u.acted);
+      const i = free.findIndex(u => u.x === this.cursor.x && u.y === this.cursor.y), u = free[(i + 1) % free.length];
+      if (u) { this.cursor = { x: u.x, y: u.y }; audio.play('move'); }
+    }
+  }
+  tileAt(x, y) {
+    const tx = Math.floor((x + this.cam.x) / TILE), ty = Math.floor((y + this.cam.y) / TILE);
+    return this.world.grid.inside(tx, ty) ? { x: tx, y: ty } : null;
+  }
+  move(x, y) {
+    if (this.mode === 'menu') { const i = this.menu.hit(x, y); if (i >= 0) this.menu.index = i; return; }
+    const t = this.tileAt(x, y);
+    if (!t) return;
+    if (this.mode === 'idle' || this.mode === 'move') this.cursor = t;
+    if (this.mode === 'target') {
+      const i = this.targets.findIndex(u => u.x === t.x && u.y === t.y);
+      if (i >= 0 && i !== this.targetIndex) this.aim(i);
+    }
+  }
+  click(x, y) {
+    if (this.mode === 'busy') return;
+    if (this.mode === 'menu') {
+      const i = this.menu.hit(x, y);
+      if (i < 0) return this.key('cancel');
+      this.menu.index = i;
+      return this.key('ok');
+    }
+    const t = this.tileAt(x, y);
+    if (!t) return;
+    if (this.mode === 'target') {
+      const i = this.targets.findIndex(u => u.x === t.x && u.y === t.y);
+      if (i < 0) return this.key('cancel');
+      if (i !== this.targetIndex) return this.aim(i);
+      return this.confirmTarget();
+    }
+    this.cursor = t;
+    this.press();
+  }
+
+  /** OK trên bản đồ. */
+  press() {
+    const { world, cursor } = this, { audio } = this.engine;
+    const u = world.unitAt(cursor.x, cursor.y);
+    if (this.mode === 'move') {
+      const node = this.zone.get(world.grid.key(cursor.x, cursor.y));
+      if (node?.stop) { audio.play('ok'); return this.walkSelected(node); }
+      if (u?.team === 'enemy') return this.charge(u);
+      return this.release();
+    }
+    if (!u) { this.inspect = null; audio.play('ok'); return this.openSystem(); }
+    if (u.team === 'player' && !u.acted) return this.select(u);
+    if (u.team === 'enemy' && this.inspect?.unit !== u) {
+      audio.play('ok');
+      const zone = world.grid.reach(u, this.units), spots = u.ai === 'hold' ? [u] : [...zone.values()].filter(n => n.stop);
+      this.inspect = { unit: u, zone: u.ai === 'hold' ? new Map() : zone, hits: this.weaponRange(u, spots) };
+      return;
+    }
+    this.inspect = null;
+    this.viewUnit(u);
+  }
+  release() {
+    if (this.mode === 'move') {
+      this.engine.audio.play('cancel');
+      this.cursor = { ...this.origin };
+      this.deselect();
+    } else if (this.inspect) { this.inspect = null; this.engine.audio.play('cancel'); }
+  }
+  deselect() { this.selected = this.zone = this.hits = this.origin = null; this.mode = 'idle'; }
+
+  select(u) {
+    const { grid } = this.world;
+    this.engine.audio.play('ok');
+    this.inspect = null;
+    this.selected = u;
+    this.origin = { x: u.x, y: u.y };
+    this.zone = grid.reach(u, this.units);
+    this.hits = this.weaponRange(u, [...this.zone.values()].filter(n => n.stop));
+    this.mode = 'move';
+  }
+  weaponRange(u, spots) {
+    const out = new Set();
+    for (const slot of u.team === 'enemy' ? u.bag : [null]) {
+      const w = slot ? itemOf(slot) : equippedItem(u);
+      if (w && w.type !== 'ITEM') for (const k of this.world.grid.range(spots, w)) out.add(k);
+    }
+    return out;
+  }
+  /** Bấm thẳng vào địch: tự chọn ô đứng tốt nhất trong tầm rồi mở bảng dự đoán. */
+  async charge(foe) {
+    const u = this.selected, w = attackWeapon(u), { grid } = this.world;
+    const spots = [...this.zone.values()].filter(n => n.stop && inRange(w, distance(n, foe)));
+    if (!spots.length) return this.engine.audio.play('cancel');
+    const worth = n => (inRange(attackWeapon(foe), distance(n, foe)) ? 0 : 10) + grid.at(n.x, n.y).def * 2 + grid.at(n.x, n.y).avo / 10 - n.cost * 0.1;
+    this.engine.audio.play('ok');
+    await this.walk(u, spots.sort((a, b) => worth(b) - worth(a))[0]);
+    this.openActions();
+    this.startTarget('attack', foe);
+  }
+  async walkSelected(node) {
+    await this.walk(this.selected, node);
+    this.openActions();
+  }
+  async walk(u, node) {
+    this.mode = 'busy';
+    const path = Grid.path(node);
+    for (let i = 1; i < path.length; i++) {
+      const [a, b] = [path[i - 1], path[i]];
+      const dir = b.x > a.x ? 'right' : b.x < a.x ? 'left' : b.y < a.y ? 'up' : 'down';
+      if (i % 2) this.engine.audio.play('step');
+      await this.engine.tween(95, k => this.walkers.set(u.uid, { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, dir }));
+      this.cursor = { x: b.x, y: b.y };
+    }
+    this.walkers.delete(u.uid);
+    u.x = node.x; u.y = node.y;
+    this.cursor = { x: u.x, y: u.y };
+  }
+
+  // ------------------------------------------------------------ menu
+  foesInRange(u) {
+    const w = attackWeapon(u);
+    return this.world.team('enemy').filter(o => inRange(w, distance(u, o)));
+  }
+  healTargets(u) {
+    const s = staffOf(u);
+    return s ? this.world.team('player').filter(o => o !== u && o.hp < o.stats.hp && inRange(itemOf(s), distance(u, o))) : [];
+  }
+  popup(items, run, back, at = this.cursor) {
+    const sx = at.x * TILE - this.cam.x, sy = at.y * TILE - this.camTarget(at).y;
+    this.menu = new Menu(this.engine.assets, items, 0, sy - 10);
+    this.menu.x = sx + 24 + this.menu.w > WIDTH - 2 ? Math.max(2, sx - this.menu.w - 8) : sx + 24;
+    this.menu.y = Math.max(36, Math.min(HEIGHT - 52 - this.menu.h, this.menu.y));
+    this.menu.run = run;
+    this.menu.back = back;
+    this.mode = 'menu';
+  }
+  openActions() {
+    const u = this.selected, { world } = this, event = world.eventAt(u.x, u.y), items = [];
+    if (this.foesInRange(u).length) items.push({ label: 'ATTACK', value: 'attack' });
+    if (this.healTargets(u).length) items.push({ label: 'HEAL', value: 'heal' });
+    if (event) items.push({ label: event.type === 'chest' ? 'OPEN' : 'VISIT', value: 'event' });
+    if (world.ground(u).id === 'shop') items.push({ label: 'SHOP', value: 'shop' });
+    items.push({ label: 'ITEM', value: 'item' }, { label: 'WAIT', value: 'wait' });
+    this.popup(items, v => this.act(v), () => {
+      const { x, y } = this.origin;
+      u.x = x; u.y = y;
+      this.cursor = { x, y };
+      this.select(u);
+    });
+  }
+  async act(v) {
+    const u = this.selected;
+    if (v === 'attack' || v === 'heal') return this.startTarget(v);
+    if (v === 'wait') { u.acted = true; return this.afterAction(); }
+    this.mode = 'busy';
+    if (v === 'event') {
+      const r = this.world.claim(u);
+      if (r.ok) {
+        this.engine.audio.play('coin');
+        this.paintGround();
+        if (r.event.text) await this.engine.open(new Dialog([['', r.event.text]], UNITS));
+      }
+      await this.notice(r.text);
+      return r.ok ? this.afterAction() : this.openActions();
+    }
+    const r = await this.engine.open(new InventoryState(this.world, u, v === 'shop' ? 'shop' : 'bag'));
+    if (r.committed) this.origin = { x: u.x, y: u.y };   // đã mua bán hay bỏ đồ thì không lùi bước được nữa
+    if (r.used) { u.acted = true; return this.afterAction(); }
+    this.openActions();
+  }
+  async viewUnit(u) {
+    this.engine.audio.play('ok');
+    this.mode = 'busy';
+    await this.engine.open(new InventoryState(this.world, u, 'view'));
+    this.mode = 'idle';
+  }
+  openSystem() {
+    const { engine } = this, on = v => (v ? 'ON' : 'OFF');
+    this.popup([
+      { label: 'END TURN', value: 'end' },
+      { label: `DANGER ${on(this.danger)}`, value: 'danger' },
+      { label: `FAST ${on(engine.speed > 1)}`, value: 'fast' },
+      { label: `SOUND ${on(engine.audio.on)}`, value: 'sound' },
+      { label: 'TITLE', value: 'title' },
+    ], v => {
+      this.mode = 'idle';
+      if (v === 'end') return this.endTurn();
+      if (v === 'danger') { this.danger = this.danger ? null : this.dangerZone(); return; }
+      if (v === 'fast') engine.speed = engine.speed > 1 ? 1 : 2.5;
+      if (v === 'sound') engine.audio.on = !engine.audio.on;
+      if (v === 'title') engine.reset(new TitleState());
+    }, () => { this.mode = 'idle'; });
+  }
+  dangerZone() {
+    const out = new Set();
+    for (const e of this.world.team('enemy')) {
+      const spots = e.ai === 'hold' ? [e] : [...this.world.grid.reach(e, this.units).values()].filter(n => n.stop);
+      for (const k of this.weaponRange(e, spots)) out.add(k);
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------ chọn mục tiêu
+  startTarget(kind, foe) {
+    this.targetKind = kind;
+    this.targets = kind === 'heal' ? this.healTargets(this.selected) : this.foesInRange(this.selected);
+    this.mode = 'target';
+    this.aim(Math.max(0, this.targets.indexOf(foe)));
+  }
+  aim(i) {
+    this.targetIndex = (i + this.targets.length) % this.targets.length;
+    const t = this.targets[this.targetIndex];
+    this.cursor = { x: t.x, y: t.y };
+    this.engine.audio.play('move');
+  }
+  async confirmTarget() {
+    const u = this.selected, t = this.targets[this.targetIndex];
+    this.engine.audio.play('ok');
+    this.mode = 'busy';
+    if (this.targetKind === 'heal') {
+      const slot = staffOf(u), result = resolveHeal(u, t, slot, this.world.rng);
+      this.persist();
+      await this.engine.open(new BattleState({ kind: 'heal', a: u, d: t, result, groundA: this.world.ground(u), groundD: this.world.ground(t) }));
+    } else await this.fight(u, t);
+    this.afterAction();
+  }
+  async fight(a, d) {
+    const { world } = this;
+    if ((a.boss || d.boss) && !world.state.flags.boss) { world.state.flags.boss = true; await this.talk('boss'); }
+    const groundA = world.ground(a), groundD = world.ground(d);
+    const log = resolveBattle(a, d, groundA, groundD, distance(a, d), world.rng);
+    const dead = [a, d].find(u => u.hp <= 0);
+    const gold = dead?.team === 'enemy' ? world.bounty(dead) : 0;
+    this.persist();
+    await this.engine.open(new BattleState({ kind: 'attack', a, d, log, groundA, groundD, distance: distance(a, d), gold }));
+    world.sweep();
+  }
+
+  // ------------------------------------------------------------ lượt chơi
+  /** Lưu sau mỗi hành động đã chốt; nạp lại sẽ tiếp tục đúng chỗ này. */
+  persist() {
+    const { state } = this.world;
+    Save.write({ ...state, units: state.units.filter(u => u.hp > 0) });
+  }
+  afterAction() {
+    this.selected = this.zone = this.hits = this.origin = this.menu = null;
+    this.targets = [];
+    if (this.world.outcome()) return this.finish();
+    if (this.danger) this.danger = this.dangerZone();
+    this.persist();
+    if (this.world.team('player').every(u => u.acted)) return this.endTurn();
+    this.mode = 'idle';
+  }
+  async endTurn() {
+    this.mode = 'busy';
+    this.inspect = null;
+    this.danger = null;
+    await this.showHeals(this.world.nextPhase());
+    this.persist();
+    await this.enemyPhase();
+  }
+  async enemyPhase() {
+    const { world, engine } = this;
+    this.mode = 'busy';
+    await this.showBanner('ENEMY PHASE', 'red');
+    const near = u => Math.min(...world.team('player').map(p => distance(u, p)));
+    const order = world.team('enemy').filter(u => !u.acted).sort((a, b) => near(a) - near(b)).map(u => u.uid);
+    for (const uid of order) {
+      const u = this.units.find(o => o.uid === uid && o.hp > 0);
+      if (!u) continue;
+      const plan = planTurn(world, u);
+      if (plan.target || plan.node.prev) {
+        this.cursor = { x: u.x, y: u.y };
+        await engine.wait(260);
+        if (plan.node.prev) await this.walk(u, plan.node);
+        if (plan.target) {
+          applyWeapon(u, plan);
+          this.cursor = { x: plan.target.x, y: plan.target.y };
+          await engine.wait(300);
+          await this.fight(u, plan.target);
+        }
+      }
+      u.acted = true;
+      if (world.outcome()) return this.finish();
+      this.persist();
+    }
+    const healed = world.nextPhase();
+    this.persist();
+    await this.showBanner('PLAYER PHASE', 'blue');
+    await this.showHeals(healed);
+    const lead = world.find(world.chapter.lose.unit);
+    this.cursor = { x: lead.x, y: lead.y };
+    this.mode = 'idle';
+  }
+  async showHeals(list) {
+    if (!list.length) return;
+    this.engine.audio.play('heal');
+    for (const { unit, amount } of list) this.pops.push({ x: unit.x * TILE + 8, y: unit.y * TILE - 6, text: `+${amount}`, life: 60 });
+    await this.engine.wait(700);
+  }
+  async finish() {
+    const win = this.world.outcome() === 'win';
+    this.mode = 'busy';
+    Save.clear();
+    this.engine.audio.play(win ? 'win' : 'lose');
+    await this.showBanner(win ? 'VICTORY!' : 'GAME OVER', win ? 'blue' : 'red');
+    await this.talk(win ? 'win' : 'lose');
+    const n = this.world.team('player').length;
+    await this.notice(win ? `Thắng sau ${this.world.state.turn} lượt, còn ${n} người đứng vững.` : `Thua ở lượt ${this.world.state.turn}. Giữ Accor ở hàng sau khi HP thấp.`, { life: 400 });
+    this.engine.reset(new TitleState());
+  }
+
+  // ------------------------------------------------------------ vẽ
+  camTarget(at = this.cursor) {
+    const { grid } = this.world, w = grid.w * TILE, h = grid.h * TILE;
+    const pick = (c, view, size, lo, hi) => Math.max(lo, Math.min(Math.max(lo, size - view + hi), c - view / 2));
+    return { x: w <= WIDTH ? (w - WIDTH) / 2 : pick(at.x * TILE + 8, WIDTH, w, 0, 0), y: pick(at.y * TILE + 8, HEIGHT, h, -PAD_TOP, PAD_BOTTOM) };
+  }
+  update() {
+    const t = this.camTarget();
+    for (const k of ['x', 'y']) {
+      this.cam[k] += (t[k] - this.cam[k]) * 0.1;
+      if (Math.abs(t[k] - this.cam[k]) < 0.5) this.cam[k] = t[k];
+    }
+    for (const p of this.pops) p.life--;
+    this.pops = this.pops.filter(p => p.life > 0);
+  }
+
+  /** Vẽ phần địa hình tĩnh một lần ra canvas phụ; gọi lại khi rương mở. */
+  paintGround() {
+    const { grid, chapter, state } = this.world, { assets } = this.engine;
+    const cv = document.createElement('canvas');
+    cv.width = grid.w * TILE; cv.height = (grid.h + MARGIN * 2) * TILE;
+    const g = cv.getContext('2d'), code = this.codeAt = (x, y) => grid.code(x, Math.max(0, Math.min(grid.h - 1, y)));   // ngoài mép thì lặp lại hàng cuối
+    g.translate(0, MARGIN * TILE);
+    const put = (n, x, y, opt) => assets.draw(g, n, x * TILE, y * TILE, opt);
+    const slice = (name, x, y, sx, sy, w, h) => {
+      const s = assets.manifest.sprites[name];
+      g.drawImage(assets.atlas, s.x + sx, s.y + sy, w, h, x * TILE + sx, y * TILE + sy, w, h);
+    };
+    for (let y = -MARGIN; y < grid.h + MARGIN; y++) for (let x = 0; x < grid.w; x++) {
+      const c = code(x, y), noise = Math.abs(x * 7 + y * 13 + x * y) % 10;
+      if ('.,MVSFTR'.includes(c)) put(noise === 3 ? 'tile_grass_3' : noise === 6 ? 'tile_grass_2' : 'tile_grass_0', x, y);
+      if ('CKH'.includes(c)) put(`tile_floor_${1 + Math.abs(x + y) % 2}`, x, y);
+      if (c === ',') put(`tile_flower_${Math.abs(x + y) % 4}`, x, y);
+      if (c === 'T') put(`tile_forest_${(x + y) % 2 ? 1 : 0}`, x, y);
+      if (c === 'M') put(`tile_mountain_${noise % 3}`, x, y);
+      if (c === 'R') this.paintRoad(put, slice, x, y);
+      if (c === '#') {
+        put(`tile_wall_${noise % 3 === 0 ? 3 : 4}`, x, y);
+        const corner = code(x, y + 1) !== '#' && (code(x - 1, y) !== '#' || code(x + 1, y) !== '#') && code(x, y - 1) === '#';
+        if (corner) put('tile_tower_base_0', x, y);
+      }
+      if (c === 'G') put('tile_wall_door_0', x, y);
+      if (c === 'F') put('tile_tower_top_0', x, y);
+      if (c === 'V') put(state.done[`${x},${y}`] ? 'tile_house_8' : 'tile_house_6', x, y);
+      if (c === 'S') put('tile_shop_0', x, y);
+      if (c === 'H') put(state.done[`${x},${y}`] || !chapter.events[`${x},${y}`] ? 'tile_chest_open_0' : 'tile_chest_closed_0', x, y);
+      if (c === 'K') {
+        const X = x * TILE, Y = y * TILE;
+        for (const [col, a, b, w, h] of [['#5f1418', 0, 0, 16, 16], ['#8f2024', 2, 0, 12, 16], ['#3a2410', 3, 1, 10, 13], [GOLD, 4, 0, 8, 12], ['#c2453a', 5, 2, 6, 7], ['#a07a2a', 3, 9, 10, 4]]) { g.fillStyle = col; g.fillRect(X + a, Y + b, w, h); }
+      }
+      if (c === 'B') put('tile_bridge_v_0', x, y);
+    }
+    g.fillStyle = 'rgba(8,12,24,.45)';
+    g.fillRect(0, -MARGIN * TILE, cv.width, MARGIN * TILE);
+    g.fillRect(0, grid.h * TILE, cv.width, MARGIN * TILE);
+    this.ground = cv;
+  }
+  paintRoad(put, slice, x, y) {
+    const { grid } = this.world, link = (dx, dy) => 'RBG'.includes(this.codeAt(x + dx, y + dy) || '-');
+    const n = link(0, -1), e = link(1, 0), s = link(0, 1), w = link(-1, 0), count = n + e + s + w;
+    if (count >= 3) {
+      put('tile_road_x_0', x, y);   // ngã ba: che nhánh không dùng bằng mép cỏ của đường thẳng
+      if (!n) slice('tile_road_h_0', x, y, 0, 0, 16, 5);
+      if (!s) slice('tile_road_h_0', x, y, 0, 12, 16, 4);
+      if (!w) slice('tile_road_v_0', x, y, 0, 0, 4, 16);
+      if (!e) slice('tile_road_v_0', x, y, 12, 0, 4, 16);
+      return;
+    }
+    if (n && e) return put('tile_road_ur_0', x, y);
+    if (n && w) return put('tile_road_ul_0', x, y);
+    if (s && e) return put('tile_road_dr_0', x, y);
+    if (s && w) return put('tile_road_dl_0', x, y);
+    if (n || s) return put(s && !n && y > 0 ? 'tile_road_end_d_0' : 'tile_road_v_0', x, y);
+    if (w && !e && x < grid.w - 1) return put('tile_road_end_l_0', x, y);
+    if (e && !w && x > 0) return put('tile_road_end_l_0', x, y, { flip: true });
+    put('tile_road_h_0', x, y);
+  }
+  drawWater(ctx) {
+    const { grid } = this.world, { assets, tick } = this.engine, step = Math.floor(tick / 28);
+    for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) {
+      if (grid.code(x, y) !== 'W') continue;
+      const X = x * TILE, Y = y * TILE;
+      assets.draw(ctx, `tile_water_${(x + y + step) % 3}`, X, Y);
+      const bank = (dx, dy) => { const c = grid.code(x + dx, y + dy); return c && c !== 'W' && c !== 'B'; };
+      if (bank(0, -1)) { ctx.fillStyle = '#4b5b2b'; ctx.fillRect(X, Y, 16, 2); ctx.fillStyle = '#1d3f66'; ctx.fillRect(X, Y + 2, 16, 1); }
+      if (bank(0, 1)) { ctx.fillStyle = '#8fd0e6'; ctx.fillRect(X, Y + 13, 16, 1); ctx.fillStyle = '#4b5b2b'; ctx.fillRect(X, Y + 14, 16, 2); }
+    }
+  }
+
+  spriteFor(u) {
+    const { assets, tick } = this.engine, set = assets.unitSet(u, 'map'), w = this.walkers.get(u.uid);
+    if (!w) return { name: `${set}_idle_${[0, 1, 2, 1][Math.floor(tick / 18 + u.x) % 4]}` };
+    const f = Math.floor(tick / 7);
+    if (w.dir === 'up' && assets.has(`${set}_back_0`)) return { name: `${set}_back_${f % 4}` };
+    if (w.dir === 'left' || w.dir === 'right') {
+      const flip = w.dir === 'left';
+      return assets.has(`${set}_walk_0`) ? { name: `${set}_walk_${f % 2}`, flip } : { name: `${set}_side_${f % 4}`, flip };
+    }
+    return { name: `${set}_idle_${f % 4}` };
+  }
+  drawUnits(ctx) {
+    const { assets, tick } = this.engine;
+    const list = this.units.filter(u => u.hp > 0).map(u => ({ u, p: this.walkers.get(u.uid) || u })).sort((a, b) => a.p.y - b.p.y);
+    for (const { u, p } of list) {
+      const x = Math.round(p.x * TILE + 8), y = Math.round(p.y * TILE + 15);
+      ctx.fillStyle = u.team === 'player' ? 'rgba(20,60,190,.55)' : 'rgba(180,20,20,.55)';
+      ctx.fillRect(x - 6, y - 3, 12, 4); ctx.fillRect(x - 7, y - 2, 14, 2);
+      const { name, flip } = this.spriteFor(u);
+      const bob = this.selected === u && this.mode === 'move' ? Math.abs(Math.round(Math.sin(tick / 6) * 2)) : 0;
+      assets.stand(ctx, name, x, y - bob, { flip, mode: u.acted && u.team === this.world.state.phase ? 'gray' : null });
+      if (u.hp < u.stats.hp) {
+        ctx.fillStyle = INK; ctx.fillRect(x - 7, y, 14, 3);
+        ctx.fillStyle = u.hp / u.stats.hp > 0.5 ? '#8be04a' : u.hp / u.stats.hp > 0.25 ? '#ffd23a' : '#ff5a3a';
+        ctx.fillRect(x - 6, y + 1, Math.max(1, Math.round(12 * u.hp / u.stats.hp)), 1);
+      }
+      if (u.boss) { ctx.fillStyle = INK; ctx.fillRect(x + 3, y - 25, 7, 6); ctx.fillStyle = YELLOW; ctx.fillRect(x + 4, y - 22, 5, 2); for (const i of [0, 2, 4]) ctx.fillRect(x + 4 + i, y - 24, 1, 2); }
+    }
+  }
+  tint(ctx, k, fill, edge) {
+    const { grid } = this.world, x = k % grid.w * TILE, y = Math.floor(k / grid.w) * TILE;
+    ctx.fillStyle = fill; ctx.fillRect(x, y, 16, 16);
+    ctx.fillStyle = edge;
+    for (let i = 1; i < 15; i += 3) { ctx.fillRect(x + i, y + 1, 2, 1); ctx.fillRect(x + i, y + 14, 2, 1); ctx.fillRect(x + 1, y + i, 1, 2); ctx.fillRect(x + 14, y + i, 1, 2); }
+  }
+  drawZones(ctx) {
+    const BLUE = ['rgba(40,96,255,.42)', 'rgba(190,220,255,.85)'], RED = ['rgba(230,30,30,.40)', 'rgba(255,200,180,.8)'];
+    if (this.danger) for (const k of this.danger) this.tint(ctx, k, 'rgba(200,20,60,.24)', 'rgba(255,120,120,.3)');
+    const z = this.mode === 'move' ? this : this.inspect;
+    if (z) {
+      const { grid } = this.world, blue = new Set([...z.zone.values()].filter(n => n.stop).map(n => grid.key(n.x, n.y)));
+      for (const k of z.hits) if (!blue.has(k)) this.tint(ctx, k, ...RED);
+      for (const k of blue) this.tint(ctx, k, ...BLUE);
+      const node = this.mode === 'move' && this.zone.get(grid.key(this.cursor.x, this.cursor.y));
+      if (node?.stop) { ctx.fillStyle = CREAM; for (const p of Grid.path(node)) ctx.fillRect(p.x * TILE + 7, p.y * TILE + 7, 3, 3); }
+    }
+    if (this.mode === 'target') for (const t of this.targets) this.tint(ctx, this.world.grid.key(t.x, t.y), this.targetKind === 'heal' ? 'rgba(50,200,90,.45)' : RED[0], CREAM);
+  }
+  drawCursor(ctx) {
+    if (this.walkers.size) return;
+    const o = this.engine.tick % 40 < 20 ? 0 : 1, x = this.cursor.x * TILE - 1 - o, y = this.cursor.y * TILE - 1 - o, s = 18 + o * 2;
+    for (const [col, g] of [[INK, 1], [YELLOW, 0]]) {
+      ctx.fillStyle = col;
+      for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + s, y, -1, 1], [x, y + s, 1, -1], [x + s, y + s, -1, -1]]) {
+        ctx.fillRect(dx > 0 ? cx - g : cx - 6 - g, dy > 0 ? cy - g : cy - 2 - g, 6 + g * 2, 2 + g * 2);
+        ctx.fillRect(dx > 0 ? cx - g : cx - 2 - g, dy > 0 ? cy - g : cy - 6 - g, 2 + g * 2, 6 + g * 2);
+      }
+    }
+  }
+  drawHud(ctx) {
+    const { assets } = this.engine, { world, cursor } = this, two = n => String(n).padStart(2, '0');
+    const put = (t, x, y, opt) => assets.text(ctx, t, x, y, { bold: true, shadow: INK, ...opt });
+    panel(ctx, 2, 2, 76, 34);
+    put(`TURN ${two(world.state.turn)}`, 9, 6);
+    put(`ENEMY: ${two(world.team('enemy').length)}`, 9, 19);
+    const u = world.unitAt(cursor.x, cursor.y) || this.selected;
+    if (u) {
+      panel(ctx, 2, 270, 104, 48, u.team === 'enemy' ? 'red' : 'blue');
+      put(u.name, 9, 274);
+      put(`Lv${u.level}`, 99, 274, { align: 'right', color: GOLD });
+      put(classOf(u).name, 9, 287, { bold: false });
+      put(`HP:${two(u.hp)}/${two(u.stats.hp)}`, 9, 300);
+      const w = equippedItem(u);
+      if (w) assets.draw(ctx, w.icon, 84, 299);
+    }
+    const t = world.grid.at(cursor.x, cursor.y);
+    panel(ctx, 172, 270, 66, 48);
+    put(t.name, 179, 274);
+    const blocked = !Number.isFinite(t.cost.foot);
+    put(blocked ? 'NO ENTRY' : `DEF +${t.def}`, 179, 287, { color: t.def ? '#a8f07a' : CREAM, bold: !blocked });
+    if (!blocked) put(`AVO +${t.avo}`, 179, 300, { color: t.avo ? '#a8f07a' : CREAM });
+  }
+  drawForecast(ctx) {
+    const { assets } = this.engine, u = this.selected, t = this.targets[this.targetIndex], w = 156, x = 82, y = t.y * TILE - this.cam.y > 150 ? 2 : 178;
+    const put = (s, px, dy, opt) => assets.text(ctx, s, x + px, y + dy, { shadow: INK, ...opt });
+    if (this.targetKind === 'heal') {
+      const staff = itemOf(staffOf(u));
+      panel(ctx, x, y, w, 46);
+      put('HEAL', w / 2, 5, { align: 'center', bold: true, color: YELLOW });
+      put(`${t.name}: ${t.hp} → ${Math.min(t.stats.hp, t.hp + staff.might + u.stats.atk)}`, w / 2, 23, { align: 'center' });
+      return;
+    }
+    const f = forecast(u, t, this.world.ground(u), this.world.ground(t), distance(u, t));
+    panel(ctx, x, y, w, 88);
+    put(u.name, 40, 5, { align: 'center', bold: true, color: '#a9ccff' });
+    put(t.name, w - 40, 5, { align: 'center', bold: true, color: '#ffb2a4' });
+    const rows = [['HP', () => u.hp, () => t.hp], ['DMG', s => s.dmg + (s.times > 1 ? '×2' : ''), null], ['HIT', s => `${s.hit}%`, null], ['CRT', s => `${s.crit}%`, null]];
+    rows.forEach(([label, fa, fd], i) => {
+      const dy = 21 + i * 15, show = (s, fn) => (label === 'HP' ? fn() : s ? fn(s) : '--');
+      put(label, w / 2, dy, { align: 'center', color: GOLD, bold: true });
+      put(show(f.a, fa), 40, dy, { align: 'center' });
+      put(show(f.d, fd || fa), w - 40, dy, { align: 'center' });
+    });
+    const arrow = s => (s.tri > 0 ? ['▲', '#a8f07a'] : ['▼', '#ff8a7a']);
+    if (f.a?.tri) put(arrow(f.a)[0], 8, 21, { color: arrow(f.a)[1] });
+    if (f.d?.tri) put(arrow(f.d)[0], w - 14, 21, { color: arrow(f.d)[1] });
+  }
+  draw(ctx) {
+    const cx = Math.round(this.cam.x), cy = Math.round(this.cam.y);
+    ctx.save();
+    ctx.translate(-cx, -cy);
+    ctx.drawImage(this.ground, 0, -MARGIN * TILE);
+    this.drawWater(ctx);
+    ctx.fillStyle = 'rgba(20,40,10,.16)';
+    const { grid } = this.world;
+    for (let x = 1; x < grid.w; x++) ctx.fillRect(x * TILE, 0, 1, grid.h * TILE);
+    for (let y = 1; y < grid.h; y++) ctx.fillRect(0, y * TILE, grid.w * TILE, 1);
+    this.drawZones(ctx);
+    this.drawUnits(ctx);
+    if (this.mode !== 'busy' || this.world.state.phase === 'enemy') this.drawCursor(ctx);
+    for (const p of this.pops) this.engine.assets.text(ctx, p.text, p.x, p.y - (60 - p.life) / 5, { align: 'center', color: '#a8f07a', shadow: 'outline', bold: true });
+    ctx.restore();
+    this.drawHud(ctx);
+    if (this.mode === 'target') this.drawForecast(ctx);
+    if (this.mode === 'menu') this.menu.draw(ctx);
+    if (this.banner) banner(ctx, this.engine.assets, this.banner.text, this.banner.tone, this.banner.k);
+  }
+}
