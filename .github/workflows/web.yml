@@ -18,10 +18,10 @@ jobs:
           node-version: 22
       - run: npm test
 
-  # Chỉ deploy khi đã bật GitHub Pages và đặt biến DEPLOY_PAGES=true trong Settings > Variables.
+  # Chỉ deploy khi repo công khai. Settings > Pages > Source phải là "GitHub Actions".
   deploy:
     needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_PAGES == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
     runs-on: ubuntu-latest
     permissions:
       pages: write
