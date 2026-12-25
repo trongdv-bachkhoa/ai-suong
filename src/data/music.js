@@ -18,6 +18,24 @@ export const MUSIC = {
     lead: `A4 . E5 . D5 C5 B4 C5 | A4 . . . F4 . A4 . | G4 . C5 . E5 . D5 C5 | D5 . . . B4 . G4 .
            A4 . E5 . G5 F5 E5 D5 | C5 . . . A4 . C5 . | B4 . D5 . G5 . F5 D5 | E5 . . . G#4 . B4 .`,
   },
+  swamp: {
+    bpm: 92, volume: 1.6, bass: 'march', drums: 'k---h-h-',
+    chords: [Dm, Bb, Dm, C, Dm, Bb, A, Dm],
+    lead: `D5 . . . A4 . . . | A#4 . . A4 F4 . . . | D4 . F4 . A4 . D5 . | C5 . . . G4 . . .
+           D5 . . E5 F5 . D5 . | A#4 . . . D5 . . . | C#5 . . . E5 . C#5 . | D5 . . . . . - -`,
+  },
+  crypt: {
+    bpm: 100, volume: 1.6, bass: 'march', drums: 'k--h--h-',
+    chords: [Cm, Cm, Ab, Gd, Cm, Bbl, Ab, Gd],
+    lead: `C4 . D#4 . G4 . D#4 . | C5 . . . B4 . G4 . | G#4 . . G4 G#4 . C5 . | B4 . . . G4 . . .
+           C5 . . D5 D#5 . D5 C5 | D5 . . . A#4 . F4 . | G#4 . C5 . D#5 . C5 . | B4 . . . D5 . B4 .`,
+  },
+  boss: {
+    bpm: 184, volume: 1.3, bass: 'drive', drums: 'kskskkss',
+    chords: [Cm, Cm, Ab, Gd, Cm, Bbl, Ab, Gd],
+    lead: `C5 C5 - C5 D#5 . D5 C5 | G5 . . F5 D#5 . D5 . | C5 . G#4 . D#5 . C5 . | B4 . D5 . F5 . D5 B4
+           C5 C5 - C5 D#5 . F5 G5 | A#5 . . G#5 F5 . D5 . | G#5 . G5 . D#5 . C5 . | B4 . . . G5 . F5 D5`,
+  },
   enemy: {
     bpm: 104, volume: 1.6, bass: 'march', drums: 'k--ks---',
     chords: [Cm, Ab, Bbl, Gd, Cm, Ab, Gd, Gd],

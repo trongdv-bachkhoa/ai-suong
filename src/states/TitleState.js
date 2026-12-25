@@ -1,5 +1,6 @@
 import { Menu, INK, YELLOW } from '../core/UI.js';
 import { Save } from '../core/Save.js';
+import { CHAPTERS } from '../data/maps/index.js';
 import { World } from '../core/World.js';
 import { MapState } from './MapState.js';
 
@@ -8,22 +9,32 @@ const PARADE = ['cavalier', 'archer', 'lord', 'mage', 'cleric'];
 export class TitleState {
   enter() {
     this.engine.audio.music('title');
-    const saved = Save.read();
-    const items = [{ label: 'NEW GAME', value: 'new' }];
-    if (saved) items.unshift({ label: 'CONTINUE', value: 'continue' });
-    this.menu = new Menu(this.engine.assets, items, 70, 214, { width: 100 });
+    this.showMain();
+  }
+  showMain() {
+    const saved = Save.read(), items = [{ label: 'NEW GAME', value: 'new' }, { label: 'CHỌN MÀN', value: 'pick' }];
+    if (saved) items.unshift({ label: `CONTINUE (${Object.keys(CHAPTERS).indexOf(saved.chapter) + 1})`, value: 'continue' });
+    this.picking = false;
+    this.menu = new Menu(this.engine.assets, items, 62, 212, { width: 116 });
+  }
+  showChapters() {
+    this.picking = true;
+    this.menu = new Menu(this.engine.assets, Object.values(CHAPTERS).map((c, i) => ({ label: `${i + 1}. ${c.name}`, value: c.id })), 34, 212, { width: 172 });
   }
   key(action) {
     const r = this.menu.key(action);
     if (r === 'move') this.engine.audio.play('move');
     if (r === 'ok') this.choose();
+    if (r === 'cancel' && this.picking) { this.engine.audio.play('cancel'); this.showMain(); }
   }
   move(x, y) { const i = this.menu.hit(x, y); if (i >= 0) this.menu.index = i; }
-  click(x, y) { const i = this.menu.hit(x, y); if (i >= 0) { this.menu.index = i; this.choose(); } }
+  click(x, y) { const i = this.menu.hit(x, y); if (i >= 0) { this.menu.index = i; this.choose(); } else this.key('cancel'); }
   choose() {
+    const { value } = this.menu;
     this.engine.audio.play('ok');
-    const saved = this.menu.value === 'continue' && Save.read();
-    this.engine.reset(new MapState(saved ? new World(saved) : World.create(), !saved));
+    if (value === 'pick') return this.showChapters();
+    const saved = value === 'continue' && Save.read();
+    this.engine.reset(new MapState(saved ? new World(saved) : World.create(this.picking ? value : 'chapter1')));
   }
   draw(ctx) {
     const { assets, tick } = this.engine;
@@ -35,7 +46,7 @@ export class TitleState {
     assets.text(ctx, 'Chiến thuật theo lượt', 120, 102, { align: 'center', shadow: 'outline' });
     PARADE.forEach((c, i) => assets.stand(ctx, `battle_${c}_idle_0`, 24 + i * 48, 204, {}));
     this.menu.draw(ctx);
-    if (tick % 60 < 42) assets.text(ctx, 'Z / ENTER / CLICK', 120, 270, { align: 'center', color: YELLOW, shadow: INK });
-    assets.text(ctx, 'v0.3', 236, 304, { align: 'right', color: '#5f6f9c' });
+    if (tick % 60 < 42) assets.text(ctx, 'Z / ENTER / CLICK', 120, 276, { align: 'center', color: YELLOW, shadow: INK });
+    assets.text(ctx, 'v0.4', 236, 304, { align: 'right', color: '#5f6f9c' });
   }
 }

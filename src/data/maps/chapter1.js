@@ -1,5 +1,6 @@
 // Màn 1. grid là 20 hàng x 15 cột, mỗi ký tự là một ô 16x16 (bảng ký hiệu ở terrain.js).
 // Thêm màn mới: chép file này, đổi nội dung rồi thêm vào CHAPTERS trong maps/index.js.
+// Trường tùy chọn (xem chapter2.js, chapter3.js): partyLevel, theme, scenes, music, reinforcements.
 
 export default {
   id: 'chapter1',
@@ -55,6 +56,7 @@ export default {
   },
   shop: ['iron_sword', 'steel_sword', 'iron_lance', 'iron_bow', 'fire', 'heal_staff', 'vulnerary', 'promo_seal'],
 
+  // reward còn có { recruit } để tướng gia nhập.
   // win: defeat (hạ unit), rout (diệt sạch địch), seize (Accor chiếm ô x,y). lose: death (unit ngã).
   win: { type: 'defeat', unit: 'garm', text: 'Hạ tướng giữ thành Garm' },
   lose: { type: 'death', unit: 'accor' },

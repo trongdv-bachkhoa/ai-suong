@@ -1,5 +1,5 @@
 // Vũ khí và vật phẩm. Thêm món mới: chép một dòng, đổi ID và chỉ số.
-// type: SWORD | LANCE | AXE | BOW | MAGIC | STAFF | ITEM
+// type: SWORD | LANCE | AXE | BOW | MAGIC | STAFF | ITEM | CLAW, BREATH (chỉ quái vật dùng)
 // icon: tên trong assets/manifest.json; fx: hiệu ứng khi trúng đòn (slash, fire, thunder, dark, holy, heal)
 
 const weapon = (name, type, might, hit, crit, weight, minRange, maxRange, maxUses, price, icon, fx = 'slash') =>
@@ -28,6 +28,13 @@ export const ITEMS = {
   thunder:      weapon('THUNDER',      'MAGIC', 8, 80, 5, 6, 1, 2, 35, 700, 'icon_tome_thunder_0', 'thunder'),
   shadow:       weapon('SHADOW',       'MAGIC', 7, 75, 0, 8, 1, 2, 30, 900, 'icon_tome_dark_0', 'dark'),
   light:        weapon('LIGHT',        'MAGIC', 4, 95, 5, 4, 1, 2, 35, 600, 'icon_tome_light_0', 'holy'),
+
+  silver_lance: weapon('SILVER LANCE', 'LANCE', 13, 75, 0, 10, 1, 1, 30, 1300, 'icon_lance_silver_0'),
+  silver_bow:   weapon('SILVER BOW',   'BOW', 12, 75, 0, 7, 2, 2, 30, 1300, 'icon_bow_silver_0'),
+
+  // Đòn của quái vật: không bị hao mòn trong thực tế vì số lần rất lớn.
+  claw:         weapon('CLAW',         'CLAW', 6, 75, 0, 1, 1, 1, 999, 1, 'icon_glove_0'),
+  fire_breath:  weapon('FIRE BREATH',  'BREATH', 7, 80, 0, 1, 1, 2, 999, 1, 'icon_gem_0', 'fire'),
 
   // Trượng: might là lượng máu hồi cơ bản, cộng thêm ATK của người dùng.
   heal_staff:   weapon('HEAL STAFF',   'STAFF', 8, 100, 0, 2, 1, 1, 30, 600, 'icon_staff_heal_1', 'heal'),

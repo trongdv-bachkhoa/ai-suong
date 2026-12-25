@@ -10,15 +10,16 @@ import { Save } from '../core/Save.js';
 import { BattleState } from './BattleState.js';
 import { InventoryState } from './InventoryState.js';
 import { TitleState } from './TitleState.js';
+import { EndState } from './EndState.js';
 
 const TILE = 16;
 const MARGIN = 4;                     // số hàng ô vẽ thêm ngoài mép trên và dưới
+const CRYPT = 'wdpobcALlrhm';        // ô thuộc bộ hầm ngục
 const PAD_TOP = 36, PAD_BOTTOM = 52;  // khoảng cuộn thêm để ô ở mép không bị HUD che
 
 export class MapState {
-  constructor(world, fresh = false) {
+  constructor(world) {
     this.world = world;
-    this.fresh = fresh;
     this.mode = 'busy';
     this.selected = this.zone = this.hits = this.origin = this.menu = this.inspect = this.danger = null;
     this.targets = [];
@@ -35,10 +36,13 @@ export class MapState {
   async enter() {
     this.paintGround();
     const { world } = this;
-    this.engine.audio.music('map');
-    if (this.fresh) {
+    this.song = world.chapter.music || 'map';
+    this.engine.audio.music(this.song);
+    if (world.state.fresh) {
+      await this.showBanner(world.chapter.title, 'blue');
       await this.talk('intro');
-      await this.notice(`${world.chapter.title}: ${world.chapter.win.text}`);
+      world.state.fresh = false;
+      await this.notice(`${world.chapter.name}. Mục tiêu: ${world.chapter.win.text}.`, { life: 200 });
       await this.showBanner('PLAYER PHASE', 'blue');
     }
     if (world.state.phase === 'enemy') return this.enemyPhase();
@@ -220,6 +224,7 @@ export class MapState {
     if (this.foesInRange(u).length) items.push({ label: 'ATTACK', value: 'attack' });
     if (this.healTargets(u).length) items.push({ label: 'HEAL', value: 'heal' });
     if (event) items.push({ label: event.type === 'chest' ? 'OPEN' : 'VISIT', value: 'event' });
+    if (world.canSeize(u)) items.unshift({ label: 'SEIZE', value: 'wait' });
     if (world.ground(u).id === 'shop') items.push({ label: 'SHOP', value: 'shop' });
     items.push({ label: 'ITEM', value: 'item' }, { label: 'WAIT', value: 'wait' });
     this.popup(items, v => this.act(v), () => {
@@ -239,7 +244,7 @@ export class MapState {
       if (r.ok) {
         this.engine.audio.play('coin');
         this.paintGround();
-        if (r.event.text) await this.engine.open(new Dialog([['', r.event.text]], UNITS));
+        if (r.event.text) await this.engine.open(new Dialog([[r.event.who || '', r.event.text]], UNITS));
       }
       await this.notice(r.text);
       return r.ok ? this.afterAction() : this.openActions();
@@ -322,8 +327,7 @@ export class MapState {
   // ------------------------------------------------------------ lượt chơi
   /** Lưu sau mỗi hành động đã chốt; nạp lại sẽ tiếp tục đúng chỗ này. */
   persist() {
-    const { state } = this.world;
-    Save.write({ ...state, units: state.units.filter(u => u.hp > 0) });
+    Save.write(this.world.snapshot());
   }
   afterAction() {
     this.selected = this.zone = this.hits = this.origin = this.menu = null;
@@ -370,9 +374,13 @@ export class MapState {
     }
     const healed = world.nextPhase();
     this.persist();
-    engine.audio.music('map');
+    engine.audio.music(this.song);
     await this.showBanner('PLAYER PHASE', 'blue');
     await this.showHeals(healed);
+    if (world.arrived) {
+      for (const p of world.arrived.units) { this.cursor = { x: p.x, y: p.y }; engine.audio.play('step'); await engine.wait(450); }
+      await this.notice(world.arrived.text, { life: 160 });
+    }
     const lead = world.find(world.chapter.lose.unit);
     this.cursor = { x: lead.x, y: lead.y };
     this.mode = 'idle';
@@ -384,16 +392,20 @@ export class MapState {
     await this.engine.wait(700);
   }
   async finish() {
-    const win = this.world.outcome() === 'win';
+    const { engine, world } = this, win = world.outcome() === 'win', next = win ? world.next() : world.restart();
     this.mode = 'busy';
-    Save.clear();
-    this.engine.audio.music(null);
-    this.engine.audio.play(win ? 'win' : 'lose');
+    if (next) Save.write(next.state); else Save.clear();   // CONTINUE sẽ vào màn kế, hoặc chơi lại màn vừa thua
+    engine.audio.music(null);
+    engine.audio.play(win ? 'win' : 'lose');
     await this.showBanner(win ? 'VICTORY!' : 'GAME OVER', win ? 'blue' : 'red');
     await this.talk(win ? 'win' : 'lose');
-    const n = this.world.team('player').length;
-    await this.notice(win ? `Thắng sau ${this.world.state.turn} lượt, còn ${n} người đứng vững.` : `Thua ở lượt ${this.world.state.turn}. Giữ Accor ở hàng sau khi HP thấp.`, { life: 400 });
-    this.engine.reset(new TitleState());
+    if (!win) {
+      await this.notice(`Thua ở lượt ${world.state.turn}. Giữ Accor ở hàng sau khi HP thấp, rồi chọn CONTINUE để thử lại màn này.`, { life: 400 });
+      return engine.reset(new TitleState());
+    }
+    const hurt = (world.state.fallen || []).map(u => u.name);
+    await this.notice(`Thắng sau ${world.state.turn} lượt. ${hurt.length ? `${hurt.join(', ')} bị thương, sẽ trở lại ở màn sau.` : 'Không ai ngã xuống!'}`, { life: 400 });
+    engine.reset(next ? new MapState(next) : new EndState(world));
   }
 
   // ------------------------------------------------------------ vẽ
@@ -425,8 +437,8 @@ export class MapState {
       g.drawImage(assets.atlas, s.x + sx, s.y + sy, w, h, x * TILE + sx, y * TILE + sy, w, h);
     };
     for (let y = -MARGIN; y < grid.h + MARGIN; y++) for (let x = 0; x < grid.w; x++) {
-      const c = code(x, y), noise = Math.abs(x * 7 + y * 13 + x * y) % 10;
-      if ('.,MVSFTR'.includes(c)) put(noise === 3 ? 'tile_grass_3' : noise === 6 ? 'tile_grass_2' : 'tile_grass_0', x, y);
+      const edge = code(x, y), c = edge === 'E' && y < 0 ? 'O' : edge, noise = Math.abs(x * 7 + y * 13 + x * y) % 10;
+      if ('.,MVSFTRPOE'.includes(c)) put(noise === 3 ? 'tile_grass_3' : noise === 6 ? 'tile_grass_2' : 'tile_grass_0', x, y);
       if ('CKH'.includes(c)) put(`tile_floor_${1 + Math.abs(x + y) % 2}`, x, y);
       if (c === ',') put(`tile_flower_${Math.abs(x + y) % 4}`, x, y);
       if (c === 'T') put(`tile_forest_${(x + y) % 2 ? 1 : 0}`, x, y);
@@ -447,14 +459,79 @@ export class MapState {
         for (const [col, a, b, w, h] of [['#5f1418', 0, 0, 16, 16], ['#8f2024', 2, 0, 12, 16], ['#3a2410', 3, 1, 10, 13], [GOLD, 4, 0, 8, 12], ['#c2453a', 5, 2, 6, 7], ['#a07a2a', 3, 9, 10, 4]]) { g.fillStyle = col; g.fillRect(X + a, Y + b, w, h); }
       }
       if (c === 'B') put('tile_bridge_v_0', x, y);
+      if (c === 'P') put(`tile_pine_${noise % 2 ? 0 : 2}`, x, y);
+      if (c === 'O') put(`tile_rock_${noise % 2 ? 1 : 3}`, x, y);
+      if (c === 'E') put('tile_cave_1', x, y);
+      if (c === '~') this.paintMarsh(g, put, x, y);
+      if (c && CRYPT.includes(c)) this.paintCrypt(g, put, x, y, c, noise);
     }
+    if (chapter.theme?.tint) { g.fillStyle = chapter.theme.tint; g.fillRect(0, -MARGIN * TILE, cv.width, cv.height); }
     g.fillStyle = 'rgba(8,12,24,.45)';
     g.fillRect(0, -MARGIN * TILE, cv.width, MARGIN * TILE);
     g.fillRect(0, grid.h * TILE, cv.width, MARGIN * TILE);
     this.ground = cv;
   }
+  paintMarsh(g, put, x, y) {
+    put(`tile_shallow_${(x + y) % 2}`, x, y);
+    const X = x * TILE, Y = y * TILE, land = (dx, dy) => { const c = this.codeAt(x + dx, y + dy); return c && c !== '~' && c !== 'B'; };
+    g.fillStyle = 'rgba(52,72,34,.62)'; g.fillRect(X, Y, 16, 16);
+    g.fillStyle = '#7f9a4a';   // cỏ lác
+    if ((x * 5 + y * 3) % 4 === 0) for (const [a, h] of [[4, 5], [6, 7], [8, 4]]) g.fillRect(X + a, Y + 12 - h, 1, h);
+    g.fillStyle = '#3c4a22';
+    if (land(0, -1)) g.fillRect(X, Y, 16, 2);
+    if (land(0, 1)) g.fillRect(X, Y + 14, 16, 2);
+    if (land(-1, 0)) g.fillRect(X, Y, 2, 16);
+    if (land(1, 0)) g.fillRect(X + 14, Y, 2, 16);
+  }
+  /** Lăng mộ: nền đá, tường, dung nham và đồ vật đặt trên nền. */
+  paintCrypt(g, put, x, y, c, noise) {
+    const X = x * TILE, Y = y * TILE, { state, chapter } = this.world, below = this.codeAt(x, y + 1);
+    if (c === 'w') {
+      if (below && below !== 'w') return put(`tile_dungeon_wall_${noise % 4}`, x, y);
+      g.fillStyle = '#17161f'; g.fillRect(X, Y, 16, 16);
+      g.fillStyle = '#34323f';   // viền nóc tường
+      if (this.codeAt(x, y - 1) && this.codeAt(x, y - 1) !== 'w') g.fillRect(X, Y, 16, 2);
+      for (const [d, a] of [[-1, 0], [1, 14]]) { const n = this.codeAt(x + d, y); if (n && n !== 'w') g.fillRect(X + a, Y, 2, 16); }
+      return;
+    }
+    if ('Lrl'.includes(c)) {
+      put(c === 'L' ? `tile_lava_${(x + y) % 2}` : noise === 4 ? 'tile_basalt_crack_1' : 'tile_basalt_0', x, y);
+      if (c === 'r') put('tile_spire_0', x, y);
+      if (c === 'l') {   // mép nóng sát dung nham
+        g.fillStyle = '#e8641a';
+        if (this.codeAt(x, y - 1) === 'L') g.fillRect(X, Y, 16, 1);
+        if (this.codeAt(x, y + 1) === 'L') g.fillRect(X, Y + 15, 16, 1);
+        if (this.codeAt(x - 1, y) === 'L') g.fillRect(X, Y, 1, 16);
+        if (this.codeAt(x + 1, y) === 'L') g.fillRect(X + 15, Y, 1, 16);
+      }
+      return;
+    }
+    put(noise === 7 ? 'tile_crypt_moss_0' : `tile_crypt_floor_${[0, 2, 3, 4, 2][Math.abs(x * 3 + y * 5) % 5]}`, x, y);
+    if (this.codeAt(x, y - 1) === 'w') { g.fillStyle = 'rgba(8,8,18,.4)'; g.fillRect(X, Y, 16, 4); }   // bóng chân tường
+    const thing = { o: 'tile_column_0', b: 'tile_brazier_0', c: 'tile_coffin_0', A: 'tile_altar_0', p: 'tile_rune_0', m: 'tile_merchant_0' }[c];
+    if (thing) put(thing, x, y);
+    if (c === 'h') put(state.done[`${x},${y}`] || !chapter.events[`${x},${y}`] ? 'tile_crypt_chest_1' : 'tile_crypt_chest_0', x, y);
+  }
+  /** Ánh sáng và sương: chạy mỗi khung hình, vẽ trên quân. */
+  drawMood(ctx) {
+    const { grid, chapter } = this.world, { tick } = this.engine, w = grid.w * TILE, h = grid.h * TILE;
+    if (chapter.theme?.mist) for (let i = 0; i < 9; i++) {
+      const r = 34 + (i * 17) % 26, span = w + r * 4, x = (i * 97 + tick * (0.12 + (i % 3) * 0.05)) % span - r * 2, y = (i * 61) % h;
+      ctx.fillStyle = 'rgba(214,230,232,.055)';
+      for (let k = 0; k < 3; k++) for (let j = -4; j <= 4; j++) { const half = Math.round((r - k * 9) * Math.sqrt(1 - (j / 5) ** 2) * 1.5); ctx.fillRect(Math.round(x - half), Math.round(y + j * (6 - k)), half * 2, 6 - k); }
+    }
+    if (chapter.theme?.dark) {
+      const pulse = 0.5 + 0.5 * Math.sin(tick / 22);
+      for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) {
+        const c = grid.code(x, y), X = x * TILE + 8, Y = y * TILE + 8;
+        if (c === 'L' && (x * 7 + y * 11 + Math.floor(tick / 30)) % 9 === 0) { ctx.fillStyle = '#ffe27a'; ctx.fillRect(X - 3, Y - 2 - Math.floor(tick % 30 / 10), 3, 2); }
+        if (c === 'b') for (const [r, a] of [[26, 0.05], [17, 0.07], [9, 0.1]]) { ctx.fillStyle = `rgba(255,170,60,${a * (0.8 + pulse * 0.4)})`; ctx.beginPath(); ctx.arc(X, Y - 2, r, 0, 7); ctx.fill(); }
+        if (c === 'p' || c === 'A') { ctx.fillStyle = `rgba(170,80,255,${0.08 + pulse * 0.1})`; ctx.fillRect(x * TILE, y * TILE, 16, 16); }
+      }
+    }
+  }
   paintRoad(put, slice, x, y) {
-    const { grid } = this.world, link = (dx, dy) => 'RBG'.includes(this.codeAt(x + dx, y + dy) || '-');
+    const { grid } = this.world, link = (dx, dy) => 'RBGE'.includes(this.codeAt(x + dx, y + dy) || '-');
     const n = link(0, -1), e = link(1, 0), s = link(0, 1), w = link(-1, 0), count = n + e + s + w;
     if (count >= 3) {
       put('tile_road_x_0', x, y);   // ngã ba: che nhánh không dùng bằng mép cỏ của đường thẳng
@@ -533,6 +610,13 @@ export class MapState {
     }
     if (this.mode === 'target') for (const t of this.targets) this.tint(ctx, this.world.grid.key(t.x, t.y), this.targetKind === 'heal' ? 'rgba(50,200,90,.45)' : RED[0], CREAM);
   }
+  /** Mũi tên chỉ ô phải chiếm. */
+  drawGoal(ctx) {
+    const { win } = this.world.chapter;
+    if (win.type !== 'seize') return;
+    const y = win.y * TILE - 9 + Math.round(Math.sin(this.engine.tick / 12) * 2);
+    this.engine.assets.text(ctx, '▼', win.x * TILE + 8, y, { align: 'center', color: YELLOW, shadow: 'outline' });
+  }
   drawCursor(ctx) {
     if (this.walkers.size) return;
     const o = this.engine.tick % 40 < 20 ? 0 : 1, x = this.cursor.x * TILE - 1 - o, y = this.cursor.y * TILE - 1 - o, s = 18 + o * 2;
@@ -603,7 +687,9 @@ export class MapState {
     for (let x = 1; x < grid.w; x++) ctx.fillRect(x * TILE, 0, 1, grid.h * TILE);
     for (let y = 1; y < grid.h; y++) ctx.fillRect(0, y * TILE, grid.w * TILE, 1);
     this.drawZones(ctx);
+    this.drawGoal(ctx);
     this.drawUnits(ctx);
+    this.drawMood(ctx);
     if (this.mode !== 'busy' || this.world.state.phase === 'enemy') this.drawCursor(ctx);
     for (const p of this.pops) this.engine.assets.text(ctx, p.text, p.x, p.y - (60 - p.life) / 5, { align: 'center', color: '#a8f07a', shadow: 'outline', bold: true });
     ctx.restore();

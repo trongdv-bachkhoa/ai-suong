@@ -1,0 +1,64 @@
+// Máy tự chơi, dùng chung cho bài kiểm tra và để đo độ khó: node tests/balance.js
+import assert from 'node:assert/strict';
+import { ITEMS } from '../src/data/weapons.js';
+import { CLASSES } from '../src/data/classes.js';
+import { distance } from '../src/core/Grid.js';
+import { planTurn, applyWeapon } from '../src/core/AI.js';
+import { useItem, staffOf, itemOf, addItem } from '../src/core/Unit.js';
+import { resolveBattle, resolveHeal } from '../src/core/Combat.js';
+
+const LEADER = { chapter1: 'garm', chapter2: 'morva', chapter3: 'varkas' };
+export function autoplay(w) {
+  const { win } = w.chapter;
+  while (!w.outcome() && w.state.turn < 60) {
+    for (const id of w.team(w.state.phase).map(u => u.uid)) {
+      const u = w.units.find(o => o.uid === id);
+      if (!u || u.hp <= 0 || w.outcome()) continue;
+      if (u.team === 'player') {
+        u.ai = 'advance';
+        const seal = u.bag.findIndex(s => itemOf(s).use?.promote);
+        if (seal >= 0 && useItem(u, seal).ok) continue;
+        const pot = u.bag.findIndex(s => itemOf(s).use?.heal);
+        if (pot >= 0 && u.hp < u.stats.hp * 0.45) { useItem(u, pot); continue; }
+        const zone = w.grid.reach(u, w.units);
+        const staff = staffOf(u);
+        if (staff) {
+          const reach = [...zone.values()].filter(n => n.stop);
+          const hurt = w.team('player').filter(o => o !== u && o.hp < o.stats.hp * 0.7).sort((a, b) => a.hp - b.hp);
+          let done = false;
+          for (const o of hurt) { const n = reach.find(n => distance(n, o) === 1); if (n) { u.x = n.x; u.y = n.y; resolveHeal(u, o, staff, w.rng); done = true; break; } }
+          if (done) continue;
+        }
+        // Trùm đã ngã: Accor đi chiếm ô mục tiêu
+        if (win.type === 'seize' && u.defId === 'accor' && !w.find(LEADER[w.chapter.id])) {
+          const flood = w.grid.reach({ ...u, x: win.x, y: win.y }, [], 200);
+          const far = n => flood.get(w.grid.key(n.x, n.y))?.cost ?? Infinity;
+          const n = [...zone.values()].filter(n => n.stop).sort((a, b) => far(a) - far(b))[0];
+          u.x = n.x; u.y = n.y; u.acted = true;
+          continue;
+        }
+      }
+      const p = planTurn(w, u, u.team === 'player' ? LEADER[w.chapter.id] : 'accor');
+      u.x = p.node.x; u.y = p.node.y;
+      if (p.target) { applyWeapon(u, p); resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
+      w.sweep();
+      const keys = w.units.map(o => w.grid.key(o.x, o.y));
+      assert.equal(new Set(keys).size, keys.length);
+      w.units.forEach(o => assert.ok(o.hp > 0 && o.hp <= o.stats.hp && o.bag.length <= 5));
+    }
+    if (!w.outcome()) w.nextPhase();
+  }
+  return w;
+}
+
+/** Mua sắm như một người chơi vừa phải: Thuyết Ấn cho người đủ cấp, thuốc và thay vũ khí sắp hỏng. */
+export function shopping(w) {
+  const buy = (u, id) => { if (w.state.gold >= ITEMS[id].price && addItem(u, id)) w.state.gold -= ITEMS[id].price; };
+  for (const u of w.team('player')) {
+    u.bag = u.bag.filter(s => s.uses > 3 || itemOf(s).type === 'ITEM');
+    if (staffOf(u) === null && u.classId === 'cleric') buy(u, 'heal_staff');
+    if (u.level >= 10 && CLASSES[u.classId].promotesTo && !u.bag.some(s => s.id === 'promo_seal')) buy(u, 'promo_seal');
+  }
+  for (const u of w.team('player')) if (!u.bag.some(s => itemOf(s).use?.heal)) buy(u, 'vulnerary');
+  return w;
+}

@@ -1,4 +1,6 @@
 // Lưu trận vào localStorage đầu mỗi lượt đi. Trình duyệt chặn lưu thì game vẫn chạy bình thường.
+import { CHAPTERS } from '../data/maps/index.js';
+
 const KEY = 'ai-suong-j2me';
 let memory = null;
 
@@ -12,7 +14,7 @@ export const Save = {
     try { raw = localStorage.getItem(KEY) ?? memory; } catch { /* dùng bản trong bộ nhớ */ }
     try {
       const s = JSON.parse(raw);
-      return s?.version === 2 && Array.isArray(s.units) ? s : null;
+      return s?.version === 2 && CHAPTERS[s.chapter] && Array.isArray(s.units) ? s : null;
     } catch { return null; }
   },
   clear() {

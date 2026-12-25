@@ -62,7 +62,7 @@ export class BattleState {
   async enter() {
     const { engine } = this, both = Object.values(this.fighters);
     const { playing, want } = engine.audio, before = playing || want;
-    if (this.kind !== 'heal') engine.audio.music('battle');
+    if (this.kind !== 'heal') engine.audio.music(this.a.boss || this.d.boss ? 'boss' : 'battle');
     for (const f of both) f.set = engine.assets.unitSet(f.u, 'battle');
     await engine.tween(280, k => {   // hai bên trượt vào sân
       this.k = Math.min(1, k * 1.6);
@@ -90,21 +90,21 @@ export class BattleState {
   async playStrike(s) {
     const { engine } = this, me = this.fighters[s.side], foe = this.fighters[s.side === 'a' ? 'd' : 'a'];
     const { seq, impact } = classOf(me.u).battle || DEFAULT_ANIM, w = me.weapon;
-    const ranged = this.distance > 1 || w.type === 'BOW' || w.type === 'MAGIC', from = me.home;
+    const ranged = this.distance > 1 || w.type === 'BOW' || w.fx !== 'slash', from = me.home;
     const near = foe.home - me.dir * 50;
     this.pose(me, `atk_${seq[0]}`);
     if (s.crit) await this.cutIn(me);
     me.ghost = s.crit ? 'gold' : me.left ? 'blue' : 'red';
 
     if (ranged) {
-      engine.audio.play(w.type === 'MAGIC' ? 'cast' : 'swing');
+      engine.audio.play(w.fx !== 'slash' ? 'cast' : 'swing');
       for (let i = 0; i < impact; i++) {
         this.pose(me, `atk_${seq[i]}`);
-        if (w.type === 'MAGIC') this.gather(me, w.fx);
+        if (w.fx !== 'slash') this.gather(me, w.fx);
         await engine.wait(95);
       }
       // Khung tung chiêu của pháp sư có sẵn ngọn lửa trong hình nên chỉ dùng cho phép lửa
-      if (w.type !== 'MAGIC' || w.fx === 'fire') this.pose(me, `atk_${seq[impact]}`);
+      if (classOf(me.u).sprite !== 'mage' || w.fx === 'fire') this.pose(me, `atk_${seq[impact]}`);
       if (w.type === 'BOW') engine.audio.play('bow');
       await this.projectile(me, foe, w, s.crit);
     } else {
@@ -154,7 +154,7 @@ export class BattleState {
 
   async projectile(me, foe, w, crit) {
     const { engine } = this, x0 = me.x + me.dir * 40, x1 = foe.x - me.dir * 8;
-    if (w.type === 'MAGIC' && !FX[w.fx].fly) {   // giáng từ trên xuống
+    if (w.fx !== 'slash' && !FX[w.fx].fly) {   // giáng từ trên xuống
       this.dark = w.fx === 'thunder' ? 0.55 : 0.25;
       await engine.wait(120);
       if (w.fx === 'thunder') {
@@ -163,7 +163,7 @@ export class BattleState {
       } else this.beam = { x: foe.x, life: 26 };
       return;
     }
-    const fly = w.type === 'MAGIC' ? FX[w.fx].fly : null;
+    const fly = w.fx !== 'slash' ? FX[w.fx].fly : null;
     const p = { x: x0, y: FLOOR - 32, dir: me.dir, fx: fly ? w.fx : 'arrow', frames: fly, frame: 0, k: 0, crit };
     if (!fly && w.type !== 'BOW') p.icon = w.icon;                   // lao, rìu ném
     if (fly) this.dark = 0.3;
@@ -173,7 +173,7 @@ export class BattleState {
   }
 
   async impact(me, foe, s, w) {
-    const { engine } = this, fx = FX[w.fx] || FX.slash, dead = s.hp <= 0, magic = w.type === 'MAGIC';
+    const { engine } = this, fx = FX[w.fx] || FX.slash, dead = s.hp <= 0, magic = w.fx !== 'slash';
     const heavy = s.crit || dead || w.type === 'AXE';
     engine.audio.play(s.crit ? 'crit' : magic ? { fire: 'boom', thunder: 'zap', dark: 'void', holy: 'crit' }[w.fx] : heavy ? 'heavy' : 'hit');
     foe.flash = 1;

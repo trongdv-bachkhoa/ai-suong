@@ -97,7 +97,7 @@ def wipe_frame(a):
     return a
 
 
-def chroma_key(a, hole=5):
+def chroma_key(a, hole=5, core_min=246):
     """Nền trắng -> trong suốt, rồi gỡ viền trắng lem quanh nét đen. Trả về RGBA float 0..1.
 
     Trắng nối với bên ngoài luôn bị xóa. Trắng nằm kín bên trong chỉ bị xóa khi gần như trắng tuyệt đối
@@ -111,7 +111,7 @@ def chroma_key(a, hole=5):
         area = nd.sum(white, lab, idx)
         core = nd.median(a.min(2), lab, idx)
         edge = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
-        kill = [i for i in idx if i in edge or area[i - 1] > 400 or (area[i - 1] >= hole and core[i - 1] >= 246)]
+        kill = [i for i in idx if i in edge or area[i - 1] > 400 or (area[i - 1] >= hole and core[i - 1] >= core_min)]
         bg = np.isin(lab, kill)
     rgb, alive = a.astype(float), ~bg
     low = a.min(2)
@@ -342,7 +342,7 @@ def do_map_sprites(w):
     # Quái vật lấy từ bảng monsters_dungeon
     raw = wipe_frame(load("monsters_dungeon.png"))[:466]
     raw[:, :4] = raw[:4] = 255   # mép ảnh chụp
-    keyed = chroma_key(raw)
+    keyed = chroma_key(raw, 3, 236)
     bands = row_bands(keyed[..., 3] > 0, 12)
     for unit, row in (("lich", 0), ("skeleton", 8), ("watcher", 10), ("wyrm", 11)):
         y0, y1 = bands[row]
@@ -351,6 +351,88 @@ def do_map_sprites(w):
             img = anchor_feet(frames[k], MAP_BOX, 0.7 if row != 10 else 0.64)
             for anim in ("idle", "side"):
                 w.save(f"map_{unit}_{anim}", img, k)
+
+
+# Bảng monsters_dungeon: 16 cột cách đều. Mỗi quân: hàng, rồi số cột của idle, 5 khung atk, recover, idle.
+MONSTERS = {
+    "cultist": (1, [0, 2, 4, 5, 7, 8, 11, 1]),
+    "samurai": (2, [0, 4, 5, 6, 9, 8, 10, 1]),
+    "halberd": (3, [0, 1, 5, 7, 8, 9, 10, 2]),
+    "skeleton": (8, [0, 11, 12, 13, 9, 8, 10, 1]),
+    "zombie": (9, [0, 3, 5, 6, 7, 8, 4, 1]),
+    "wyrm": (11, [0, 4, 5, 6, 7, 7, 10, 1]),
+}
+MONSTER_COL = 39.72
+
+
+def monster_cell(keyed, col):
+    """Lấy các mảng có tâm nằm trong một cột của bảng quái vật."""
+    lab, comp = components(keyed[..., 3] > 0)
+    mid = 23 + MONSTER_COL * col
+    keep = [c[5] for c in comp if c[4] > 2 and abs((c[0] + c[2]) / 2 - mid) < MONSTER_COL / 2]
+    cut = keyed.copy()
+    cut[~np.isin(lab, keep)] = 0
+    return cut
+
+
+def do_monsters(w):
+    raw = wipe_frame(load("monsters_dungeon.png"))[:466]
+    raw[:, :4] = raw[:4] = 255
+    keyed = chroma_key(raw, 3, 236)   # quái vật không có áo trắng nên khoét mạnh tay hơn
+    bands = row_bands(keyed[..., 3] > 0, 12)
+    for unit, (row, cols) in MONSTERS.items():
+        y0, y1 = bands[row]
+        cells = [monster_cell(keyed[y0:y1], c) for c in range(16)]
+        for col, label in zip(cols, STD):
+            w.save(f"battle_{unit}_{label}", anchor_feet(cells[col], BATTLE_BOX, 1.7 if unit == "wyrm" else 1.45))
+        if unit in ("wyrm", "skeleton"):   # do_map_sprites đã cắt bản trên bản đồ
+            continue
+        for k in range(4):
+            for anim in ("idle", "side"):
+                w.save(f"map_{unit}_{anim}", anchor_feet(cells[k], MAP_BOX, 0.7), k)
+    # Người bán hàng rong đứng trong hầm ngục
+    y0, y1 = bands[7]
+    w.save("tile_merchant", anchor_feet(monster_cell(keyed[y0:y1], 0), (TILE, TILE), 0.45))
+
+
+# Ô hầm ngục trong monsters_dungeon: tên -> (tung độ tâm hàng, danh sách cột)
+DUNGEON = {
+    "crypt_floor": (562, [5, 6, 9, 10, 11, 4]),
+    "crypt_moss": (562, [7, 8]),
+    "lava": (601, [3, 4]),
+    "basalt": (601, [0]),
+    "basalt_crack": (601, [14, 15]),
+    "spire": (640, [0, 1, 11]),
+    "column": (678, [1, 2]),
+    "brazier": (719, [14, 15]),
+    "altar": (757, [0]),
+    "rune": (757, [8, 9, 10]),
+    "crystal": (757, [11, 12]),
+    "coffin": (796, [12, 15]),
+    "crypt_chest": (828, [0, 1]),
+}
+
+
+def do_dungeon(w):
+    raw = load("monsters_dungeon.png")
+    keyed = chroma_key(raw)
+    for name, (cy, cols) in DUNGEON.items():
+        for col in cols:
+            cx = 22 + MONSTER_COL * col
+            box = np.s_[cy - 18:min(raw.shape[0], cy + 18), max(0, round(cx - 18)):round(cx + 18)]
+            part = keyed[box]
+            if part[..., 3].mean() > 0.85:
+                solid = raw[box][2:-2, 2:-2] / 255.0
+                w.save(f"tile_{name}", resize(np.dstack([solid, np.ones(solid.shape[:2])]), (TILE, TILE)))
+                continue
+            ys, xs = np.where(part[..., 3] > 0)
+            part = part[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            k = TILE / max(part.shape[:2])
+            img = resize(part, (part.shape[1] * k, part.shape[0] * k))
+            out = np.zeros((TILE, TILE, 4))
+            x0 = (TILE - img.shape[1]) // 2
+            out[TILE - img.shape[0]:, x0:x0 + img.shape[1]] = img
+            w.save(f"tile_{name}", out)
 
 
 def do_battle(w):
@@ -448,6 +530,8 @@ def main():
         slice_grid(w, "item_icons.png", ICONS, "icon", ICON)
         do_map_sprites(w)
         do_battle(w)
+        do_monsters(w)
+        do_dungeon(w)
         do_effects(w)
         do_portraits(w)
     pack()

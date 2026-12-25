@@ -1,7 +1,7 @@
 // Trạng thái một màn chơi (JSON thuần, lưu được) cùng các quy tắc theo lượt.
-import { CHAPTERS } from '../data/maps/index.js';
+import { CHAPTERS, nextChapter } from '../data/maps/index.js';
 import { ITEMS } from '../data/weapons.js';
-import { createUnit, addItem } from './Unit.js';
+import { createUnit, addItem, newItem } from './Unit.js';
 import { Grid } from './Grid.js';
 
 export class World {
@@ -17,24 +17,53 @@ export class World {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  static create(id = 'chapter1', seed = Date.now() >>> 0) {
-    const c = CHAPTERS[id];
-    const spawn = (list, team) => list.map((p, i) => {
-      const u = createUnit(p.unit, team, p.x, p.y);
-      u.uid = `${team}:${p.unit}:${i}`;
-      return u;
+  /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
+  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold } = {}) {
+    const c = CHAPTERS[id], units = [];
+    c.players.forEach((p, i) => {
+      let u = party?.find(o => o.defId === p.unit);
+      if (party && !u && p.optional) return;
+      if (u) Object.assign(u, { x: p.x, y: p.y, hp: u.stats.hp, acted: false });
+      else {
+        u = createUnit(p.unit, 'player', p.x, p.y, c.partyLevel);
+        if (p.bag) u.bag = p.bag.map(newItem);
+      }
+      u.uid = `player:${p.unit}:${i}`;
+      units.push(u);
     });
-    return new World({
-      version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: c.gold, done: {}, flags: {},
-      units: [...spawn(c.players, 'player'), ...spawn(c.enemies, 'enemy')],
-    });
+    c.enemies.forEach((p, i) => units.push({ ...createUnit(p.unit, 'enemy', p.x, p.y), uid: `enemy:${p.unit}:${i}` }));
+    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, done: {}, flags: {}, fallen: [], fresh: true, units };
+    state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua
+    return new World(state);
+  }
+  /** Màn kế tiếp với cấp, túi đồ và vàng hiện có. Người ngã xuống được cứu về. null nếu đã hết truyện. */
+  next() {
+    const id = nextChapter(this.state.chapter);
+    if (!id) return null;
+    const party = JSON.parse(JSON.stringify([...this.team('player'), ...(this.state.fallen || [])]));
+    return World.create(id, this.state.seed, { party, gold: this.state.gold });
+  }
+  /** Trạng thái đầu màn, để thử lại. */
+  restart() { return this.state.start ? new World({ ...JSON.parse(this.state.start), start: this.state.start }) : null; }
+  /** Bản để lưu: người đã hết HP được chuyển sang danh sách ngã xuống. */
+  snapshot() {
+    const down = this.units.filter(u => u.hp <= 0 && u.team === 'player');
+    return { ...this.state, fallen: [...(this.state.fallen || []), ...down], units: this.units.filter(u => u.hp > 0) };
   }
   get units() { return this.state.units; }
   team(t) { return this.units.filter(u => u.team === t && u.hp > 0); }
   unitAt(x, y) { return this.units.find(u => u.x === x && u.y === y && u.hp > 0) || null; }
   find(defId) { return this.units.find(u => u.defId === defId && u.hp > 0) || null; }
-  ground(u) { return this.grid.at(u.x, u.y); }
-  sweep() { this.state.units = this.units.filter(u => u.hp > 0); }
+  ground(u) {
+    const t = this.grid.at(u.x, u.y), scene = this.chapter.scenes?.[t.scene];
+    return scene ? { ...t, scene } : t;
+  }
+  sweep() { const { units, fallen } = this.snapshot(); Object.assign(this.state, { units, fallen }); }
+  /** Ô trống gần (x, y) nhất mà quân đó đứng được. */
+  freeSpot(u, x, y) {
+    const near = [...this.grid.reach({ ...u, x, y }, [], 12).values()].sort((a, b) => a.cost - b.cost);
+    return near.find(n => !this.unitAt(n.x, n.y)) || null;
+  }
 
   /** 'win' | 'lose' | null */
   outcome() {
@@ -45,9 +74,14 @@ export class World {
     if (win.type === 'rout' && !this.team('enemy').length) return 'win';
     if (win.type === 'seize') {
       const lord = this.find(lose.unit);
-      if (lord && lord.acted && lord.x === win.x && lord.y === win.y) return 'win';
+      if (lord?.acted && this.canSeize(lord)) return 'win';
     }
     return null;
+  }
+
+  canSeize(u) {
+    const { win, lose } = this.chapter;
+    return win.type === 'seize' && u.defId === lose.unit && u.x === win.x && u.y === win.y;
   }
 
   /** Đổi phe; trả về danh sách quân được hồi máu nhờ địa hình. */
@@ -56,6 +90,7 @@ export class World {
     s.phase = s.phase === 'player' ? 'enemy' : 'player';
     if (s.phase === 'player') s.turn++;
     for (const u of this.units) u.acted = false;
+    if (s.phase === 'player') this.reinforce();
     const healed = [];
     for (const u of this.team(s.phase)) {
       const pct = this.ground(u).heal;
@@ -67,6 +102,19 @@ export class World {
     return healed;
   }
 
+  /** Viện binh của lượt này; MapState đọc `arrived` để báo cho người chơi. */
+  reinforce() {
+    this.arrived = null;
+    for (const r of this.chapter.reinforcements || []) {
+      if (r.turn !== this.state.turn) continue;
+      r.units.forEach((p, i) => {
+        const u = createUnit(p.unit, 'enemy', p.x, p.y), spot = this.freeSpot(u, p.x, p.y);
+        if (spot) this.units.push({ ...u, x: spot.x, y: spot.y, ai: 'advance', uid: `enemy:${p.unit}:t${r.turn}:${i}` });
+      });
+      this.arrived = r;
+    }
+  }
+
   eventAt(x, y) {
     const k = `${x},${y}`, e = this.chapter.events[k];
     return e && !this.state.done[k] ? e : null;
@@ -75,11 +123,16 @@ export class World {
   claim(u) {
     const e = this.eventAt(u.x, u.y);
     if (!e) return null;
-    const { item, gold } = e.reward;
+    const { item, gold, recruit } = e.reward;
     if (item && !addItem(u, item)) return { ok: false, text: 'Túi đồ đã đầy, hãy bỏ bớt một món.' };
     if (gold) this.state.gold += gold;
     this.state.done[`${u.x},${u.y}`] = true;
     u.acted = true;
+    if (recruit) {
+      const ally = createUnit(recruit, 'player', u.x, u.y, this.chapter.partyLevel), spot = this.freeSpot(ally, u.x, u.y);
+      this.units.push({ ...ally, x: spot.x, y: spot.y, uid: `player:${recruit}:r` });
+      return { ok: true, event: e, text: `${ally.name} gia nhập đội!` };
+    }
     return { ok: true, event: e, text: item ? `Nhận được ${ITEMS[item].name}!` : `Nhận được ${gold} G!` };
   }
   bounty(foe) {

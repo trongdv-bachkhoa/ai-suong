@@ -8,12 +8,13 @@ export const classOf = u => CLASSES[u.classId];
 export const itemOf = slot => ITEMS[slot.id];
 export const newItem = id => ({ id, uses: ITEMS[id].maxUses });
 
-export function createUnit(defId, team, x, y) {
-  const d = UNITS[defId], base = CLASSES[d.class].base;
+/** minLevel: nâng cấp khởi điểm khi nhân vật vào truyện muộn. */
+export function createUnit(defId, team, x, y, minLevel = 1) {
+  const d = UNITS[defId], base = CLASSES[d.class].base, level = Math.max(d.level, minLevel);
   const stats = { mov: base.mov + (d.bonus?.mov || 0) };
-  for (const k of STAT_KEYS) stats[k] = base[k] + (d.bonus?.[k] || 0) + Math.floor(d.growth[k] * (d.level - 1) / 100);
+  for (const k of STAT_KEYS) stats[k] = base[k] + (d.bonus?.[k] || 0) + Math.floor(d.growth[k] * (level - 1) / 100);
   return {
-    uid: defId, defId, name: d.name, classId: d.class, team, level: d.level, exp: 0,
+    uid: defId, defId, name: d.name, classId: d.class, team, level, exp: 0,
     stats, hp: stats.hp, face: d.face, boss: !!d.boss, ai: d.ai || 'guard',
     bag: d.bag.slice(0, BAG_SIZE).map(newItem), x, y, acted: false,
   };

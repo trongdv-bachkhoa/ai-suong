@@ -38,6 +38,17 @@ export const CLASSES = {
   berserker:     { name: 'BERSERKER', base: st(22, 7, 4, 5, 1, 4, 0, 5), weapons: ['AXE'], move: 'foot', sprite: 'berserker', promotesTo: 'warlord' },
   warlord:       { name: 'WARLORD', weapons: ['AXE', 'LANCE'], move: 'foot', sprite: 'berserker', gain: st(5, 3, 2, 2, 0, 2, 2, 1) },
 
+  swordsman:     { name: 'SWORDSMAN', base: st(18, 5, 8, 9, 3, 4, 2, 5), weapons: ['SWORD'], move: 'foot', sprite: 'samurai', promotesTo: 'swordmaster' },
+  swordmaster:   { name: 'SWORDMASTER', weapons: ['SWORD'], move: 'foot', sprite: 'samurai', gain: st(4, 2, 3, 3, 1, 2, 2, 1) },
+
+  halberdier:    { name: 'HALBERDIER', base: st(21, 7, 5, 4, 2, 7, 1, 5), weapons: ['LANCE', 'AXE'], move: 'armor', sprite: 'halberd', promotesTo: 'sentinel' },
+  sentinel:      { name: 'SENTINEL', weapons: ['LANCE', 'AXE'], move: 'armor', sprite: 'halberd', gain: st(5, 2, 2, 2, 0, 3, 3, 1) },
+
+  // Quái vật
+  skeleton:      { name: 'SKELETON', base: st(17, 5, 5, 6, 0, 4, 1, 5), weapons: ['SWORD', 'AXE'], move: 'foot', sprite: 'skeleton' },
+  zombie:        { name: 'REVENANT', base: st(24, 6, 3, 1, 0, 3, 0, 4), weapons: ['CLAW'], move: 'foot', sprite: 'zombie' },
+  cultist:       { name: 'CULTIST', base: st(16, 5, 5, 5, 0, 2, 6, 5), weapons: ['MAGIC'], move: 'foot', sprite: 'cultist' },
+  wyrm:          { name: 'WYRM', base: st(26, 7, 5, 4, 0, 7, 3, 6), weapons: ['BREATH'], move: 'fly', sprite: 'wyrm' },
   watcher:       { name: 'WATCHER', base: st(18, 4, 4, 4, 0, 4, 5, 4), weapons: ['MAGIC'], move: 'fly', sprite: 'watcher' },
   warlock:       { name: 'WARLOCK', base: st(17, 5, 5, 4, 0, 3, 6, 5), weapons: ['MAGIC'], move: 'foot', sprite: 'lich' },
 };

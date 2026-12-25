@@ -21,11 +21,12 @@ assets/raw/                sprite sheet gốc
 assets/sliced/             từng ảnh đã cắt: map_lord_idle_0.png, battle_lord_atk_1.png, tile_grass_0.png, icon_sword_iron_0.png
 assets/manifest.json       danh sách ảnh, đường dẫn và vị trí trong atlas.png
 src/main.js                khởi động
-src/data/                  weapons, classes, units, terrain, maps/chapter1
+src/data/                  weapons, classes, units, terrain, maps/chapter1..3
 src/data/music.js          Nhạc nền viết bằng tên nốt (cách ghi ở đầu tệp)
 src/core/                  Engine, Input, Assets, UI, Audio, Save | Grid, Unit, Combat, AI, World (luật chơi, không đụng màn hình)
-src/states/                TitleState, MapState, InventoryState, BattleState
-tests/rules.test.js
+src/states/                TitleState, MapState, InventoryState, BattleState, EndState
+tests/rules.test.js        kiểm thử; bot.js là máy tự chơi
+tests/balance.js           đo độ khó khi chơi nối tiếp cả truyện: node tests/balance.js
 ```
 
 Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa tay ảnh trong `assets/sliced/` thì chạy
@@ -36,7 +37,8 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 - **Tướng mới:** thêm một mục vào `src/data/units.js`, đặt vị trí trong `players` hoặc `enemies` của màn.
 - **Lớp mới:** thêm vào `classes.js`, `sprite` là tên bộ hình trong manifest.
 - **Vũ khí mới:** thêm một dòng vào `weapons.js`, `icon` là tên ảnh `icon_*`.
-- **Màn mới:** chép `maps/chapter1.js`, rồi thêm vào `maps/index.js`.
+- **Màn mới:** chép `maps/chapter1.js`, rồi thêm vào `maps/index.js`. Thứ tự trong đó là thứ tự chơi.
+- **Viện binh, chiêu mộ, sương mù:** xem `reinforcements`, `events` và `theme` trong `maps/chapter2.js`.
 
 `npm test` báo ngay nếu dữ liệu trỏ tới ảnh, lớp hay vật phẩm không tồn tại.
 
@@ -44,6 +46,7 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 
 - Công thức DMG, HIT, tam giác vũ khí và đánh đúp nằm trong `src/core/Combat.js`. Chí mạng nhân 3.
 - `weight` của vũ khí chỉ hiển thị, chưa trừ vào SPD.
+- Người ngã xuống trở lại ở màn sau; Accor ngã là thua và chơi lại từ đầu màn.
 - Núi và sông chặn mọi quân trừ quân bay. Tường chặn tất cả.
 - Sprite giao tranh dùng khung 96x64 (cao 64) để kiếm và mũi tên không bị cắt; điểm neo ở giữa cạnh dưới.
 

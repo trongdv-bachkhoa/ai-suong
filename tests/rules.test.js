@@ -5,13 +5,13 @@ import { ITEMS } from '../src/data/weapons.js';
 import { CLASSES, MAX_LEVEL } from '../src/data/classes.js';
 import { UNITS } from '../src/data/units.js';
 import { TERRAIN } from '../src/data/terrain.js';
-import { CHAPTERS } from '../src/data/maps/index.js';
+import { CHAPTERS, nextChapter } from '../src/data/maps/index.js';
 import { MUSIC, parseLead, noteHz } from '../src/data/music.js';
 import { World } from '../src/core/World.js';
 import { Grid, distance } from '../src/core/Grid.js';
-import { planTurn, applyWeapon } from '../src/core/AI.js';
-import { createUnit, equip, useItem, gainExp, newItem, staffOf, itemOf, addItem } from '../src/core/Unit.js';
-import { strikeStats, forecast, resolveBattle, resolveHeal } from '../src/core/Combat.js';
+import { createUnit, equip, useItem, gainExp, newItem, addItem } from '../src/core/Unit.js';
+import { autoplay } from './bot.js';
+import { strikeStats, forecast, resolveBattle } from '../src/core/Combat.js';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('../assets/manifest.json', import.meta.url)));
 const flat = { def: 0, avo: 0 };
@@ -41,6 +41,14 @@ test('dữ liệu tham chiếu đúng nhau và đúng ảnh trong manifest', () 
       assert.ok(!used.has(g.key(p.x, p.y))); used.add(g.key(p.x, p.y));
     }
     c.shop.forEach(i => assert.ok(ITEMS[i]));
+    assert.ok(MUSIC[c.music || 'map']);
+    // Mọi rương, làng, cửa hàng và ô cần chiếm đều đi bộ tới được
+    const lord = { ...createUnit('accor', 'player', c.players[0].x, c.players[0].y) }, walk = g.reach(lord, [], 200);
+    const goals = [...Object.keys(c.events).map(k => k.split(',').map(Number)), ...(c.win.type === 'seize' ? [[c.win.x, c.win.y]] : [])];
+    c.grid.forEach((r, y) => r.forEach((t, x) => { if ('SmKAE'.includes(t)) goals.push([x, y]); }));
+    for (const [x, y] of goals) assert.ok(walk.has(g.key(x, y)), `${c.id}: không tới được ${x},${y}`);
+    for (const e of Object.values(c.events)) if (e.reward.recruit) assert.ok(UNITS[e.reward.recruit]);
+    for (const r of c.reinforcements || []) r.units.forEach(p => assert.ok(UNITS[p.unit]));
   }
   for (const t of Object.values(TERRAIN)) has(`scene_${t.scene}_0`);
 });
@@ -123,46 +131,51 @@ test('túi tối đa 5 món, đổi trang bị đưa món lên đầu', () => {
   assert.ok(!equip(u, 3));
 });
 
-// Máy đánh cả hai phe để bắt lỗi luật và đo độ khó.
-function autoplay(seed) {
-  const w = World.create('chapter1', seed);
-  while (!w.outcome() && w.state.turn < 60) {
-    for (const id of w.team(w.state.phase).map(u => u.uid)) {
-      const u = w.units.find(o => o.uid === id);
-      if (!u || u.hp <= 0 || w.outcome()) continue;
-      if (u.team === 'player') {
-        u.ai = 'advance';
-        const pot = u.bag.findIndex(s => itemOf(s).use?.heal);
-        if (pot >= 0 && u.hp < u.stats.hp * 0.45) { useItem(u, pot); continue; }
-        const staff = staffOf(u);
-        if (staff) {
-          const reach = [...w.grid.reach(u, w.units).values()].filter(n => n.stop);
-          const hurt = w.team('player').filter(o => o !== u && o.hp < o.stats.hp * 0.7).sort((a, b) => a.hp - b.hp);
-          let done = false;
-          for (const o of hurt) { const n = reach.find(n => distance(n, o) === 1); if (n) { u.x = n.x; u.y = n.y; resolveHeal(u, o, staff, w.rng); done = true; break; } }
-          if (done) continue;
-        }
-      }
-      const p = planTurn(w, u, u.team === 'player' ? 'garm' : 'accor');
-      u.x = p.node.x; u.y = p.node.y;
-      if (p.target) { applyWeapon(u, p); resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng); }
-      w.sweep();
-      const keys = w.units.map(o => w.grid.key(o.x, o.y));
-      assert.equal(new Set(keys).size, keys.length);
-      w.units.forEach(o => assert.ok(o.hp > 0 && o.hp <= o.stats.hp && o.bag.length <= 5));
-    }
-    if (!w.outcome()) w.nextPhase();
-  }
-  return w;
-}
-test('200 trận tự đánh: không lỗi luật, độ khó vừa phải', t => {
-  let win = 0, stuck = 0, turns = 0, left = 0;
+test('qua màn: giữ cấp, đồ, vàng; người ngã được cứu về; thua thì chơi lại từ đầu màn', () => {
+  const w = World.create('chapter1', 3), a = w.find('accor'), dean = w.find('dean');
+  a.level = 14; a.hp = 1; a.bag = [newItem('silver_sword')]; w.state.gold = 777; w.state.turn = 9;
+  dean.hp = 0; dean.level = 12;
+  assert.ok(w.snapshot().fallen.some(u => u.defId === 'dean'));
+  w.sweep();
+  const n = w.next();
+  assert.equal(n.state.chapter, 'chapter2');
+  assert.deepEqual([n.find('accor').level, n.find('accor').hp, n.find('accor').bag[0].id, n.state.gold, n.state.turn], [14, a.stats.hp, 'silver_sword', 777, 1]);
+  assert.equal(n.find('dean').level, 12);
+  assert.equal(n.team('player').length, 5);
+  n.find('accor').level = 20;
+  const again = new World(JSON.parse(JSON.stringify(n.state))).restart();
+  assert.equal(again.find('accor').level, 14);
+  assert.equal(again.restart().find('accor').level, 14);
+  assert.equal(nextChapter('chapter3'), null);
+});
+
+test('chiêu mộ ở làng, viện binh đúng lượt, chiếm cửa hang', () => {
+  const w = World.create('chapter2', 5), a = w.find('accor');
+  assert.equal(a.level, 10);
+  a.x = 1; a.y = 10;
+  assert.ok(w.claim(a).ok);
+  const rina = w.find('rina');
+  assert.ok(rina.team === 'player' && distance(rina, a) >= 1);
+  const before = w.team('enemy').length;
+  while (w.state.turn < 4) w.nextPhase();
+  assert.equal(w.team('enemy').length, before + 2);
+  a.x = 7; a.y = 0; a.acted = false;
+  assert.equal(w.outcome(), null);
+  a.acted = true;
+  assert.equal(w.outcome(), 'win');
+  const three = w.next();
+  assert.ok(three.find('rina') && three.find('boren'));
+  assert.ok(!World.create('chapter3', 1, { party: [] }).find('rina'));
+});
+
+for (const id of Object.keys(CHAPTERS)) test(`${id}: 200 trận tự đánh, không lỗi luật, độ khó vừa phải`, t => {
+  let win = 0, stuck = 0, turns = 0, left = 0, level = 0;
   for (let i = 0; i < 200; i++) {
-    const w = autoplay(i * 7919), r = w.outcome();
+    const w = autoplay(World.create(id, i * 7919)), r = w.outcome();
     if (!r) stuck++;   // máy tự đánh hết vũ khí thì giằng co, người chơi thật còn cửa hàng
-    if (r === 'win') { win++; turns += w.state.turn; left += w.team('player').length; }
+    if (r === 'win') { win++; turns += w.state.turn; left += w.team('player').length; level += w.team('player').reduce((s, u) => s + u.level, 0) / w.team('player').length; }
   }
-  t.diagnostic(`thắng ${win}/200, trung bình ${(turns / win).toFixed(1)} lượt, còn ${(left / win).toFixed(1)}/5 quân, giằng co ${stuck}`);
+  t.diagnostic(`${id}: thắng ${win}/200, trung bình ${(turns / win).toFixed(1)} lượt, còn ${(left / win).toFixed(1)} quân, cấp cuối ${(level / win).toFixed(1)}, giằng co ${stuck}`);
   assert.ok(stuck <= 10, `giằng co ${stuck}`);
   assert.ok(win >= 60 && win <= 185, `thắng ${win}/200`);
 });
