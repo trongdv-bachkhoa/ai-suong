@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ải Sương</title>
+<meta name="claude:search" content="Ải Sương là game chiến thuật nhập vai theo lượt 2D đồ họa pixel, chơi ngay trên trình duyệt. Người chơi điều khiển năm nhân vật áo xanh trên bản đồ ô vuông, di chuyển, tấn công, hồi máu và hạ đô úy địch để thắng màn. Có hội thoại kèm chân dung, khắc hệ kiếm rìu giáo, địa hình và lên cấp. Turn-based tactical RPG, tactics, SRPG.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=VT323&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="title">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="cover">
+    <h1>Ải Sương</h1>
+    <p>Năm người giữ một cửa ải. Bên kia sông, quân Xích Triều đã đổi cờ.</p>
+    <div class="row">
+      <button id="new" class="big">Vào trận</button>
+      <button id="resume" class="big ghost" hidden>Chơi tiếp</button>
+    </div>
+  </div>
+</div>
+
+<div id="game" hidden>
+  <header>
+    <strong id="turn"></strong>
+    <span id="goal"></span>
+    <nav>
+      <button id="danger" aria-pressed="false" title="Phím R">Tầm địch</button>
+      <button id="speed" aria-pressed="false" title="Phím F">Nhanh</button>
+      <button id="sound" aria-pressed="true" title="Phím M">Âm thanh</button>
+      <button id="end" class="hot" title="Phím E">Hết lượt</button>
+    </nav>
+  </header>
+  <main>
+    <div id="stage">
+      <canvas id="map" tabindex="0" role="application" aria-label="Bản đồ trận đánh. Phím mũi tên để di chuyển con trỏ, Enter để chọn, Esc để lùi lại."></canvas>
+      <div id="menu" class="panel" hidden></div>
+      <div id="fore" class="panel" hidden></div>
+      <div id="banner" hidden></div>
+      <div id="talk" class="panel" hidden>
+        <canvas id="face" width="64" height="64"></canvas>
+        <div><b id="who"></b><p id="say"></p></div>
+        <button id="skip">Bỏ qua</button>
+      </div>
+      <div id="over" class="panel" hidden></div>
+    </div>
+    <aside>
+      <section id="card" class="panel"></section>
+      <section id="land" class="panel"></section>
+      <p id="hint" aria-live="polite"></p>
+    </aside>
+  </main>
+</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
