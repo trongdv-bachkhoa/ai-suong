@@ -18,8 +18,8 @@ export class EndState {
     assets.text(ctx, 'SƯƠNG ĐÃ TAN', 120, 20, { align: 'center', bold: true, scale: 2, color: '#ffe9a8', shadow: 'outline' });
     assets.text(ctx, 'Cảm ơn bạn đã chơi hết truyện!', 120, 50, { align: 'center', shadow: 'outline' });
     const n = this.party.length, gap = Math.min(48, 220 / n);
-    this.party.forEach((u, i) => {
-      if (this.age > i * 14) assets.stand(ctx, `${assets.unitSet(u, 'battle')}_idle_0`, 120 + (i - (n - 1) / 2) * gap, 176);
+    for (const row of [1, 0]) this.party.forEach((u, i) => {   // hàng sau vẽ trước
+      if (i % 2 === row && this.age > i * 14) assets.stand(ctx, `${assets.unitSet(u, 'battle')}_idle_1`, 120 + (i - (n - 1) / 2) * gap, 180 - row * 20);
     });
     panel(ctx, 14, 192, 212, 16 + n * 14);
     this.party.forEach((u, i) => {

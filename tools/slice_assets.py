@@ -23,7 +23,7 @@ RAW, OUT = ROOT / "assets/raw", ROOT / "assets/sliced"
 WHITE = 240          # R, G, B đều lớn hơn mức này được coi là nền
 TILE = ICON = 16
 MAP_BOX = (24, 24)   # khung sprite trên bản đồ
-BATTLE_BOX = (96, 64)  # cao 64 như thiết kế; rộng 96 để kiếm và mũi tên không bị cắt
+BATTLE_BOX = (176, 120)  # khung chung của sprite giao tranh; lúc đóng gói phần trống được cắt bỏ
 EIGHT = np.ones((3, 3), bool)
 
 # ---------------------------------------------------------------- tên từng ô
@@ -380,16 +380,18 @@ def do_monsters(w):
     raw[:, :4] = raw[:4] = 255
     keyed = chroma_key(raw, 3, 236)   # quái vật không có áo trắng nên khoét mạnh tay hơn
     bands = row_bands(keyed[..., 3] > 0, 12)
+    clean = chroma_key(bleach_shadow(raw, bands), 3, 236)
     for unit, (row, cols) in MONSTERS.items():
         y0, y1 = bands[row]
-        cells = [monster_cell(keyed[y0:y1], c) for c in range(16)]
-        for col, label in zip(cols, STD):
-            w.save(f"battle_{unit}_{label}", anchor_feet(cells[col], BATTLE_BOX, 1.7 if unit == "wyrm" else 1.45))
+        if unit not in ("wyrm", "skeleton"):
+            small = [monster_cell(keyed[y0:y1], c) for c in range(4)]   # bản trên bản đồ giữ bóng cũ
+        cells = [monster_cell(clean[y0:y1], c) for c in range(16)]
+        battle_set(w, unit, [cells[c] for c in cols], STD, 2.4 if unit == "wyrm" else 2.15, False)
         if unit in ("wyrm", "skeleton"):   # do_map_sprites đã cắt bản trên bản đồ
             continue
         for k in range(4):
             for anim in ("idle", "side"):
-                w.save(f"map_{unit}_{anim}", anchor_feet(cells[k], MAP_BOX, 0.7), k)
+                w.save(f"map_{unit}_{anim}", anchor_feet(small[k], MAP_BOX, 0.7), k)
     # Người bán hàng rong đứng trong hầm ngục
     y0, y1 = bands[7]
     w.save("tile_merchant", anchor_feet(monster_cell(keyed[y0:y1], 0), (TILE, TILE), 0.45))
@@ -435,24 +437,127 @@ def do_dungeon(w):
             w.save(f"tile_{name}", out)
 
 
+def bleach_shadow(raw, bands):
+    """Bóng xám nhạt tan vào nền: loang từ nền trắng vào vài hàng cuối của mỗi dải rồi tô trắng, trước khi xóa nền."""
+    out = raw.copy()
+    for y0, y1 in bands:
+        part = out[y0:y1]
+        lo, spread = part.min(2), part.max(2) - part.min(2)
+        soft = (lo >= 142) & (spread < 26)
+        soft[:-6] = False
+        hit = nd.binary_propagation(soft & (nd.binary_dilation(lo > 236) | (lo > 222)), mask=soft)
+        part[hit] = 255
+    return out
+
+
+def drop_shadow(f, dark):
+    """Bỏ bóng đổ vẽ sẵn dưới chân (game tự vẽ bóng) và khoảng trắng bị bóng khép kín giữa hai chân."""
+    alive = f[..., 3] > 0
+    bottom = np.where(alive)[0].max() + 1
+    hi, lo = f[..., :3].max(2), f[..., :3].min(2)
+    kill = np.zeros(alive.shape, bool)
+    if dark:     # bóng xám tím đậm của battle_animations
+        flat = alive & (hi - lo < 0.13) & (hi > 0.2) & (hi < 0.5)
+        flat[:bottom - 7] = False
+        lab, n = nd.label(flat)
+        for i in range(1, n + 1):
+            part = lab == i
+            xs = np.where(part)[1]
+            if part.sum() >= 10 and np.ptp(xs) >= 6:
+                kill |= part
+    out = f.copy()
+    pale = alive & (lo > 0.93)
+    pale[:bottom - 18] = False
+    kill |= nd.binary_propagation(pale & nd.binary_dilation(kill, EIGHT), mask=pale)
+    out[kill] = 0
+    lab, n = nd.label(out[..., 3] > 0, EIGHT)   # vụn còn sót sát đất
+    for i, box in enumerate(nd.find_objects(lab), 1):
+        thin = box[0].stop - box[0].start <= 2
+        if box[0].start >= bottom - 7 and (thin or (lab == i).sum() < 14):
+            out[lab == i] = 0
+    return out
+
+
+def enlarge(f, scale):
+    """Phóng nhân vật rồi làm nét: Lanczos, tăng nét hai tầng, đẩy tương phản và độ bão hòa."""
+    pre = np.pad(f, ((2, 2), (2, 2), (0, 0)))
+    pre[..., :3] *= pre[..., 3:]
+    h, w = pre.shape[:2]
+    size = (round(w * scale), round(h * scale))
+    big = np.dstack([np.asarray(Image.fromarray(pre[..., i].astype(np.float32)).resize(size, Image.Resampling.LANCZOS)) for i in range(4)])
+    alpha = np.clip(big[..., 3], 0, 1)
+    solid = alpha >= 0.5
+    rgb = np.clip(big[..., :3] / np.maximum(alpha, 0.05)[..., None], 0, 1)
+    near = nd.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+    rgb = rgb[near[0], near[1]]                 # lấp màu ra ngoài mép để tăng nét không kéo nền vào
+    for sigma, amount in ((0.68 * scale, 0.85 if scale < 1.6 else 0.6), (2.6 * scale, 0.22)):
+        blur = np.dstack([nd.gaussian_filter(rgb[..., i], sigma) for i in range(3)])
+        rgb = np.clip(rgb + (rgb - blur) * amount, 0, 1)
+    grey = rgb.mean(2, keepdims=True)
+    rgb = np.clip((grey + (rgb - grey) * 1.18 - 0.5) * 1.1 + 0.5, 0, 1)
+    return np.dstack([rgb, solid.astype(float)])
+
+
+def ink(images, colors=40):
+    """Đưa mọi khung của một nhân vật về chung một bảng màu và viền nét tối 1px quanh thân."""
+    pixels = np.concatenate([im[im[..., 3] > 0][:, :3] for im in images])
+    pal = Image.fromarray((pixels * 255).astype(np.uint8)[None]).quantize(colors, method=Image.Quantize.MEDIANCUT, kmeans=3)
+    out = []
+    for im in images:
+        flat = Image.fromarray((im[..., :3] * 255).astype(np.uint8)).quantize(palette=pal, dither=Image.Dither.NONE).convert("RGB")
+        done = np.dstack([np.asarray(flat) / 255.0, im[..., 3]])
+        solid = im[..., 3] > 0
+        lab, n = nd.label(solid, EIGHT)
+        area = nd.sum(solid, lab, np.arange(1, n + 1))
+        for i in np.where(area < 4)[0]:
+            done[lab == i + 1] = 0
+        body = lab == int(np.argmax(area)) + 1   # chỉ viền thân; tia lửa và mũi tên rời giữ nguyên màu
+        rim = body & ~nd.binary_erosion(body)
+        done[rim, :3] = np.minimum(done[rim, :3] * 0.42, (0.27, 0.24, 0.32))
+        out.append(done)
+    return out
+
+
+def battle_set(w, unit, frames, labels, scale, dark_shadow):
+    """Các khung của một nhân vật -> battle_<unit>_<nhãn>. Điểm neo tính khi còn bóng để cú nhảy giữ độ cao."""
+    big, spots = [], []
+    for f in frames:
+        ys, xs = np.where(f[..., 3] > 0)
+        f = f[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        foot = np.where(f[int(len(f) * 0.72):, :, 3] > 0)[1]
+        spots.append((np.percentile(foot, 8) + np.percentile(foot, 92)) / 2)
+        big.append(enlarge(drop_shadow(f, dark_shadow), scale))
+    for img, cx, label in zip(ink(big), spots, labels):
+        out = np.zeros((BATTLE_BOX[1], BATTLE_BOX[0], 4))
+        x0, y0 = BATTLE_BOX[0] // 2 - round((cx + 2) * scale), BATTLE_BOX[1] - img.shape[0] + round(2 * scale)
+        ys, xs = np.where(img[..., 3] > 0)
+        X, Y = xs + x0, ys + y0
+        ok = (X >= 0) & (X < BATTLE_BOX[0]) & (Y >= 0) & (Y < BATTLE_BOX[1])
+        if (~ok).sum() > 4:
+            print(f"  {unit}_{label}: {(~ok).sum()} điểm ảnh nằm ngoài khung")
+        out[Y[ok], X[ok]] = img[ys[ok], xs[ok]]
+        w.save(f"battle_{unit}_{label}", out)
+        if unit in ENEMY_RECOLOR:
+            w.save(f"battle_{unit}_red_{label}", recolor_red(out))
+
+
 def do_battle(w):
-    for sheet, scale, rows in (
-        ("battle_animations.png", 0.9, [("lord", HERO), ("dragon", STD), ("mage", STD), ("archer", STD), ("assassin", STD), ("cleric", STD)]),
-        ("battle_animations_2.png", 1.2, [("cavalier", STD), ("general", STD), ("berserker", STD), ("lich", STD), ("watcher", STD), None]),
+    for sheet, dark, rows in (
+        ("battle_animations.png", True, [("lord", HERO, 1.35), ("dragon", STD, 1.3), ("mage", STD, 1.35), ("archer", STD, 1.35), ("assassin", STD, 1.35), ("cleric", STD, 1.35)]),
+        ("battle_animations_2.png", False, [("cavalier", STD, 1.9), ("general", STD, 2.0), ("berserker", STD, 2.0), ("lich", STD, 1.9), ("watcher", STD, 1.8), None]),
     ):
         raw = wipe_frame(load(sheet))
         keyed = chroma_key(raw)
-        for (y0, y1), row in zip(row_bands(keyed[..., 3] > 0, len(rows)), rows):
+        bands = row_bands(keyed[..., 3] > 0, len(rows))
+        if not dark:
+            keyed = chroma_key(bleach_shadow(raw, bands), 4, 240)
+        for (y0, y1), row in zip(bands, rows):
             if not row:
                 continue
-            unit, labels = row
+            unit, labels, scale = row
             if unit == "cleric":   # tóc và áo trắng: chỉ khoét khe thật rộng
                 keyed[y0:y1] = chroma_key(raw[y0:y1], hole=45)
-            for frame, label in zip(split_row(keyed[y0:y1], 8), labels):
-                img = anchor_feet(frame, BATTLE_BOX, scale)
-                w.save(f"battle_{unit}_{label}", img)
-                if unit in ENEMY_RECOLOR:
-                    w.save(f"battle_{unit}_red_{label}", recolor_red(img))
+            battle_set(w, unit, split_row(keyed[y0:y1], 8), labels, scale, dark)
 
 
 def do_effects(w):
@@ -494,7 +599,14 @@ def natural(path):
 
 def pack(width=1024):
     files = sorted(OUT.glob("*.png"), key=natural)
-    images = {f: Image.open(f).convert("RGBA") for f in files}
+    images, trims = {}, {}
+    for f in files:
+        im = Image.open(f).convert("RGBA")
+        if f.stem.startswith("battle_"):   # bỏ phần trống quanh nhân vật, ghi lại chỗ đặt trong khung gốc
+            x0, y0, x1, y1 = im.getbbox()
+            trims[f] = {"ox": x0, "oy": y0, "fw": im.width, "fh": im.height}
+            im = im.crop((x0, y0, x1, y1))
+        images[f] = im
     # Xếp kệ: ảnh cao trước, trái sang phải
     x = y = shelf = 0
     spots = {}
@@ -509,7 +621,7 @@ def pack(width=1024):
     for f in files:
         im, (px, py) = images[f], spots[f]
         atlas.paste(im, (px, py))
-        sprites[f.stem] = {"path": f"assets/sliced/{f.name}", "x": px, "y": py, "w": im.width, "h": im.height}
+        sprites[f.stem] = {"path": f"assets/sliced/{f.name}", "x": px, "y": py, "w": im.width, "h": im.height, **trims.get(f, {})}
         groups.setdefault(natural(f)[0], []).append(f.stem)
     atlas.save(ROOT / "assets/atlas.png")
     head = {"atlas": "assets/atlas.png", "pivot": "bottom-center", "groups": groups}

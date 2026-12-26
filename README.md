@@ -48,6 +48,7 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 - `weight` của vũ khí chỉ hiển thị, chưa trừ vào SPD.
 - Người ngã xuống trở lại ở màn sau; Accor ngã là thua và chơi lại từ đầu màn.
 - Núi và sông chặn mọi quân trừ quân bay. Tường chặn tất cả.
-- Sprite giao tranh dùng khung 96x64 (cao 64) để kiếm và mũi tên không bị cắt; điểm neo ở giữa cạnh dưới.
+- Sprite giao tranh dùng khung 176x120, nhân vật cao khoảng 70 đến 85 điểm ảnh; điểm neo ở giữa cạnh dưới. Phần trống được cắt khi đóng gói (`ox, oy, fw, fh` trong manifest).
+- Thở, ngả người, nén người là biến dạng lúc vẽ (`Assets.actor`), không cần thêm khung hình.
 
 Phông chữ dẫn xuất từ Terminus Font, giấy phép SIL OFL 1.1 (`assets/font/LICENSE-Terminus-OFL.txt`).

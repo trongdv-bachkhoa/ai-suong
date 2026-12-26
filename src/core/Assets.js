@@ -31,37 +31,64 @@ export class Assets {
     const s = this.manifest.sprites[name];
     if (!s) throw new Error(`Thiếu sprite ${name}`);
     const src = mode ? this.recolored(name, s, mode) : this.atlas;
-    const sx = mode ? 0 : s.x, sy = mode ? 0 : s.y;
+    const sx = mode ? 0 : s.x, sy = mode ? 0 : s.y, ox = (s.ox || 0) * scale, oy = (s.oy || 0) * scale;   // ox, oy: phần trống đã cắt khi đóng gói
     x = Math.round(x); y = Math.round(y);
     const old = ctx.globalAlpha;
     ctx.globalAlpha = old * alpha;
     if (flip) {
       ctx.save();
-      ctx.translate(x + s.w * scale, y);
+      ctx.translate(x + (s.fw || s.w) * scale, y);
       ctx.scale(-1, 1);
-      ctx.drawImage(src, sx, sy, s.w, s.h, 0, 0, s.w * scale, s.h * scale);
+      ctx.drawImage(src, sx, sy, s.w, s.h, ox, oy, s.w * scale, s.h * scale);
       ctx.restore();
-    } else ctx.drawImage(src, sx, sy, s.w, s.h, x, y, s.w * scale, s.h * scale);
+    } else ctx.drawImage(src, sx, sy, s.w, s.h, x + ox, y + oy, s.w * scale, s.h * scale);
     ctx.globalAlpha = old;
   }
   /** Vẽ theo điểm neo giữa cạnh dưới (bàn chân) tại (x, y). */
   stand(ctx, name, x, y, opt) {
     const s = this.manifest.sprites[name];
     if (!s) throw new Error(`Thiếu sprite ${name}`);
-    this.draw(ctx, name, x - s.w / 2, y - s.h, opt);
+    this.draw(ctx, name, x - (s.fw || s.w) / 2, y - (s.fh || s.h), opt);
+  }
+  /**
+   * Vẽ nhân vật giao tranh có biến dạng, để một khung hình tĩnh vẫn chuyển động.
+   * lean: ngả người về phía trước (số điểm ảnh ở đỉnh đầu). breath: thân trên hạ xuống; head: riêng phần đầu.
+   * squash: < 1 là nén người xuống, > 1 là vươn lên.
+   */
+  actor(ctx, name, x, y, { flip = false, mode = null, alpha = 1, lean = 0, breath = 0, head = 0, squash = 1 } = {}) {
+    const s = this.manifest.sprites[name], src = mode ? this.recolored(name, s, mode) : this.atlas;
+    const sx = mode ? 0 : s.x, sy = mode ? 0 : s.y, left = s.ox - s.fw / 2, bottom = s.fh - s.oy;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale((flip ? -1 : 1) * (1 + (1 - squash) * 0.7), squash);
+    const shift = j => {   // độ lệch của hàng j tính từ trên xuống
+      const up = (bottom - j) / 80;
+      return [Math.round(lean * Math.max(0, up) ** 1.4), up > 0.68 ? head : up > 0.36 ? breath : 0];
+    };
+    // Vẽ từ chân lên thành từng dải cùng độ lệch; dải trên đè lên dải dưới nên không hở.
+    for (let end = s.h; end > 0;) {
+      const [dx, dy] = shift(end - 1);
+      let from = end - 1;
+      while (from > 0) { const [a, b] = shift(from - 1); if (a !== dx || b !== dy) break; from--; }
+      const n = end - from + (end < s.h ? 1 : 0);   // chờm 1 hàng để hai dải lệch nhau không hở khe
+      ctx.drawImage(src, sx, sy + from, s.w, n, left + dx, from - bottom + dy, s.w, n);
+      end = from;
+    }
+    ctx.restore();
   }
   /** Tan biến theo từng dòng điểm ảnh, k chạy 0 -> 1. drift là hướng gió. */
   dissolve(ctx, name, x, y, k, { flip = false, drift = 1 } = {}) {
     const s = this.manifest.sprites[name], src = k < 0.35 ? this.recolored(name, s, 'white') : this.atlas;
     const [ox, oy] = k < 0.35 ? [0, 0] : [s.x, s.y];
     ctx.save();
-    ctx.translate(Math.round(x), Math.round(y) - s.h);
+    ctx.translate(Math.round(x), Math.round(y) - s.fh + s.oy);
     if (flip) ctx.scale(-1, 1);
     for (let j = 0; j < s.h; j++) {
       const r = Math.abs(Math.sin(j * 91.7) * 437.5) % 1, t = Math.max(0, (k * 1.5 - (j / s.h) * 0.5) / (0.35 + r * 0.65));
       if (t >= 1) continue;
       ctx.globalAlpha = 1 - t;
-      ctx.drawImage(src, ox, oy + j, s.w, 1, Math.round(-s.w / 2 + (flip ? -drift : drift) * t * t * 40 * (r + 0.3)), Math.round(j - t * t * 22 * r), s.w, 1);
+      ctx.drawImage(src, ox, oy + j, s.w, 1, Math.round(s.ox - s.fw / 2 + (flip ? -drift : drift) * t * t * 40 * (r + 0.3)), Math.round(j - t * t * 22 * r), s.w, 1);
     }
     ctx.restore();
   }
@@ -77,9 +104,13 @@ export class Assets {
       g.globalCompositeOperation = 'saturation'; g.fillStyle = '#888'; g.fillRect(0, 0, s.w, s.h);
       g.globalCompositeOperation = 'destination-in';
       g.drawImage(this.atlas, s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
+    } else if (mode.startsWith('light')) {   // 'light#rrggbb': nhuộm theo ánh sáng của cảnh
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = mode.slice(5); g.fillRect(0, 0, s.w, s.h);
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(this.atlas, s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
     } else {
       g.globalCompositeOperation = 'source-in';
-      g.fillStyle = { white: '#fff', red: '#ff4a3a', blue: '#6ab4ff', gold: '#ffd84a' }[mode];
+      g.fillStyle = mode[0] === '#' ? mode : { white: '#fff', red: '#ff4a3a', blue: '#6ab4ff', gold: '#ffd84a' }[mode];
       g.fillRect(0, 0, s.w, s.h);
     }
     this.tinted.set(key, c);
