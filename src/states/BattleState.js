@@ -1,16 +1,25 @@
 // Giao tranh 1v1. Kết quả đã được Combat.js tính xong; state này chỉ diễn lại theo nhật ký.
 import { panel, hpBar, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
+import { Fx } from '../core/Fx.js';
 import { classOf, equippedItem, attackWeapon, STAT_KEYS } from '../core/Unit.js';
 
 const FLOOR = 192;                 // chân nhân vật
 const HOME = { left: 60, right: 180 };
-const FX = {
-  slash: { hit: [6, 7, 8, 5], glow: '#fff' },
-  fire: { fly: [0, 1], hit: [2, 3, 4, 5, 6, 7] },
-  thunder: { hit: [1, 2, 3, 4, 5, 8] },
-  dark: { fly: [0, 1], hit: [2, 3, 4, 5, 6, 8] },
-  holy: { hit: [0, 1, 2, 6, 7, 8] },
-  heal: { hit: [0, 1, 2, 3, 4, 5, 6, 7] },
+const CHEST = FLOOR - 42;          // tầm ngực, nơi đòn đánh chạm vào
+// Vệt vũ khí cận chiến theo loại: tên hiệu ứng, lệch so với đối thủ (về phía người đánh), độ cao, tiếng
+const SWINGS = {
+  SWORD: { fx: ['slash', 'upslash'], back: 34, y: CHEST, sound: 'slice' },
+  LANCE: { fx: ['thrust'], back: 0, y: CHEST, sound: 'thrust' },
+  AXE: { fx: ['cleave'], back: 34, y: FLOOR - 46, sound: 'cleave' },
+  CLAW: { fx: ['claw'], back: 4, y: CHEST, sound: 'claw' },
+};
+// Hiệu ứng cần dựng trước theo phép
+const SPELLS = {
+  fire: ['circle', 'comet', 'burst', 'ground', 'blast'],
+  thunder: ['circle', 'zap'],
+  dark: ['circle', 'orb', 'vortex', 'spikes'],
+  holy: ['circle', 'shafts', 'rays'],
+  heal: ['circle', 'halo', 'halo2'],
 };
 // Màu hạt theo hiệu ứng vũ khí
 const COLORS = {
@@ -30,15 +39,15 @@ export class BattleState {
   constructor(data) {
     Object.assign(this, data);
     this.k = 0;            // độ mở màn
-    this.effects = [];
+    this.fx = new Fx();
     this.particles = [];
     this.rings = [];
     this.bolts = [];
-    this.streaks = [];
     this.ghosts = [];
     this.white = 0;        // chớp trắng (số nhịp)
     this.dark = 0;         // độ tối nền mong muốn
     this.dim = 0;          // độ tối nền hiện tại
+    this.focus = 0;        // vệt tập trung quanh mục tiêu khi chí mạng
     this.zoom = this.beam = this.cut = this.shot = null;
     this.pops = [];
     this.message = null;
@@ -52,12 +61,30 @@ export class BattleState {
     });
     const start = this.kind === 'heal' ? { a: this.a.hp, d: this.result.before } : this.log.start;
     this.fighters = { a: f(this.a, 'a', aLeft, start.a), d: f(this.d, 'd', !aLeft, start.d) };
+    this.pending = this.needed();
   }
   /** Vũ khí lúc bắt đầu trận (có thể đã gãy khi diễn lại). */
   weaponOf(u, side) {
     if (this.kind === 'heal') return side === 'a' ? this.result.staff : equippedItem(u);
     return this.log.forecast[side]?.weapon || attackWeapon(u);
   }
+  /** Các hiệu ứng trận này sẽ dùng; update() dựng dần mỗi nhịp một cái trong lúc mở màn. */
+  needed() {
+    const list = [['star', 'gold']];
+    for (const f of Object.values(this.fighters)) {
+      const w = f.weapon;
+      if (!w || (this.kind === 'heal' && f.side === 'd')) continue;
+      if (w.type === 'BREATH') list.push(['breath', 'fire'], ['burst', 'fire'], ['ground', 'fire']);
+      else if (SPELLS[w.fx]) for (const name of SPELLS[w.fx]) list.push([name, w.fx]);
+      else for (const name of SWINGS[w.type]?.fx || ['thrust']) list.push([name, this.edge(f)]);
+      if (w.type === 'AXE') list.push(['quake', 'dust']);
+    }
+    if (this.log?.strikes.some(s => s.crit)) list.push(['cross', 'gold']);
+    if (this.log?.strikes.some(s => s.hit && !s.dmg)) list.push(['guard', 'steel']);
+    return list;
+  }
+  /** Màu vệt vũ khí: quân ta xanh thép, địch đỏ. */
+  edge(f) { return f.u.team === 'enemy' ? 'blood' : 'steel'; }
   key(action) { if (action === 'ok' || action === 'cancel') this.engine.rush = 4; }
   click() { this.engine.rush = 4; }
   move() {}
@@ -100,16 +127,18 @@ export class BattleState {
     const { engine } = this, me = this.fighters[s.side], foe = this.fighters[s.side === 'a' ? 'd' : 'a'];
     const { seq, impact } = classOf(me.u).battle || DEFAULT_ANIM, w = me.weapon;
     const ranged = this.distance > 1 || w.type === 'BOW' || w.fx !== 'slash', from = me.home;
-    const near = foe.home - me.dir * 64;
+    const near = foe.home - me.dir * 64, magic = w.fx !== 'slash', breath = w.type === 'BREATH';
+    let circle = null;
     this.pose(me, `atk_${seq[0]}`);
     if (s.crit) await this.cutIn(me);
     me.ghost = s.crit ? 'gold' : me.left ? 'blue' : 'red';
 
     if (ranged) {
+      if (magic && !breath) circle = this.fx.play('circle', w.fx, me.x, FLOOR, { back: true });
       engine.audio.play(w.fx !== 'slash' ? 'cast' : 'swing');
       for (let i = 0; i < impact; i++) {
         this.pose(me, `atk_${seq[i]}`);
-        if (w.fx !== 'slash') { this.gather(me, w.fx); me.glow = COLORS[w.fx][1]; }
+        if (magic) { this.gather(me, w.fx); me.glow = COLORS[w.fx][1]; }
         me.leanTo = -2 - i;
         await engine.wait(95);
       }
@@ -118,7 +147,8 @@ export class BattleState {
       me.leanTo = w.type === 'BOW' ? -5 : 5;   // cung giật lùi, phép thì đẩy tới
       me.glow = null;
       if (w.type === 'BOW') engine.audio.play('bow');
-      await this.projectile(me, foe, w, s.crit);
+      await this.projectile(me, foe, w);
+      this.fx.stop(circle, 14);
     } else {
       // Lấy đà lùi một nhịp rồi lao vút tới, để lại bóng mờ
       me.leanTo = -7;
@@ -136,7 +166,7 @@ export class BattleState {
       me.leanTo = 4;
       me.squash = 0.92;
       this.pose(me, `atk_${seq[impact]}`);
-      if (w.type === 'LANCE') this.streaks.push({ x: near + me.dir * 4, y: FLOOR - 38, dir: me.dir, life: 10 });
+      this.swing(me, foe, w);
       await engine.wait(30);
     }
 
@@ -144,6 +174,8 @@ export class BattleState {
     else {
       engine.audio.play('miss');
       this.pop(foe, 'MISS', CREAM, 1);
+      this.dark = 0;
+      foe.leanTo = 0;
       foe.ghost = 'white';
       foe.trail = true;
       await engine.tween(300, k => { foe.x = foe.home - foe.dir * 26 * Math.sin(k * Math.PI); if (k > 0.5) foe.trail = false; });
@@ -161,6 +193,13 @@ export class BattleState {
     await engine.wait(80);
   }
 
+  /** Vệt vũ khí cận chiến; đánh nhiều lần thì đổi chiều chém. */
+  swing(me, foe, w) {
+    const s = SWINGS[w.type] || SWINGS.SWORD, turn = me.swings = (me.swings ?? -1) + 1;
+    this.engine.audio.play(s.sound);
+    this.fx.play(s.fx[turn % s.fx.length], this.edge(me), foe.home - me.dir * s.back, s.y, { dir: me.dir, at: 1 });
+  }
+
   /** Chí mạng: nền tối lại, chân dung lướt ngang màn hình. */
   async cutIn(me) {
     const { engine } = this;
@@ -171,28 +210,61 @@ export class BattleState {
     this.white = 4;
   }
 
-  async projectile(me, foe, w, crit) {
-    const { engine } = this, x0 = me.x + me.dir * 46, x1 = foe.x - me.dir * 8;
-    if (w.fx !== 'slash' && !FX[w.fx].fly) {   // giáng từ trên xuống
-      this.dark = w.fx === 'thunder' ? 0.55 : 0.25;
-      await engine.wait(120);
-      if (w.fx === 'thunder') {
-        for (let i = 0; i < 2; i++) { this.bolt(foe.x + (i ? 16 : -18)); this.white = 2; await engine.wait(70); }
-        this.bolt(foe.x);
-      } else this.beam = { x: foe.x, life: 26 };
-      return;
+  /** Đường bay của đòn đánh xa, kết thúc đúng lúc chạm mục tiêu. */
+  async projectile(me, foe, w) {
+    const { engine, fx } = this, x0 = me.x + me.dir * 46, x1 = foe.x - me.dir * 8;
+    if (w.type === 'BREATH') {
+      this.dark = 0.35;
+      engine.audio.play('breath');
+      fx.play('breath', 'fire', me.x + me.dir * 26, FLOOR - 48, { dir: me.dir });
+      await engine.wait(300);
+    } else if (w.fx === 'thunder') {
+      this.dark = 0.6;
+      fx.play('circle', 'thunder', foe.x, FLOOR, { back: true, life: 60 });
+      await engine.wait(150);
+      for (const dx of [-24, 20]) { this.bolt(foe.x + dx); engine.audio.play('crackle'); this.white = 2; await engine.wait(80); }
+      this.bolt(foe.x, 2);
+    } else if (w.fx === 'holy') {
+      this.dark = 0.45;
+      fx.play('circle', 'holy', foe.x, FLOOR, { back: true, life: 70 });
+      await engine.wait(140);
+      engine.audio.play('chime');
+      fx.play('shafts', 'holy', foe.x, FLOOR);
+      await engine.wait(210);
+    } else {
+      const p = { x: x0, y: CHEST, dir: me.dir, k: 0, icon: w.type === 'BOW' ? null : w.icon, magic: null };
+      if (w.fx !== 'slash') { p.magic = w.fx; p.e = fx.play(w.fx === 'dark' ? 'orb' : 'comet', w.fx, x0, CHEST, { dir: me.dir, at: 5 }); this.dark = 0.4; }
+      this.shot = p;
+      await engine.tween(p.magic ? 230 : 150, k => { p.x = x0 + (x1 - x0) * k; p.k = k; if (p.e) p.e.x = p.x; });
+      this.shot = null;
+      if (p.e) p.e.end = 0;
+      if (w.fx === 'dark') {   // cầu bóng tối hút mục tiêu vào rồi mới nổ
+        engine.audio.play('void');
+        fx.play('vortex', 'dark', foe.x, CHEST);
+        foe.leanTo = 5;
+        await engine.wait(330);
+      }
     }
-    const fly = w.fx !== 'slash' ? FX[w.fx].fly : null;
-    const p = { x: x0, y: FLOOR - 40, dir: me.dir, fx: fly ? w.fx : 'arrow', frames: fly, frame: 0, k: 0, crit };
-    if (!fly && w.type !== 'BOW') p.icon = w.icon;                   // lao, rìu ném
-    if (fly) this.dark = 0.3;
-    this.shot = p;
-    await engine.tween(p.fx === 'arrow' ? 150 : 210, k => { p.x = x0 + (x1 - x0) * k; p.k = k; p.frame = k < 0.3 ? 0 : 1; });
-    this.shot = null;
+  }
+  /** Hiệu ứng lúc đòn chạm mục tiêu. */
+  burst(me, foe, s, w, heavy) {
+    const { fx } = this, x = foe.x;
+    if (w.fx === 'fire') { fx.play(s.crit || s.hp <= 0 ? 'blast' : 'burst', 'fire', x, CHEST, { at: 2 }); fx.play('ground', 'fire', x, FLOOR + 3, { delay: 8 }); this.embers(x, 26); }
+    else if (w.fx === 'thunder') { fx.play('zap', 'thunder', x, CHEST); fx.play('zap', 'thunder', x, CHEST + 14, { delay: 14, dir: -1 }); }
+    else if (w.fx === 'dark') fx.play('spikes', 'dark', x, FLOOR + 2, { at: 2 });
+    else if (w.fx === 'holy') fx.play('rays', 'holy', x, CHEST, { at: 2 });
+    else {
+      fx.play('star', 'gold', x - me.dir * 6, CHEST);
+      if (w.type === 'BOW' || this.distance > 1) fx.play('thrust', this.edge(me), x, CHEST, { dir: me.dir, at: 2 });
+      if (w.type === 'AXE') { fx.play('quake', 'dust', x, FLOOR, { back: true, at: 1 }); this.debris(x - me.dir * 10); this.dust(foe, 8); }
+    }
+    if (s.crit) { this.focus = 26; this.focusSide = foe.side; if (w.fx === 'slash') fx.play('cross', 'gold', x, CHEST, { dir: me.dir, at: 2 }); }
+    if (heavy) this.rings.push({ x, y: CHEST, r: 6, life: 14, color: s.crit ? '#ffe14a' : COLORS[w.fx][0], big: true });
   }
 
   async impact(me, foe, s, w) {
-    const { engine } = this, fx = FX[w.fx] || FX.slash, dead = s.hp <= 0, magic = w.fx !== 'slash';
+    const { engine } = this, dead = s.hp <= 0, magic = w.fx !== 'slash';
+    if (!s.dmg) return this.guard(me, foe);
     const heavy = s.crit || dead || w.type === 'AXE';
     engine.audio.play(s.crit ? 'crit' : magic ? { fire: 'boom', thunder: 'zap', dark: 'void', holy: 'crit' }[w.fx] : heavy ? 'heavy' : 'hit');
     foe.flash = 1;
@@ -200,14 +272,13 @@ export class BattleState {
     foe.squash = heavy ? 0.88 : 0.94;
     this.white = s.crit ? 5 : dead ? 3 : 0;
     engine.punch(s.crit ? 13 : heavy ? 8 : 5, s.crit ? 30 : heavy ? 18 : 10, s.crit ? 6 : heavy ? 4 : 2);
-    this.effect(w.fx, fx.hit, foe.x, FLOOR - 40, (magic ? 2 : 1.5) + (s.crit ? 1 : 0));
-    this.rings.push({ x: foe.x, y: FLOOR - 40, r: 6, life: 14, color: s.crit ? '#ffe14a' : COLORS[w.fx][0], big: heavy });
-    this.sparks(foe.x, FLOOR - 40, s.dmg ? (s.crit ? 46 : heavy ? 28 : 16) : 5, COLORS[w.fx], me.dir, s.crit ? 1.6 : 1);
-    if (w.type === 'AXE') this.debris(foe.x - me.dir * 10);
+    this.burst(me, foe, s, w, heavy);
+    this.sparks(foe.x, FLOOR - 40, s.crit ? 46 : heavy ? 28 : 16, COLORS[w.fx], me.dir, s.crit ? 1.6 : 1);
     this.pop(foe, `-${s.dmg}`, s.crit ? '#ff9a3a' : YELLOW, s.crit ? 3 : 2);
     if (s.crit) { this.pop(foe, 'CRITICAL!', '#ffe14a', 1, -32); this.zoom = { x: foe.x, k: 1 }; }
     if (engine.assets.has(`${foe.set}_hurt_0`)) this.pose(foe, 'hurt_0');
     foe.hp = s.hp;
+    if (magic) foe.glow = COLORS[w.fx][1];   // thân còn ánh màu phép
     if (dead) engine.slow = 0.45;
     const push = dead ? 26 : s.crit ? 18 : heavy ? 13 : 8;
     await engine.tween(dead ? 260 : 250, k => {
@@ -215,7 +286,7 @@ export class BattleState {
       foe.x = foe.home + me.dir * push * (dead ? Math.sqrt(k) : Math.sin(Math.min(1, k * 1.15) * Math.PI));
       foe.dy = dead ? -10 * Math.sin(k * Math.PI) : 0;
     });
-    foe.flash = 0; foe.dy = 0; foe.leanTo = 0;
+    foe.flash = 0; foe.dy = 0; foe.leanTo = 0; foe.glow = null;
     this.dark = 0;
     if (dead) {
       engine.slow = 1;
@@ -232,12 +303,31 @@ export class BattleState {
     }
   }
 
+  /** Giáp quá dày: đòn bật ra, không mất máu. */
+  async guard(me, foe) {
+    const { engine } = this;
+    engine.audio.play('clang');
+    this.fx.play('guard', 'steel', foe.x, CHEST, { dir: foe.dir });
+    this.fx.play('star', 'gold', foe.x + foe.dir * 14, CHEST);
+    this.sparks(foe.x + foe.dir * 12, CHEST, 14, COLORS.slash, foe.dir, 1);
+    this.pop(foe, 'NO DAMAGE', '#b8d4ff', 1);
+    engine.punch(6, 8, 2);
+    await engine.tween(240, k => { foe.x = foe.home + me.dir * 5 * Math.sin(k * Math.PI); });
+    foe.x = foe.home;
+    this.dark = 0;
+    await engine.wait(90);
+  }
+
   // ------------------------------------------------------------ hạt và ánh sáng
   sparks(x, y, n, colors, dir, power) {
     for (let i = 0; i < n; i++) {
       const a = (Math.random() - 0.5) * 2.6, v = (1 + Math.random() * 3.2) * power;
-      this.particles.push({ x, y: y + (Math.random() - 0.5) * 16, vx: Math.cos(a) * v * dir, vy: Math.sin(a) * v - 0.8, g: 0.11, life: 16 + Math.random() * 20, size: Math.random() < 0.35 ? 3 : 2, color: colors[i % colors.length] });
+      this.particles.push({ x, y: y + (Math.random() - 0.5) * 16, vx: Math.cos(a) * v * dir, vy: Math.sin(a) * v - 0.8, g: 0.11, life: 16 + Math.random() * 20, size: Math.random() < 0.35 ? 3 : 2, streak: 1.6, color: colors[i % colors.length] });
     }
+  }
+  /** Tàn lửa bay lên. */
+  embers(x, n) {
+    for (let i = 0; i < n; i++) this.particles.push({ x: x + (Math.random() - 0.5) * 50, y: FLOOR - Math.random() * 50, vx: (Math.random() - 0.5) * 0.9, vy: -0.4 - Math.random() * 1.1, g: -0.012, life: 26 + Math.random() * 34, size: 1 + i % 2, color: COLORS.fire[i % 3] });
   }
   dust(f, n) {
     for (let i = 0; i < n; i++) this.particles.push({ x: f.x - f.dir * 6, y: FLOOR - 2, vx: -f.dir * (0.5 + Math.random() * 1.6), vy: -Math.random() * 0.9, g: 0.02, life: 14 + Math.random() * 10, size: 3, color: i % 2 ? '#d9c9a4' : '#b8a47c' });
@@ -252,19 +342,33 @@ export class BattleState {
       this.particles.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: -Math.cos(a) * r / 14, vy: -Math.sin(a) * r / 14, g: 0, life: 14, size: 2, color: COLORS[fx][i % COLORS[fx].length] });
     }
   }
-  bolt(x) {
-    const points = [];
-    for (let y = 20; y < FLOOR; y += 11) points.push([x + (Math.random() - 0.5) * 20 * (1 - y / FLOOR * 0.6), y]);
+  /** Tia sét từ trời xuống, có nhánh rẽ; power 2 là tia chính. */
+  bolt(x, power = 1) {
+    const points = [], jag = n => (Math.random() - 0.5) * n;
+    for (let y = 20; y < FLOOR; y += 11) points.push([x + jag(24) * (1 - y / FLOOR * 0.6), y]);
     points.push([x, FLOOR]);
-    this.bolts.push({ points, life: 13 });
+    this.bolts.push({ points, life: 13 + power * 3, width: 3 + power * 2 });
+    for (let i = 2; i < points.length - 4; i += 3) {
+      const side = Math.random() < 0.5 ? -1 : 1, branch = [points[i]];
+      for (let j = 1; j < 5; j++) branch.push([branch[j - 1][0] + side * (4 + Math.random() * 7), branch[j - 1][1] + 5 + Math.random() * 7]);
+      this.bolts.push({ points: branch, life: 9 + power * 3, width: 3 });
+    }
   }
   /** Lúc khựng hình chỉ có chớp trắng tắt dần, để thấy rõ khoảnh khắc trúng đòn. */
-  still() { if (this.white > 0) this.white--; }
+  still() {
+    if (this.white > 0) this.white--;
+    for (const f of Object.values(this.fighters)) if (f.flash > 0) f.flash = Math.max(0, f.flash - 0.2);   // trắng vài nhịp rồi hiện lại hình
+    this.prepare();
+  }
+  prepare() { if (this.pending.length) Fx.warm([this.pending.shift()]); }
   /** Chạy mỗi nhịp, tự dừng khi hình đang khựng. */
   update() {
     const { tick, slow: dt } = this.engine;
+    this.prepare();
+    this.fx.update(dt);
+    if (this.focus > 0) this.focus -= dt;
     for (const p of this.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= dt; if (p.g && p.y > FLOOR + 6) { p.y = FLOOR + 6; p.vy *= -0.4; p.vx *= 0.6; } }
-    for (const list of ['rings', 'bolts', 'streaks', 'ghosts']) { for (const o of this[list]) o.life -= dt; this[list] = this[list].filter(o => o.life > 0); }
+    for (const list of ['rings', 'bolts', 'ghosts']) { for (const o of this[list]) o.life -= dt; this[list] = this[list].filter(o => o.life > 0); }
     this.particles = this.particles.filter(p => p.life > 0);
     if (this.beam && --this.beam.life <= 0) this.beam = null;
     if (this.white > 0) this.white--;
@@ -279,29 +383,34 @@ export class BattleState {
     }
     const s = this.shot;
     if (s) {
-      const colors = s.frames ? COLORS[s.fx] : ['#ffffff', '#cfe0ff'];
-      for (let i = 0; i < (s.frames ? 3 : 1); i++) this.particles.push({ x: s.x - s.dir * 6, y: s.y + (Math.random() - 0.5) * (s.frames ? 12 : 1), vx: -s.dir * Math.random(), vy: (Math.random() - 0.5) * 0.6, g: 0, life: 12, size: s.frames ? 3 : 1, color: colors[i % colors.length] });
+      const colors = s.magic ? COLORS[s.magic] : ['#ffffff', '#cfe0ff'];
+      for (let i = 0; i < (s.magic ? 3 : 1); i++) this.particles.push({ x: s.x - s.dir * 6, y: s.y + (Math.random() - 0.5) * (s.magic ? 12 : 1), vx: -s.dir * Math.random(), vy: (Math.random() - 0.5) * 0.6, g: 0, life: 12, size: s.magic ? 3 : 1, color: colors[i % colors.length] });
     }
   }
 
   async playHeal() {
     const { engine, result: r } = this, me = this.fighters.a, t = this.fighters.d;
     engine.audio.play('cast');
+    const circle = this.fx.play('circle', 'heal', me.x, FLOOR, { back: true });
     for (let i = 0; i < 4; i++) { this.pose(me, `atk_${i}`); this.gather(me, 'heal'); me.glow = COLORS.heal[1]; await engine.wait(100); }
     me.glow = null;
     engine.audio.play('heal');
     this.beam = { x: t.x, life: 40, color: '168,240,122' };
-    this.effect('heal', FX.heal.hit, t.x, FLOOR - 40, 2);
+    this.fx.stop(circle, 20);
+    this.fx.play('circle', 'heal', t.x, FLOOR, { back: true, life: 66 });
+    this.fx.play('halo', 'heal', t.x, FLOOR, { back: true });
+    this.fx.play('halo2', 'heal', t.x, FLOOR);
+    t.glow = COLORS.heal[1];
     this.pop(t, `+${r.amount}`, '#a8f07a', 2);
     await engine.tween(450, k => {
       t.hp = Math.round(r.before + r.amount * k);
-      if (engine.tick % 2 === 0) this.particles.push({ x: t.x + (Math.random() - 0.5) * 40, y: FLOOR - Math.random() * 10, vx: 0, vy: -1 - Math.random(), g: 0, life: 28, size: 2, color: COLORS.heal[engine.tick % 3] });
+      if (engine.tick % 2 === 0) this.particles.push({ x: t.x + (Math.random() - 0.5) * 40, y: FLOOR - Math.random() * 10, vx: 0, vy: -0.8 - Math.random(), g: 0, life: 34, size: engine.tick % 4 ? 1 : 2, plus: true, color: COLORS.heal[engine.tick % 3] });
     });
+    t.glow = null;
     this.pose(me, READY);
     if (r.broke) { engine.audio.play('break'); await this.say(`${r.broke} đã gãy!`, 1200); }
     await engine.wait(250);
   }
-  effect(fx, frames, x, y, scale) { this.effects.push({ fx, frames, x, y, scale, born: this.engine.tick }); }
   pop(f, text, color, scale, dy = 0) { this.pops.push({ f, text, color, scale, dy, born: this.engine.tick }); }
 
   async playExp({ side, amount, fromExp, fromLevel, ups }) {
@@ -318,7 +427,7 @@ export class BattleState {
       // Bảng hiện chỉ số trước khi tăng rồi cộng dần từng dòng.
       const gains = STAT_KEYS.filter(k => up.gains[k]);
       const l = this.levelPanel = { u, level: up.level, gains: up.gains, shown: new Set(), old: Object.fromEntries(STAT_KEYS.map(k => [k, u.stats[k] - this.later(ups, up, k)])) };
-      this.effect('holy', FX.holy.hit, this.fighters[side].x, FLOOR - 40, 2);
+      this.fx.play('rays', 'holy', this.fighters[side].x, CHEST, { back: true });
       await engine.wait(350);
       for (const k of gains) { l.shown.add(k); engine.audio.play('ok'); await engine.wait(150); }
       await engine.wait(800);
@@ -351,8 +460,10 @@ export class BattleState {
     assets.draw(ctx, `scene_${this.groundD.scene}_0`, 0, 28);
     if ([this.groundA.id, this.groundD.id].includes('bridge')) this.drawDeck(ctx);
     if (this.dim > 0.02) { ctx.fillStyle = `rgba(6,8,30,${this.dim.toFixed(2)})`; ctx.fillRect(-60, 0, 360, 240); }
+    if (this.focus > 0) this.drawFocus(ctx, tick);
     for (const g of this.ghosts) assets.stand(ctx, g.name, g.x, FLOOR, { flip: g.flip, mode: g.mode, alpha: g.life / 12 * 0.45 });
     if (this.beam) this.drawBeam(ctx);
+    this.fx.draw(ctx, true);
     for (const f of [this.fighters.d, this.fighters.a]) {
       if (f.gone) continue;
       const name = `${f.set}_${f.frame}`;
@@ -360,22 +471,16 @@ export class BattleState {
       else this.drawFighter(ctx, assets, f, name, tick);
     }
     for (const b of this.bolts) this.drawBolt(ctx, b);
-    for (const l of this.streaks) {   // vệt đâm của thương
-      const n = l.life / 10;
-      ctx.fillStyle = `rgba(255,255,255,${n})`; ctx.fillRect(l.dir > 0 ? l.x : l.x - 66, l.y, 66, Math.ceil(3 * n));
-      ctx.fillStyle = `rgba(160,210,255,${n * 0.7})`; ctx.fillRect(l.dir > 0 ? l.x - 12 : l.x - 54, l.y - 3, 54, 1); ctx.fillRect(l.dir > 0 ? l.x - 12 : l.x - 54, l.y + 5, 54, 1);
-    }
-    if (this.shot) this.drawShot(ctx, assets);
-    this.effects = this.effects.filter(e => tick - e.born < e.frames.length * 4);
-    for (const e of this.effects) {
-      const i = e.frames[Math.max(0, Math.floor((tick - e.born) / 4))], size = 32 * e.scale;
-      assets.draw(ctx, `fx_${e.fx}_${i}`, e.x - size / 2, e.y - size / 2, { scale: e.scale });
-    }
+    if (this.shot && !this.shot.magic) this.drawShot(ctx, assets);
+    this.fx.draw(ctx, false);
     for (const r of this.rings) this.drawRing(ctx, r);
     for (const p of this.particles) {
       ctx.globalAlpha = Math.min(1, p.life / 8);
       ctx.fillStyle = p.color;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+      const x = Math.round(p.x), y = Math.round(p.y);
+      ctx.fillRect(x, y, p.size, p.size);
+      if (p.streak) ctx.fillRect(Math.round(p.x - p.vx * p.streak), Math.round(p.y - p.vy * p.streak), p.size - 1, p.size - 1);   // đuôi tia lửa
+      if (p.plus) { ctx.fillRect(x - p.size, y, p.size * 3, p.size); ctx.fillRect(x, y - p.size, p.size, p.size * 3); }
     }
     ctx.globalAlpha = 1;
     if (this.cut) this.drawCutIn(ctx, assets);
@@ -436,9 +541,23 @@ export class BattleState {
     const { x, life, color = '255,240,170' } = this.beam, w = Math.min(1, life / 10);
     for (const [r, a] of [[24, 0.25], [15, 0.4], [6, 0.8]]) { ctx.fillStyle = `rgba(${color},${a * w})`; ctx.fillRect(Math.round(x - r * w), 0, Math.round(r * 2 * w), FLOOR); }
   }
-  drawBolt(ctx, { points, life }) {
+  /** Vệt trắng chĩa vào mục tiêu trên nền tối khi chí mạng. */
+  drawFocus(ctx, tick) {
+    const { x } = this.fighters[this.focusSide] || this.fighters.d, a = Math.min(1, this.focus / 12);
+    ctx.fillStyle = `rgba(10,4,30,${0.6 * a})`; ctx.fillRect(-60, 0, 360, 240);
+    for (let i = 0; i < 30; i++) {
+      const t = i / 30 * 6.283 + (tick >> 2) * 0.37, r0 = 62 + (i * 37 + (tick >> 1) * 13) % 34, w = 0.012 + (i % 4) * 0.009;
+      ctx.fillStyle = i % 3 ? `rgba(255,255,255,${0.55 * a})` : `rgba(255,214,90,${0.8 * a})`;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(t) * r0, CHEST + Math.sin(t) * r0);
+      ctx.lineTo(x + Math.cos(t - w) * 260, CHEST + Math.sin(t - w) * 260);
+      ctx.lineTo(x + Math.cos(t + w) * 260, CHEST + Math.sin(t + w) * 260);
+      ctx.fill();
+    }
+  }
+  drawBolt(ctx, { points, life, width }) {
     if (life % 4 < 1) return;
-    for (const [w, c] of [[5, 'rgba(110,190,255,.7)'], [2, '#ffffff']]) {
+    for (const [w, c] of [[width, 'rgba(110,190,255,.7)'], [Math.max(1, width - 3), '#ffffff']]) {
       ctx.fillStyle = c;
       for (let i = 1; i < points.length; i++) {
         const [x0, y0] = points[i - 1], [x1, y1] = points[i], n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), y1 - y0)));
@@ -462,7 +581,6 @@ export class BattleState {
   }
   drawShot(ctx, assets) {
     const p = this.shot, left = p.dir < 0;
-    if (p.frames) return assets.draw(ctx, `fx_${p.fx}_${p.frames[p.frame]}`, p.x - (p.crit ? 24 : 16), p.y - (p.crit ? 24 : 16), { flip: left, scale: p.crit ? 1.5 : 1 });
     if (p.icon) {
       ctx.save();
       ctx.translate(Math.round(p.x), Math.round(p.y));
@@ -472,9 +590,11 @@ export class BattleState {
       return;
     }
     const x = Math.round(p.x), y = Math.round(p.y), box = (dx, dy, w, h) => ctx.fillRect(left ? x - dx - w : x + dx, y + dy, w, h);
-    ctx.fillStyle = INK; box(-11, -1, 22, 3);
-    ctx.fillStyle = '#c98f50'; box(-10, 0, 16, 1);
-    ctx.fillStyle = '#e8eef8'; box(6, -1, 3, 3); box(9, 0, 2, 1); box(-11, -2, 3, 1); box(-11, 2, 3, 1);
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; box(-58, 0, 46, 1);   // vệt gió
+    ctx.fillStyle = 'rgba(255,255,255,.6)'; box(-34, 0, 22, 1);
+    ctx.fillStyle = INK; box(-17, -1, 30, 3);
+    ctx.fillStyle = '#c98f50'; box(-16, 0, 24, 1);
+    ctx.fillStyle = '#e8eef8'; box(8, -2, 3, 5); box(11, -1, 2, 3); box(13, 0, 2, 1); box(-18, -3, 5, 2); box(-18, 2, 5, 2);
   }
   drawTop(ctx, assets) {
     for (const f of Object.values(this.fighters)) {

@@ -24,6 +24,7 @@ src/main.js                khởi động
 src/data/                  weapons, classes, units, terrain, maps/chapter1..3
 src/data/music.js          Nhạc nền viết bằng tên nốt (cách ghi ở đầu tệp)
 src/core/                  Engine, Input, Assets, UI, Audio, Save | Grid, Unit, Combat, AI, World (luật chơi, không đụng màn hình)
+src/core/Fx.js             hiệu ứng giao tranh vẽ bằng công thức: mỗi mục trong DEFS là một hàm (x, y, k) ra độ sáng
 src/states/                TitleState, MapState, InventoryState, BattleState, EndState
 tests/rules.test.js        kiểm thử; bot.js là máy tự chơi
 tests/balance.js           đo độ khó khi chơi nối tiếp cả truyện: node tests/balance.js

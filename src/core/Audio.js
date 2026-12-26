@@ -16,6 +16,14 @@ const TUNES = {
   boom: [[120, 0.45, 'sawtooth', 30, 0.14], [400, 0.2, 'square', 60, 0.05]],
   zap: [[1800, 0.07, 'sawtooth', 300, 0.07], [1500, 0.09, 'square', 200, 0.06, 0.08], [2000, 0.2, 'sawtooth', 80, 0.09, 0.16]],
   void: [[90, 0.5, 'sawtooth', 400, 0.08], [500, 0.3, 'square', 40, 0.07, 0.3]],
+  slice: [[1600, 0.09, 'sawtooth', 380, 0.03]],
+  thrust: [[500, 0.08, 'triangle', 1500, 0.06]],
+  cleave: [[420, 0.16, 'sawtooth', 90, 0.06]],
+  claw: [[1100, 0.05, 'sawtooth', 300, 0.04], [1000, 0.05, 'sawtooth', 260, 0.04, 0.05], [900, 0.07, 'sawtooth', 220, 0.04, 0.1]],
+  clang: [[1900, 0.25, 'square', 1700, 0.05], [2530, 0.35, 'triangle', 2400, 0.07]],
+  breath: [[90, 0.5, 'sawtooth', 160, 0.08]],
+  crackle: [[2200, 0.06, 'sawtooth', 200, 0.05]],
+  chime: [[1047, 0.25, 'triangle', 1047, 0.07], [1568, 0.4, 'triangle', 1568, 0.06, 0.08], [2093, 0.5, 'sine', 2093, 0.05, 0.16]],
   miss: [[800, 0.14, 'sine', 350, 0.06]],
   heal: [[523, 0.14, 'triangle', 523, 0.09], [659, 0.14, 'triangle', 659, 0.09, 0.09], [784, 0.2, 'triangle', 784, 0.09, 0.18]],
   fall: [[300, 0.5, 'sawtooth', 40, 0.08]],
@@ -24,6 +32,13 @@ const TUNES = {
   level: [[523, 0.1, 'square', 523, 0.05], [659, 0.1, 'square', 659, 0.05, 0.1], [784, 0.1, 'square', 784, 0.05, 0.2], [1046, 0.3, 'square', 1046, 0.05, 0.3]],
   win: [[392, 0.2, 'square', 392, 0.05], [523, 0.2, 'square', 523, 0.05, 0.2], [659, 0.2, 'square', 659, 0.05, 0.4], [784, 0.6, 'square', 784, 0.05, 0.6]],
   lose: [[392, 0.3, 'triangle', 392, 0.09], [330, 0.3, 'triangle', 330, 0.09, 0.3], [262, 0.7, 'triangle', 262, 0.09, 0.6]],
+};
+
+// Tiếng xì đi kèm: dài (giây), to, tần số lọc, kiểu lọc
+const HISS = {
+  hit: [0.12, 0.16, 1800, 'lowpass'], heavy: [0.24, 0.2, 1200, 'lowpass'], crit: [0.24, 0.2, 1800, 'lowpass'], boom: [0.24, 0.24, 900, 'lowpass'],
+  slice: [0.12, 0.12, 3500, 'highpass'], thrust: [0.08, 0.1, 2800, 'highpass'], cleave: [0.2, 0.14, 1400, 'highpass'], claw: [0.16, 0.12, 2600, 'highpass'],
+  breath: [0.24, 0.2, 700, 'lowpass'], crackle: [0.08, 0.14, 4000, 'highpass'], zap: [0.2, 0.14, 2500, 'highpass'],
 };
 
 const LOOKAHEAD = 0.3;   // giây nhạc được xếp lịch trước
@@ -80,7 +95,7 @@ export class Audio {
     if (!this.on || !this.ctx) return;
     const now = this.ctx.currentTime;
     for (const [from, length, type, to, volume, delay = 0] of TUNES[name]) this.tone(this.master, from, now + delay, length, type, volume, to);
-    if (['hit', 'heavy', 'crit', 'boom'].includes(name)) this.hiss(this.master, now, name === 'hit' ? 0.12 : 0.24, 0.16, 1800, 'lowpass');
+    if (HISS[name]) this.hiss(this.master, now, ...HISS[name]);
   }
 
   /** Chọn nhạc nền; null là im lặng. */
