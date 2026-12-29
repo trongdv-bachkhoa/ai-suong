@@ -7,6 +7,7 @@ import { UNITS } from '../src/data/units.js';
 import { TERRAIN } from '../src/data/terrain.js';
 import { CHAPTERS, nextChapter } from '../src/data/maps/index.js';
 import { BOSSES, HARD } from '../src/data/bosses.js';
+import { START, NODES, DECOR } from '../src/data/worldmap.js';
 import { TIPS, TIP_COLS, PAGES } from '../src/data/tips.js';
 import { STAT } from '../src/data/text.js';
 import { wrap } from '../src/core/Assets.js';
@@ -46,7 +47,9 @@ test('dữ liệu tham chiếu đúng nhau và đúng ảnh trong manifest', () 
       assert.ok(Number.isFinite(g.at(p.x, p.y).cost[CLASSES[UNITS[p.unit].class].move]), p.unit);
       assert.ok(!used.has(g.key(p.x, p.y))); used.add(g.key(p.x, p.y));
     }
-    c.shop.forEach(i => assert.ok(ITEMS[i]));
+    [...c.shop, ...c.market].forEach(i => assert.ok(ITEMS[i], i));
+    assert.equal(new Set(c.market).size, c.market.length);
+    assert.ok(NODES[c.id], `bản đồ thế giới thiếu ${c.id}`);
     assert.ok(MUSIC[c.music || 'map']);
     // Mọi rương, làng, cửa hàng và ô cần chiếm đều đi bộ tới được
     const lord = { ...createUnit('accor', 'player', c.players[0].x, c.players[0].y) }, walk = g.reach(lord, [], 200);
@@ -57,6 +60,7 @@ test('dữ liệu tham chiếu đúng nhau và đúng ảnh trong manifest', () 
     for (const r of c.reinforcements || []) r.units.forEach(p => assert.ok(UNITS[p.unit]));
   }
   for (const t of Object.values(TERRAIN)) has(`scene_${t.scene}_0`);
+  for (const [name] of [...DECOR, ...START.art, ...Object.values(NODES).flatMap(n => n.art)]) has(name);
 });
 
 test('nhạc: mỗi hợp âm ứng với đúng 8 bước giai điệu', () => {
@@ -283,6 +287,7 @@ test('lời nhắc cho người mới: đúng lúc, vừa 3 dòng', () => {
   };
   see('pick');
   Object.assign(m, { mode: 'move', selected: accor }); see('step');
+  m.lens = accor.bag[0]; see('reach');
   m.mode = 'menu'; see('act');
   Object.assign(m, { mode: 'idle', selected: null }); see('next'); see('end');
   assert.equal(now(), undefined);
@@ -296,4 +301,44 @@ test('lời nhắc cho người mới: đúng lúc, vừa 3 dòng', () => {
   Object.assign(m, { mode: 'idle' });
   accor.level = 10; accor.bag.push(newItem('promo_seal')); see('seal');
   assert.equal(seen.length, TIPS.length);
+});
+
+test('vũ khí đặc biệt: đánh hai nhát, khắc chế, vũ khí phép, hút máu', () => {
+  const a = dummy('brave_sword', { hp: 60 }), d = Object.assign(dummy('iron_sword', { hp: 90 }), { hp: 90 });
+  a.hp = 60;
+  let log = resolveBattle(a, d, flat, flat, 1, () => 0.5);
+  assert.deepEqual(log.strikes.map(s => s.side), ['a', 'a', 'd']);
+  a.bag = [newItem('brave_sword')]; a.stats.spd = d.stats.spd + 4;
+  assert.deepEqual(resolveBattle(a, d, flat, flat, 1, () => 0.5).strikes.map(s => s.side), ['a', 'a', 'd', 'a', 'a']);
+  // Tuyệt chiêu chỉ thay nhát đầu
+  Object.assign(a, { rage: 100, team: 'player', classId: 'great_lord', hp: 60 }); d.hp = 90;
+  assert.deepEqual(resolveBattle(a, d, flat, flat, 1, () => 0.5, true).strikes.map(s => !!s.skill), [true, false, false, false, false]);
+
+  const dean = createUnit('dean', 'player', 0, 0), vesna = createUnit('vesna', 'enemy', 0, 2), rokh = createUnit('rokh', 'enemy', 0, 2);
+  assert.equal(strikeStats(dean, vesna, flat).dmg, dean.stats.atk + ITEMS.iron_bow.might * 2 - vesna.stats.def);
+  assert.equal(strikeStats(dean, rokh, flat).slay, false);
+  const mage = { ...dummy('fire_sword') }, wall = dummy('iron_sword', { def: 40, res: 0 });
+  assert.equal(strikeStats(mage, wall, flat).dmg, mage.stats.atk + ITEMS.fire_sword.might);
+
+  const thief = dummy('blood_sword', { hp: 40 });
+  thief.hp = 10; d.hp = 90;
+  log = resolveBattle(thief, d, flat, flat, 1, () => 0.5);
+  assert.equal(log.strikes[0].drain, 10 + Math.round(log.strikes[0].dmg / 2));
+});
+
+test('trại quân: kho giữ qua màn, thua thì về trại với đồ đã sắm', () => {
+  const w = World.create('chapter1', 1), accor = w.find('accor');
+  assert.equal(w.state.camp, 'new');
+  assert.equal(w.give(accor, 'javelin'), 'bag'); w.give(accor, 'dagger');
+  assert.equal(w.give(accor, 'elixir'), 'stash');
+  w.state.gold = 12;
+  w.march();
+  assert.equal(w.state.camp, null);
+  accor.hp = 1; accor.bag = []; w.state.stash.pop();
+  const again = new World(JSON.parse(JSON.stringify(w.state))).restart();
+  assert.deepEqual([again.state.camp, again.state.gold, again.state.stash.length, again.find('accor').bag.length], ['set', 12, 1, 5]);
+  again.march();
+  assert.equal(again.restart().state.stash[0].id, 'elixir');
+  assert.equal(again.next().state.stash[0].id, 'elixir');
+  assert.equal(again.next().state.camp, 'new');
 });

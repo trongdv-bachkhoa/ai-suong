@@ -5,6 +5,7 @@ import { bindInput } from './core/Input.js';
 import { Save } from './core/Save.js';
 import { World } from './core/World.js';
 import { TitleState } from './states/TitleState.js';
+import { WorldState, resume } from './states/WorldState.js';
 import { MapState } from './states/MapState.js';
 
 const canvas = document.getElementById('screen'), pad = document.getElementById('pad'), keys = document.getElementById('keys');
@@ -29,11 +30,11 @@ async function boot(data) {
     bindInput(engine, pad);
     Save.restore(data?.save);
     const saved = data?.playing && Save.read();
-    engine.push(saved ? new MapState(new World(saved)) : new TitleState());
+    engine.push(saved ? resume(new World(saved)) : new TitleState());
     engine.start();
     if (location.hash === '#debug') window.game = engine;   // xem trạng thái trong console khi phát triển
     canvas.focus({ preventScroll: true });
-    window.claude?.hot?.snapshot?.(() => ({ save: Save.raw(), playing: engine.stack.some(s => s instanceof MapState) }));
+    window.claude?.hot?.snapshot?.(() => ({ save: Save.raw(), playing: engine.stack.some(s => s instanceof MapState || s instanceof WorldState) }));
   } catch (err) {
     keys.textContent = `Không khởi động được game: ${err.message}. Hãy mở qua máy chủ web (npm start), không mở file trực tiếp.`;
     keys.style.display = 'block';

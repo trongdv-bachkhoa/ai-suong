@@ -1,6 +1,7 @@
 // Tạo và thay đổi nhân vật. Không đụng tới màn hình nên chạy được trong Node.
 import { CLASSES, MAX_LEVEL, PROMOTE_LEVEL, BAG_SIZE } from '../data/classes.js';
 import { UNITS } from '../data/units.js';
+import { STAT } from '../data/text.js';
 import { ITEMS } from '../data/weapons.js';
 import { SKILLS, RAGE_MAX } from '../data/skills.js';
 import { BOSSES, FURY_AT, FURY_HEAL } from '../data/bosses.js';
@@ -79,6 +80,11 @@ export function useItem(u, index) {
     const n = Math.min(use.heal, u.stats.hp - u.hp);
     u.hp += n;
     text = `${u.name} hồi ${n} máu.`;
+  }
+  for (const k in use.stat || {}) {
+    u.stats[k] += use.stat[k];
+    if (k === 'hp') u.hp += use.stat[k];
+    text = `${u.name}: ${STAT[k]} +${use.stat[k]}!`;
   }
   if (use.promote) {
     promote(u);

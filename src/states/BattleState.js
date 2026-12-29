@@ -2,6 +2,7 @@
 import { STAT } from '../data/text.js';
 import { panel, hpBar, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { Fx } from '../core/Fx.js';
+import { damageText } from '../core/Combat.js';
 import { isPromoted, classOf, equippedItem, attackWeapon, STAT_KEYS } from '../core/Unit.js';
 
 const FLOOR = 192;                 // chân nhân vật
@@ -18,6 +19,8 @@ const SWINGS = {
 const SPELLS = {
   fire: ['circle', 'comet', 'burst', 'ground', 'blast'],
   thunder: ['circle', 'zap'],
+  ice: ['circle', 'comet', 'spikes', 'burst'],
+  wind: ['circle', 'comet', 'vortex', 'slash'],
   dark: ['circle', 'orb', 'vortex', 'spikes'],
   holy: ['circle', 'shafts', 'rays'],
   heal: ['circle', 'halo', 'halo2'],
@@ -28,6 +31,8 @@ const COLORS = {
   fire: ['#ffe14a', '#ff9a2a', '#ff4a1a'],
   thunder: ['#ffffff', '#9ae0ff', '#ffe86a'],
   dark: ['#d08aff', '#7a2ad0', '#2a0a4a'],
+  ice: ['#ffffff', '#a8e4ff', '#5ab0f0'],
+  wind: ['#ffffff', '#a8f0c0', '#4ac090'],
   holy: ['#ffffff', '#fff3b0', '#ffd84a'],
   heal: ['#ffffff', '#a8f07a', '#4ad08a'],
 };
@@ -186,6 +191,7 @@ export class BattleState {
       await engine.tween(300, k => { foe.x = foe.home - foe.dir * 26 * Math.sin(k * Math.PI); if (k > 0.5) foe.trail = false; });
       foe.x = foe.home;
     }
+    if (s.drain) await this.drink(me, s.drain);
     if (s.broke) { engine.audio.play('break'); await this.say(`${s.broke} đã gãy!`, 900); }
 
     this.pose(me, seq[impact + 1] !== undefined ? `atk_${seq[impact + 1]}` : READY);
@@ -247,20 +253,24 @@ export class BattleState {
     await this.impact(me, foe, { ...s, crit: true, title: name }, w);
     me.glow = null;
     this.pose(me, READY);
-    if (s.drain) {   // hút máu
-      engine.audio.play('heal');
-      this.pop(me, `+${Math.max(0, s.drain - me.hp)}`, '#a8f07a', 2);
-      me.hp = s.drain;
-      fx.play('halo', 'heal', me.x, FLOOR, { back: true });
-      fx.play('halo2', 'heal', me.x, FLOOR);
-      await engine.wait(420);
-    }
+    if (s.drain) await this.drink(me, s.drain);
     const x0 = me.x;
     if (x0 !== me.home) await engine.tween(190, k => { me.x = x0 + (me.home - x0) * (1 - (1 - k) ** 2); });
     me.leanTo = 0;
     if (s.broke) { engine.audio.play('break'); await this.say(`${s.broke} đã gãy!`, 900); }
     await engine.wait(160);
     this.combo = null;
+  }
+  /** Hút máu: lên tới `hp`. */
+  async drink(me, hp) {
+    const { engine, fx } = this;
+    if (hp <= me.hp) return;
+    engine.audio.play('heal');
+    this.pop(me, `+${hp - me.hp}`, '#a8f07a', 2);
+    me.hp = hp;
+    fx.play('halo', 'heal', me.x, FLOOR, { back: true });
+    fx.play('halo2', 'heal', me.x, FLOOR);
+    await engine.wait(320);
   }
   async skillStep(me, foe, w, style, i, seq, impact) {
     const { engine, fx } = this, x = foe.home, spot = () => [x + (Math.random() - 0.5) * 34, CHEST + (Math.random() - 0.5) * 40];
@@ -309,6 +319,8 @@ export class BattleState {
       if (w.fx === 'thunder') { this.bolt(sx, i % 2 ? 1 : 2); engine.audio.play('crackle'); this.white = 2; }
       else if (w.fx === 'fire') { fx.play('burst', 'fire', sx, sy, { at: 2 }); this.embers(sx, 8); }
       else if (w.fx === 'dark') fx.play(i % 2 ? 'spikes' : 'vortex', 'dark', i % 2 ? sx : x, i % 2 ? FLOOR + 2 : CHEST, { at: i % 2 ? 2 : 7 });
+      else if (w.fx === 'ice') fx.play(i % 2 ? 'spikes' : 'burst', 'ice', sx, i % 2 ? FLOOR + 2 : sy, { at: 2 });
+      else if (w.fx === 'wind') fx.play(i % 2 ? 'slash' : 'vortex', 'wind', i % 2 ? sx : x, i % 2 ? sy : CHEST, { at: i % 2 ? 1 : 5, dir: i % 4 < 2 ? 1 : -1 });
       else fx.play(i % 2 ? 'rays' : 'shafts', 'holy', i % 2 ? sx : x, i % 2 ? sy : FLOOR, { at: 2 });
     }
   }
@@ -327,9 +339,9 @@ export class BattleState {
         await engine.tween(110, k => { p.x = x0 + (x - x0) * k; });
         this.shot = null;
       } else {
-        this.beam = { x, life: 24, color: { fire: '255,150,50', thunder: '150,210,255', dark: '170,80,255', holy: '255,240,170' }[w.fx] };
+        this.beam = { x, life: 24, color: { fire: '255,150,50', thunder: '150,210,255', dark: '170,80,255', ice: '140,210,255', wind: '130,240,180' }[w.fx] || '255,240,170' };
         if (w.fx === 'thunder') for (const dx of [-26, 0, 26]) this.bolt(x + dx, 2);
-        fx.play(w.fx === 'fire' ? 'blast' : w.fx === 'thunder' ? 'zap' : w.fx === 'dark' ? 'spikes' : 'shafts', w.fx, x, w.fx === 'dark' || w.fx === 'holy' ? FLOOR : CHEST, { at: 1 });
+        fx.play(w.fx === 'fire' ? 'blast' : w.fx === 'thunder' ? 'zap' : w.fx === 'dark' || w.fx === 'ice' ? 'spikes' : w.fx === 'wind' ? 'vortex' : 'shafts', SPELLS[w.fx] ? w.fx : 'holy', x, ['fire', 'thunder', 'wind'].includes(w.fx) ? CHEST : FLOOR, { at: 1 });
       }
       return;
     }
@@ -405,6 +417,8 @@ export class BattleState {
     else if (w.fx === 'thunder') { fx.play('zap', 'thunder', x, CHEST); fx.play('zap', 'thunder', x, CHEST + 14, { delay: 14, dir: -1 }); }
     else if (w.fx === 'dark') fx.play('spikes', 'dark', x, FLOOR + 2, { at: 2 });
     else if (w.fx === 'holy') fx.play('rays', 'holy', x, CHEST, { at: 2 });
+    else if (w.fx === 'ice') { fx.play('burst', 'ice', x, CHEST, { at: 2 }); fx.play('spikes', 'ice', x, FLOOR + 2, { at: 2 }); }
+    else if (w.fx === 'wind') { fx.play('vortex', 'wind', x, CHEST, { at: 4 }); for (const dir of [1, -1]) fx.play('slash', 'wind', x, CHEST, { dir, at: 1, delay: dir > 0 ? 0 : 6 }); }
     else {
       fx.play('star', 'gold', x - me.dir * 6, CHEST);
       if (w.type === 'BOW' || this.distance > 1) fx.play('thrust', this.edge(me), x, CHEST, { dir: me.dir, at: 2 });
@@ -418,7 +432,7 @@ export class BattleState {
     const { engine } = this, dead = s.hp <= 0, magic = w.fx !== 'slash';
     if (!s.dmg) return this.guard(me, foe);
     const heavy = s.crit || dead || w.type === 'AXE';
-    engine.audio.play(s.crit ? 'crit' : magic ? { fire: 'boom', thunder: 'zap', dark: 'void', holy: 'crit' }[w.fx] : heavy ? 'heavy' : 'hit');
+    engine.audio.play(s.crit ? 'crit' : magic ? { fire: 'boom', thunder: 'zap', dark: 'void', holy: 'crit', ice: 'crackle', wind: 'slice' }[w.fx] : heavy ? 'heavy' : 'hit');
     foe.flash = 1;
     foe.lean = foe.leanTo = heavy ? -15 : -9;
     foe.squash = heavy ? 0.88 : 0.94;
@@ -791,7 +805,7 @@ export class BattleState {
       put(STAT.hp, 8, 219, { color: GOLD });
       put(`${two(f.hp)}/${two(max)}`, 102, 219, { align: 'right' });
       hpBar(ctx, x + 8, 233, 94, 8, f.hp, max, f.trailHp);
-      const rows = this.kind === 'heal' ? [['', ''], ['', ''], ['', '']] : [[STAT.hit, s ? `${s.hit}%` : '--'], [STAT.dmg, s ? `${s.dmg}${s.times < 2 ? '' : s.base ? `+${s.base.dmg}` : '×2'}` : '--'], [STAT.crit, s ? `${s.crit}%` : '--']];
+      const rows = this.kind === 'heal' ? [['', ''], ['', ''], ['', '']] : [[STAT.hit, s ? `${s.hit}%` : '--'], [STAT.dmg, s ? damageText(s) : '--'], [STAT.crit, s ? `${s.crit}%` : '--']];
       rows.forEach(([k, v], i) => { put(k, 8, 246 + i * 14, { color: GOLD }); put(v, 102, 246 + i * 14, { align: 'right' }); });
       if (s?.tri) put(s.tri > 0 ? '▲' : '▼', 53, 260, { color: s.tri > 0 ? '#a8f07a' : '#ffb0a0' });
       if (f.weapon) { assets.draw(ctx, f.weapon.icon, x + 6, 296); put(f.weapon.name, 26, 298, { bold: false }); }

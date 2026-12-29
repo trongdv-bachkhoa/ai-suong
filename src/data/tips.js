@@ -28,7 +28,8 @@ const versus = m => {
 export const TIPS = [
   // Ba bước đầu tiên
   { id: 'pick', when: m => idle(m) && waiting(m), at: waiting, text: m => `Bấm vào ${waiting(m).name} để chọn. Dùng bàn phím thì phím mũi tên để tới, Z để chọn.` },
-  { id: 'step', when: m => m.mode === 'move', text: () => 'Ô XANH là chỗ đi được, ô ĐỎ là chỗ đánh tới. Chọn một ô xanh để đi. X: chọn người khác.' },
+  { id: 'reach', when: m => m.mode === 'move' && m.lens, text: () => 'Ô ĐỎ là chỗ món này đánh tới được sau khi đi. Ô VÀNG là tầm đánh nếu đứng tại ô đang trỏ.' },
+  { id: 'step', when: m => m.mode === 'move', text: () => 'Ô XANH là chỗ đi được, ô ĐỎ là chỗ đánh tới. Chọn ô xanh để đi. Bấm vũ khí ở trên (Q) để xem tầm.' },
   { id: 'act', when: m => m.mode === 'menu' && m.selected, text: m => (m.foesInRange(m.selected).length ? 'Có địch trong tầm! Chọn TẤN CÔNG. Muốn đi lại thì bấm X.' : 'Chưa có địch trong tầm thì chọn ĐỢI. Muốn đi lại thì bấm X.') },
   // Khi ngắm
   { id: 'skill', when: m => aiming(m) && m.canSkill() && !m.useSkill, text: () => 'Thanh nộ đã đầy! Bấm Q (TAB) hoặc bấm vào thanh đỏ để BẬT tuyệt chiêu, rồi Z để đánh.' },
@@ -54,7 +55,7 @@ export const PAGES = [
   ['# ĐIỀU KHIỂN',
     'Chuột hoặc ngón tay: bấm để chọn. Bấm thẳng vào địch để tự tới và ngắm.',
     'Mũi tên: di chuyển con trỏ', 'Z / Enter: chọn', 'X / Esc: quay lại', 'Q / TAB: người kế tiếp, bật tuyệt chiêu khi ngắm',
-    '# MỘT LƯỢT', 'Mỗi người đi rồi làm một việc: đánh, chữa trị, dùng đồ hoặc đợi. Đi hết thì tới lượt địch.'],
+    '# MỘT LƯỢT', 'Trước khi đi, bấm vào vũ khí ở góc trên để xem tầm của nó.', 'Mỗi người đi rồi làm một việc: đánh, chữa trị, dùng đồ hoặc đợi. Đi hết thì tới lượt địch.'],
   ['# GIAO TRANH',
     'KIẾM > RÌU > THƯƠNG > KIẾM. Bên thắng thế đánh đau và trúng hơn.',
     'Bên bị đánh sẽ đánh trả nếu với tới. Cung và phép đánh được từ xa.',
@@ -63,6 +64,7 @@ export const PAGES = [
     'Trùm còn nửa máu sẽ cuồng nộ và cũng có tuyệt chiêu.'],
   ['# CHỈ SỐ',
     'CÔNG: sức đánh. BẠO: tỉ lệ bạo kích', 'THỦ: đỡ vũ khí. KHÁNG: đỡ phép', 'KHÉO: dễ trúng. NÉ: dễ tránh đòn', 'TỐC: đánh hai lần. MAY: tránh bạo kích', 'BƯỚC: số ô đi được',
+    '# TRẠI QUÂN', 'Giữa các màn: mua bán, cất đồ vào kho, đổi đồ cho nhau.',
     '# LỚN MẠNH', 'Đánh và chữa trị để lên cấp. Từ Lv10, dùng THUYẾT ẤN để thăng cấp, có hình dạng và tuyệt chiêu mới.',
     'Đứng trên RỪNG, ĐỒN, CỔNG để đỡ đòn tốt hơn.'],
 ];

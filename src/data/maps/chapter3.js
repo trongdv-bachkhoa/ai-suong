@@ -3,7 +3,7 @@ export default {
   id: 'chapter3',
   title: 'CHƯƠNG 3',
   name: 'Lăng vua Varkas',
-  gold: 3000,
+  gold: 5500,
   partyLevel: 10,
   theme: { dark: true },
   music: 'crypt',
@@ -58,10 +58,11 @@ export default {
   ],
 
   events: {
-    '1,1': { type: 'chest', reward: { gold: 2000 } },
+    '1,1': { type: 'chest', reward: { item: 'holy_sword' }, text: 'Dưới lớp bụi ba trăm năm, lưỡi kiếm vẫn sáng. Xác sống sợ nhất là thứ này.' },
     '13,1': { type: 'chest', reward: { item: 'elixir' } },
     '12,16': { type: 'chest', reward: { item: 'promo_seal' } },
   },
+  market: ['silver_sword', 'killing_edge', 'brave_sword', 'fire_sword', 'ice_sword', 'blood_sword', 'silver_lance', 'spear', 'trident', 'brave_lance', 'bolt_lance', 'gold_lance', 'silver_axe', 'hand_axe', 'hammer', 'killer_axe', 'brave_axe', 'gold_axe', 'silver_bow', 'crossbow', 'long_bow', 'killer_bow', 'brave_bow', 'jade_bow', 'ice', 'light', 'leech', 'long_bolt', 'inferno', 'great_staff', 'far_staff', 'vulnerary', 'elixir', 'promo_seal', 'charm_hp', 'charm_atk', 'charm_spd', 'charm_def', 'charm_res'],   // cửa hàng ở trại trước khi vào màn
   shop: ['silver_sword', 'silver_lance', 'silver_bow', 'thunder', 'light', 'heal_staff', 'vulnerary', 'elixir', 'promo_seal'],
 
   win: { type: 'defeat', unit: 'varkas', text: 'Hạ vua xác sống Varkas' },

@@ -3,6 +3,7 @@
 // sprite: tên bộ hình trong manifest (map_<sprite>_idle_0, battle_<sprite>_atk_0)
 //   Bảy lớp thăng cấp của phe ta có bộ hình riêng, sinh bởi tools/ascend.py.
 // promotesTo + gain: thăng cấp bằng Thuyết Ấn khi đạt PROMOTE_LEVEL
+// kind: loại riêng để vũ khí khắc chế (undead); ngoài ra vũ khí còn khắc theo move
 // battle: seq là thứ tự khung atk, impact là vị trí khung chạm đòn trong seq
 
 export const MAX_LEVEL = 35;
@@ -46,10 +47,10 @@ export const CLASSES = {
   sentinel:      { name: 'THẦN VỆ', weapons: ['LANCE', 'AXE'], move: 'armor', sprite: 'sentinel', gain: st(5, 2, 2, 2, 0, 3, 3, 1) },
 
   // Quái vật
-  skeleton:      { name: 'XƯƠNG KHÔ', base: st(17, 5, 5, 6, 0, 4, 1, 5), weapons: ['SWORD', 'AXE'], move: 'foot', sprite: 'skeleton' },
-  zombie:        { name: 'THÂY MA', base: st(24, 6, 3, 1, 0, 3, 0, 4), weapons: ['CLAW'], move: 'foot', sprite: 'zombie' },
+  skeleton:      { name: 'XƯƠNG KHÔ', kind: 'undead', base: st(17, 5, 5, 6, 0, 4, 1, 5), weapons: ['SWORD', 'AXE'], move: 'foot', sprite: 'skeleton' },
+  zombie:        { name: 'THÂY MA', kind: 'undead', base: st(24, 6, 3, 1, 0, 3, 0, 4), weapons: ['CLAW'], move: 'foot', sprite: 'zombie' },
   cultist:       { name: 'TÀ SƯ', base: st(16, 5, 5, 5, 0, 2, 6, 5), weapons: ['MAGIC'], move: 'foot', sprite: 'cultist' },
   wyrm:          { name: 'RỒNG QUỶ', base: st(26, 7, 5, 4, 0, 7, 3, 6), weapons: ['BREATH'], move: 'fly', sprite: 'wyrm' },
   watcher:       { name: 'QUỶ NHÃN', base: st(18, 4, 4, 4, 0, 4, 5, 4), weapons: ['MAGIC'], move: 'fly', sprite: 'watcher' },
-  warlock:       { name: 'YÊU THUẬT SƯ', base: st(17, 5, 5, 4, 0, 3, 6, 5), weapons: ['MAGIC'], move: 'foot', sprite: 'lich' },
+  warlock:       { name: 'YÊU THUẬT SƯ', kind: 'undead', base: st(17, 5, 5, 4, 0, 3, 6, 5), weapons: ['MAGIC'], move: 'foot', sprite: 'lich' },
 };

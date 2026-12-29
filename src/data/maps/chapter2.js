@@ -3,7 +3,7 @@ export default {
   id: 'chapter2',
   title: 'CHƯƠNG 2',
   name: 'Đầm lầy Sương Đen',
-  gold: 1500,            // chỉ dùng khi bắt đầu thẳng từ màn này
+  gold: 3500,            // chỉ dùng khi bắt đầu thẳng từ màn này
   partyLevel: 10,        // cấp tối thiểu của quân ta khi bắt đầu thẳng từ màn này
   theme: { tint: 'rgba(58,78,104,.38)', mist: true },
   scenes: { field: 'swamp', castle: 'swamp' },
@@ -58,6 +58,7 @@ export default {
     '1,10': { type: 'village', reward: { recruit: 'rina' }, who: 'rina', text: 'Dân làng đã rút hết, chỉ còn tôi giữ chỗ này. Lũ xương ấy giết thầy tôi. Cho tôi đi cùng!' },
     '6,2': { type: 'chest', reward: { item: 'silver_lance' }, text: 'Dưới lớp rêu trong đồn canh là một cây thương bạc còn nguyên.' },
   },
+  market: ['dagger', 'steel_sword', 'silver_sword', 'killing_edge', 'armor_sword', 'dragon_sword', 'fire_sword', 'steel_lance', 'javelin', 'trident', 'heavy_lance', 'spear', 'steel_axe', 'hand_axe', 'hammer', 'steel_bow', 'crossbow', 'long_bow', 'killer_bow', 'thunder', 'ice', 'wind', 'light', 'leech', 'heal_staff', 'great_staff', 'vulnerary', 'elixir', 'promo_seal', 'charm_hp'],   // cửa hàng ở trại trước khi vào màn
   shop: ['steel_sword', 'steel_lance', 'steel_bow', 'fire', 'thunder', 'heal_staff', 'vulnerary', 'elixir', 'promo_seal'],
 
   win: { type: 'seize', x: 7, y: 0, text: 'Đưa Accor vào cửa hang phía bắc' },

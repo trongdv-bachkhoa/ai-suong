@@ -4,7 +4,7 @@ import { panel, Menu, Dialog, Notice, banner, INK, YELLOW, CREAM, GOLD } from '.
 import { wrap } from '../core/Assets.js';
 import { Grid, distance } from '../core/Grid.js';
 import { classOf, attackWeapon, equipped, equippedItem, staffOf, itemOf, weaponsOf, equip, sealOf, useItem, skillOf, skillReady } from '../core/Unit.js';
-import { forecast, inRange, bestWeapon, rateWeapon, resolveBattle, resolveHeal } from '../core/Combat.js';
+import { damageText, forecast, inRange, bestWeapon, rateWeapon, resolveBattle, resolveHeal } from '../core/Combat.js';
 import { planTurn, applyWeapon } from '../core/AI.js';
 import { TIP_COLS } from '../data/tips.js';
 import { Tips } from '../core/Tips.js';
@@ -16,6 +16,8 @@ import { InventoryState } from './InventoryState.js';
 import { HelpState } from './HelpState.js';
 import { FuryState } from './FuryState.js';
 import { PromoteState } from './PromoteState.js';
+import { resume } from './WorldState.js';
+import { reachText } from './ItemCard.js';
 import { TitleState } from './TitleState.js';
 import { EndState } from './EndState.js';
 
@@ -94,6 +96,7 @@ export class MapState {
     }
     if (action === 'ok') this.press();
     if (action === 'cancel') this.release();
+    if (action === 'next' && this.mode === 'move' && this.arms.length) this.focusArm(this.arms[this.arms.indexOf(this.lens) + 1] || null);
     if (action === 'next' && this.mode === 'idle') {
       const free = this.world.team('player').filter(u => !u.acted);
       const i = free.findIndex(u => u.x === this.cursor.x && u.y === this.cursor.y), u = free[(i + 1) % free.length];
@@ -125,6 +128,10 @@ export class MapState {
       if (i < 0) return this.key('cancel');
       this.menu.index = i;
       return this.key('ok');
+    }
+    if (this.mode === 'move' && y < 36 && x >= 80) {   // hàng vũ khí: xem tầm từng món
+      const slot = this.arms[Math.floor((x - 85) / 24)];
+      return slot && this.focusArm(slot === this.lens ? null : slot);
     }
     if (this.mode === 'target') {   // bấm vào bảng dự đoán: đổi vũ khí, bật tuyệt chiêu
       const p = this.forecastBox();
@@ -184,13 +191,23 @@ export class MapState {
     this.selected = u;
     this.origin = { x: u.x, y: u.y };
     this.zone = grid.reach(u, this.units);
+    this.lens = null;
+    this.arms = this.armsOf(u);
     this.hits = this.weaponRange(u, [...this.zone.values()].filter(n => n.stop));
     this.mode = 'move';
   }
-  weaponRange(u, spots) {
+  armsOf(u) { const staff = staffOf(u); return [...weaponsOf(u), ...(staff ? [staff] : [])]; }
+  /** Xem riêng tầm của một vũ khí khi đang chọn chỗ đi; null là xem chung mọi món. Món được xem cũng là món cầm trên tay. */
+  focusArm(slot) {
+    const u = this.selected;
+    this.lens = slot;
+    if (slot) equip(u, u.bag.indexOf(slot));
+    this.hits = this.weaponRange(u, [...this.zone.values()].filter(n => n.stop), slot ? [slot] : undefined);
+    this.engine.audio.play(slot ? 'ok' : 'move');
+  }
+  weaponRange(u, spots, arms = this.armsOf(u)) {
     const out = new Set();
-    const staff = staffOf(u);
-    for (const slot of [...weaponsOf(u), ...(staff ? [staff] : [])]) {
+    for (const slot of arms) {
       const w = itemOf(slot);
       for (const k of this.world.grid.range(spots, w)) out.add(k);
     }
@@ -212,7 +229,8 @@ export class MapState {
   }
   /** Bấm thẳng vào địch: tự chọn ô đứng và vũ khí tốt nhất rồi mở bảng dự đoán. */
   async charge(foe) {
-    const u = this.selected, spot = this.bestSpot(foe, weaponsOf(u));
+    const u = this.selected, own = weaponsOf(u), only = own.includes(this.lens) ? [this.lens] : own;
+    const spot = this.bestSpot(foe, only) || this.bestSpot(foe, own);
     if (!spot) return this.engine.audio.play('cancel');
     this.engine.audio.play('ok');
     await this.walk(u, spot);
@@ -358,7 +376,8 @@ export class MapState {
     const u = this.selected, d = distance(u, t);
     this.weapons = this.bagBefore.filter(s => weaponsOf(u).includes(s) && (inRange(itemOf(s), d) || (this.free && this.bestSpot(t, [s]))));   // giữ thứ tự để biểu tượng không nhảy chỗ
     this.best = bestWeapon(u, t, this.world.ground(u), this.world.ground(t), d);
-    if (this.best) equip(u, u.bag.indexOf(this.best));
+    const use = this.weapons.includes(this.lens) && inRange(itemOf(this.lens), d) ? this.lens : this.best;   // đã chọn món nào thì giữ món đó
+    if (use) equip(u, u.bag.indexOf(use));
   }
   useWeapon(slot) {
     const u = this.selected, t = this.targets[this.targetIndex];
@@ -483,18 +502,18 @@ export class MapState {
   async finish() {
     const { engine, world } = this, win = world.outcome() === 'win', next = win ? world.next() : world.restart();
     this.mode = 'busy';
-    if (next) Save.write(next.state); else Save.clear();   // TIẾP TỤC sẽ vào màn kế, hoặc chơi lại màn vừa thua
+    if (next) Save.write(next.state); else Save.clear();   // TIẾP TỤC sẽ về trại trước màn kế, hoặc trước màn vừa thua
     engine.audio.music(null);
     engine.audio.play(win ? 'win' : 'lose');
     await this.showBanner(win ? 'CHIẾN THẮNG!' : 'THẤT BẠI', win ? 'blue' : 'red');
     await this.talk(win ? 'win' : 'lose');
     if (!win) {
-      await this.notice(`Thua ở lượt ${world.state.turn}. Giữ Accor ở hàng sau khi máu thấp, rồi chọn TIẾP TỤC để thử lại màn này.`, { life: 400 });
+      await this.notice(`Thua ở lượt ${world.state.turn}. Giữ Accor ở hàng sau khi máu thấp, sắm thêm đồ ở trại rồi chọn TIẾP TỤC để thử lại.`, { life: 400 });
       return engine.reset(new TitleState());
     }
     const hurt = (world.state.fallen || []).map(u => u.name);
     await this.notice(`Thắng sau ${world.state.turn} lượt. ${hurt.length ? `${hurt.join(', ')} bị thương, sẽ trở lại ở màn sau.` : 'Không ai ngã xuống!'}`, { life: 400 });
-    engine.reset(next ? new MapState(next) : new EndState(world));
+    engine.reset(next ? resume(next) : new EndState(world));
   }
 
   // ------------------------------------------------------------ vẽ
@@ -700,7 +719,15 @@ export class MapState {
       for (const k of z.hits) if (!blue.has(k)) this.tint(ctx, k, ...RED);
       for (const k of blue) this.tint(ctx, k, ...BLUE);
       const node = this.mode === 'move' && this.zone.get(grid.key(this.cursor.x, this.cursor.y));
+      if (node?.stop && this.arms.length) {   // đứng ở ô đang trỏ thì đánh tới đâu
+        const arm = this.lens || equipped(this.selected);
+        if (arm) for (const k of grid.range([node], itemOf(arm))) this.tint(ctx, k, 'rgba(255,214,60,.34)', 'rgba(255,240,170,.9)');
+      }
       if (node?.stop) { ctx.fillStyle = CREAM; for (const p of Grid.path(node)) ctx.fillRect(p.x * TILE + 7, p.y * TILE + 7, 3, 3); }
+    }
+    if (this.mode === 'target') {   // tầm của món đang cầm, đổi món là đổi theo
+      const arm = this.targetKind === 'heal' ? staffOf(this.selected) : equipped(this.selected);
+      if (arm) for (const k of this.world.grid.range([this.selected], itemOf(arm))) this.tint(ctx, k, this.targetKind === 'heal' ? 'rgba(80,220,120,.3)' : 'rgba(255,170,40,.42)', 'rgba(255,240,170,.9)');
     }
     if (this.mode === 'target') for (const t of this.targets) this.tint(ctx, this.world.grid.key(t.x, t.y), this.targetKind === 'heal' ? 'rgba(50,200,90,.45)' : RED[0], CREAM);
   }
@@ -726,6 +753,20 @@ export class MapState {
   drawPointer(ctx) {
     const p = this.tips.now?.at?.(this);
     if (p) this.engine.assets.text(ctx, '▼', p.x * TILE + 8, p.y * TILE - 26 + Math.round(Math.abs(Math.sin(this.engine.tick / 10)) * 5), { align: 'center', bold: true, color: YELLOW, shadow: 'outline' });
+  }
+  /** Hàng vũ khí trên cùng khi chọn chỗ đi: bấm (hoặc Q) để xem tầm từng món. */
+  drawArms(ctx) {
+    if (!this.arms.length) return;
+    const { assets } = this.engine, put = (t, y, opt) => assets.text(ctx, t, 221, y, { align: 'center', bold: true, shadow: INK, ...opt });
+    panel(ctx, 80, 2, 158, 34);
+    this.arms.forEach((s, i) => {
+      const x = 85 + i * 24, on = s === this.lens;
+      ctx.fillStyle = on ? YELLOW : INK; ctx.fillRect(x, 8, 22, 22);
+      ctx.fillStyle = on ? '#3a7ae8' : '#16306e'; ctx.fillRect(x + 1, 9, 20, 20);
+      assets.draw(ctx, itemOf(s).icon, x + 3, 11);
+    });
+    put(this.lens ? 'TẦM' : 'XEM', 7, { color: GOLD });
+    put(this.lens ? reachText(itemOf(this.lens)) : 'TẦM', 20, { color: this.lens ? YELLOW : GOLD });
   }
   drawTip(ctx) {
     const { now } = this.tips, { assets } = this.engine;
@@ -792,7 +833,7 @@ export class MapState {
     const f = forecast(u, t, this.world.ground(u), this.world.ground(t), distance(u, t), this.useSkill);
     put(u.name, 40, 5, { align: 'center', bold: true, color: '#a9ccff' });
     put(t.name, w - 40, 5, { align: 'center', bold: true, color: '#ffb2a4' });
-    const rows = [[STAT.hp, () => u.hp, () => t.hp], [STAT.dmg, s => s.dmg + (s.times < 2 ? '' : s.base ? `+${s.base.dmg}` : '×2'), null], [STAT.hit, s => `${s.hit}%`, null], [STAT.crit, s => `${s.crit}%`, null]];
+    const rows = [[STAT.hp, () => u.hp, () => t.hp], [STAT.dmg, damageText, null], [STAT.hit, s => `${s.hit}%`, null], [STAT.crit, s => `${s.crit}%`, null]];
     rows.forEach(([label, fa, fd], i) => {
       const dy = 21 + i * 15, show = (s, fn) => (label === STAT.hp ? fn() : s ? fn(s) : '--');
       put(label, w / 2, dy, { align: 'center', color: GOLD, bold: true });
@@ -813,7 +854,8 @@ export class MapState {
     });
     if (this.weapons.length > 1 && this.weapons.length < 5) put('◄ ►', w - 9, icons + 5, { align: 'right', color: tick % 40 < 26 ? YELLOW : GOLD });
     put(itemOf(now).name, 8, icons + 24, { color: CREAM });
-    put(`${now.uses}/${itemOf(now).maxUses}`, w - 9, icons + 24, { align: 'right', color: now.uses < 6 ? '#ff8a7a' : GOLD });
+    put(`TẦM ${reachText(itemOf(now))}`, 126, icons + 24, { align: 'right', color: YELLOW });
+    put(`×${now.uses}`, w - 7, icons + 24, { align: 'right', color: now.uses < 6 ? '#ff8a7a' : GOLD });
   }
   draw(ctx) {
     const cx = Math.round(this.cam.x), cy = Math.round(this.cam.y);
@@ -834,6 +876,7 @@ export class MapState {
     this.drawPointer(ctx);
     ctx.restore();
     this.drawHud(ctx);
+    if (this.mode === 'move') this.drawArms(ctx);
     this.drawTip(ctx);
     if (this.mode === 'target') this.drawForecast(ctx);
     if (this.mode === 'menu') this.menu.draw(ctx);

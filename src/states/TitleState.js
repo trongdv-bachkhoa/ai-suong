@@ -3,7 +3,7 @@ import { Save } from '../core/Save.js';
 import { CHAPTERS } from '../data/maps/index.js';
 import { World } from '../core/World.js';
 import { HelpState } from './HelpState.js';
-import { MapState } from './MapState.js';
+import { resume } from './WorldState.js';
 
 const PARADE = ['cavalier', 'archer', 'lord', 'mage', 'cleric'];
 
@@ -42,7 +42,7 @@ export class TitleState {
     if (value === 'help') return this.engine.open(new HelpState());
     if (value === 'new') return this.showModes('chapter1');
     if (this.picking === 'chapter') return this.showModes(value);
-    this.engine.reset(new MapState(value === 'continue' ? new World(Save.read()) : World.create(this.chapter, undefined, { hard: value === 'hard' })));
+    this.engine.reset(resume(value === 'continue' ? new World(Save.read()) : World.create(this.chapter, undefined, { hard: value === 'hard' })));
   }
   draw(ctx) {
     const { assets, tick } = this.engine;
@@ -56,6 +56,6 @@ export class TitleState {
     this.menu.draw(ctx);
     if (this.picking === 'mode') assets.text(ctx, this.menu.value === 'hard' ? 'Địch cao cấp và khỏe hơn' : 'Dành cho lần chơi đầu', 120, 254, { align: 'center', color: '#c8d4f4' });
     if (tick % 60 < 42) assets.text(ctx, 'Z / ENTER / BẤM ĐỂ CHỌN', 120, 284, { align: 'center', color: YELLOW, shadow: INK });
-    assets.text(ctx, 'v0.9', 236, 304, { align: 'right', color: '#5f6f9c' });
+    assets.text(ctx, 'v1.0', 236, 304, { align: 'right', color: '#5f6f9c' });
   }
 }

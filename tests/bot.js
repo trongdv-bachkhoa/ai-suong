@@ -4,7 +4,7 @@ import { ITEMS } from '../src/data/weapons.js';
 import { CLASSES } from '../src/data/classes.js';
 import { distance } from '../src/core/Grid.js';
 import { planTurn, applyWeapon } from '../src/core/AI.js';
-import { skillReady, useItem, staffOf, itemOf, addItem } from '../src/core/Unit.js';
+import { skillReady, useItem, staffOf, itemOf, addItem, weaponsOf, canWield } from '../src/core/Unit.js';
 import { resolveBattle, resolveHeal } from '../src/core/Combat.js';
 
 const LEADER = { chapter1: 'garm', chapter2: 'morva', chapter3: 'varkas' };
@@ -60,5 +60,12 @@ export function shopping(w) {
     if (u.level >= 10 && CLASSES[u.classId].promotesTo && !u.bag.some(s => s.id === 'promo_seal')) buy(u, 'promo_seal');
   }
   for (const u of w.team('player')) if (!u.bag.some(s => itemOf(s).use?.heal)) buy(u, 'vulnerary');
+  // Còn tiền thì mỗi người nâng một vũ khí, ưu tiên sức mạnh nhân tỉ lệ trúng
+  const worth = i => i.might * (i.brave ? 1.7 : 1) * Math.min(100, i.hit + 25) + i.crit * 3;
+  for (const u of w.team('player')) {
+    const own = Math.max(0, ...weaponsOf(u).map(s => worth(itemOf(s))));
+    const best = w.chapter.market.map(id => ({ id, ...ITEMS[id] })).filter(i => canWield(u, i) && i.type !== 'STAFF' && i.uses !== 0 && i.maxUses > 10 && i.price <= Math.min(1500, w.state.gold) && worth(i) > own * 1.15).sort((a, b) => worth(b) - worth(a))[0];
+    if (best) buy(u, best.id);
+  }
   return w;
 }

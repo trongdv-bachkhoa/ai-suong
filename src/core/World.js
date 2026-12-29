@@ -30,7 +30,7 @@ export class World {
     };
   }
   /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
-  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false } = {}) {
+  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [] } = {}) {
     const c = CHAPTERS[id], units = [];
     c.players.forEach((p, i) => {
       let u = party?.find(o => o.defId === p.unit);
@@ -44,7 +44,7 @@ export class World {
       units.push(u);
     });
     c.enemies.forEach((p, i) => units.push({ ...recruitFoe(p, hard), uid: `enemy:${p.unit}:${i}` }));
-    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], fresh: true, units };
+    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash, camp: 'new', fresh: true, units };   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
     state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua
     return new World(state);
   }
@@ -53,7 +53,15 @@ export class World {
     const id = nextChapter(this.state.chapter);
     if (!id) return null;
     const party = JSON.parse(JSON.stringify([...this.team('player'), ...(this.state.fallen || [])]));
-    return World.create(id, this.state.seed, { party, gold: this.state.gold, hard: !!this.state.hard });
+    return World.create(id, this.state.seed, { party, gold: this.state.gold, hard: !!this.state.hard, stash: this.state.stash });
+  }
+  /** Rời trại, vào trận. Thua thì quay về đúng trại này với đồ đã sắm. */
+  march() {
+    const { state } = this;
+    delete state.start;
+    state.camp = 'set';
+    state.start = JSON.stringify(state);
+    state.camp = null;
   }
   /** Trạng thái đầu màn, để thử lại. */
   restart() { return this.state.start ? new World({ ...JSON.parse(this.state.start), start: this.state.start }) : null; }
@@ -131,12 +139,18 @@ export class World {
     const k = `${x},${y}`, e = this.chapter.events[k];
     return e && !this.state.done[k] ? e : null;
   }
-  /** Mở rương / thăm làng. Túi đầy thì không nhận và giữ nguyên sự kiện. */
+  /** Đưa món đồ cho u; túi đầy thì cất vào kho chung, lấy ra ở trại giữa các màn. */
+  give(u, id) {
+    if (addItem(u, id)) return 'bag';
+    this.state.stash = [...(this.state.stash || []), newItem(id)];
+    return 'stash';
+  }
+  /** Mở rương / thăm làng. */
   claim(u) {
     const e = this.eventAt(u.x, u.y);
     if (!e) return null;
     const { item, gold, recruit } = e.reward;
-    if (item && !addItem(u, item)) return { ok: false, text: 'Túi đồ đã đầy, hãy bỏ bớt một món.' };
+    const kept = item && this.give(u, item);
     if (gold) this.state.gold += gold;
     this.state.done[`${u.x},${u.y}`] = true;
     u.acted = true;
@@ -145,10 +159,10 @@ export class World {
       this.units.push({ ...ally, x: spot.x, y: spot.y, uid: `player:${recruit}:r` });
       return { ok: true, event: e, text: `${ally.name} gia nhập đội!` };
     }
-    return { ok: true, event: e, text: item ? `Nhận được ${ITEMS[item].name}!` : `Nhận được ${gold} vàng!` };
+    return { ok: true, event: e, text: item ? `Nhận được ${ITEMS[item].name}!${kept === 'stash' ? ' Túi đầy nên đã cất vào kho.' : ''}` : `Nhận được ${gold} vàng!` };
   }
   bounty(foe) {
-    const n = 60 + foe.level * 20 + (foe.boss ? 1000 : 0);
+    const n = 60 + foe.level * 20 + (foe.boss ? 2000 : 0);
     this.state.gold += n;
     return n;
   }

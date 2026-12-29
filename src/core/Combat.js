@@ -1,7 +1,7 @@
 // Công thức giao tranh. Hàm thuần: nhận số liệu, trả kết quả, không vẽ gì.
-import { TRIANGLE, TRIANGLE_BONUS } from '../data/weapons.js';
+import { TRIANGLE, TRIANGLE_BONUS, SLAY_BONUS } from '../data/weapons.js';
 import { RAGE } from '../data/skills.js';
-import { attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
+import { classOf, attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
 
 export const DOUBLE_SPEED = 4;    // SPD hơn từ mức này thì đánh đúp
 export const CRIT_MULTIPLIER = 3;
@@ -10,20 +10,26 @@ const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 export const triangle = (a, d) => !a || !d ? 0 : TRIANGLE[a.type] === d.type ? 1 : TRIANGLE[d.type] === a.type ? -1 : 0;
 export const inRange = (w, distance) => !!w && distance >= w.minRange && distance <= w.maxRange;
 
+/** Vũ khí w có khắc chế nhân vật u không. */
+export const slays = (w, u) => !!w.slay && [classOf(u).move, classOf(u).kind].includes(w.slay);
+
 /** Số liệu một chiều: a đánh d, d đứng trên địa hình `ground`. */
 export function strikeStats(a, d, ground) {
   const w = attackWeapon(a);
   if (!w) return null;
   const tri = triangle(w, attackWeapon(d));
-  const guard = w.type === 'MAGIC' ? d.stats.res : d.stats.def;
+  const guard = w.type === 'MAGIC' || w.magic ? d.stats.res : d.stats.def;
+  const slay = slays(w, d), each = w.brave ? 2 : 1;
   const luck = Math.floor(a.stats.lck / 2);
   return {
     weapon: w,
     tri,
-    dmg: Math.max(0, a.stats.atk + w.might + tri * TRIANGLE_BONUS.dmg - (guard + ground.def)),
+    slay,
+    each,   // số nhát mỗi lần ra đòn
+    dmg: Math.max(0, a.stats.atk + w.might * (slay ? 1 + SLAY_BONUS : 1) + tri * TRIANGLE_BONUS.dmg - (guard + ground.def)),
     hit: clamp(a.stats.skl * 2 + luck + w.hit + tri * TRIANGLE_BONUS.hit - (d.stats.spd * 2 + d.stats.lck + ground.avo), 0, 100),
     crit: clamp(w.crit + Math.floor(a.stats.skl / 2) - d.stats.lck, 0, 100),
-    times: a.stats.spd - d.stats.spd >= DOUBLE_SPEED ? 2 : 1,
+    times: a.stats.spd - d.stats.spd >= DOUBLE_SPEED ? each * 2 : each,
   };
 }
 
@@ -58,6 +64,9 @@ export function bestWeapon(u, foe, groundU, groundF, distance) {
   }
   return best;
 }
+
+/** Chữ hiện ở ô SÁT LỰC: "12", "12×2", hoặc "24+12" khi có tuyệt chiêu. */
+export const damageText = s => `${s.dmg}${s.times < 2 ? '' : s.base ? `+${s.base.dmg * (s.times - 1)}` : `×${s.times}`}`;
 
 /** Chỉ số tổng hợp để hiện ở bảng nhân vật. */
 export function sheet(u) {
@@ -96,7 +105,8 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     to.hp = Math.max(canFury(to) ? 1 : 0, to.hp - dmg);
     const entry = { side, hit, crit, dmg, hp: to.hp, broke: null };
     if (move) entry.skill = move;
-    if (move?.drain) { by.hp = Math.min(by.stats.hp, by.hp + Math.round(dmg * move.drain / 100)); entry.drain = by.hp; }
+    const drain = move?.drain || stats.weapon.drain || 0;
+    if (drain && dmg) { by.hp = Math.min(by.stats.hp, by.hp + Math.round(dmg * drain / 100)); entry.drain = by.hp; }
     if (hit) {
       landed.add(by);
       if (!move) addRage(by, RAGE.hit + (to.hp <= 0 ? RAGE.kill : 0));
@@ -105,10 +115,16 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     }
     log.strikes.push(entry);
   };
-  strike(a, d, f.a, 'a', skill ? skillOf(a) : null);
-  strike(d, a, f.d, 'd');
-  if (f.a?.times === 2) strike(a, d, f.a.base || f.a, 'a');
-  else if (f.d?.times === 2) strike(d, a, f.d, 'd');
+  // Mỗi lần ra đòn gồm `each` nhát; tuyệt chiêu chỉ thay nhát đầu tiên
+  const round = (by, to, stats, side, move = null) => {
+    if (move) strike(by, to, stats, side, move);
+    for (let i = move ? 1 : 0; i < (stats?.each || 0); i++) strike(by, to, stats.base || stats, side);
+  };
+  const twice = s => !!s && s.times > s.each;
+  round(a, d, f.a, 'a', skill ? skillOf(a) : null);
+  round(d, a, f.d, 'd');
+  if (twice(f.a)) round(a, d, f.a.base || f.a, 'a');
+  else if (twice(f.d)) round(d, a, f.d, 'd');
   for (const [u, foe, side] of [[a, d, 'a'], [d, a, 'd']]) {
     if (u.team !== 'player' || u.hp <= 0 || !log.strikes.some(s => s.side === side)) continue;
     const fromExp = u.exp, fromLevel = u.level, amount = expFor(u, foe, landed.has(u), foe.hp <= 0);

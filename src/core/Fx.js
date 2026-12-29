@@ -27,6 +27,8 @@ export const PALETTES = {
   thunder: ['rgba(40,60,210,.45)', '#4a8cff', '#8fdcff', '#fff6a0', '#ffffff'],
   dark: ['rgba(20,4,44,.75)', '#3c1080', '#7a2ad8', '#c070ff', '#f6dcff'],
   holy: ['rgba(230,170,50,.35)', '#f2bd45', '#ffe58a', '#fff8d4', '#ffffff'],
+  ice: ['rgba(30,90,170,.5)', '#3a8ad8', '#7ecbf4', '#c8f0ff', '#ffffff'],
+  wind: ['rgba(20,120,90,.35)', '#3cae84', '#8fe6b0', '#dcffe0', '#ffffff'],
   heal: ['rgba(30,150,90,.4)', '#38c878', '#8cf08a', '#dcffc0', '#ffffff'],
   dust: ['rgba(70,52,34,.5)', '#7a6448', '#a98e66', '#d6c29a', '#f3e8cc'],
 };
