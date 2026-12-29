@@ -25,6 +25,7 @@ import { HelpState } from './HelpState.js';
 import { FuryState } from './FuryState.js';
 import { DuelState } from './DuelState.js';
 import { championOf } from '../core/Duel.js';
+import { ALLIES, ALLY_IDS } from '../data/allies.js';
 import { FOE_BEASTS } from '../data/duels.js';
 import { DescendState } from './DescendState.js';
 import { beastOf } from '../data/divine.js';
@@ -72,6 +73,7 @@ export class MapState {
   async enter() {
     const { world } = this;
     await this.engine.assets.loadEra(world.chapter.era);
+    for (const u of world.units) if (u.ally && u.era) await this.engine.assets.loadEra(u.era);   // trợ tướng giữ dáng thời của mình
     if (world.units.some(beastOf)) await this.engine.assets.loadFusions(world.chapter.era);
     if (world.state.forged) { await this.engine.open(new EraState(world)); delete world.state.forged; }
     this.paintGround();
@@ -749,6 +751,13 @@ export class MapState {
       const pick = await engine.open(new Choice(choice.text, choice.options.map(([value, label]) => ({ value, label })), this.world.cast()[choice.who]));
       world.state.story[choice.key] = pick;
       await engine.open(new Dialog(choice.options.find(([v]) => v === pick)[2], this.world.cast()));
+    }
+    const joiner = win && !gate && ALLY_IDS.find(id => ALLIES[id].from === world.chapter.id && !world.state.allies?.[id]);
+    if (joiner === 'chancellor') { if (world.state.story.chancellor === 'spare') { world.recruit(joiner); await this.notice('MẠC SẦU theo làm TRỢ TƯỚNG. Vào trại chọn ĐỒNG HÀNH để mang theo.', { life: 260 }); } } else if (joiner) {
+      const a = ALLIES[joiner], cast = world.cast(), pick = await engine.open(new Choice(a.ask, [{ value: 'yes', label: 'THU NHẬN' }, { value: 'no', label: `ĐỂ ĐI (+${a.gold} G)` }], cast[joiner]));
+      if (pick === 'yes') world.recruit(joiner); else world.state.gold += a.gold;
+      await engine.open(new Dialog(a[pick], cast));
+      if (pick === 'yes') { engine.audio.play('level'); await this.notice(`${cast[joiner].name} theo làm TRỢ TƯỚNG! Vào trại chọn ĐỒNG HÀNH để mang theo.`, { life: 260 }); }
     }
     let ending = null;
     if (last) ending = await engine.open(new Choice('Thuyết Ấn nằm giữa cây cầu, ấm như còn hơi người. Accor cúi xuống nhặt nó lên.', endingsOf(world.state.story).map(id => ({ value: id, label: ENDINGS[id].pick })), world.cast().accor));

@@ -1,5 +1,5 @@
 // Bản đồ thế giới giữa các màn: đội quân hành quân tới màn kế, sắm đồ ở trại rồi mới vào trận.
-import { panel, Menu, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
+import { panel, Menu, Dialog, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { wrap } from '../core/Assets.js';
 import { paintWorld, paintPuff, route } from '../core/WorldMap.js';
 import { NODES, LABELS } from '../data/worldmap.js';
@@ -14,6 +14,8 @@ import { PromoteState } from './PromoteState.js';
 import { PetState } from './PetState.js';
 import { EvolveState } from './EvolveState.js';
 import { VowState } from './VowState.js';
+import { AllyState } from './AllyState.js';
+import { ALLIES, ALLY_IDS } from '../data/allies.js';
 import { DivineState } from './DivineState.js';
 import { beastOf } from '../data/divine.js';
 import { Choice } from './Choice.js';
@@ -59,6 +61,8 @@ export class WorldState {
     if (world.state.vows) { delete world.state.vows; engine.audio.music('title'); this.save(); }
     const { egg } = world.state, row = egg && world.pets().find(r => r.pet.id === egg);
     if (row) { await engine.open(new EvolveState(row.pet, { owner: row.owner, egg: true })); delete world.state.egg; this.save(); }
+    const { chat } = world.state;
+    if (chat) { delete world.state.chat; this.save(); await engine.open(new Dialog(ALLIES[chat[0]].talks[chat[1]], world.cast())); }
     this.openMenu();
   }
   openMenu() {
@@ -66,11 +70,15 @@ export class WorldState {
     this.menu = new Menu(engine.assets, [
       ...(ready ? [{ label: `THĂNG BẬC (${ready})`, value: 'rise' }] : []),
       { label: 'TIẾN QUÂN', value: 'march' }, { label: 'CỬA HÀNG', value: 'shop' }, { label: 'TÚI & KHO', value: 'bag' },
-      ...(world.units.some(beastOf) ? [{ label: 'THẦN THÚ', value: 'divine' }] : []),
-      ...(world.pets().length ? [{ label: 'PET', value: 'pet' }] : []),
+      ...(this.friends().length ? [{ label: 'ĐỒNG HÀNH', value: 'friends' }] : []),
       { label: 'HỆ & PHÁI', value: 'element' },
       { label: 'CÁCH CHƠI', value: 'help' }, { label: 'MÀN HÌNH ĐẦU', value: 'title' },
     ], 136, ready ? 203 : 219, { width: 102 });
+  }
+  /** Thần thú, pet, trợ tướng: gom chung một mục cho bảng lệnh gọn. */
+  friends() {
+    const { world } = this;
+    return [...(ALLY_IDS.some(id => world.state.allies?.[id]) ? [{ label: 'TRỢ TƯỚNG', value: 'ally' }] : []), ...(world.units.some(beastOf) ? [{ label: 'THẦN THÚ', value: 'divine' }] : []), ...(world.pets().length ? [{ label: 'PET', value: 'pet' }] : [])];
   }
   key(action) {
     const { engine } = this;
@@ -78,6 +86,7 @@ export class WorldState {
     const r = this.menu.key(action);
     if (r === 'move') engine.audio.play('move');
     if (r === 'ok') this.choose(this.menu.value);
+    if (r === 'cancel' && this.menu.sub) { engine.audio.play('cancel'); this.openMenu(); }
   }
   update() { if (this.menu) this.engine.rush = 1; }
   move(x, y) { const i = this.menu?.hit(x, y) ?? -1; if (i >= 0) this.menu.index = i; }
@@ -114,6 +123,9 @@ export class WorldState {
     }
     if (v === 'rise') return this.rise();
     if (v === 'element') return engine.open(new ElementState(world, { onChange: () => this.save() }));
+    if (v === 'friends') { this.menu = new Menu(engine.assets, [...this.friends(), { label: 'QUAY LẠI', value: 'back' }], 136, 233, { width: 102 }); this.menu.sub = true; return; }
+    if (v === 'back') return this.openMenu();
+    if (v === 'ally') return engine.open(new AllyState(world, () => this.save()));
     if (v === 'divine') return engine.open(new DivineState(world));
     if (v === 'pet') return engine.open(new PetState(world, () => this.save()));
     if (v === 'help') return engine.open(new HelpState());

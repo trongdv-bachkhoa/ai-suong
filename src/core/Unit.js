@@ -12,6 +12,7 @@ import { ELEMENTS, HOME_ELEMENT, EL, COMBO } from '../data/elements.js';
 import { STYLES } from '../data/styles.js';
 import { SECTS, HOME_SECT, DUOS, TASK_STEPS } from '../data/sects.js';
 import { ARTS, UNLOCK, TWIN_ARTS, artOf } from '../data/arts.js';
+import { ALLY_POWER, ALLY_GROW } from '../data/allies.js';
 import { BOSSES, FURY_AT, FURY_HEAL } from '../data/bosses.js';
 
 export const STAT_KEYS = ['hp', 'atk', 'skl', 'spd', 'lck', 'def', 'res'];
@@ -63,7 +64,7 @@ export const petVal = (u, key) => (u.pet && u.team === 'player' && !u.guest ? PE
 const divineVal = (u, key) => { const b = beastOf(u); return b?.p[key]?.[b.form] || 0; };
 /** Tổng số cộng thêm từ nội công của phái, thần thú, hợp thể, pet và trợ lực tạm thời (u.boon). */
 export function perk(u, key, foe = null, first = false) {
-  let n = (u.boon?.[key] || 0) + petVal(u, key) + divineVal(u, key) + fuseVal(fuseOf(u), key);
+  let n = (u.boon?.[key] || 0) + (u.edge?.[key] || 0) + petVal(u, key) + divineVal(u, key) + fuseVal(fuseOf(u), key);
   if (u.team !== 'player' || u.guest || !(u.sect || u.sect2)) return n;
   for (const id of artsOf(u)) { const a = artOf(id); if (a.kind === 'pass' && a.p[key] && (!a.when || CASES[a.when](u, foe, first))) n += a.p[key]; }
   return n;
@@ -127,7 +128,7 @@ export const weaponsOf = u => u.bag.filter(s => canWield(u, itemOf(s)) && itemOf
 /** Trùm chỉ có tuyệt chiêu khi đã cuồng nộ; lính địch thì không. */
 export function skillOf(u) {
   if (u.team !== 'player') return u.fury ? BOSSES[u.defId].skill : null;
-  if (u.guest) return null;
+  if (u.guest) return u.ally ? { ...BOSSES[u.defId].skill, power: ALLY_POWER + ALLY_GROW * (u.bond || 0) } : null;
   const s = SKILLS[u.classId];
   if (!s) return null;
   if (u.era) return { ...s, name: ERA_SKILLS[u.defId][u.era - 2], power: s.power + (isRisen(u) ? RISE_POWER : 0) };
@@ -261,7 +262,7 @@ export function gainExp(u, amount, rng) {
 }
 
 /** Xóa mọi trạng thái chỉ có trong một trận. */
-export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'fused', 'summoned', 'used', 'venom', 'watch', 'leap', 'ghost', 'boon', 'reborn']) delete u[k]; return u; }
+export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'fused', 'summoned', 'used', 'venom', 'watch', 'leap', 'ghost', 'boon', 'edge', 'reborn']) delete u[k]; return u; }
 /** Món đồ của thời đại `era` cho từng tướng; đồ cũ cùng loại được đem ra lò rèn đổi lấy. */
 export function reforge(u, era) {
   const kit = (ERA_ARMS[u.defId] || [])[era - 2] || [], old = new Set((ERA_ARMS[u.defId] || []).flat()), out = [], swaps = [];

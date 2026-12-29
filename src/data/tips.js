@@ -84,9 +84,11 @@ export const PAGES = [
   ['# CHIẾN TRƯỜNG MỚI', 'Thành: đứng lên để chiếm, mỗi lượt thu thuế.', 'Ô đỏ nhấp nháy: pháo sắp rơi, tránh ra trước khi hết lượt.', 'Bàn phím máy: đứng lên rồi CHIẾM QUYỀN MÁY để mở cửa hoặc đổi phe trụ bắn.',
     'Cổng tím: bước vào cổng này, ra ở cổng kia.', '# LỰA CHỌN', 'Tha hay giết một kẻ thua trận sẽ đổi đội hình và cái kết. Truyện có ba cái kết.'],
   ['# THẦN THÚ', 'Bảy thần thú quy phục bảy tướng, từ màn 1 tới màn 7. Rồng Thần theo Accor trước tiên.', 'Mỗi con chỉ theo một chủ, cộng sức cho chủ và tự tiến hóa khi sang thời đại mới.',
-    'Chọn THẦN THÚ trong bảng lệnh để gọi nó giáng thế, mỗi màn một lần cho mỗi tướng.', 'Vào trại, chọn THẦN THÚ để xem đủ năm hình dạng.'],
+    'Chọn THẦN THÚ trong bảng lệnh để gọi nó giáng thế, mỗi màn một lần cho mỗi tướng.', 'Vào trại, chọn ĐỒNG HÀNH để xem đủ năm hình dạng.'],
   ['# ĐẤU THẦN THÚ', 'Từ màn 2, trùm cuồng nộ sẽ thả thú khổng lồ ra thách đấu, mỗi màn một lần.', 'Hai con ra miếng cùng lúc: VỒ thắng GẦM, GẦM thắng THỦ, THỦ thắng VỒ.', 'Nhìn điệu bộ con thú để đoán miếng của nó. Thỉnh thoảng nó lừa.',
     'Bấm đúng lúc hai vòng tròn khít nhau: đánh đau hơn, bị đánh nhẹ hơn. Ô có ▲ là miếng sở trường.', 'Thắng thì trùm choáng, mất lượt kế. Thua thì chủ bị thương, thần thú nghỉ hết màn.'],
+  ['# TRỢ TƯỚNG', 'Hạ trùm xong, có người xin theo. Thu nhận hay để đi lấy vàng là tùy bạn. Tất cả có chín người.', 'Vào trại, chọn ĐỒNG HÀNH rồi TRỢ TƯỚNG để mang một người theo trận tới.',
+    'Mỗi người có sức riêng và mang theo tuyệt chiêu của mình. Đánh xong một màn thì nghỉ một màn.', 'Cùng đánh và còn đứng vững thì thân thiết hơn: chiêu mạnh thêm, có chuyện để kể ở trại.'],
   ['# PET', 'Thắng vài màn sẽ có một con pet xin theo. Tất cả có bảy con.', 'Pet cộng sức cho chủ. Nhiều con còn tự lao ra đánh thêm một đòn sau mỗi trận.',
-    'Đánh trận cùng chủ thì thân hơn. Đủ thân thiết thì tiến hóa, tất cả ba bậc.', 'Vào trại, chọn PET: giao cho ai tùy ý, hoặc cho ăn tối đa ba bữa mỗi màn.', 'RÙA NÚI đỡ đòn, PHƯỢNG HOÀNG bậc 3 cứu chủ khỏi ngã.'],
+    'Đánh trận cùng chủ thì thân hơn. Đủ thân thiết thì tiến hóa, tất cả ba bậc.', 'Vào trại, chọn ĐỒNG HÀNH, PET: giao cho ai tùy ý, hoặc cho ăn tối đa ba bữa mỗi màn.', 'RÙA NÚI đỡ đòn, PHƯỢNG HOÀNG bậc 3 cứu chủ khỏi ngã.'],
 ];
