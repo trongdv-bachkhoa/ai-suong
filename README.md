@@ -35,6 +35,7 @@ src/data/drills.js         chiêu của từng loại lính
 src/data/foes.js           quân địch và vũ khí của các chương sau
 src/data/endings.js        ba cái kết
 src/data/divine.js         bảy thần thú, năm hình dạng theo thời đại; hình ở assets/divine.png do tools/divine.py vẽ; cảnh ở states/VowState.js, DescendState.js, DivineState.js
+src/data/fusions.js        hợp thể tướng với thần thú trong ba lượt, chiêu riêng; hình ở assets/era/f1..f5.png do tools/era/fusesheet.py vẽ; cảnh ở states/FuseState.js
 src/data/pets.js           bảy con pet, ba bậc tiến hóa; hình ở assets/pets.png do tools/pets.py vẽ; trại dùng states/PetState.js
 src/data/films.js          bảy đoạn phim kể chuyện, chiếu bằng states/FilmState.js: mở đầu, và sau màn 3, 5, 8, 15, 16, 19
 src/data/eras.js           danh hiệu, trang bị, lớp và quân địch của bốn thời đại sau

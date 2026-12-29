@@ -8,8 +8,9 @@ import { SECTS, HOME_SECT, SECRET_AT, ACTS } from '../data/sects.js';
 import { drillOf, DRILL_TURN } from '../data/drills.js';
 import { artOf } from '../data/arts.js';
 import { DIVINE, DIVINE_IDS, GROW_HURT, beastOf } from '../data/divine.js';
+import { FUSE_TURNS, FUSE_HEAL, fuseOf } from '../data/fusions.js';
 import { PETS, PET_IDS, GROW_PER_CHAPTER, FEED, stageOf } from '../data/pets.js';
-import { perk, artsOf, createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted } from './Unit.js';
+import { perk, artsOf, createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted, skillReady } from './Unit.js';
 import { strikeStats, inRange } from './Combat.js';
 import { BAG_SIZE, CLASSES } from '../data/classes.js';
 import { Grid, distance, covers } from './Grid.js';
@@ -275,7 +276,7 @@ export class World {
   /** Đổi phe; trả về danh sách quân được hồi máu nhờ địa hình. */
   nextPhase() {
     const s = this.state;
-    for (const u of this.team(s.phase)) for (const k of ['chill', 'frozen', 'demon']) if (u[k] && --u[k] <= 0) delete u[k];
+    for (const u of this.team(s.phase)) for (const k of ['chill', 'frozen', 'demon', 'fused']) if (u[k] && --u[k] <= 0) delete u[k];
     this.shots = [];   // trụ, độc, lửa, pháo kích: MapState diễn lại
     if (s.phase === 'player') this.endOfTurn(); else for (const k in s.fires || {}) if (--s.fires[k] <= 0) delete s.fires[k];
     s.phase = s.phase === 'player' ? 'enemy' : 'player';
@@ -436,6 +437,7 @@ export class World {
     if (eff.splash) for (const u of next) hurt(u, total * eff.splash, 'art', d);
     if (eff.line) for (let n = 1; n <= eff.line[0]; n++) { const u = behind(n); if (u) hurt(u, total * eff.line[1], 'art', d); }
     if (eff.burn) this.ignite(d.x, d.y, eff.burn);
+    if (eff.mend) log.mended = this.near(a, 'player', 3).map(u => { const amount = Math.min(eff.mend, u.stats.hp - u.hp); u.hp += amount; return { unit: u, amount }; }).filter(h => h.amount > 0);
     if (d.venom && d.hp <= 0) for (const u of next) u.venom = Math.max(u.venom || 0, d.venom);
     if (this.chapter.rules?.support && a.team === 'player' && d.hp > 1) {   // từ thời Hiện Đại: đồng đội cầm súng bắn yểm trợ
       const pal = this.team('player').find(u => u !== a && !u.guest && weaponsOf(u).some(w => itemOf(w).type === 'BOW' && inRange(itemOf(w), distance(u, d))));
@@ -461,14 +463,15 @@ export class World {
   /** Số lần còn dùng được trong trận này. */
   left(u, id) {
     const art = artOf(id);
-    if (art?.divine) return +(beastOf(u)?.id === art.divine) - (u.used?.[id] || 0);
+    if (art?.divine) return +(beastOf(u)?.id === art.divine && !u.fused) - (u.used?.[id] || 0);   // đang hợp thể thì thần thú ở trong người
+    if (art?.fuse) return +(fuseOf(u)?.id === art.fuse) - (u.used?.[id] || 0);
     if (art) return artsOf(u).includes(id) ? art.uses - (u.used?.[id] || 0) : 0;
     const max = { turret: ['coquan', 'turret'], trap: ['coquan', 'traps'], decoy: ['anhmon', 'decoy'], freeze: ['nguhanh', 'land'], blaze: ['nguhanh', 'land'], song: ['nhacphuong', 'song'], raise: ['vonghon', 'raise'], rewind: ['thienco', 'back'], hack: ['madao', 'hack'], swap: ['suongmon', 'swap'] }[id];
     const n = max ? sectVal(u, ...max) : id === 'revive' ? +!!rankIn(u, 'thanhy') : id === 'beast' ? +!!rankIn(u, 'nguthu') : 0;
     return n - (u.used?.[id === 'blaze' ? 'freeze' : id] || 0);
   }
   /** Chiêu đánh của phái còn dùng được: bật khi ngắm mục tiêu. */
-  strikes(u) { return artsOf(u).map(artOf).filter(a => a.kind === 'hit' && this.left(u, a.id) > 0); }
+  strikes(u) { return [`fuse:${u.defId}`, ...artsOf(u)].map(artOf).filter(a => a?.kind === 'hit' && this.left(u, a.id) > 0); }
   spend(u, id) { (u.used ||= {})[id] = (u.used[id] || 0) + 1; train(u, artOf(id).sect); }
   bless(u, boon, t = 1) { u.boon = { ...u.boon, ...boon, t: Math.max(t, u.boon?.t || 0) }; }
   /** Chiêu của lính địch còn dùng được: đòn đánh khi có mục tiêu, thế thủ khi quân ta lại gần mà chưa với tới. */
@@ -580,7 +583,7 @@ export class World {
     if (id === 'revive') {
       const pal = s.fallen.sort((a, b) => b.level - a.level).shift(), spot = this.freeSpot(pal, u.x, u.y);
       Object.assign(pal, { x: spot.x, y: spot.y, acted: true, hp: Math.max(1, Math.ceil(pal.stats.hp * sectVal(u, 'thanhy', 'life'))) });
-      for (const k of ['chill', 'frozen', 'venom', 'demon']) delete pal[k];
+      for (const k of ['chill', 'frozen', 'venom', 'demon', 'fused']) delete pal[k];
       this.units.push(pal);
       return { text: 'TỈNH LẠI', unit: pal };
     }
@@ -603,6 +606,16 @@ export class World {
       return { text: 'QUAY NGƯỢC', unit: me, world };
     }
     return null;
+  }
+  /** Hợp thể với thần thú: cần đầy nộ, mỗi màn một lần, không mất lượt đi. */
+  canFuse(u) { return !!beastOf(u) && !u.fused && !u.used?.fuse && !u.acted && !u.frozen && skillReady(u); }
+  fuse(u) {
+    (u.used ||= {}).fuse = 1;
+    u.fused = FUSE_TURNS; u.rage = 0;
+    const hp = u.hp;
+    u.hp = Math.min(u.stats.hp, hp + Math.ceil(u.stats.hp * FUSE_HEAL));
+    for (const k of ['chill', 'venom']) delete u[k];
+    return u.hp - hp;
   }
   canSummon(u) { return u.element === 'summon' && !u.summoned && !!this.besideSpot(u); }
   besideSpot(u) { const s = this.freeSpot({ ...u, classId: 'spirit', sect: null, sect2: null }, u.x, u.y); return s && distance(s, u) <= 2 ? s : null; }

@@ -2,6 +2,7 @@
 import { PET_IDS } from '../data/pets.js';
 import { classOf, stanceOf, styleKey, isRisen, isPromoted } from './Unit.js';
 import { BOSSES } from '../data/bosses.js';
+import { fuseOf } from '../data/fusions.js';
 
 const loadImage = src => new Promise((ok, fail) => {
   const img = new Image();
@@ -89,6 +90,20 @@ export class Assets {
       for (const [n, i] of Object.entries(who === 'foe' ? foe : names)) this.manifest.sprites[`battle_${key}_${who}_${n}`] = { sheet: key, x: i * W, y: r * H, w: W, h: H, fw: W, fh: who.startsWith('accor_horse') ? 146 : 131, ox: who === 'foe' ? -5 : 5, oy: 0 };
     });
     this.sheets[key] = cv;
+  }
+  /** Bảy dáng hợp thể của thời đại e (tools/era/fusesheet.py): 7 khung 208x196, rồi 2 khung bản đồ 40x40. Khung cao hơn hình thường cho đủ cánh và sừng. */
+  async loadFusions(e) {
+    e ||= 1;
+    const key = `fuse${e}`, W = 208, H = 196, M = 40;
+    if (this.sheets[key]) return;
+    const img = await loadImage(`${this.root}assets/era/f${e}.png`);
+    const names = { idle_0: 0, idle_1: 1, idle_2: 0, idle_3: 1, run_0: 2, atk_0: 3, atk_1: 3, atk_2: 2, atk_3: 4, atk_4: 5, raise_0: 6 };
+    DIVINE_ROWS.forEach((id, r) => {
+      const put = (name, x, w, h, fh, ox = 0) => { this.manifest.sprites[name] = { sheet: key, x, y: r * H, w, h, fw: w, fh, ox, oy: 0 }; };
+      for (const [n, i] of Object.entries(names)) put(`battle_${key}_${id}_${n}`, i * W, W, H, 171, 5);
+      for (const kind of ['idle', 'side']) for (let i = 0; i < 4; i++) put(`map_${key}_${id}_${kind}_${i}`, W * 7 + (i % 2) * M, M, M, M);
+    });
+    this.sheets[key] = img;
   }
   has(name) { return name in this.manifest.sprites; }
   count(group) { return this.manifest.groups[group]?.length || 0; }
@@ -188,6 +203,8 @@ export class Assets {
 
   /** Tên bộ hình của một nhân vật: quân địch dùng bản đỏ nếu có. kind: 'map' | 'battle'. */
   unitSet(u, kind) {
+    const fused = fuseOf(u), fuse = fused && `${kind}_fuse${fused.form + 1}_${fused.id}`;
+    if (fuse && this.has(`${fuse}_idle_0`)) return fuse;
     const key = u.defId === 'accor' ? null : styleKey(u)?.toLowerCase(), first = names => names.find(n => this.has(`${n}_idle_0`));
     if (u.era) {
       const base = `${kind}_era${u.era}_${u.look || u.defId}${{ AXE: '_axe', LANCE: '_horse' }[stanceOf(u)] || ''}`, up = isRisen(u) ? '_up' : '';

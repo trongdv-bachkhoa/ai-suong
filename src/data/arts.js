@@ -2,6 +2,7 @@
 // Ba loại: pass (tự có tác dụng), hit (đòn đánh, bật bằng Q khi ngắm), field (nút trên bản đồ).
 // note tối đa 70 chữ. Người theo phái phụ chỉ dùng được hai chiêu đầu.
 import { DIVINE } from './divine.js';
+import { FUSIONS } from './fusions.js';
 export const UNLOCK = [0, 2, 6, 11, 18, 26];
 export const TWIN_ARTS = 2;
 /** Bí truyền học muộn thì vào thẳng bậc cao hơn cho kịp dùng. */
@@ -177,5 +178,5 @@ export const ARTS = {
     field('SƯƠNG NUỐT', 'Địch trong 3 ô mất máu, bị chậm và TRÚNG -20.', { r: 3, foe: { hurt: 0.5, chill: true, boon: { hit: -20 } } }, 1),
   ],
 };
-/** Chiêu theo mã 'phái:số', hoặc null. */
-export const artOf = id => { const [sect, i] = String(id).split(':'); if (sect === 'divine' && DIVINE[i]) return { kind: 'field', uses: 1, ...DIVINE[i].art, id, col: DIVINE[i].col, divine: i }; const a = i && ARTS[sect]?.[i]; return a ? { ...a, id, sect, i: +i } : null; };
+/** Chiêu theo mã 'phái:số', 'divine:tướng', 'fuse:tướng', hoặc null. */
+export const artOf = id => { const [sect, i] = String(id).split(':'); if (sect === 'divine' && DIVINE[i]) return { kind: 'field', uses: 1, ...DIVINE[i].art, id, col: DIVINE[i].col, divine: i }; if (sect === 'fuse' && FUSIONS[i]) return { ...FUSIONS[i].art, id, col: DIVINE[i].col, fuse: i }; const a = i && ARTS[sect]?.[i]; return a ? { ...a, id, sect, i: +i } : null; };

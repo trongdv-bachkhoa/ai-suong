@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as blur
 import sys,os; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 from ascend import dye, hsv, rgb
-SS=4; W,H=208,156; OX=24
+SS=4; W,H=208,int(os.environ.get('RIG_H',156)); OX,OY=24,H-156   # hợp thể vẽ khung cao hơn cho đủ cánh và sừng
 SRC=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/../../assets/sliced/battle_%s_idle_0.png'
 R=dict(
  steel=["#1c2030","#454c63","#7f8aa3","#c2cbdb","#ffffff"], dark=["#0b0d16","#1b2030","#343c52","#5c6886","#98a6c4"],
@@ -31,7 +31,7 @@ def warp(x,y,fold=False):
     else: x+=q['lean']*(100-y)/50; y+=q['crouch']
     x+=q.get('dx',0); y+=q.get('dy',0)                                    # ngồi trên lưng thú
     if q.get('tilt'): x,y=spin(x,y,56,142,q['tilt'])                      # thú chồm lên
-    return x+OX,y
+    return x+OX,y+OY
 def P(x,y,a,r): a=math.radians(a); return (x+math.cos(a)*r,y+math.sin(a)*r)
 def T(x,y,deg,sx=1,sy=1):
     if deg and not POSE['grip'] and x>=95 and 66<=y<=108: (x,y),deg=spin(x,y,*POSE['piv'],POSE['arm']),deg+POSE['arm']+POSE['wr']

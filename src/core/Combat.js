@@ -203,7 +203,7 @@ function freeze(u, own, cold) {
   return 'ice';
 }
 
-export const mendOf = (u, staff) => staff.might + u.stats.atk + (styleOf(u).mend || 0) + sectVal(u, 'thanhy', 'mend');
+export const mendOf = (u, staff) => staff.might + u.stats.atk + (styleOf(u).mend || 0) + sectVal(u, 'thanhy', 'mend') + perk(u, 'mend');
 /** allies: đồng đội được hồi cùng khi tung tuyệt chiêu của người cầm trượng. */
 export function resolveHeal(healer, target, slot, rng, allies = null) {
   const staff = itemOf(slot), before = target.hp, power = mendOf(healer, staff);

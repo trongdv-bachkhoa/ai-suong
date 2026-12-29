@@ -32,6 +32,7 @@ export const TIPS = [
   { id: 'step', when: m => m.mode === 'move', text: () => 'Ô XANH là chỗ đi được, ô ĐỎ là chỗ đánh tới. Chọn ô xanh để đi. Bấm vũ khí ở trên (Q) để xem tầm.' },
   { id: 'act', when: m => m.mode === 'menu' && m.selected, text: m => (m.foesInRange(m.selected).length ? 'Có địch trong tầm! Chọn TẤN CÔNG. Muốn đi lại thì bấm X.' : 'Chưa có địch trong tầm thì chọn ĐỢI. Muốn đi lại thì bấm X.') },
   { id: 'stance', when: m => m.mode === 'move' && m.selected && !m.selected.guest && m.arms?.length > 1 && m.world.state.turn > 1, text: () => 'Đổi vũ khí là đổi thế đánh, ai cũng có thế riêng. Bấm món khác ở trên (Q), luật của thế ghi ngay dưới.' },
+  { id: 'fuse', when: m => m.mode === 'menu' && m.selected && m.world.canFuse(m.selected), text: m => `Nộ đã đầy! Chọn HỢP THỂ để ${m.selected.name} nhập với thần thú trong 3 lượt, mà vẫn được đánh tiếp.` },
   // Khi ngắm
   { id: 'skill', when: m => aiming(m) && m.canSkill() && !m.useSkill, text: () => 'Thanh nộ đã đầy! Bấm Q (TAB) hoặc bấm vào thanh đỏ để BẬT tuyệt chiêu, rồi Z để đánh.' },
   { id: 'art', when: m => aiming(m) && m.moves().length && !m.useSkill, text: () => 'Ô màu có số là chiêu môn phái, số là lượt còn lại. Bấm vào ô (hoặc Q) để bật, rồi Z để đánh.' },

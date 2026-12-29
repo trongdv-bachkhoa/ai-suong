@@ -311,6 +311,7 @@ test('lời nhắc cho người mới: đúng lúc, vừa 3 dòng', () => {
   see('skill'); m.moves = () => [{ id: 'thienkiem:1' }]; see('art'); m.moves = () => []; see('aim'); see('triangle');
   Object.assign(m, { mode: 'idle' });
   accor.level = 10; accor.bag.push(newItem('promo_seal')); see('seal');
+  Object.assign(m, { mode: 'menu', selected: accor }); accor.divine = true; accor.rage = 100; see('fuse');
   assert.equal(seen.length, TIPS.length);
 });
 

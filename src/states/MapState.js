@@ -25,6 +25,8 @@ import { HelpState } from './HelpState.js';
 import { FuryState } from './FuryState.js';
 import { DescendState } from './DescendState.js';
 import { beastOf } from '../data/divine.js';
+import { fuseOf } from '../data/fusions.js';
+import { FuseState } from './FuseState.js';
 import { PromoteState } from './PromoteState.js';
 import { resume } from './WorldState.js';
 import { reachText } from './ItemCard.js';
@@ -66,6 +68,7 @@ export class MapState {
   async enter() {
     const { world } = this;
     await this.engine.assets.loadEra(world.chapter.era);
+    if (world.units.some(beastOf)) await this.engine.assets.loadFusions(world.chapter.era);
     if (world.state.forged) { await this.engine.open(new EraState(world)); delete world.state.forged; }
     this.paintGround();
     this.song = this.units.some(u => u.fury) ? 'fury' : world.chapter.music || 'map';
@@ -330,6 +333,7 @@ export class MapState {
     if (this.healTargets(u).length) items.push({ label: 'CHỮA TRỊ', value: 'heal' });
     if (event) items.push({ label: { chest: 'MỞ RƯƠNG', console: 'CHIẾM QUYỀN MÁY' }[event.type] || 'GHÉ THĂM', value: 'event' });
     if (world.canSeize(u)) items.unshift({ label: 'CHIẾM', value: 'wait' });
+    if (world.canFuse(u)) items.push({ label: 'HỢP THỂ', note: `Nhập với ${beastOf(u).forms[beastOf(u).form]} ba lượt: mạnh hẳn lên, có chiêu riêng. Không mất lượt.`, value: 'fuse' });
     const arts = world.actsOf(u).map(id => ({ label: id === 'revive' ? `HỒI SINH ${world.state.fallen[0].name}` : actInfo(id).label, note: actInfo(id).note, value: `do:${id}` }));
     if (arts[0]?.value.startsWith('do:divine')) items.push({ ...arts.shift(), label: 'THẦN THÚ' });
     if (arts.length > 2) items.push({ label: 'MÔN PHÁI', value: 'arts' }); else items.push(...arts);
@@ -351,6 +355,13 @@ export class MapState {
     if (v.startsWith('do:') && actInfo(v.slice(3)).aim) return this.startTarget(v.slice(3));
     if (v === 'wait') { u.acted = true; return this.afterAction(); }
     this.mode = 'busy';
+    if (v === 'fuse') {
+      const n = this.world.fuse(u);
+      this.persist();
+      await this.engine.open(new FuseState(u));
+      if (n) await this.showHeals([{ unit: u, amount: n }]);
+      return this.openActions();
+    }
     if (v.startsWith('do:')) return this.perform(v.slice(3));
     if (v === 'summon') {
       const s = this.world.summon(u);
@@ -366,7 +377,7 @@ export class MapState {
       useItem(u, u.bag.indexOf(sealOf(u)));
       u.acted = true;
       this.persist();
-      await this.engine.open(new PromoteState(before, u));
+      await this.engine.open(new PromoteState({ ...before, fused: 0 }, { ...u, fused: 0 }));
       return this.afterAction();
     }
     if (v === 'event') {
@@ -550,6 +561,7 @@ export class MapState {
       this.song = 'fury';
     }
     if (log.grown) await this.engine.open(new EvolveState((log.grown === 'a' ? a : d).pet, { owner: log.grown === 'a' ? a : d }));
+    if (log.mended?.length) await this.showHeals(log.mended);
     if (log.feast) await this.showHeals([{ unit: a, amount: log.feast }]);
     if (side.length) {   // rìu lan, sét nhảy
       await this.showShots(side);
@@ -906,7 +918,7 @@ export class MapState {
       if (u.demon) { ctx.fillStyle = `rgba(255,30,40,${0.3 + 0.12 * Math.sin(tick / 6)})`; ctx.fillRect(x - 9, y - 1, 18, 3); ctx.fillRect(x - 7, y + 2, 14, 1); }
       // Thần thú: hiện khi chủ đang được trỏ tới, đang đi, hoặc đứng riêng; đội đứng sát nhau thì ẩn bớt cho dễ nhìn
       const near = this.selected === u || this.walkers.has(u.uid) || (this.cursor.x === u.x && this.cursor.y === u.y);
-      const beast = !u.decoy && (near || !list.some(o => o.u !== u && o.u.team === 'player' && Math.abs(o.p.x - p.x) + Math.abs(o.p.y - p.y) < 2)) && beastOf(u);
+      const beast = !u.decoy && !u.fused && (near || !list.some(o => o.u !== u && o.u.team === 'player' && Math.abs(o.p.x - p.x) + Math.abs(o.p.y - p.y) < 2)) && beastOf(u);
       if (beast) assets.stand(ctx, `divinemap_${beast.id}_${beast.form}_${Math.floor((tick + x * 3) / 26) % 2}`, x + (flip ? 5 : -5), y - 7 + Math.round(Math.sin(tick / 24 + x) * 1.5), { flip, alpha: done ? 0.5 : 0.92, mode: done ? 'gray' : null });
       if (u.pet && u.team === 'player' && !u.guest && !u.decoy) assets.stand(ctx, `petmap_${u.pet.id}_${stageOf(u.pet)}_${Math.floor((tick + x) / 20) % 2}`, x + (flip ? 9 : -9), y - 2 + (this.walkers.has(u.uid) ? -Math.abs(Math.round(Math.sin(tick / 4) * 2)) : 0), { flip, mode: done ? 'gray' : null });
       if (big > 1) {   // trùm chiếm nhiều ô
@@ -922,6 +934,7 @@ export class MapState {
       }
       if (u.venom) { ctx.fillStyle = tick % 40 < 20 ? '#b0ef5a' : '#6aa820'; for (let i = 0; i < u.venom; i++) ctx.fillRect(x - 8 + i * 3, y - 22 - (i + (tick >> 4)) % 2, 2, 2); }
       if (u.watch && this.world.state.phase === 'enemy') { ctx.fillStyle = '#a8f07a'; ctx.fillRect(x + 4, y - 24, 5, 1); ctx.fillRect(x + 6, y - 26, 1, 5); }
+      if (fuseOf(u)) assets.text(ctx, String(u.fused), x + 9, y - 30, { color: tick % 30 < 15 ? '#ffffff' : fuseOf(u).col, bold: true, shadow: 'outline' });
       if (u.life) assets.text(ctx, String(u.life), x + 6, y - 26, { color: '#7af0d0', shadow: 'outline' });
       if (u.hp < u.stats.hp && !u.decoy) {
         ctx.fillStyle = INK; ctx.fillRect(x - 7, y, 14, 3);
@@ -1107,7 +1120,7 @@ export class MapState {
       this.world.strikes(u).forEach((a, i) => {
         const X = x + 5 + i * 19, Y = y + arts, on = a.id === pick;
         ctx.fillStyle = on ? YELLOW : INK; ctx.fillRect(X, Y, 17, 16);
-        ctx.fillStyle = on && tick % 16 < 8 ? '#ffffff' : SECTS[a.sect].col; ctx.fillRect(X + 1, Y + 1, 15, 14);
+        ctx.fillStyle = on && tick % 16 < 8 ? '#ffffff' : a.col || SECTS[a.sect].col; ctx.fillRect(X + 1, Y + 1, 15, 14);
         ctx.fillStyle = 'rgba(10,20,60,.55)'; ctx.fillRect(X + 2, Y + 2, 13, 12);
         assets.text(ctx, String(this.world.left(u, a.id)), X + 9, Y + 2, { align: 'center', bold: true, color: on ? YELLOW : CREAM, shadow: 'outline' });
       });

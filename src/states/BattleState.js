@@ -4,6 +4,7 @@ import { panel, mix, hpBar, glyph, INK, GOLD, CREAM, YELLOW } from '../core/UI.j
 import { Fx, PALETTES } from '../core/Fx.js';
 import { PETS, stageOf } from '../data/pets.js';
 import { beastOf } from '../data/divine.js';
+import { fuseOf } from '../data/fusions.js';
 import { damageText } from '../core/Combat.js';
 import { ELEMENTS } from '../data/elements.js';
 import { Stage } from '../show/Stage.js';
@@ -99,7 +100,8 @@ export class BattleState {
     const { u } = f, hero = u.defId;
     if (u.team !== 'player' || !ULT[hero] || this.kind === 'heal') return null;
     const era = u.era || (isPromoted(u) ? 1 : 0);
-    if (s.skill?.sect) return null;   // chiêu môn phái diễn bằng playSkill với màu của phái
+    if (s.skill?.sect || s.skill?.fuse) return null;   // chiêu môn phái và chiêu hợp thể diễn bằng playSkill với màu riêng
+    if (fuseOf(u) && !s.skill) { const act = actOf(hero, u.era, f.weapon, this.distance); return u.era > 1 && act !== null ? { kind: 'act', hero, era } : null; }   // không cưỡi ngựa, vung bằng dáng hợp thể
     if (s.skill?.combo && !s.skill.combo.own) return { kind: 'combo', hero, era, ...s.skill.combo };
     if (s.skill) return { kind: 'ult', hero, era };
     if (hero === 'accor' && ['AXE', 'LANCE'].includes(f.weapon.type)) return { kind: 'act', hero, era, stance: f.weapon.type };
@@ -312,7 +314,7 @@ export class BattleState {
   /** Thần thú như linh ảnh sau lưng chủ; bừng sáng khi chủ bạo kích hoặc tung chiêu (f.flare). */
   drawBeast(ctx, assets, f, tick) {
     const b = beastOf(f.u);
-    if (!b || f.gone || f.fade) return;
+    if (!b || f.u.fused || f.gone || f.fade) return;
     f.flare = Math.max(0, (f.flare || 0) - 0.012);
     const name = `divine_${b.id}_${b.form}_${Math.floor(tick / 22) % 2}`, x = f.home - f.dir * 26 + (f.x - f.home) * 0.25, y = FLOOR - 32 + Math.round(Math.sin(tick / 26) * 2) - Math.round(f.flare * 8), opt = { flip: !f.left };
     assets.stand(ctx, name, x, y, { ...opt, alpha: Math.min(1, 0.62 + f.flare * 0.7) });
@@ -876,6 +878,7 @@ export class BattleState {
     assets.actor(ctx, name, f.x, y, { ...opt, mode: f.flash ? 'white' : opt.mode });
     if (f.demon) assets.actor(ctx, name, f.x, y, { ...opt, mode: '#ff1a2a', alpha: 0.24 + 0.1 * Math.sin(tick / 7) });
     if (f.ice) assets.actor(ctx, name, f.x, y, { ...opt, mode: '#8fd8ff', alpha: 0.5 });
+    if (fuseOf(f.u) && calm) assets.actor(ctx, name, f.x, y, { ...opt, mode: fuseOf(f.u).col, alpha: 0.07 + 0.06 * Math.sin(tick / 9) });
     if (f.glow) assets.actor(ctx, name, f.x, y, { ...opt, mode: f.glow, alpha: 0.13 + 0.09 * Math.sin(tick / 3) });
   }
   drawCutIn(ctx, assets) {
@@ -893,7 +896,7 @@ export class BattleState {
       ctx.fillRect(f.left ? x : 240 - x - len, y, len, i % 4 ? 1 : 2);
     }
     const slide = (1 - Math.min(1, k * 5)) ** 2 * 120 - k * 14, x = f.left ? 8 - slide : 136 + slide;
-    if (f.u.era) assets.draw(ctx, `${f.set}_${READY}`, x - 160, 0, { scale: 2, flip: !f.left, mode: f.u.tone || null });
+    if (f.u.era || fuseOf(f.u)) assets.draw(ctx, `${f.set}_${READY}`, x - 160, fuseOf(f.u) ? -80 : 0, { scale: 2, flip: !f.left, mode: f.u.tone || null });
     else if (f.u.face) assets.draw(ctx, faceOf(f.u), x, 62, { scale: 2, flip: !f.left });
     else {   // quái vật không có chân dung: con to vẽ cỡ thường, con nhỏ phóng đôi
       const name = `${f.set}_${READY}`, scale = assets.manifest.sprites[name].w > 72 ? 1 : 2;
