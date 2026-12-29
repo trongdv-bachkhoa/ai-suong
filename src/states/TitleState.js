@@ -6,6 +6,8 @@ import { ElementState } from './ElementState.js';
 import { MapState } from './MapState.js';
 import { HelpState } from './HelpState.js';
 import { resume } from './WorldState.js';
+import { FilmState } from './FilmState.js';
+import { FILMS } from '../data/films.js';
 
 const PARADE = ['cavalier', 'archer', 'lord', 'mage', 'cleric'];
 
@@ -24,7 +26,13 @@ export class TitleState {
   }
   showParts() {
     this.picking = 'part';
-    this.menu = new Menu(this.engine.assets, PARTS.map(([name, a, b], i) => ({ label: `${i + 1}. ${name} (${a}-${b})`, value: i })), 32, 208, { width: 176 });
+    this.menu = new Menu(this.engine.assets, PARTS.map(([name, a, b], i) => ({ label: `${i + 1}. ${name} (${a}-${b})`, value: i })).concat({ label: 'XEM LẠI PHIM', value: 'films' }), 32, 208, { width: 176 });
+  }
+  /** Rạp phim: đoạn mở đầu luôn xem được, các đoạn khác mở sau khi gặp trong truyện. */
+  showFilms() {
+    this.picking = 'film';
+    const seen = Save.readFilms();
+    this.menu = new Menu(this.engine.assets, Object.entries(FILMS).map(([id, f]) => (id === 'opening' || seen.includes(id) ? { label: f.title, value: id } : { label: '? ? ?', value: id, off: true })), 26, 200, { width: 188 });
   }
   showChapters(part) {
     this.picking = 'chapter';
@@ -49,11 +57,13 @@ export class TitleState {
     if (r === 'cancel' && this.picking) { this.engine.audio.play('cancel'); this.showMain(); }
   }
   move(x, y) { const i = this.menu.hit(x, y); if (i >= 0) this.menu.index = i; }
-  click(x, y) { const i = this.menu.hit(x, y); if (i >= 0) { this.menu.index = i; this.choose(); } else this.key('cancel'); }
+  click(x, y) { const i = this.menu.hit(x, y); if (i >= 0) { this.menu.index = i; this.key('ok'); } else this.key('cancel'); }
   choose() {
     const { value } = this.menu;
     this.engine.audio.play('ok');
     if (value === 'pick') return this.showParts();
+    if (value === 'films') return this.showFilms();
+    if (this.picking === 'film') return this.engine.open(new FilmState(value)).then(() => this.engine.audio.music('title'));
     if (this.picking === 'part') return this.showChapters(value);
     if (value === 'loop') { this.loop = 1; return this.showModes('chapter1'); }
     if (value === 'gate') return this.showGates();
@@ -64,7 +74,9 @@ export class TitleState {
       const world = World.create(this.chapter, undefined, { hard: value === 'hard' });
       return this.engine.open(new ElementState(world, { go: () => this.engine.reset(new MapState(world)) }));
     }
-    this.engine.reset(resume(value === 'continue' ? new World(Save.read()) : World.create(this.chapter, undefined, { hard: value === 'hard', loop: this.loop })));
+    const world = value === 'continue' ? new World(Save.read()) : World.create(this.chapter, undefined, { hard: value === 'hard', loop: this.loop }), go = () => this.engine.reset(resume(world));
+    if (value !== 'continue' && this.chapter === 'chapter1') return this.engine.open(new FilmState('opening', { loop: this.loop })).then(go);
+    go();
   }
   draw(ctx) {
     const { assets, tick } = this.engine;
@@ -77,7 +89,7 @@ export class TitleState {
     PARADE.forEach((c, i) => assets.stand(ctx, `battle_${c}_idle_0`, 24 + i * 48, 204, {}));
     this.menu.draw(ctx);
     if (this.picking === 'mode') assets.text(ctx, this.loop ? 'Vòng lặp 2: địch hơn 2 cấp, Accor nhớ mọi thứ' : this.menu.value === 'hard' ? 'Địch cao cấp và khỏe hơn' : 'Dành cho lần chơi đầu', 120, 254, { align: 'center', color: '#c8d4f4' });
-    if (tick % 60 < 42) assets.text(ctx, 'Z / ENTER / BẤM ĐỂ CHỌN', 120, 302, { align: 'center', color: YELLOW, shadow: INK });
-    assets.text(ctx, 'v1.6', 236, 304, { align: 'right', color: '#5f6f9c' });
+    if (tick % 60 < 42 && this.menu.y + this.menu.h < 300) assets.text(ctx, 'Z / ENTER / BẤM ĐỂ CHỌN', 120, 302, { align: 'center', color: YELLOW, shadow: INK });
+    assets.text(ctx, 'v1.7', 236, 304, { align: 'right', color: '#5f6f9c' });
   }
 }

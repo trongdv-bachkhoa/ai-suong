@@ -34,6 +34,7 @@ src/data/arts.js           108 chiêu: mỗi phái sáu chiêu (luật gốc, n�
 src/data/drills.js         chiêu của từng loại lính
 src/data/foes.js           quân địch và vũ khí của các chương sau
 src/data/endings.js        ba cái kết
+src/data/films.js          bảy đoạn phim kể chuyện, chiếu bằng states/FilmState.js: mở đầu, và sau màn 3, 5, 8, 15, 16, 19
 src/data/eras.js           danh hiệu, trang bị, lớp và quân địch của bốn thời đại sau
 src/data/maps/gates.js     bốn trận Cổng Thời Đại
 src/core/EraTiles.js       ô bản đồ của các thời đại sau

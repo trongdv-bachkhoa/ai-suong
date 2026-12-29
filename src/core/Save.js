@@ -5,7 +5,8 @@ const KEY = 'ai-suong-j2me';
 const TIPS = 'ai-suong-tips';
 const GATES = 'ai-suong-gates';
 const ENDINGS = 'ai-suong-endings';
-let memory = null, tips = null, gates = null, endings = null;
+const FILMS = 'ai-suong-films';
+let memory = null, tips = null, gates = null, endings = null, films = null;
 
 export const Save = {
   write(state) {
@@ -53,6 +54,16 @@ export const Save = {
   passEnding(id) {
     endings = JSON.stringify([...new Set([...Save.readEndings(), id])]);
     try { localStorage.setItem(ENDINGS, endings); } catch { /* chế độ riêng tư */ }
+  },
+  /** Những đoạn phim đã xem: [id]. */
+  readFilms() {
+    let raw = films;
+    try { raw = localStorage.getItem(FILMS) ?? films; } catch { /* dùng bản trong bộ nhớ */ }
+    try { const f = JSON.parse(raw); return Array.isArray(f) ? f : []; } catch { return []; }
+  },
+  seeFilm(id) {
+    films = JSON.stringify([...new Set([...Save.readFilms(), id])]);
+    try { localStorage.setItem(FILMS, films); } catch { /* chế độ riêng tư */ }
   },
   restore(raw) { if (raw) memory = raw; },
   raw: () => memory,

@@ -28,6 +28,8 @@ import { resume } from './WorldState.js';
 import { reachText } from './ItemCard.js';
 import { TitleState } from './TitleState.js';
 import { EndState } from './EndState.js';
+import { FilmState } from './FilmState.js';
+import { FILM_AFTER } from '../data/films.js';
 
 const TILE = 16;
 const MARGIN = 4;                     // số hàng ô vẽ thêm ngoài mép trên và dưới
@@ -689,6 +691,8 @@ export class MapState {
     }
     const hurt = (world.state.fallen || []).map(u => u.name);
     await this.notice(`Thắng sau ${world.state.turn} lượt. ${hurt.length ? `${hurt.join(', ')} bị thương, sẽ trở lại ở màn sau.` : 'Không ai ngã xuống!'}`, { life: 400 });
+    const film = FILM_AFTER[world.chapter.id];
+    if (film) await engine.open(new FilmState(film, { story: world.state.story, loop: world.state.loop }));
     engine.reset(next ? resume(next) : new EndState(world, ending));
   }
 
