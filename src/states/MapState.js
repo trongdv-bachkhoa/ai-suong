@@ -30,6 +30,8 @@ import { TitleState } from './TitleState.js';
 import { EndState } from './EndState.js';
 import { FilmState } from './FilmState.js';
 import { FILM_AFTER } from '../data/films.js';
+import { EvolveState } from './EvolveState.js';
+import { stageOf } from '../data/pets.js';
 
 const TILE = 16;
 const MARGIN = 4;                     // số hàng ô vẽ thêm ngoài mép trên và dưới
@@ -543,6 +545,7 @@ export class MapState {
       await this.engine.open(new FuryState(log.fury === 'a' ? a : d));
       this.song = 'fury';
     }
+    if (log.grown) await this.engine.open(new EvolveState((log.grown === 'a' ? a : d).pet, { owner: log.grown === 'a' ? a : d }));
     if (log.feast) await this.showHeals([{ unit: a, amount: log.feast }]);
     if (side.length) {   // rìu lan, sét nhảy
       await this.showShots(side);
@@ -897,6 +900,7 @@ export class MapState {
       const bob = this.selected === u && this.mode === 'move' ? Math.abs(Math.round(Math.sin(tick / 6) * 2)) : 0;
       const done = u.acted && u.team === this.world.state.phase, rise = this.born?.unit === u ? Math.min(1, (tick - this.born.tick) / 40) : 1;
       if (u.demon) { ctx.fillStyle = `rgba(255,30,40,${0.3 + 0.12 * Math.sin(tick / 6)})`; ctx.fillRect(x - 9, y - 1, 18, 3); ctx.fillRect(x - 7, y + 2, 14, 1); }
+      if (u.pet && u.team === 'player' && !u.guest && !u.decoy) assets.stand(ctx, `petmap_${u.pet.id}_${stageOf(u.pet)}_${Math.floor((tick + x) / 20) % 2}`, x + (flip ? 9 : -9), y - 2 + (this.walkers.has(u.uid) ? -Math.abs(Math.round(Math.sin(tick / 4) * 2)) : 0), { flip, mode: done ? 'gray' : null });
       if (big > 1) {   // trùm chiếm nhiều ô
         const s = assets.manifest.sprites[name], w = (s.fw || s.w) * 2, h = (s.fh || s.h) * 2;
         ctx.fillStyle = 'rgba(180,20,20,.45)'; ctx.fillRect(x - 15, y - 5, 30, 6);

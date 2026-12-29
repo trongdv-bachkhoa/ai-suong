@@ -45,7 +45,7 @@ export const GATES = {
     },
   }),
   gate4: gate('gate4', 4, {
-    boost: boost(6, 8, 4),
+    boost: boost(9, 14, 7),
     title: 'THỜI MÁY MÓC', name: 'Lõi Máy Chủ', partyLevel: 18,
     grid: map([
       'vvvvvvvvvvvvvvv', 'vnnnnvnnnvnnnnv', 'vnjnnvnnnvnnjnv', 'vnnnnnnnnnnnnnv', 'vvvnvvnnnvvnvvv', 'nnnnnnnnnnnnnnn', 'nnvnnnvnvnnnvnn',

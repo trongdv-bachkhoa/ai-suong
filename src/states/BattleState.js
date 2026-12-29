@@ -2,6 +2,7 @@
 import { STAT } from '../data/text.js';
 import { panel, mix, hpBar, glyph, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { Fx, PALETTES } from '../core/Fx.js';
+import { PETS, stageOf } from '../data/pets.js';
 import { damageText } from '../core/Combat.js';
 import { ELEMENTS } from '../data/elements.js';
 import { Stage } from '../show/Stage.js';
@@ -12,6 +13,7 @@ import { faceOf, isPromoted, classOf, equippedItem, attackWeapon, STAT_KEYS } fr
 
 const FLOOR = 192;                 // chân nhân vật
 const HOME = { left: 60, right: 180 };
+const petX = f => f.home - f.dir * 36;   // chỗ pet đứng, sau lưng chủ
 const CHEST = FLOOR - 42;          // tầm ngực, nơi đòn đánh chạm vào
 // Vệt vũ khí cận chiến theo loại: tên hiệu ứng, lệch so với đối thủ (về phía người đánh), độ cao, tiếng
 const SWINGS = {
@@ -147,6 +149,7 @@ export class BattleState {
     this.stage = new Stage(engine, ctx => this.backdrop(ctx, engine.assets));
     if (this.kind === 'heal') await this.playHeal();
     else for (const s of this.log.strikes) { await this.playStrike(s); await this.aftereffect(s); }
+    if (this.log?.pet) await this.petStrike(this.log.pet);
     if (this.log?.demon) await this.possess(this.fighters.a);
     if (this.gold && both.some(f => f.hp <= 0)) { engine.audio.play('coin'); await this.say(`Nhận ${this.gold} G`, 650); }
     for (const e of (this.log || this.result).exp) await this.playExp(e);
@@ -170,7 +173,9 @@ export class BattleState {
 
   // ------------------------------------------------------------ một đòn đánh
   async playStrike(s) {
-    const show = this.showOf(s, this.fighters[s.side]);
+    const show = this.showOf(s, this.fighters[s.side]), mark = this.fighters[s.side === 'a' ? 'd' : 'a'];
+    if (s.ward) this.petCall(mark, 'turtle');
+    if (s.reborn) this.saved = mark;
     if (s.riposte) { this.pop(this.fighters[s.side], 'PHẢN KÍCH!', '#8fd8ff', 1, -14); this.engine.audio.play('chime'); }
     if (show) return this.playShow(s, show);
     if (s.skill) return this.playSkill(s);
@@ -269,8 +274,55 @@ export class BattleState {
     if (s.broke) { engine.audio.play('break'); await this.say(`${s.broke} đã gãy!`, 900); }
     await engine.wait(80);
   }
+  /** Pet kêu một tiếng: chữ nổi, tiếng động và hiệu ứng ngay chỗ chủ. */
+  petCall(f, id) {
+    const { pop, col, sfx, fx: [name, pal] } = PETS[id];
+    this.engine.audio.play(sfx);
+    this.pop(f, pop, col, 1, -14);
+    this.fx.play(name, pal, f.x, CHEST, { at: 1 });
+    f.hop = 14;
+  }
+  /** Pet lao sang đánh một đòn rồi chạy về. */
+  async petStrike({ side, id, dmg, hp, drain }) {
+    const { engine } = this, me = this.fighters[side], foe = this.fighters[side === 'a' ? 'd' : 'a'], { col } = PETS[id], reach = foe.home - me.dir * 40 - petX(me);
+    const move = (from, to, ms, high) => engine.tween(ms, k => { me.petAt = { x: from + (to - from) * k, y: -Math.sin(k * Math.PI) * high }; });
+    engine.audio.play('step');
+    await engine.wait(90);
+    me.petHit = true;
+    await move(0, reach, 230, 26);
+    this.petCall(foe, id);
+    me.hop = 0; foe.hop = 0;
+    foe.flash = 1; foe.lean = foe.leanTo = -9;
+    engine.punch(hp <= 0 ? 8 : 5, 12, 3);
+    this.sparks(foe.x, FLOOR - 40, 22, ['#ffffff', col, col], me.dir, 1);
+    this.pop(foe, `-${dmg}`, col, 2);
+    if (engine.assets.has(`${foe.set}_hurt_0`)) this.pose(foe, 'hurt_0');
+    foe.hp = hp;
+    await engine.tween(230, k => { foe.flash = k < 0.4 ? 1 : 0; foe.x = foe.home + me.dir * 9 * Math.sin(k * Math.PI); });
+    foe.x = foe.home; foe.leanTo = 0; foe.flash = 0;
+    me.petHit = false;
+    if (hp <= 0) await this.fallen(me, foe); else this.pose(foe, READY);
+    await move(reach, 0, 240, 18);
+    me.petAt = null;
+    if (drain) await this.drink(me, drain);
+    await engine.wait(80);
+  }
+  drawPet(ctx, assets, f, tick) {
+    const { pet } = f.u;
+    if (!pet || f.gone || f.fade || f.u.team !== 'player' || f.u.guest) return;
+    if (f.hop > 0) f.hop -= 0.5;
+    const at = f.petAt || { x: 0, y: f.hop > 0 ? -Math.abs(Math.sin(f.hop / 14 * Math.PI)) * 14 : 0 }, x = petX(f) + at.x + f.x - f.home, back = f.petAt && !f.petHit;
+    ctx.fillStyle = 'rgba(6,8,20,.35)'; ctx.fillRect(Math.round(x) - 13, FLOOR + 3, 26, 4); ctx.fillRect(Math.round(x) - 10, FLOOR + 2, 20, 6);
+    const light = LIGHT[this.groundD.scene];
+    assets.stand(ctx, `pet_${pet.id}_${stageOf(pet)}_${f.petHit ? 'atk_0' : `idle_${Math.floor(tick / 18) % 2}`}`, x, FLOOR + 6 + at.y, { flip: f.left === !!back, mode: light ? `light${light}` : null });
+  }
   /** Dấu ấn của hệ sau mỗi đòn: chậm, đóng băng, trả giá bằng máu. */
   async aftereffect(s) {
+    if (this.saved) {   // phượng hoàng kéo chủ khỏi cửa tử
+      this.petCall(this.saved, 'phoenix');
+      this.white = 5; this.saved = null;
+      await this.engine.wait(500);
+    }
     const { engine, fx } = this, me = this.fighters[s.side], foe = this.fighters[s.side === 'a' ? 'd' : 'a'];
     if (s.cost) { me.hp = s.cost; this.pop(me, '-2', '#ff5a4a', 1); }
     if (s.frost === 'ice' || (s.frost && !foe.cold)) {
@@ -762,6 +814,7 @@ export class BattleState {
       if (f.fade) assets.dissolve(ctx, name, f.x, FLOOR, f.fade, { flip: !f.left, drift: -f.dir });
       else this.drawFighter(ctx, assets, f, name, tick);
     }
+    for (const f of Object.values(this.fighters)) this.drawPet(ctx, assets, f, tick);
     for (const b of this.bolts) this.drawBolt(ctx, b);
     for (const a of this.rain) {   // tên rơi chéo xuống mục tiêu
       const k = a.life / 16, x = Math.round(a.x - a.dir * k * 60), y = Math.round(FLOOR - 6 - k * 170);

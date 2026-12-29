@@ -11,6 +11,8 @@ import { HelpState } from './HelpState.js';
 import { MapState } from './MapState.js';
 import { EraState } from './EraState.js';
 import { PromoteState } from './PromoteState.js';
+import { PetState } from './PetState.js';
+import { EvolveState } from './EvolveState.js';
 import { Choice } from './Choice.js';
 import { ascend, faceOf, titleOf, nextRise } from '../core/Unit.js';
 import { TitleState } from './TitleState.js';
@@ -47,6 +49,8 @@ export class WorldState {
       this.save();
       engine.audio.play('ok');
     }
+    const { egg } = world.state, row = egg && world.pets().find(r => r.pet.id === egg);
+    if (row) { await engine.open(new EvolveState(row.pet, { owner: row.owner, egg: true })); delete world.state.egg; this.save(); }
     this.openMenu();
   }
   openMenu() {
@@ -54,6 +58,7 @@ export class WorldState {
     this.menu = new Menu(engine.assets, [
       ...(ready ? [{ label: `THĂNG BẬC (${ready})`, value: 'rise' }] : []),
       { label: 'TIẾN QUÂN', value: 'march' }, { label: 'CỬA HÀNG', value: 'shop' }, { label: 'TÚI & KHO', value: 'bag' },
+      ...(world.pets().length ? [{ label: 'PET', value: 'pet' }] : []),
       { label: 'HỆ & PHÁI', value: 'element' },
       { label: 'CÁCH CHƠI', value: 'help' }, { label: 'MÀN HÌNH ĐẦU', value: 'title' },
     ], 136, ready ? 203 : 219, { width: 102 });
@@ -100,6 +105,7 @@ export class WorldState {
     }
     if (v === 'rise') return this.rise();
     if (v === 'element') return engine.open(new ElementState(world, { onChange: () => this.save() }));
+    if (v === 'pet') return engine.open(new PetState(world, () => this.save()));
     if (v === 'help') return engine.open(new HelpState());
     if (v === 'title') return engine.reset(new TitleState());
     engine.open(new InventoryState(world, world.team('player')[0], 'camp', { tab: v === 'bag' ? 'BAG' : 'BUY', onChange: () => this.save() })).then(() => this.openMenu());

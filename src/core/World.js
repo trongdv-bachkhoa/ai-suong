@@ -7,6 +7,7 @@ import { HOME_ELEMENT, EL } from '../data/elements.js';
 import { SECTS, HOME_SECT, SECRET_AT, ACTS } from '../data/sects.js';
 import { drillOf, DRILL_TURN } from '../data/drills.js';
 import { artOf } from '../data/arts.js';
+import { PETS, PET_IDS, GROW_PER_CHAPTER, FEED, stageOf } from '../data/pets.js';
 import { perk, artsOf, createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted } from './Unit.js';
 import { strikeStats, inRange } from './Combat.js';
 import { BAG_SIZE, CLASSES } from '../data/classes.js';
@@ -40,6 +41,7 @@ export class World {
     if (!state.elements) this.adopt();
     if (!state.sects) this.enlist();
     if (!state.tome) this.giveTome();
+    if (!state.kennel) this.hatch();
     this.rng = () => {   // mulberry32, hạt giống nằm trong state nên nạp lại vẫn ra cùng kết quả
       state.seed = (state.seed + 0x6d2b79f5) >>> 0;
       let t = state.seed;
@@ -67,6 +69,45 @@ export class World {
     for (const u of [...state.units, ...(state.fallen || [])]) if (u.team === 'player') u.element ||= HOME_ELEMENT[u.defId];
     for (const id of ['iron_axe', 'iron_lance']) if (!state.units.some(u => u.defId === 'accor' && u.bag.some(s => s.id === id))) (state.stash ||= []).push(newItem(id));
   }
+  /** Vào thẳng giữa truyện, hoặc ván lưu từ trước khi có pet: những con của các màn đã qua, lớn sẵn theo số màn. */
+  hatch() {
+    const { state } = this, at = ORDER.indexOf(state.chapter);
+    state.kennel = PET_IDS.filter(id => ORDER.indexOf(PETS[id].from) < at).map(id => ({ id, exp: GROW_PER_CHAPTER * (at - ORDER.indexOf(PETS[id].from) - 1) }));
+    this.homePets();
+  }
+  /** Pet đang rảnh tìm chủ: người hợp nhất trước, không thì ai chưa có pet. */
+  homePets() {
+    const { state } = this, free = () => [...state.units, ...(state.fallen || [])].filter(u => u.team === 'player' && !u.guest && !u.pet && UNITS[u.defId] && HOME_SECT[u.defId]);
+    for (const pass of [0, 1]) for (const pet of [...state.kennel]) {
+      const u = free().find(o => pass || o.defId === PETS[pet.id].home);
+      if (u) { u.pet = pet; state.kennel.splice(state.kennel.indexOf(pet), 1); }
+    }
+  }
+  /** Mọi con pet đang có: [{ pet, owner }], owner null là đang ở chuồng. */
+  pets() {
+    const { state } = this, own = [...state.units, ...(state.fallen || [])].filter(u => u.pet && u.team === 'player').map(u => ({ pet: u.pet, owner: u }));
+    return [...own, ...(state.kennel || []).map(pet => ({ pet, owner: null }))].sort((a, b) => PET_IDS.indexOf(a.pet.id) - PET_IDS.indexOf(b.pet.id));
+  }
+  /** Giao pet cho u; u đang có con khác thì hai bên đổi cho nhau. u null: cho về chuồng. */
+  leash(id, u) {
+    const row = this.pets().find(r => r.pet.id === id);
+    if (!row || row.owner === u) return;
+    const { kennel } = this.state, old = u?.pet;
+    if (row.owner) delete row.owner.pet; else kennel.splice(kennel.indexOf(row.pet), 1);
+    if (u) u.pet = row.pet; else kennel.push(row.pet);
+    if (old) { if (row.owner) row.owner.pet = old; else kennel.push(old); }
+  }
+  /** Cho ăn. 'ok' | 'poor' | 'full' (đủ bữa màn này) | 'max'. */
+  feed(id) {
+    const { state } = this, { pet } = this.pets().find(r => r.pet.id === id), price = FEED.price[stageOf(pet) - 1], ate = state.fed?.[id] || 0;
+    if (stageOf(pet) === 3) return 'max';
+    if (ate >= FEED.times) return 'full';
+    if (state.gold < price) return 'poor';
+    state.gold -= price;
+    (state.fed ||= {})[id] = ate + 1;
+    pet.exp += FEED.gain;
+    return 'ok';
+  }
   /** Ván lưu từ bản Sisa chưa biết đánh: trao Quang Thuật, túi đầy thì để vào kho. */
   giveTome() {
     const { state } = this, u = [...state.units, ...(state.fallen || [])].find(o => o.defId === 'sisa' && o.team === 'player');
@@ -75,7 +116,7 @@ export class World {
     if (u.bag.length < BAG_SIZE) u.bag.push(newItem('light')); else (state.stash ||= []).push(newItem('light'));
   }
   /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
-  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0 } = {}) {
+  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null } = {}) {
     const c = STAGES[id], units = [], used = new Set(), box = [...stash], forged = [];
     let missing = 0;
     c.players.forEach((p, i) => {
@@ -106,7 +147,8 @@ export class World {
       units.push(u);
     });
     // Người vắng mặt ở màn này: đồ đạc trả về kho, cấp và chỉ số giữ lại
-    const away = (party || []).filter(u => !used.has(u.defId)).map(u => { box.push(...u.bag); return { ...settle(u), bag: [] }; });
+    const spare = [...(kennel || [])];
+    const away = (party || []).filter(u => !used.has(u.defId)).map(u => { box.push(...u.bag); if (u.pet) spare.push(u.pet); const { pet, ...rest } = settle(u); void pet; return { ...rest, bag: [] }; });
     const mean = units.reduce((n, u) => n + u.level, 0) / units.length, extra = (c.foeLevel && party ? Math.max(-3, Math.min(8, Math.round((mean - c.partyLevel) * (c.era ? 1.2 : 0.6)))) : 0) + loop * 2;
     const lone = c.foeLevel ? c.enemies.filter(p => !p.key).slice(0, missing).length : 0;   // thiếu người thì địch cũng bớt
     let cut = lone;
@@ -117,7 +159,7 @@ export class World {
     });
     (c.guests || []).forEach(p => units.push({ ...createUnit(p.unit, 'player', p.x, p.y), uid: `guest:${p.unit}`, guest: true, still: true, acted: true, sect: null, element: null }));
     const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
-      story, sects: sects || learnedBy(id), away, extra, ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
+      story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
     state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua
     return new World(state);
   }
@@ -127,7 +169,14 @@ export class World {
     if (!id) return null;
     for (const u of [...this.team('player'), ...(this.state.fallen || [])]) if (!u.guest && u.sect) train(u, u.sect, FIELD_LORE);   // thắng một màn cũng là học
     const party = JSON.parse(JSON.stringify([...this.team('player'), ...(this.state.fallen || []), ...(this.state.away || [])].filter(u => !u.guest)));
-    return World.create(id, this.state.seed, { party, gold: this.state.gold, hard: !!this.state.hard, stash: this.state.stash, story: { ...this.state.story }, sects: [...new Set([...this.state.sects, ...(this.chapter.teach ? [this.chapter.teach] : [])])], loop: this.state.loop });
+    const born = PET_IDS.find(k => PETS[k].from === this.state.chapter && !this.pets().some(r => r.pet.id === k));
+    const kennel = [...this.state.kennel, ...(born ? [{ id: born, exp: 0 }] : [])].map(p => ({ ...p }));
+    const w = World.create(id, this.state.seed, { kennel, party, gold: this.state.gold, hard: !!this.state.hard, stash: this.state.stash, story: { ...this.state.story }, sects: [...new Set([...this.state.sects, ...(this.chapter.teach ? [this.chapter.teach] : [])])], loop: this.state.loop });
+    w.homePets();
+    if (born) w.state.egg = born;
+    delete w.state.start;
+    w.state.start = JSON.stringify(w.state);
+    return w;
   }
   /** Người dẫn chuyện và chân dung của họ lúc này: tướng ta mang mặt đúng thời đại, kể cả khi đang vắng. */
   cast() {
@@ -343,6 +392,11 @@ export class World {
     const { art } = log, eff = art?.eff || {};
     if (art?.foe) a.drilled = true; else if (art) this.spend(a, art.id);
     if (eff.boon) this.bless(a, eff.boon);
+    if (log.pet) {   // lửa của rồng, điện của Bi
+      const { aid } = PETS[log.pet.id], prey = log.pet.side === 'a' ? d : a;
+      if (aid.burn) this.ignite(prey.x, prey.y, 0);
+      if (aid.chain) for (const u of this.team(prey.team)) if (u !== prey && u.hp > 1 && distance(u, prey) === 1) { const n = Math.min(u.hp - 1, Math.max(1, Math.floor(log.pet.dmg * aid.chain))); u.hp -= n; out.push({ unit: u, amount: n, kind: 'bolt', from: prey }); }
+    }
     if (d.hp <= 0 && a.hp > 0 && a.hp < a.stats.hp && perk(a, 'feast')) { const hp = a.hp; a.hp = Math.min(a.stats.hp, hp + perk(a, 'feast')); log.feast = a.hp - hp; }
     if (!total) return out;
     const hurt = (u, amount, kind, from) => {

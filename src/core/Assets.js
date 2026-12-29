@@ -1,4 +1,5 @@
 // Nạp manifest + atlas, vẽ sprite theo tên. Tên giống hệt tên file trong assets/sliced/.
+import { PET_IDS } from '../data/pets.js';
 import { classOf, stanceOf, styleKey, isRisen, isPromoted } from './Unit.js';
 import { BOSSES } from '../data/bosses.js';
 
@@ -40,8 +41,17 @@ export class Assets {
     a.atlas = await loadImage(root + a.manifest.atlas);
     a.tinted = new Map();
     a.root = root;
-    a.sheets = {};
+    a.sheets = { pets: await loadImage(root + 'assets/pets.png') };
+    a.cutPets();
     return a;
+  }
+  /** Tấm pet do tools/pets.py vẽ: mỗi hàng một con, 9 ô giao tranh rồi 6 ô bản đồ. */
+  cutPets() {
+    const W = 104, H = 76, M = 30, put = (name, x, y, w, h, foot) => { this.manifest.sprites[name] = { sheet: 'pets', x, y, w, h, fw: w, fh: h - foot, ox: 0, oy: 0 }; };
+    PET_IDS.forEach((id, r) => [1, 2, 3].forEach((stage, s) => {
+      ['idle_0', 'idle_1', 'atk_0'].forEach((n, f) => put(`pet_${id}_${stage}_${n}`, (s * 3 + f) * W, r * H, W, H, 4));
+      for (const f of [0, 1]) put(`petmap_${id}_${stage}_${f}`, W * 9 + (s * 2 + f) * M, r * H, M, M, 2);
+    }));
   }
   /** Ảnh chứa sprite: atlas chung, hoặc tấm riêng của một thời đại. */
   source(s) { return s.sheet ? this.sheets[s.sheet] : this.atlas; }

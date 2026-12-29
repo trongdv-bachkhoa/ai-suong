@@ -2,6 +2,7 @@
 import { TRIANGLE, TRIANGLE_BONUS, SLAY_BONUS } from '../data/weapons.js';
 import { RAGE } from '../data/skills.js';
 import { EL } from '../data/elements.js';
+import { PETS, stageOf } from '../data/pets.js';
 import { perk, styleOf, sectVal, rankIn, train, isHidden, classOf, attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
 
 export const DOUBLE_SPEED = 4;    // SPD hơn từ mức này thì đánh đúp
@@ -128,8 +129,12 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     const crit = hit && !move && (sure === 'crit' || rng() * 100 < stats.crit);
     let dmg = hit ? stats.dmg * (crit ? CRIT_MULTIPLIER : 1) : 0;
     if (move && (by.boss || move.foe) && to.hp === to.stats.hp) dmg = Math.min(dmg, to.hp - 1);   // tuyệt chiêu của trùm và chiêu của lính không hạ gục người đang đầy máu
-    to.hp = Math.max(canFury(to) ? 1 : 0, to.hp - dmg);
-    const entry = { side, hit, crit, dmg, hp: to.hp, broke: null };
+    const guard = petOf(to), warded = dmg > 1 && guard?.ward && !log.ward && rng() * 100 < guard.ward.odds[guard.stage - 1];
+    if (warded) { dmg = Math.ceil(dmg / 2); log.ward = true; }
+    const reborn = dmg >= to.hp && guard?.rebirth && guard.stage === 3 && !to.reborn;
+    if (reborn) to.reborn = true;
+    to.hp = Math.max(canFury(to) || reborn ? 1 : 0, to.hp - dmg);
+    const entry = { side, hit, crit, dmg, hp: to.hp, broke: null, ...(warded ? { ward: true } : {}), ...(reborn ? { reborn: true } : {}) };
     if (move && hit) entry.skill = move;
     if (sure) entry.riposte = true;
     const drain = (move?.drain || move?.eff?.drain || stats.weapon.drain || 0) + (by.element === 'shadow' ? EL.shadow.drain : 0) + (styleOf(by).drain || 0);
@@ -161,6 +166,7 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
   round(d, a, f.d, 'd');
   if (twice(f.a)) round(a, d, f.a.base || f.a, 'a');
   else if (twice(f.d)) round(d, a, f.d, 'd');
+  for (const [u, foe, side] of [[a, d, 'a'], [d, a, 'd']]) petFight(u, foe, side, log, rng);
   for (const [u, foe, side] of [[a, d, 'a'], [d, a, 'd']]) {
     if (u.team !== 'player' || u.guest || u.hp <= 0 || !log.strikes.some(s => s.side === side)) continue;
     const fromExp = u.exp, fromLevel = u.level, amount = expFor(u, foe, landed.has(u), foe.hp <= 0);
@@ -170,6 +176,23 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
   if (skill === true && a.element === 'demon' && a.hp > 0) { a.demon = EL.demon.form; a.karma = (a.karma || 0) + 1; log.demon = true; }
   a.acted = true;
   return log;
+}
+/** Pet đang theo u, kèm bậc; null nếu không có. */
+export const petOf = u => (u.pet && u.team === 'player' && !u.guest ? { ...PETS[u.pet.id], id: u.pet.id, stage: stageOf(u.pet) } : null);
+/** Pet xông ra sau khi hai bên đã đánh xong, rồi lớn thêm một chút. */
+function petFight(u, foe, side, log, rng) {
+  const pet = petOf(u);
+  if (!pet || u.hp <= 0 || (u.team === foe.team)) return;
+  const { aid } = pet, i = pet.stage - 1;
+  if (aid && foe.hp > 0 && rng() * 100 < aid.odds[i]) {
+    const dmg = Math.max(1, aid.power[i] + Math.floor(u.level / 3) - Math.floor(foe.stats.def / 5));
+    foe.hp = Math.max(canFury(foe) ? 1 : 0, foe.hp - dmg);
+    log.pet = { side, id: pet.id, stage: pet.stage, dmg, hp: foe.hp };
+    if (aid.chill && foe.hp > 0 && !foe.chill) foe.chill = 1;
+    if (aid.drain) { u.hp = Math.min(u.stats.hp, u.hp + Math.ceil(dmg / 2)); log.pet.drain = u.hp; }
+  }
+  u.pet.exp += foe.hp <= 0 ? 2 : 1;
+  if (stageOf(u.pet) > pet.stage) log.grown = side;
 }
 /** Hệ Sương: làm chậm, trúng khi đã chậm từ trước thì đóng băng (mỗi người một lần, trừ trùm). own: đang là lượt của u. */
 function freeze(u, own, cold) {
