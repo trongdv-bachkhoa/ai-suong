@@ -4,8 +4,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as blur
 import sys,os; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
-from dye import dye, hsv, rgb
+from ascend import dye, hsv, rgb
 SS=4; W,H=208,156; OX=24
+SRC=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/../../assets/sliced/battle_%s_idle_0.png'
 R=dict(
  steel=["#1c2030","#454c63","#7f8aa3","#c2cbdb","#ffffff"], dark=["#0b0d16","#1b2030","#343c52","#5c6886","#98a6c4"],
  black=["#07080d","#12141d","#232735","#3e4558","#6d7690"], navy=["#070d26","#13204e","#22397f","#3d62b8","#7fa6ee"],
@@ -60,30 +61,26 @@ class Fig:
         for p in shapes: d.polygon([(x*SS,y*SS) for x,y in p],fill=255)
         return np.asarray(im)>0
     def part(s,pts,ramp,r=5,line=True,flat=None,folds=0,cut=None,rim=None):
-        shapes=pts if isinstance(pts[0],list) else [pts]; q=[warp(x,y,bool(folds)) for p in shapes for x,y in p]
-        X0,Y0=max(0,int(min(x for x,_ in q))-3),max(0,int(min(y for _,y in q))-3); X1,Y1=min(W,int(max(x for x,_ in q))+4),min(H,int(max(y for _,y in q))+4)
-        if X1<=X0 or Y1<=Y0: return s                                        # chỉ tính trong khung bao quanh mảng cho nhanh
-        box=(slice(Y0*SS,Y1*SS),slice(X0*SS,X1*SS)); hh,ww=Y1-Y0,X1-X0; A=s.a[Y0:Y1,X0:X1]
+        shapes=pts if isinstance(pts[0],list) else [pts]
         m=s.mask(shapes,bool(folds))
         if cut is not None: m&=~s.mask(cut if isinstance(cut[0],list) else [cut])
-        m=m[box]
         ramp=np.array([rgb(c) for c in (R[ramp] if isinstance(ramp,str) else ramp)])
         d=np.minimum(edt(m)/(r*SS),1); h=np.sqrt(np.maximum(0,1-(1-d)**2))*r*SS
         h=blur(h,SS*.6)
         if folds:
-            yy,xx=np.mgrid[box]; h=h+np.sin((xx+yy*.22)/SS*folds)*SS*.9
+            yy,xx=np.mgrid[0:H*SS,0:W*SS]; h=h+np.sin((xx+yy*.22)/SS*folds)*SS*.9
         gy,gx=np.gradient(h); n=np.sqrt(gx**2+gy**2+1)
         v=(gx*.52+gy*.62+.6)/n
         v=np.clip(.5+(v-.6)*.85,0,1) if flat is None else np.full(v.shape,flat)
-        f=lambda q:q.reshape(hh,SS,ww,SS).mean((1,3))
+        f=lambda q:q.reshape(H,SS,W,SS).mean((1,3))
         cov=f(m.astype(float)); val=f(v*m)/np.maximum(cov,1e-6); on=cov>=.5
         k=len(ramp); i=np.clip((val*k).astype(int),0,k-1)
         if line:
             e=np.zeros_like(on); e[1:]|=on[:-1]; e[:-1]|=on[1:]; e[:,1:]|=on[:,:-1]; e[:,:-1]|=on[:,1:]; e&=~on
-            A[e]=(*(ramp[0]*.45),1)
-        A[on,:3]=ramp[i[on]]; A[on,3]=1
+            s.a[e]=(*(ramp[0]*.45),1)
+        s.a[on,:3]=ramp[i[on]]; s.a[on,3]=1
         if rim is not None:
-            up=np.zeros_like(on); up[1:]=on[:-1]; ed=on&~up; A[ed,:3]=rgb(rim)
+            up=np.zeros_like(on); up[1:]=on[:-1]; ed=on&~up; s.a[ed,:3]=rgb(rim)
         return s
     def glow(s,pts,color,w=1.4,halo=4,close=False,back=False,core="#ffffff",power=.9):
         """Vệt sáng: lõi trắng, viền màu, quầng mờ."""
@@ -111,30 +108,30 @@ class Fig:
         x,y=warp(x,y); k*=1+.12*math.sin(POSE['ph'])
         yy,xx=np.mgrid[0:H,0:W]; q=np.clip(1-((xx-x)/rx)**2-((yy-y)/ry)**2,0,1)
         put(s.under,np.round(q*k*8)/8,rgb(color)); return s
-    def head(s,src,dx=0,dy=0,rules=()):
-        """Dán đầu vẽ trong heads.py; dx, dy: lệch khỏi chỗ đứng thường."""
-        import heads
-        c=heads.get(src).copy()
+    def head(s,src,dx,dy,box,rules=(),drop=None):
+        im=np.asarray(Image.open(SRC%src).convert('RGBA'))/255.
+        x0,y0,x1,y1=box; c=im[y0:y1,x0:x1].copy()
+        if drop:
+            yy,xx=np.mgrid[y0:y1,x0:x1]; c[drop(xx,yy)]=0
         if rules: c=dye(c,list(rules))
-        hx,hy=warp(75,64); s.stamp(c,dx+int(round(hx-75-OX)),dy+int(round(hy-64))); return s
-    def stamp(s,c,dx,dy):
-        ys,xs=np.where(c[...,3]>.5); y,x=ys+dy,xs+dx; k=(y>=0)&(y<H)&(x>=0)&(x<W); s.a[y[k],x[k],:3]=c[ys[k],xs[k],:3]; s.a[y[k],x[k],3]=1
+        hx,hy=warp(75,64); X,Y=x0+dx+int(round(hx-75)),y0+dy+int(round(hy-64)); reg=s.a[Y:Y+c.shape[0],X:X+c.shape[1]]; on=c[...,3]>.5; reg[on]=c[on]; reg[on,3]=1
+        return s
     def out(s):
         r=s.under.copy(); on=s.a[...,3]>0; r[on]=s.a[on]; put(r,s.over[...,3],None,s.over[...,:3]); return Image.fromarray((np.clip(r,0,1)*255).astype('uint8'))
 def put(t,al,color,arr=None):
     al=np.asarray(al)[...,None]; c=arr if arr is not None else np.ones(t.shape[:2]+(3,))*color
     a0=t[...,3:]; a=al+a0*(1-al); t[...,:3]=np.where(a>1e-6,(c*al+t[...,:3]*a0*(1-al))/np.maximum(a,1e-6),0); t[...,3:]=a
-# ---- đầu nhân vật (heads.py)
+# ---- đầu lấy từ hình gốc để giữ khuôn mặt; cằm đặt ở (75,72)
 KING=[(190,255,.2,1,["#090b16","#1c2238","#3a4468","#8894c0"])]
-def h_accor(f,rules=None,who='lord'):
-    f.head(who,0,0,KING if rules is None else rules)
+def h_accor(f,rules=None):
+    f.head('lord',-18,11,(79,36,107,62),KING if rules is None else rules,lambda x,y:((y>59)&((x<85)|(x>101))))
     if rules is None: streak(f)
 def streak(f,dx=0,dy=0,c=("#7c88a8","#d6def0","#ffffff")):
     """Lọn tóc bạc của nhà vua."""
-    p=[(78,46),(79,47),(80,48),(81,49),(82,50),(83,51),(84,52),(85,53)]; f.dots([(x+dx,y+dy) for x,y in p],c[1]); f.dots([(x+dx-1,y+dy) for x,y in p[1:]],c[2]); f.dots([(x+dx+1,y+dy+1) for x,y in p[2:7]],c[0])
-def h_silke(f,rules=()): f.head('mage',0,0,rules)
-def h_dean(f,rules=()): f.head('archer',0,0,rules)
-def h_sisa(f,rules=()): f.head('cleric',0,0,rules)
+    p=[(79,49),(80,50),(81,51),(82,52),(82,53),(83,54),(83,55),(84,56)]; f.dots([(x+dx,y+dy) for x,y in p],c[1]); f.dots([(x+dx-1,y+dy) for x,y in p[1:]],c[2]); f.dots([(x+dx+1,y+dy+1) for x,y in p[2:7]],c[0])
+def h_silke(f,rules=()): f.head('mage',-16,10,(73,38,105,65),rules)
+def h_dean(f,rules=()): f.head('archer',-16,11,(74,35,105,64),rules,lambda x,y:(x<78)&(y>49))
+def h_sisa(f,rules=()): f.head('cleric',-12,12,(66,37,98,74),rules,lambda x,y:((y>61)&(x>77))|((y>64)&(x<70)&(y>72)))
 BLUEHAIR=(190,255,.2,1)
 def hair(*ramp): return [(*BLUEHAIR,list(ramp))]
 # ---- thân người

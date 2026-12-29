@@ -1,18 +1,24 @@
-"""Chân dung 48x48 của bảy tướng theo thời đại, dựng từ busts.py: thay nền, nhuộm tóc, mặc đồ thời mới.
+"""Chân dung 48x48 của bảy tướng theo thời đại, dựng từ chân dung gốc: thay nền, nhuộm tóc, mặc đồ thời mới.
     python3 tools/era/faces.py    -> assets/sliced/face_era<n>_<tướng>[_up]_0.png, face_king_0.png và tóc mới của Accor thời trung cổ
-Xong thì chạy: python3 tools/pack.py"""
+Xong thì chạy: python3 tools/slice_assets.py --pack-only"""
 import os,sys,glob
 HERE=os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 from rig import *
 from gear import *
-from dye import dye,hsv
-import busts
+from ascend import dye,hsv,POINTS
+from scipy.ndimage import label
 OUT=os.path.join(HERE,'..','..','assets','sliced')
 BASE=dict(accor='accor',silke='mage',dean='archer',sisa='cleric',lucas='prince',rina='redhead',boren='veteran')
 DUO=dict(accor=("#ffd24a","#58c8ff"),silke=("#d88aff","#ff6ad0"),dean=("#5affb0","#d8ff5a"),sisa=("#ffe07a","#ff8ac8"),lucas=("#5a9cff","#c8e4ff"),rina=("#ff4a6a","#ffb04a"),boren=("#ff9a2a","#ffe07a"))
 BG={1:("#3a5a9a","#16264e"),2:("#b06a3c","#4a2430"),3:("#5a6470","#20262e"),4:("#3a2a8a","#0c0a2a"),5:("#4a1a6a","#0a0420")}
 HAIR_K=["#090b16","#1c2238","#3a4468","#8894c0"]
-def subject(who): return busts.get(BASE[who])
+def subject(who,name=None):
+    """Tách nhân vật khỏi nền: loang từ hai góc trên và hai mép."""
+    a=np.asarray(Image.open(f'{OUT}/face_{name or BASE[who]}_0.png').convert('RGBA'))/255.; a=a.copy(); c=a[...,:3]
+    ref=np.median(np.concatenate([c[4:14,1:5].reshape(-1,3),c[4:14,43:47].reshape(-1,3)]) if who not in('dean','rina') else c[24:34,1:4].reshape(-1,3),0)
+    near=np.abs(c-ref).max(2)<{'accor':.13,'silke':.11,'rina':.1,'boren':.1}.get(who,.15); near[:2]=True; near[:36,:2]=True; near[:34,46:]=True
+    yy,xx=np.mgrid[0:48,0:48]; near&=~(((xx-23)/{'boren':16,'rina':13}.get(who,13))**2+((yy-24)/{'boren':21}.get(who,17))**2<1)      # không bao giờ khoét vào mặt
+    l,_=label(near); edge=set(l[0])|set(l[:34,0])|set(l[:32,47]); m=np.isin(l,[i for i in edge if i]); m[36:]&=near[36:]; a[m]=0; return a
 def ground(e,c,up):
     g=np.ones((48,48,4)); yy,xx=np.mgrid[0:48,0:48]; a,b=rgb(BG[e][0]),rgb(BG[e][1]); k=np.clip(np.hypot(xx-24,yy-20)/34,0,1); k=np.round(k*7)/7; g[...,:3]=a*(1-k[...,None])+b*k[...,None]
     rng=np.random.default_rng(e)
@@ -85,7 +91,7 @@ def face(who,e,up):
     if who=='sisa':
         ramp=[None,["#5c6c8c","#a8b8d0","#dfe8f4","#ffffff"],["#5c6c7c","#a8b4c4","#dfe6ee","#ffffff"],["#0a4a38","#1c9a70","#6affc0","#e0fff4"],["#8a2c6a","#e06ab0","#ffb0dc","#ffffff"]][e-1]
         if ramp: 
-            h,s,v=hsv(a); keep=np.zeros((48,48),bool); keep[12:40,8:36]=(h[12:40,8:36]<33)|(s[12:40,8:36]<.24); a=dye(a,[(26,62,.24,1,ramp)],keep)
+            h,s,v=hsv(a); keep=np.zeros((48,48),bool); keep[12:38,14:29]=(h[12:38,14:29]<37)|(s[12:38,14:29]<.24); a=dye(a,[(26,62,.24,1,ramp)],keep)
         if e==1: shoulders(f,'white','gold',"#ff8ac8",None); halo(f,"#ffe07a",1,14); f.part([(9,12),(23,8),(37,11),(37,13.4),(23,10.4),(9,14.6)],'gold',1.3)
         if e==2: shoulders(f,'teal','cream'); f.part(curve([(9,12),(11,3),(23,0),(36,3),(38,11),(23,7)]),'white',4); f.part([(22,1.4),(24.6,1.4),(24.6,7.4),(22,7.4)],["#2cae6a"]*5,1,line=False); f.part([(20,3.2),(26.6,3.2),(26.6,5.6),(20,5.6)],["#2cae6a"]*5,1,line=False)
         if e==3: shoulders(f,'olive','camo',None,'olive'); f.part(curve([(6,13),(7,4),(20,-2),(38,1),(42,9),(30,8),(18,9)]),'olive',5); f.part(ell(15,6,3.4),'white',2,line=False); f.part([(14,3.6),(16,3.6),(16,8.4),(14,8.4)],["#1c9a5a"]*5,1,line=False); f.part([(12.6,5),(17.4,5),(17.4,7),(12.6,7)],["#1c9a5a"]*5,1,line=False)
@@ -126,6 +132,22 @@ def face(who,e,up):
     im=Image.fromarray((ground(e,c,up)*255).astype('uint8')); cut=lambda z:z.out().crop((OX,0,OX+48,48))
     im.alpha_composite(cut(back)); im.alpha_composite(Image.fromarray((a.clip(0,1)*255).astype('uint8'))); im.alpha_composite(cut(front)); im.putalpha(255); return im
 ICE_=["#081c3a","#1c5a8c","#4cb0dc","#a8ecff","#ffffff"]
+def king_hair():
+    """Bộ hình đi bộ gốc của Accor: tóc xanh thành đen, chọn điểm xanh quanh khuôn mặt."""
+    for p in glob.glob(f'{OUT}/battle_*lord_*.png')+glob.glob(f'{OUT}/map_*lord_*.png'):
+        n=os.path.basename(p)
+        if any(k in n for k in('_axe','_horse','demon')) : continue
+        a=np.asarray(Image.open(p).convert('RGBA'))/255.; h,s,v=hsv(a); on=a[...,3]>.5; skin=on&(h>12)&(h<42)&(s>.2)&(s<.62)&(v>.78); yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]]; big='battle' in n
+        blue=on&(h>195)&(h<250)&(s>.42); top=np.where(on.any(1))[0][0]
+        l,m=label(skin,np.ones((3,3))); best=None
+        if m:
+            sz=[(l==i+1).sum()-(yy[l==i+1].mean()-top)*(1.2 if big else .8) for i in range(m)]; i=int(np.argmax(sz)); best=(xx[l==i+1].mean(),yy[l==i+1].mean())
+        if '_back_' in n or not best: z=yy<top+(12 if 'great' in n else 10)
+        else: r=16 if big else 7.5; z=(np.hypot(xx-best[0],yy-best[1])<r)&((yy<best[1]+(5 if big else 1.5))|('hurt' in n))
+        if big and 'great' in n: z=np.ones(on.shape,bool)                     # giáp trắng: xanh nào cũng là tóc
+        elif big:
+            q=POINTS['lord'][n[12:-4].replace('hurt_0','last')]; z=(np.hypot(xx-q[0]-(2 if 'hurt' in n else 0),yy-q[1]-9)<(15 if 'hurt' in n else 14))&((yy<q[1]+18)|('hurt' in n))
+        b=dye(a,[(195,250,.42,1,HAIR_K)],~(blue&z)); Image.fromarray((b.clip(0,1)*255).astype('uint8')).save(p)
 def main():
     k=face('accor',1,False)
     for who in BASE:
@@ -135,4 +157,4 @@ def main():
     a=subject('accor'); b=a.copy(); b[36:]=0; a[:36]=dye(b,[(190,255,.25,1,HAIR_K)])[:36]; bk,f=Fig(),Fig(); mane(bk,HAIR_K); shoulders(f,'navy','gold')
     lock(f)
     im=Image.fromarray((ground(1,"#ffd24a",False)*255).astype('uint8')); cut=lambda z:z.out().crop((OX,0,OX+48,48)); im.alpha_composite(cut(bk)); im.alpha_composite(Image.fromarray((a.clip(0,1)*255).astype('uint8'))); im.alpha_composite(cut(f)); im.putalpha(255); im.save(f'{OUT}/face_king_0.png')
-if __name__=='__main__': main()
+if __name__=='__main__': main(); king_hair()

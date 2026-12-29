@@ -5,7 +5,7 @@ Game chiến thuật theo lượt phong cách Java J2ME: Canvas 240x320, JavaScr
 ```
 npm start        # mở http://localhost:8080 (phải chạy qua máy chủ web, không mở file trực tiếp)
 npm test         # kiểm thử luật chơi, dữ liệu và độ cân bằng
-npm run assets   # đóng gói lại assets/sliced thành atlas (cần: pip install pillow)
+npm run assets   # cắt lại ảnh từ assets/raw (cần: pip install pillow numpy scipy)
 ```
 
 Phím: mũi tên di chuyển, `Z`/`Enter` chọn, `X`/`Esc` quay lại, `Q` quân kế tiếp. Chuột: trái chọn, phải quay lại.
@@ -15,10 +15,11 @@ Mở `/#debug` để có biến `game` trong console.
 
 ```
 index.html, style.css
-tools/pack.py              đóng gói assets/sliced thành atlas + manifest
-tools/dye.py               nhuộm lại ảnh theo dải sắc độ
+tools/slice_assets.py      xóa nền, cắt, căn chân, đóng gói atlas + manifest
+tools/ascend.py            hình dạng sau thăng cấp: nhuộm màu và vẽ áo choàng, cánh, vương miện...
 tools/build_font.py        tạo phông bitmap có dấu tiếng Việt
-assets/sliced/             từng ảnh rời: map_lord_idle_0.png, battle_lord_atk_1.png, tile_grass_0.png, icon_sword_iron_0.png
+assets/raw/                sprite sheet gốc
+assets/sliced/             từng ảnh đã cắt: map_lord_idle_0.png, battle_lord_atk_1.png, tile_grass_0.png, icon_sword_iron_0.png
 assets/manifest.json       danh sách ảnh, đường dẫn và vị trí trong atlas.png
 src/main.js                khởi động
 src/data/                  weapons, classes, units, skills (tuyệt chiêu), bosses (trùm cuồng nộ, mức Khó), terrain, maps/chapter1..3, maps/part1..5 (chương 4 đến 20), maps/kit.js
@@ -39,14 +40,13 @@ src/core/EraTiles.js       ô bản đồ của các thời đại sau
 src/show/                  màn diễn chiêu: skills, acts, combos, fx; Stage.js chạy chúng trong BattleState
 assets/era/                dáng chiến đấu theo thời đại: s là hình gốc, v là hình theo thế, u là lớp trang sức của người đã thăng bậc
 tools/beasts.py            sói và trụ bắn
-tools/era/                 mã vẽ mọi nhân vật (cần thêm numpy, scipy): rig.py là bộ khung, heads.py đầu, first.py tướng, lính, quái thời đầu và lính riêng các thời, busts.py + faces.py chân dung,
-                           game_art.py, forms.py tướng các thời sau. Ô bản đồ, biểu tượng vật phẩm, cảnh nền và ảnh fx_* là hình cắt từ bộ ảnh cũ.
+tools/era/                 mã vẽ các dáng, quân địch và biểu tượng thời đại
 tests/rules.test.js        kiểm thử luật; story.test.js: thế, phái, truyện; plays0..3: máy tự chơi từng chương; bot.js là máy tự chơi
 tests/balance.js           đo độ khó khi chơi nối tiếp cả truyện: node tests/balance.js
 ```
 
 Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa tay ảnh trong `assets/sliced/` thì chạy
-`npm run assets`.
+`python3 tools/slice_assets.py --pack-only`; chạy không có cờ này sẽ cắt lại từ đầu và ghi đè.
 
 ## Mở rộng
 
@@ -69,7 +69,6 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 - Môn phái: `u.sect` là phái chính, `u.sect2` là phái phụ (từ chương 6). `u.lore` đếm nhiệm vụ, `TASK_STEPS` là mốc lên bậc, `UNLOCK` trong `data/arts.js` là mốc học chiêu. Tung chiêu và thắng màn cũng được tính.
 - Ba loại chiêu: `pass` cộng qua `perk()` trong Unit.js; `hit` là đòn đưa vào `resolveBattle` thay cho tuyệt chiêu; `field` chạy trong `World.castArt`. Tăng giảm sức tạm thời nằm ở `u.boon`, hết hạn đầu lượt ta.
 - Lính thường có một chiêu mỗi trận (`data/drills.js`, từ lượt 2): `hit` là đòn đánh, có thể trượt và không hạ gục người đầy máu; `guard` là che khiên cho cả nhóm. `World.drill` quyết định lúc dùng.
-- Lính có hình riêng thì ghi `own('tên')` trong `foes.js`; vẽ hình trong `tools/era/first.py`.
 - Luật thời đại: `towns` (thuế), `barrage` (pháo ngắm trước), `console` (bàn phím mở cửa, đổi phe trụ súng), cổng dịch chuyển, `rules.gravity`.
 
 - Thế của Accor (kiếm, rìu, kị binh) là loại của vũ khí đang đứng đầu túi (`stanceOf`). Lên ngựa chạy quá tầm đi bộ thì lượt đó chỉ đánh bằng thương. Cưỡi thú được thêm 2 bước và 2 giáp; mỗi thời một thú cưỡi, vẽ trong `tools/era/mount.py`.

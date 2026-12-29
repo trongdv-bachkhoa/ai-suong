@@ -1,6 +1,6 @@
 """Sói của Ngự Thú và trụ bắn của Cơ Quan Môn, vẽ hoàn toàn bằng mã.
 
-    python3 tools/beasts.py && python3 tools/pack.py
+    python3 tools/beasts.py && python3 tools/slice_assets.py --pack-only
 """
 from pathlib import Path
 

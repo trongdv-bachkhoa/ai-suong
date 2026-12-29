@@ -47,7 +47,6 @@ test('dữ liệu tham chiếu đúng nhau và đúng ảnh trong manifest', () 
     assert.ok(CLASSES[u.class]); assert.ok(u.bag.length <= 5);
     u.bag.forEach(i => assert.ok(ITEMS[i], i));
     if (u.face) has(u.face);
-    if (u.skin) { has(`map_${u.skin}_idle_3`); has(`map_${u.skin}_side_3`); for (const n of ['idle_1', 'hurt_0', 'recover_0', 'atk_4']) has(`battle_${u.skin}_${n}`); }
   }
   for (const c of Object.values(CHAPTERS)) {
     assert.equal(c.grid.length, 20);

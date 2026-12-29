@@ -169,7 +169,6 @@ export class Assets {
 
   /** Tên bộ hình của một nhân vật: quân địch dùng bản đỏ nếu có. kind: 'map' | 'battle'. */
   unitSet(u, kind) {
-    if (u.skin) return `${kind}_${u.skin}`;
     const key = u.defId === 'accor' ? null : styleKey(u)?.toLowerCase(), first = names => names.find(n => this.has(`${n}_idle_0`));
     if (u.era) {
       const base = `${kind}_era${u.era}_${u.look || u.defId}${{ AXE: '_axe', LANCE: '_horse' }[stanceOf(u)] || ''}`, up = isRisen(u) ? '_up' : '';

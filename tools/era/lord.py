@@ -41,4 +41,4 @@ def lord_horse(s):
     if s: f.part(t((36,2),(30,14),(12,12),(6,3)),'red',2,folds=.6)
     arm(f,(85,66),(92,75),(96,76),L['a'],'white' if s else 'brown',7.5)
     pauldron(f,58,64,7,6,'steel' if s else 'navy','gold'); pauldron(f,86,64,7,6,'steel' if s else 'navy','gold')
-    f.head('lord',-4,-14,KING); streak(f,-14,-4); crown(f,s,-14,-4); return f
+    f.head('lord',-22,-3,(79,36,107,62),KING,lambda x,y:((y>59)&((x<85)|(x>101)))); streak(f,-14,-4); crown(f,s,-14,-4); return f

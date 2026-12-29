@@ -830,8 +830,8 @@ export class BattleState {
     if (f.u.era) assets.draw(ctx, `${f.set}_${READY}`, x - 160, 0, { scale: 2, flip: !f.left, mode: f.u.tone || null });
     else if (f.u.face) assets.draw(ctx, faceOf(f.u), x, 62, { scale: 2, flip: !f.left });
     else {   // quái vật không có chân dung: con to vẽ cỡ thường, con nhỏ phóng đôi
-      const name = `${f.set}_${READY}`, { w, fw, fh } = assets.manifest.sprites[name], scale = w > 80 ? 1 : 2;
-      assets.draw(ctx, name, x + 48 - fw / 2 * scale, scale === 2 ? 226 - 2 * fh : 156 - fh, { scale, flip: !f.left, mode: f.u.tone || null });
+      const name = `${f.set}_${READY}`, scale = assets.manifest.sprites[name].w > 72 ? 1 : 2;
+      assets.draw(ctx, name, x + 48 - 88 * scale, scale === 2 ? -14 : 36, { scale, flip: !f.left });
     }
     ctx.restore();
     ctx.fillStyle = YELLOW;

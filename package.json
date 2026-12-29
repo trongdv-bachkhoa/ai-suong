@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "npx http-server -c-1 -p 8080 .",
-    "assets": "python3 tools/pack.py",
+    "assets": "python3 tools/slice_assets.py",
     "test": "node --test"
   }
 }

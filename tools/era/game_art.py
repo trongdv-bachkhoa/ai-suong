@@ -1,9 +1,9 @@
-"""Sinh hình cho game: Accor cầm rìu / cưỡi ngựa, bảng tướng các thời đại sau, quân bản đồ, cảnh nền.
-    python3 tools/era/game_art.py forms     Accor -> assets/sliced
+"""Sinh hình cho game: Accor cầm rìu / cưỡi ngựa, cận vệ hồn, bảng tướng các thời đại sau, quân bản đồ, cảnh nền.
+    python3 tools/era/game_art.py forms     Accor + cận vệ -> assets/sliced
     python3 tools/era/game_art.py sheets    bảng tướng thời đại 2..5 -> assets/era/s2..s5.png (khoảng 2 phút)
     python3 tools/era/game_art.py maps      quân bản đồ của các thời đại -> assets/sliced
     python3 tools/era/game_art.py royal 23  chỉ vẽ lại Accor cầm rìu và cưỡi thú của thời đại 2, 3
-Xong thì chạy: python3 tools/pack.py"""
+Xong thì chạy: python3 tools/slice_assets.py --pack-only"""
 import os,sys,colorsys
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'..','..'); os.chdir(HERE)
 import poses,lord,mount,numpy as np
@@ -33,6 +33,13 @@ def forms():
             n=('lord','great_lord')[s]+'_'+k
             for g,f in GAME.items(): im[k,s,f].save(f'{OUT}/battle_{n}_{g}.png')
             for i in range(4): small(im[k,s,'idle0' if i%2==0 else 'idle2'],*BIG[k]).save(f'{OUT}/map_{n}_idle_{i}.png'); (small(im[k,s,'idle0'],*BIG[k]) if i%2==0 else hop(small(im[k,s,'idle2'],*BIG[k]))).save(f'{OUT}/map_{n}_side_{i}.png')
+    # cận vệ hồn: trọng giáp nhuộm lam, hơi trong suốt
+    for f in sorted(os.listdir(OUT)):
+        for kind in('battle','map'):
+            if f.startswith(kind+'_general_') and '_red_' not in f:
+                a=np.asarray(Image.open(f'{OUT}/{f}').convert('RGBA')).astype(float); L=(a[...,:3]@[.3,.59,.11])/255
+                r=np.interp(L,[0,.3,.65,1],[14,30,96,236]); g=np.interp(L,[0,.3,.65,1],[24,92,206,255]); b=np.interp(L,[0,.3,.65,1],[62,168,238,255])
+                Image.fromarray(np.dstack([r,g,b,a[...,3]*(.86 if kind=='battle' else 1)]).astype('uint8')).save(f'{OUT}/{f.replace("general","spirit")}')
 def sheets():
     jobs=[(e,r,f) for e in(2,3,4,5) for r in range(8) for f in range(9)]; os.makedirs(f'{ROOT}/assets/era',exist_ok=True)
     with Pool(4) as p: im=dict(zip(jobs,p.imap(go,jobs,chunksize=4)))

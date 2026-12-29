@@ -1,4 +1,4 @@
-"""Biểu tượng vũ khí 16x16 của các thời đại sau. Chạy: python3 tools/era/icons.py rồi python3 tools/pack.py"""
+"""Biểu tượng vũ khí 16x16 của các thời đại sau. Chạy: python3 tools/era/icons.py rồi python3 tools/slice_assets.py --pack-only"""
 from pathlib import Path
 from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parents[2] / 'assets/sliced'
