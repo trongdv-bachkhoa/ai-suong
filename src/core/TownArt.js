@@ -4,7 +4,7 @@ import { TOWN_IDS } from '../data/town.js';
 export const PLOTS = { wall: [34, 122], arena: [206, 122], forge: [34, 184], stable: [92, 188], school: [150, 188], market: [207, 184] };
 const PALACE = [120, 126];
 // thân sáng, thân tối, mái sáng, mái tối, viền, đèn
-const STYLE = {
+export const STYLE = {
   2: { a: '#ecd6a8', b: '#b8925c', r: '#d85a44', s: '#8e2f2c', line: '#4a2c20', lamp: '#ffdf80', sky: ['#5aa8e0', '#c8ecf8', '#ffe8c0'], land: ['#7ab85a', '#5a9a48', '#4a8440'], road: '#d8c090' },
   3: { a: '#aab4cc', b: '#6a7490', r: '#5c84a8', s: '#34506e', line: '#20242e', lamp: '#ffd070', sky: ['#38406a', '#a06a78', '#f0a870'], land: ['#5a6470', '#4a525e', '#3e4550'], road: '#8a90a0' },
   4: { a: '#4a3e86', b: '#2a2454', r: '#ff4ab4', s: '#8a2470', line: '#0c0a1c', lamp: '#50f6e8', sky: ['#0a0820', '#2a1650', '#6a2a80'], land: ['#1e1a3c', '#18142f', '#120f26'], road: '#3a3470' },
@@ -13,7 +13,7 @@ const STYLE = {
 const rnd = i => { const v = Math.sin(i * 127.1 + 31.7) * 43758.5; return v - Math.floor(v); };
 
 /** Bút vẽ quanh gốc (x, y) là giữa cạnh dưới của công trình; y hướng lên. */
-function pen(g, X, Y, st, e) {
+export function pen(g, X, Y, st, e) {
   const p = {
     e, st,
     rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(X + x), Math.round(Y - y - h), Math.round(w), Math.round(h)); },

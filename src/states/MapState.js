@@ -38,6 +38,8 @@ import { resume } from './WorldState.js';
 import { reachText } from './ItemCard.js';
 import { TitleState } from './TitleState.js';
 import { EndState } from './EndState.js';
+import { TowerState } from './TowerState.js';
+import { World } from '../core/World.js';
 import { FilmState } from './FilmState.js';
 import { FILM_AFTER } from '../data/films.js';
 import { EvolveState } from './EvolveState.js';
@@ -74,8 +76,9 @@ export class MapState {
   async enter() {
     const { world } = this;
     await this.engine.assets.loadEra(world.chapter.era);
-    for (const u of world.units) if (u.ally && u.era) await this.engine.assets.loadEra(u.era);   // trợ tướng giữ dáng thời của mình
+    for (const u of world.units) if ((u.ally || world.state.tower) && u.era) await this.engine.assets.loadEra(u.era);   // trợ tướng giữ dáng thời của mình
     if (world.units.some(beastOf)) await this.engine.assets.loadFusions(world.chapter.era);
+    if (world.state.tower) await this.engine.assets.loadFusions(Math.max(...world.team('player').map(u => u.era || 1)));
     if (world.state.forged) { await this.engine.open(new EraState(world)); delete world.state.forged; }
     this.paintGround();
     this.song = this.units.some(u => u.fury) ? 'fury' : world.chapter.music || 'map';
@@ -91,7 +94,7 @@ export class MapState {
     if (world.state.phase === 'enemy') return this.enemyPhase();
     this.afterAction();
   }
-  talk(id) { return this.engine.open(new Dialog(this.world.chapter.talk[id], this.world.cast())); }
+  talk(id) { return this.world.chapter.talk[id] && this.engine.open(new Dialog(this.world.chapter.talk[id], this.world.cast())); }
   notice(text, opt) { return this.engine.open(new Notice(text, opt)); }
   async showBanner(text, tone) {
     this.banner = { text, tone, k: 0 };
@@ -418,7 +421,7 @@ export class MapState {
     const { world, engine } = this, u = this.selected, r = world.act(u, id, target);
     this.mode = 'busy';
     engine.audio.play(['song', 'revive', 'freeze'].includes(id) ? 'heal' : 'charge');
-    if (r.world) { Save.write(r.world.snapshot()); this.banner = null; await this.showBanner('QUAY NGƯỢC', 'blue'); return engine.reset(new MapState(r.world)); }
+    if (r.world) { this.persist(r.world); this.banner = null; await this.showBanner('QUAY NGƯỢC', 'blue'); return engine.reset(new MapState(r.world)); }
     if (r.art) return this.showArt(u, r);
     if (r.land) this.paintGround();
     this.cursor = { x: r.unit.x, y: r.unit.y };
@@ -629,9 +632,10 @@ export class MapState {
 
   // ------------------------------------------------------------ lượt chơi
   /** Lưu sau mỗi hành động đã chốt; nạp lại sẽ tiếp tục đúng chỗ này. */
-  persist() {
-    if (this.world.chapter.gate) return;   // Cổng Thời Đại không đụng tới ván chính
-    Save.write(this.world.snapshot());
+  persist(w = this.world) {
+    if (w.state.tower) return Save.writeTower({ run: w.snapshot() });
+    if (w.chapter.gate) return;   // Cổng Thời Đại không đụng tới ván chính
+    Save.write(w.snapshot());
   }
   async afterAction() {
     this.tips.learn();
@@ -740,9 +744,20 @@ export class MapState {
     await this.engine.wait(700);
   }
   pop(u, text, color = '#a8f07a') { this.pops.push({ x: u.x * TILE + 8, y: u.y * TILE - 6, text, color, life: 60 }); }
+  /** Xong một tầng tháp: thắng thì chọn phúc lành, thua thì hết lượt leo. */
+  async finishFloor(win) {
+    const { engine, world } = this, { floor } = world.state.tower, { best, runs } = Save.readTower(), done = win ? floor : floor - 1;
+    world.state.tower.cleared = win;
+    Save.writeTower({ best: Math.max(best, done), ...(win ? { run: world.snapshot() } : { run: null, runs: runs + 1 }) });
+    engine.audio.music(null);
+    engine.audio.play(win ? 'win' : 'lose');
+    await this.showBanner(win ? `XONG TẦNG ${floor}!` : 'GỤC NGÃ', win ? 'blue' : 'red');
+    engine.reset(new TowerState(win ? 'bless' : 'over', new World(world.snapshot()), done > best));
+  }
   async finish() {
     const { engine, world } = this, win = world.outcome() === 'win', { gate, choice } = world.chapter, last = win && !gate && !nextChapter(world.state.chapter);
     this.mode = 'busy';
+    if (world.state.tower) return this.finishFloor(win);
     if (gate) { if (win) Save.passGate(world.chapter.id); } else if (!win) Save.write(world.restart().state);
     engine.audio.music(null);
     engine.audio.play(win ? 'win' : 'lose');

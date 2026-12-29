@@ -39,6 +39,7 @@ src/data/fusions.js        hợp thể tướng với thần thú trong ba lư�
 src/data/duels.js          thú khổng lồ của trùm (hình ở assets/era/foebeasts.png do tools/foebeasts.py vẽ); luật đấu ở core/Duel.js, cảnh ở states/DuelState.js
 src/data/allies.js         trợ tướng: chín trùm thu nhận được, sức riêng, chuyện trò; trại dùng states/AllyState.js
 src/data/town.js           kinh thành: sáu công trình ba tầng; tranh vẽ ở core/TownArt.js, màn hình ở states/TownState.js
+src/data/blessings.js      Tháp vô tận: phúc lành; tầng sinh ở data/maps/tower.js, luật ở core/Tower.js, màn hình ở states/TowerState.js
 src/data/pets.js           bảy con pet, ba bậc tiến hóa; hình ở assets/pets.png do tools/pets.py vẽ; trại dùng states/PetState.js
 src/data/films.js          bảy đoạn phim kể chuyện, chiếu bằng states/FilmState.js: mở đầu, và sau màn 3, 5, 8, 15, 16, 19
 src/data/eras.js           danh hiệu, trang bị, lớp và quân địch của bốn thời đại sau

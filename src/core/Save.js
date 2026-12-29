@@ -5,8 +5,9 @@ const KEY = 'ai-suong-j2me';
 const TIPS = 'ai-suong-tips';
 const GATES = 'ai-suong-gates';
 const ENDINGS = 'ai-suong-endings';
+const TOWER = 'ai-suong-tower';
 const FILMS = 'ai-suong-films';
-let memory = null, tips = null, gates = null, endings = null, films = null;
+let memory = null, tips = null, gates = null, endings = null, films = null, tower = null;
 
 export const Save = {
   write(state) {
@@ -64,6 +65,16 @@ export const Save = {
   seeFilm(id) {
     films = JSON.stringify([...new Set([...Save.readFilms(), id])]);
     try { localStorage.setItem(FILMS, films); } catch { /* chế độ riêng tư */ }
+  },
+  /** Tháp vô tận: { best, runs, run }. run là lượt leo đang dở, null nếu không có. */
+  readTower() {
+    let raw = tower;
+    try { raw = localStorage.getItem(TOWER) ?? tower; } catch { /* dùng bản trong bộ nhớ */ }
+    try { const t = JSON.parse(raw), ok = t.run?.tower && Array.isArray(t.run.units); return { best: t.best || 0, runs: t.runs || 0, run: ok ? t.run : null }; } catch { return { best: 0, runs: 0, run: null }; }
+  },
+  writeTower(change) {
+    tower = JSON.stringify({ ...Save.readTower(), ...change });
+    try { localStorage.setItem(TOWER, tower); } catch { /* chế độ riêng tư */ }
   },
   restore(raw) { if (raw) memory = raw; },
   raw: () => memory,

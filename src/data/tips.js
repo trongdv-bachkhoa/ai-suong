@@ -91,6 +91,8 @@ export const PAGES = [
     'Mỗi người có sức riêng và mang theo tuyệt chiêu của mình. Đánh xong một màn thì nghỉ một màn.', 'Cùng đánh và còn đứng vững thì thân thiết hơn: chiêu mạnh thêm, có chuyện để kể ở trại.'],
   ['# KINH THÀNH', 'Từ màn 6, vào trại chọn KINH THÀNH để xây sáu công trình bằng vàng, mỗi cái ba tầng.', 'LÒ RÈN và TƯỜNG THÀNH: cả đội đánh đau hơn, chịu đòn tốt hơn. VÕ ĐÀI: vào trận có sẵn nộ.',
     'VƯỜN THÚ: thần thú khỏe hơn khi đấu tay đôi. HỌC VIỆN: học chiêu nhanh hơn. CHỢ LỚN: thu thuế sau mỗi màn.', 'Tầng 3 mở từ thời Hiện Đại. Thành thay hình dạng theo từng thời đại.'],
+  ['# THÁP VÔ TẬN', 'Vào từ màn hình đầu, không đụng tới ván truyện. Cứ ba tầng gặp một trùm, hạ xong thì cả đội sang thời đại mới.',
+    'Qua mỗi tầng chọn một phúc lành, chồng được nhiều lần. Máu và vũ khí hồi đầy khi lên tầng.', 'Ai ngã thì nghỉ tới khi hạ trùm hoặc nhận TIẾNG GỌI. Accor ngã là hết lượt leo, kỷ lục vẫn giữ.'],
   ['# PET', 'Thắng vài màn sẽ có một con pet xin theo. Tất cả có bảy con.', 'Pet cộng sức cho chủ. Nhiều con còn tự lao ra đánh thêm một đòn sau mỗi trận.',
     'Đánh trận cùng chủ thì thân hơn. Đủ thân thiết thì tiến hóa, tất cả ba bậc.', 'Vào trại, chọn ĐỒNG HÀNH, PET: giao cho ai tùy ý, hoặc cho ăn tối đa ba bữa mỗi màn.', 'RÙA NÚI đỡ đòn, PHƯỢNG HOÀNG bậc 3 cứu chủ khỏi ngã.'],
 ];
