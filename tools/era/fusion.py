@@ -10,6 +10,14 @@ K={1:dict(s=["#04222c","#0c4a56","#1f8a94","#4cc4c4","#b4f6e8"],b='cream',w=["#3
  3:dict(s=["#161c2a","#36435c","#6a7c9c","#a8b8d0","#f0f6ff"],b='grey',w=["#2a0a06","#6a1c10","#b0401c","#e87830","#ffc088"],t='brown',h='steel',c="#ff8a3a",hair=("#050b1e","#15264e","#2c4a84","#6c94cc")),
  4:dict(s=["#060a18","#101a36","#1e3058","#30508c","#6c9cdc"],b='dark',w=["#04121c","#0a2c3c","#125064","#1c8090","#50d8d8"],t='white',h='pink',c="#50f6e8",hair=("#0a1838","#1c3f8c","#3a78e0","#a8dcff")),
  5:dict(s=["#120830","#2a1662","#4c2e9c","#7c5cd0","#c8b0ff"],b='white',w=["#1c0c48","#40208c","#6c40c8","#a884f4","#ecdcff"],t='gold',h='gold',c="#ffd86a",hair=("#2c1c6c","#6c4ce0","#c0b0ff","#ffffff"))}
+G=["#3a2206","#8a5a14","#d0982c","#f4d068","#fff4c8"]
+# bộ màu xem thử cho thời đầu: ít màu, một màu chính, vàng kim làm viền
+TRY=[dict(s=["#0a1030","#16245c","#26409a","#4a70d4","#a4c4ff"],b='cream',w=["#2c0410","#640c1e","#a01a2c","#cc3a40","#f08c80"],t=G,h=G,c="#8ad8ff",hair=None),
+ dict(s=["#08080e","#16171f","#292b38","#4a4e62","#8c92ac"],b='dark',w=["#24040a","#580a16","#94121e","#c42c30","#f07060"],t=G,h=G,c="#ffb84a",hair=None),
+ dict(s=["#48506c","#8c96b4","#cad2e4","#f0f4fc","#ffffff"],b='cream',w=["#101c4c","#20388a","#3c60c4","#7098ec","#c0d8ff"],t=G,h=G,c="#6ad0ff",hair=None),
+ dict(s=G,b='white',w=["#30060c","#701018","#ac1e24","#d84438","#f89a7c"],t='white',h='cream',c="#fff0a0",hair=None),
+ dict(s=["#22040a","#560a14","#961822","#cc3c38","#f89880"],b='black',w=["#08080e","#181820","#2c2c38","#4c4c5e","#8a8aa0"],t=G,h=G,c="#ffd060",hair=None),
+ dict(s=["#031a1c","#08383c","#126064","#2c9490","#90dcc8"],b='cream',w=["#04181c","#0c3034","#18504e","#347870","#84bca8"],t=G,h=G,c="#9cffe0",hair=None)]
 def wing(f,k,s,x,y,big,flap,near):
     """Cánh rồng: ba xương, màng giữa các xương lõm vào như cánh dơi."""
     q=lambda a,r:P(x,y,-90+s*(a+flap),r*big)
@@ -40,8 +48,8 @@ def maw(f,k,x,y,s,g=1.):
     f.part(t((-9,-7),(-2,-11),(7,-8),(17,-4),(18,1),(8,2),(-8,4)),k['s'],5)
     for a in(6,11,15): f.part(t((a-1.6,1.4),(a+1.6,1.2),(a+.4,5.6)),'white',1,line=False)
     f.glow(t((1,-4.6),(6,-3.4)),k['c'],1.5,2)
-def longde(e):
-    k=K[e]; f=Fig(); fl={'z':0}; flap=-POSE['wind']*.7+math.sin(POSE['ph'])*4
+def longde(e,k=None):
+    k=k or K[e]; f=Fig(); fl={'z':0}; flap=-POSE['wind']*.7+math.sin(POSE['ph'])*4
     if e>3: f.aura(75,76,66,64,k['c'],.26)
     if e==5:
         ring3(f,75,62,50,50,"#ffd24a",1.3)
@@ -85,6 +93,9 @@ def longde(e):
 FR=['idle0','idle1','idle2','wind','hit','follow','raise']
 def shot(a):
     e,fr=a; POSE.update(pose('accor5',fr)); POSE.update(tilt=0,dx=0,dy=0); r=cell(longde(e).out(),99); POSE.update(base); return r
+def tried(a): i,fr=a; POSE.update(pose('accor5',fr)); POSE.update(tilt=0,dx=0,dy=0); r=cell(longde(1,TRY[i]).out(),99); POSE.update(base); r.save(f'/tmp/try_{i}_{fr}.png')
+def colors():
+    with Pool(4) as p: p.map(tried,[(i,fr) for i in range(len(TRY)) for fr in('idle0','hit')])
 def sample():
     J=[(e,fr) for e in range(1,6) for fr in FR]
     with Pool(4) as p: im=dict(zip(J,p.imap(shot,J)))
