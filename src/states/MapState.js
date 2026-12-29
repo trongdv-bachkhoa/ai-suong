@@ -35,7 +35,7 @@ import { BARREL, BARREL_NAMES, blastOf, blasts, blast, foretell } from '../core/
 import { FuseState } from './FuseState.js';
 import { PromoteState } from './PromoteState.js';
 import { resume } from './WorldState.js';
-import { reachText } from './ItemCard.js';
+import { reachText, drawArm } from './ItemCard.js';
 import { TitleState } from './TitleState.js';
 import { EndState } from './EndState.js';
 import { TowerState } from './TowerState.js';
@@ -789,7 +789,7 @@ export class MapState {
       return engine.reset(new TitleState());
     }
     const hurt = (world.state.fallen || []).map(u => u.name);
-    await this.notice(`Thắng sau ${world.state.turn} lượt. ${hurt.length ? `${hurt.join(', ')} bị thương, sẽ trở lại ở màn sau.` : 'Không ai ngã xuống!'}`, { life: 400 });
+    await this.notice(`Thắng sau ${world.state.turn} lượt. ${hurt.length ? `${hurt.join(', ')} bị thương, sẽ trở lại ở màn sau.` : 'Không ai ngã xuống!'}${next ? ` Nhặt được ${world.oreGain()} thép sao để rèn vũ khí.` : ''}`, { life: 400 });
     const film = FILM_AFTER[world.chapter.id];
     if (film) await engine.open(new FilmState(film, { story: world.state.story, loop: world.state.loop }));
     engine.reset(next ? resume(next) : new EndState(world, ending));
@@ -1160,7 +1160,7 @@ export class MapState {
       const x = 85 + i * 24, on = s === this.lens;
       ctx.fillStyle = on ? YELLOW : INK; ctx.fillRect(x, 8, 22, 22);
       ctx.fillStyle = on ? '#3a7ae8' : '#16306e'; ctx.fillRect(x + 1, 9, 20, 20);
-      assets.draw(ctx, itemOf(s).icon, x + 3, 11);
+      drawArm(ctx, assets, itemOf(s), x + 3, 11);
     });
     const stance = styleOf(this.selected);
     if (stance.name) {   // đổi vũ khí là đổi thế
@@ -1195,7 +1195,7 @@ export class MapState {
       put(titleOf(u), 9, 287, { bold: false });
       put(`${STAT.hp}:${two(u.hp)}/${two(u.stats.hp)}`, 9, 300);
       const w = equippedItem(u);
-      if (w) assets.draw(ctx, w.icon, 84, 299);
+      if (w) drawArm(ctx, assets, w, 84, 299);
       if (skillOf(u)) {
         const k = Math.min(1, (u.rage || 0) / 100);
         ctx.fillStyle = INK; ctx.fillRect(8, 312, 72, 3);
@@ -1269,7 +1269,7 @@ export class MapState {
       const X = x + 6 + i * 24, on = s === now;
       ctx.fillStyle = on ? YELLOW : INK; ctx.fillRect(X, Y, 22, 22);
       ctx.fillStyle = on ? '#3a7ae8' : '#16306e'; ctx.fillRect(X + 1, Y + 1, 20, 20);
-      assets.draw(ctx, itemOf(s).icon, X + 3, Y + 3);
+      drawArm(ctx, assets, itemOf(s), X + 3, Y + 3);
       if (s === this.best && this.weapons.length > 1) assets.text(ctx, '▲', X + 15, Y + 11, { color: '#a8f07a', shadow: 'outline' });
     });
     if (this.weapons.length > 1 && this.weapons.length < 5) put('◄ ►', w - 9, icons + 5, { align: 'right', color: tick % 40 < 26 ? YELLOW : GOLD });

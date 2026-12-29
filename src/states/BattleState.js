@@ -1,4 +1,6 @@
 // Giao tranh 1v1. Kết quả đã được Combat.js tính xong; state này chỉ diễn lại theo nhật ký.
+import { RUNES } from '../data/forge.js';
+import { drawArm } from './ItemCard.js';
 import { STAT } from '../data/text.js';
 import { panel, mix, hpBar, glyph, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { Fx, PALETTES } from '../core/Fx.js';
@@ -229,7 +231,7 @@ export class BattleState {
       await engine.wait(30);
     }
 
-    if (s.hit) await this.impact(me, foe, s, w);
+    if (s.hit) { this.runeHit(foe, s, w); await this.impact(me, foe, s, w); }
     else {
       engine.audio.play('miss');
       this.pop(foe, 'TRƯỢT', CREAM, 1);
@@ -266,7 +268,7 @@ export class BattleState {
       const dmg = this.combo.dmg + n, last = dmg >= s.dmg;
       this.combo = { ...this.combo, n: this.combo.n + 1, dmg, born: engine.tick, last };
       foe.hp = Math.max(last ? s.hp : Math.max(1, s.hp), start - dmg);
-      if (last && !shown) { shown = true; this.pop(foe, `-${s.dmg}`, s.crit || ult ? '#ff9a3a' : YELLOW, 3); if (s.crit) this.pop(foe, 'BẠO KÍCH!', '#ffe14a', 1, -32); }
+      if (last && !shown) { shown = true; if (!ult) this.runeHit(foe, s, me.weapon); this.pop(foe, `-${s.dmg}`, s.crit || ult ? '#ff9a3a' : YELLOW, 3); if (s.crit) this.pop(foe, 'BẠO KÍCH!', '#ffe14a', 1, -32); }
     } });
     foe.hp = s.hp;
     foe.x = foe.home; me.x = me.home; me.turn = 1;
@@ -277,6 +279,15 @@ export class BattleState {
     if (s.drain) await this.drink(me, s.drain);
     if (s.broke) { engine.audio.play('break'); await this.say(`${s.broke} đã gãy!`, 900); }
     await engine.wait(80);
+  }
+  /** Linh trong vũ khí nổ thêm một nhịp ngay chỗ trúng. */
+  runeHit(foe, s, w) {
+    const r = s.dmg && RUNES[w?.rune];
+    if (!r) return;
+    this.fx.play(...r.fx, foe.x, r.fx[0] === 'spikes' ? FLOOR + 2 : CHEST, { delay: 5 });
+    this.engine.audio.play(r.sfx);
+    this.sparks(foe.x, CHEST, 14, ['#ffffff', r.col, r.col], -foe.dir, 1.2);
+    if (!this.runes?.has(foe)) (this.runes ||= new Set()).add(foe), this.pop(foe, r.name, r.col, 1, -44);
   }
   /** Pet kêu một tiếng: chữ nổi, tiếng động và hiệu ứng ngay chỗ chủ. */
   petCall(f, id) {
@@ -805,7 +816,11 @@ export class BattleState {
   scene(ctx, assets, tick) {
     ctx.save();
     ctx.beginPath(); ctx.rect(-8, 26, 256, 188); ctx.clip();
-    if (this.stage?.on) this.stage.draw(ctx);
+    if (this.stage?.on) {
+      this.stage.draw(ctx);
+      for (const f of Object.values(this.fighters)) this.embers(ctx, f, f.home, FLOOR, tick);
+      this.fx.draw(ctx, false);
+    }
     else this.drawField(ctx, assets, tick);
     ctx.restore();
     if (this.stage?.on) this.stage.drawWords(ctx);
@@ -865,6 +880,17 @@ export class BattleState {
     if (this.expPanel) this.drawExp(ctx, assets);
     if (this.levelPanel) this.drawLevel(ctx, assets);
   }
+  /** Hơi sáng bốc lên quanh người cầm vũ khí đã rèn, bậc càng cao càng dày. */
+  embers(ctx, f, x, y, tick) {
+    const { weapon: arm } = f;
+    if (!arm?.lv || f.gone || f.hp <= 0) return;
+    for (let i = 0; i < arm.lv * 4 + (arm.rune ? 9 : 0); i++) {
+      const r = Math.abs(Math.sin(i * 91.7) * 437.5) % 1, k = (tick / (46 + r * 30) + r * 7) % 1, w = i % 3 ? 1 : 2, X = Math.round(x - 30 + r * 60 + Math.sin(tick / 14 + i) * 3), Y = Math.round(y - 2 - k * 74);
+      ctx.globalAlpha = (1 - k) * 0.5; ctx.fillStyle = '#10142a'; ctx.fillRect(X - 1, Y - 1, w + 2, w + 3);
+      ctx.globalAlpha = 1 - k * k; ctx.fillStyle = i % 4 ? arm.col : '#ffffff'; ctx.fillRect(X, Y, w, w + 1);
+    }
+    ctx.globalAlpha = 1;
+  }
   drawFighter(ctx, assets, f, name, tick) {
     const calm = f.frame.startsWith('idle') && !f.flash, beat = tick / 11 + (f.left ? 0 : 2.4);
     const hover = f.fly ? Math.round(Math.sin(tick / 16 + (f.left ? 0 : 2)) * 3) - 5 : 0, y = FLOOR + Math.round(f.dy) + hover;
@@ -879,6 +905,9 @@ export class BattleState {
     if (f.demon) assets.actor(ctx, name, f.x, y, { ...opt, mode: '#ff1a2a', alpha: 0.24 + 0.1 * Math.sin(tick / 7) });
     if (f.ice) assets.actor(ctx, name, f.x, y, { ...opt, mode: '#8fd8ff', alpha: 0.5 });
     if (fuseOf(f.u) && calm) assets.actor(ctx, name, f.x, y, { ...opt, mode: fuseOf(f.u).col, alpha: 0.07 + 0.06 * Math.sin(tick / 9) });
+    const { weapon: arm } = f;
+    if (arm?.rune && calm) assets.actor(ctx, name, f.x, y, { ...opt, mode: arm.col, alpha: 0.05 + 0.05 * Math.sin(tick / 10) });
+    this.embers(ctx, f, f.x, y, tick);
     if (f.glow) assets.actor(ctx, name, f.x, y, { ...opt, mode: f.glow, alpha: 0.13 + 0.09 * Math.sin(tick / 3) });
   }
   drawCutIn(ctx, assets) {
@@ -1003,7 +1032,7 @@ export class BattleState {
       const rows = this.kind === 'heal' ? [['', ''], ['', ''], ['', '']] : [[STAT.hit, s ? `${s.hit}%` : '--'], [STAT.dmg, s ? damageText(s) : '--'], [STAT.crit, s ? `${s.crit}%` : '--']];
       rows.forEach(([k, v], i) => { put(k, 8, 246 + i * 14, { color: GOLD }); put(v, 102, 246 + i * 14, { align: 'right' }); });
       if (s?.tri) put(s.tri > 0 ? '▲' : '▼', 53, 260, { color: s.tri > 0 ? '#a8f07a' : '#ffb0a0' });
-      if (f.weapon) { assets.draw(ctx, f.weapon.icon, x + 6, 296); put(f.weapon.name, 26, 298, { bold: false }); }
+      if (f.weapon) { drawArm(ctx, assets, f.weapon, x + 5, 296); put(f.weapon.name, 27, 298, { bold: false, color: f.weapon.col || '#fff' }); }
       else put('--', 8, 298);
     }
     panel(ctx, 108, 250, 24, 22, 'dark');

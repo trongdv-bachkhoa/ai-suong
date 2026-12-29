@@ -55,7 +55,7 @@ export class TownState {
     for (let i = 0; i < 3; i++) { ctx.fillStyle = INK; ctx.fillRect(178 + i * 17, 230, 15, 9); ctx.fillStyle = i < level ? '#ffd060' : '#33405e'; ctx.fillRect(179 + i * 17, 231, 13, 7); }
     if (this.word) wrap(this.word, 37).slice(0, 3).forEach((l, i) => put(l, 10, 246 + i * 14, { color: YELLOW }));
     else {
-      const now = wrap(info.note.replace('%n', info.v[Math.max(0, level - 1)]), 37);
+      const now = wrap(info.note.replaceAll('%n', info.v[Math.max(0, level - 1)]), 37);
       now.forEach((l, i) => put(l, 10, 246 + i * 14, { color: level ? '#a8f07a' : CREAM }));
       put(!level ? 'Chưa xây.' : level < 3 ? `Tầng sau: ${info.v[level]}` : 'Tầng cao nhất rồi!', 10, 248 + now.length * 14, { color: level === 3 ? GOLD : DIM });
     }

@@ -11,7 +11,7 @@ const { chars } = JSON.parse(fs.readFileSync(new URL('../assets/font/pixelviet.j
 test('kinh thành: chữ vừa khung, hình có thật', () => {
   for (const [id, t] of Object.entries(TOWN)) {
     assert.ok(sprites[t.icon], t.icon); assert.equal(t.v.length, 3); assert.equal(t.say.length, 3);
-    for (const v of t.v) assert.ok(wrap(t.note.replace('%n', v), 37).length <= 2, id); for (const s of t.say) assert.ok(wrap(`"${s}"`, 37).length <= 3, s);
+    for (const v of t.v) assert.ok(wrap(t.note.replaceAll('%n', v), 37).length <= 2, id); for (const s of t.say) assert.ok(wrap(`"${s}"`, 37).length <= 3, s);
     for (const c of t.name + t.note + t.say.join('') + TOWN_NAMES.join('')) assert.ok(chars.includes(c), `thiếu "${c}"`);
   }
 });

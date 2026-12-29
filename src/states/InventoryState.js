@@ -8,7 +8,7 @@ import { ITEMS } from '../data/weapons.js';
 import { STAT } from '../data/text.js';
 import { BAG_SIZE } from '../data/classes.js';
 import { PromoteState } from './PromoteState.js';
-import { ItemCard, drawCard, reachText } from './ItemCard.js';
+import { ItemCard, drawCard, drawArm, reachText } from './ItemCard.js';
 
 const LIST_Y = 178, ROW = 22, ROWS = 5;
 const TABS = { shop: ['BUY', 'SELL'], camp: ['BUY', 'SELL', 'BAG', 'STASH'] };
@@ -99,7 +99,7 @@ export class InventoryState {
     if (i >= 0) { this.index = i; this.key('ok'); }
   }
   openMenu() {
-    const row = this.rows[this.index], item = ITEMS[row.id], u = this.unit, full = u.bag.length >= BAG_SIZE;
+    const row = this.rows[this.index], item = itemOf(row), u = this.unit, full = u.bag.length >= BAG_SIZE;
     const wear = [{ label: 'TRANG BỊ', value: 'equip', off: !canWield(u, item) || equipped(u) === row.slot }, { label: 'DÙNG', value: 'use', off: !!whyNotUse(u, row.slot || { id: row.id }) }];
     let items;
     if (this.tab === 'BUY') items = [{ label: full ? 'MUA, CẤT KHO' : 'MUA', value: 'buy', off: this.world.state.gold < row.price }];
@@ -115,11 +115,11 @@ export class InventoryState {
   }
   async describe(row) {
     this.busy = true;
-    await this.engine.open(new ItemCard(this.unit, row.id));
+    await this.engine.open(new ItemCard(this.unit, row));
     this.busy = false;
   }
   async run(v) {
-    const { audio } = this.engine, u = this.unit, row = this.rows[this.index], item = ITEMS[row.id], { state } = this.world;
+    const { audio } = this.engine, u = this.unit, row = this.rows[this.index], item = itemOf(row), { state } = this.world;
     const from = this.tab === 'STASH' ? this.stash : u.bag;
     this.menu = null;
     this.busy = true;
@@ -178,18 +178,18 @@ export class InventoryState {
         put(TAB_NAMES[t], (i + 0.5) * w, 157, { align: 'center', color: on ? YELLOW : DIM });
       });
     } else if (chosen) {
-      const i = ITEMS[chosen.id];
+      const i = itemOf(chosen);
       put(i.type === 'ITEM' ? 'BẤM CHI TIẾT ĐỂ XEM CÔNG DỤNG' : i.type === 'STAFF' ? `HỒI ${i.might}+${STAT.atk}  TẦM ${reachText(i)}` : `MẠNH ${i.might}  ${STAT.hit} ${i.hit}  ${STAT.crit} ${i.crit}  TẦM ${reachText(i)}`, 120, 157, { align: 'center', color: GOLD });
     }
 
     panel(ctx, 2, 174, 236, 122);
     rows.slice(this.scroll, this.scroll + ROWS).forEach((r, i) => {
-      const item = ITEMS[r.id], y = LIST_Y + i * ROW, on = i + this.scroll === this.index;
+      const item = itemOf(r), y = LIST_Y + i * ROW, on = i + this.scroll === this.index;
       const usable = item.type === 'ITEM' || canWield(u, item);
       if (on) { ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(5, y, 230, ROW - 1); }
-      assets.draw(ctx, item.icon, 26, y + 2);
-      put(item.name, 46, y + 4, { bold: on, color: usable ? CREAM : DIM });
-      put(`${two(r.uses)}/${two(item.maxUses)}`, 162, y + 4, { align: 'right', bold: false });
+      drawArm(ctx, assets, item, 24, y + 2);
+      put(item.name, 46, y + 4, { bold: on, color: usable ? item.col || CREAM : DIM });
+      put(item.lv ? 'BỀN' : `${two(r.uses)}/${two(item.maxUses)}`, 162, y + 4, { align: 'right', bold: false });
       if (trade) put(`${r.price}G`, 224, y + 4, { align: 'right', color: this.tab === 'BUY' && this.world.state.gold < r.price ? '#ff8a7a' : GOLD });
       else if (item.type !== 'ITEM') put(`TẦM ${reachText(item)}`, 232, y + 4, { align: 'right', bold: false, color: GOLD });
       if (this.tab !== 'BUY' && r.slot === eq) put(trade ? 'Đ' : 'CẦM', 168, y + 4, { color: '#a8f07a' });
@@ -207,7 +207,7 @@ export class InventoryState {
   }
   /** Nửa trên khi mua bán: hàng đội quân và thẻ món đồ. */
   drawTrade(ctx, put, chosen) {
-    const { assets, tick } = this.engine, u = this.unit, item = chosen && ITEMS[chosen.id];
+    const { assets, tick } = this.engine, u = this.unit, item = chosen && itemOf(chosen);
     panel(ctx, 2, 24, 236, 33);
     this.party.forEach((o, i) => {
       const x = 8 + i * SLOT, on = o === u, set = assets.unitSet(o, 'map'), can = !item || item.type === 'ITEM' || canWield(o, item);
@@ -215,9 +215,9 @@ export class InventoryState {
       assets.stand(ctx, `${set}_idle_${on ? Math.floor(tick / 7) % 4 : 0}`, x + 15, 53, { mode: can ? null : 'gray' });
     });
     if (this.party.length === 1) { put(u.name, 46, 28, { color: YELLOW }); put(`${titleOf(u)}  Lv${u.level}`, 46, 41, { bold: false }); }
-    if (item) drawCard(ctx, assets, u, chosen.id, 2, 58);
+    if (item) drawCard(ctx, assets, u, chosen, 2, 58);
     else { panel(ctx, 2, 58, 236, 94); put(u.name, 12, 66, { color: YELLOW }); put(`${titleOf(u)}  Lv${u.level}`, 12, 82, { bold: false }); }
-    if (item && this.party.length > 1) put(`${u.name} Lv${u.level}`, 226, 133, { align: 'right', bold: false, color: '#a9ccff' });
+    if (item && this.party.length > 1 && !(item.rune && item.note.length > 22)) put(`${u.name} Lv${u.level}`, 226, 133, { align: 'right', bold: false, color: '#a9ccff' });
   }
   /** Nửa trên khi xem một người: chân dung và chỉ số. */
   drawSheet(ctx, put, two) {

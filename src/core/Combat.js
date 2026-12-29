@@ -39,7 +39,7 @@ export function strikeStats(a, d, ground, opening = false) {
   const guard = w.type === 'MAGIC' || w.magic ? d.stats.res : d.stats.def;
   const slay = slays(w, d), each = w.brave ? 2 : 1;
   const style = styleOf(a), cover = styleOf(d), luck = Math.floor(a.stats.lck / 2), wall = guard + ground.def + (cover.wall || 0);
-  const armor = Math.floor(wall * (1 - (style.pierce || 0)));
+  const armor = Math.floor(wall * (1 - Math.min(0.7, (style.pierce || 0) + (w.pierce || 0))));
   const dodge = (d.element === 'shadow' ? EL.shadow.avo : 0) + (cover.dodge || 0) + sectVal(d, 'thienkiem', 'dodge') + perk(d, 'dodge', a);
   const sneak = opening ? (a.element === 'shadow' ? EL.shadow.crit : 0) + (style.crit || 0) + (isHidden(a) ? sectVal(a, 'anhmon', 'crit') : 0) : 0;
   return {
@@ -146,7 +146,7 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
       if (wear(by, slot)) entry.broke = stats.weapon.name;
       if (rankIn(by, 'doccoc') && dmg && to.hp > 0) { to.venom = Math.min(sectVal(by, 'doccoc', 'stack'), (to.venom || 0) + 1); train(by, 'doccoc'); }
       if (by.element === 'demon' && dmg && by.hp > 1) { by.hp = Math.max(1, by.hp - EL.demon.cost); entry.cost = by.hp; }
-      if (by.element === 'frost' && dmg && to.hp > 0) entry.frost = freeze(to, to === a, cold[side === 'a' ? 'd' : 'a']);
+      if ((by.element === 'frost' || stats.weapon.chill) && dmg && to.hp > 0) entry.frost = freeze(to, to === a, cold[side === 'a' ? 'd' : 'a']);
     }
     log.strikes.push(entry);
     // Thế kiếm: né được thì phản ngay một nhát chắc chắn trúng, mỗi trận một lần

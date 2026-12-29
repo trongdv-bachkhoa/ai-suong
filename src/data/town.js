@@ -2,7 +2,7 @@
 // v: số liệu theo tầng. note: %n là số của tầng đó. say: lời dân trong thành khi xây xong từng tầng.
 const work = (name, icon, note, v, say) => ({ name, icon, note, v, say });
 export const TOWN = {
-  forge: work('LÒ RÈN', 'icon_hammer_0', 'Cả đội vào trận thêm %n sát lực.', [1, 2, 3], ['Búa gõ cả đêm. Không ai phàn nàn.', 'Thợ rèn khắc tên từng người lên lưỡi kiếm.', 'Lò này chưa tắt lửa ngày nào.']),
+  forge: work('LÒ RÈN', 'icon_hammer_0', 'Cả đội vào trận thêm %n sát lực, mỗi màn thêm %n thép sao.', [1, 2, 3], ['Búa gõ cả đêm. Không ai phàn nàn.', 'Thợ rèn khắc tên từng người lên lưỡi kiếm.', 'Lò này chưa tắt lửa ngày nào.']),
   wall: work('TƯỜNG THÀNH', 'icon_shield_0', 'Cả đội vào trận bớt %n đau.', [1, 2, 3], ['Bọn trẻ đã trèo lên chơi rồi.', 'Tường cao hơn, hoa vẫn mọc ở kẽ đá.', 'Đêm nay cả thành ngủ không khóa cửa.']),
   arena: work('VÕ ĐÀI', 'icon_medal_0', 'Cả đội vào trận với sẵn %n nộ.', [20, 40, 60], ['Trận mở màn: Boren đấu với một con bò.', 'Con bò đòi đấu lại.', 'Khán đài hô tên từng người một.']),
   stable: work('VƯỜN THÚ', 'icon_feather_0', 'Thần thú thêm %n máu khi đấu tay đôi, pet mau lớn.', [15, 30, 45], ['Rồng nằm chật cả vườn, không ai dám nhắc.', 'Trẻ con xếp hàng xin sờ vảy rồng.', 'Bảy thần thú ngủ chung một gốc cây.']),

@@ -6,6 +6,7 @@ import { CLASSES, MAX_LEVEL, PROMOTE_LEVEL, BAG_SIZE } from '../data/classes.js'
 import { UNITS } from '../data/units.js';
 import { STAT } from '../data/text.js';
 import { ITEMS } from '../data/weapons.js';
+import { forged } from '../data/forge.js';
 import { ERA_TITLES, ERA_ARMS, RISE_LEVEL, RISE_POWER, RISE_TITLES, RISE_GAIN } from '../data/eras.js';
 import { SKILLS, ERA_SKILLS, RAGE_MAX } from '../data/skills.js';
 import { ELEMENTS, HOME_ELEMENT, EL, COMBO } from '../data/elements.js';
@@ -96,7 +97,8 @@ export function faceOf(u) {
   return u.era > 1 ? `face_era${u.era}_${u.defId}${isRisen(u) ? '_up' : ''}_0` : isPromoted(u) ? `face_era1_${u.defId}_0` : UNITS[u.defId].face;
 }
 export const elementOf = u => ELEMENTS[u.element] || null;
-export const itemOf = slot => ITEMS[slot.id];
+/** Món đồ thật của một ô trong túi, đã tính bậc rèn và linh. */
+export const itemOf = forged;
 export const newItem = id => ({ id, uses: ITEMS[id].maxUses });
 
 /** minLevel: nâng cấp khởi điểm khi nhân vật vào truyện muộn. */
@@ -163,7 +165,7 @@ export function addItem(u, id) {
 }
 /** Trừ độ bền; trả về true nếu món đồ vừa hết và bị bỏ khỏi túi. */
 export function wear(u, slot) {
-  if (--slot.uses > 0) return false;
+  if (slot.lv || --slot.uses > 0) return false;   // đồ đã rèn thì không hao mòn
   u.bag.splice(u.bag.indexOf(slot), 1);
   return true;
 }
@@ -268,9 +270,12 @@ export function reforge(u, era) {
   const kit = (ERA_ARMS[u.defId] || [])[era - 2] || [], old = new Set((ERA_ARMS[u.defId] || []).flat()), out = [], swaps = [];
   const bag = u.bag.filter(s => !kit.includes(s.id));
   for (const id of kit) {
+    const own = u.bag.find(s => s.id === id && s.lv);
+    if (own) { out.push(own); continue; }
     const same = bag.filter(s => ITEMS[s.id].type === ITEMS[id].type), i = bag.indexOf(same.find(s => old.has(s.id)) || same.sort((a, b) => ITEMS[a.id].might - ITEMS[b.id].might)[0]);
-    if (i >= 0) swaps.push([bag.splice(i, 1)[0].id, id]);
-    out.push(newItem(id));
+    const [from] = i >= 0 ? bag.splice(i, 1) : [];
+    if (from) swaps.push([from.id, id]);
+    out.push({ ...newItem(id), ...(from?.lv ? { lv: from.lv, ...(from.rune ? { rune: from.rune } : {}) } : {}) });   // bậc rèn và linh truyền sang vũ khí mới
   }
   u.bag = [...out, ...bag];
   return { swaps, over: u.bag.splice(BAG_SIZE) };
