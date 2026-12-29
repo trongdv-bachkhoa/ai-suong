@@ -3,7 +3,8 @@ import { STAGES, nextChapter } from '../data/maps/index.js';
 import { HARD } from '../data/bosses.js';
 import { ITEMS } from '../data/weapons.js';
 import { HOME_ELEMENT, EL, POWER } from '../data/elements.js';
-import { createUnit, addItem, newItem, settle, stanceOf, promote } from './Unit.js';
+import { createUnit, addItem, newItem, settle, stanceOf, promote, weaponsOf } from './Unit.js';
+import { BAG_SIZE } from '../data/classes.js';
 import { Grid, distance } from './Grid.js';
 
 /** Quân địch của một màn; mức Khó thì cao cấp và khỏe hơn. */
@@ -23,6 +24,7 @@ export class World {
     this.chapter = STAGES[state.chapter];
     this.grid = new Grid(this.chapter.grid);
     if (!state.elements) this.adopt();
+    if (!state.tome) this.giveTome();
     this.rng = () => {   // mulberry32, hạt giống nằm trong state nên nạp lại vẫn ra cùng kết quả
       state.seed = (state.seed + 0x6d2b79f5) >>> 0;
       let t = state.seed;
@@ -37,6 +39,13 @@ export class World {
     state.elements = true;
     for (const u of [...state.units, ...(state.fallen || [])]) if (u.team === 'player') u.element ||= HOME_ELEMENT[u.defId];
     for (const id of ['iron_axe', 'iron_lance']) if (!state.units.some(u => u.defId === 'accor' && u.bag.some(s => s.id === id))) (state.stash ||= []).push(newItem(id));
+  }
+  /** Ván lưu từ bản Sisa chưa biết đánh: trao Quang Thuật, túi đầy thì để vào kho. */
+  giveTome() {
+    const { state } = this, u = [...state.units, ...(state.fallen || [])].find(o => o.defId === 'sisa' && o.team === 'player');
+    state.tome = true;
+    if (!u || weaponsOf(u).length) return;
+    if (u.bag.length < BAG_SIZE) u.bag.push(newItem('light')); else (state.stash ||= []).push(newItem('light'));
   }
   /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
   static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [] } = {}) {
@@ -54,7 +63,7 @@ export class World {
       units.push(u);
     });
     c.enemies.forEach((p, i) => units.push({ ...recruitFoe(p, hard, c.boost), uid: `enemy:${p.unit}:${i}` }));
-    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash, elements: true, camp: c.gate ? null : 'new', fresh: true, units };   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
+    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash, elements: true, tome: true, camp: c.gate ? null : 'new', fresh: true, units };   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
     state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua
     return new World(state);
   }

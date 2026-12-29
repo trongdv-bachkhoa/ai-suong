@@ -20,7 +20,7 @@ import { SKILLS, ERA_SKILLS } from '../src/data/skills.js';
 import { MUSIC, parseLead, noteHz } from '../src/data/music.js';
 import { World } from '../src/core/World.js';
 import { Grid, distance } from '../src/core/Grid.js';
-import { classOf, movOf, skillOf, stanceOf, weaponsOf, titleOf, enrage, promote, addRage, skillReady, createUnit, equip, useItem, gainExp, newItem, addItem } from '../src/core/Unit.js';
+import { classOf, movOf, skillOf, stanceOf, weaponsOf, staffOf, titleOf, enrage, promote, addRage, skillReady, createUnit, equip, useItem, gainExp, newItem, addItem } from '../src/core/Unit.js';
 import { autoplay } from './bot.js';
 import { bestWeapon, strikeStats, forecast, resolveBattle } from '../src/core/Combat.js';
 
@@ -471,6 +471,16 @@ test('hoạt cảnh: đủ tuyệt chiêu cho 7 tướng, 6 thời; tên chiêu 
   assert.equal(names.size, 18);
   const own = c => skillOf({ ...a, classId: c, element: 'frost' });   // kiếm + Sương giữ hai chiêu gốc
   assert.deepEqual(['lord', 'great_lord'].map(c => [own(c).name, own(c).combo.own]), [['SƯƠNG TRẢM', true], ['VẠN SƯƠNG TRẢM', true]]);
+});
+
+test('Sisa: tu sĩ đánh được và có Thánh Quang; ván lưu cũ được trao Quang Thuật đúng một lần', () => {
+  const w = World.create('chapter1', 1), sisa = w.find('sisa'), light = u => u.bag.filter(s => s.id === 'light').length;
+  assert.equal(weaponsOf(sisa).length, 1); assert.equal(skillOf(sisa).name, 'THÁNH QUANG'); assert.ok(staffOf(sisa));
+  const old = JSON.parse(JSON.stringify(w.state)); delete old.tome;
+  const u = old.units.find(o => o.defId === 'sisa'); u.bag = [newItem('heal_staff')];
+  const n = new World(JSON.parse(JSON.stringify(old))); assert.equal(light(n.find('sisa')), 1);
+  n.find('sisa').bag = []; assert.equal(light(new World(n.state).find('sisa')), 0);
+  u.bag = Array.from({ length: 5 }, () => newItem('vulnerary')); assert.equal(new World(old).state.stash.at(-1).id, 'light');
 });
 
 for (const [id, g] of Object.entries(GATES)) test(`${id}: Cổng Thời Đại đúng dữ liệu, độ khó vừa phải`, t => {

@@ -33,7 +33,7 @@ export const CLASSES = {
   assassin:      { name: 'SÁT THỦ', base: st(16, 4, 8, 9, 2, 3, 2, 6), weapons: ['SWORD'], move: 'foot', sprite: 'assassin', promotesTo: 'shadow' },
   shadow:        { name: 'BÓNG ĐÊM', weapons: ['SWORD', 'BOW'], move: 'foot', sprite: 'assassin', gain: st(3, 2, 3, 3, 0, 2, 2, 1) },
 
-  cleric:        { name: 'TU SĨ', base: st(15, 3, 4, 6, 6, 2, 7, 5), weapons: ['STAFF'], move: 'foot', sprite: 'cleric', promotesTo: 'bishop' },
+  cleric:        { name: 'TU SĨ', base: st(15, 3, 4, 6, 6, 2, 7, 5), weapons: ['STAFF', 'MAGIC'], move: 'foot', sprite: 'cleric', promotesTo: 'bishop' },
   bishop:        { name: 'GIÁM MỤC', weapons: ['STAFF', 'MAGIC'], move: 'foot', sprite: 'bishop', gain: st(4, 3, 2, 2, 1, 2, 3, 1) },
 
   cavalier:      { name: 'KỴ SĨ', base: st(20, 6, 5, 6, 3, 6, 1, 7), weapons: ['LANCE', 'SWORD'], move: 'horse', sprite: 'cavalier', promotesTo: 'paladin' },
