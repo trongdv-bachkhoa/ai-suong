@@ -63,7 +63,7 @@ export const PAGES = [
     'Bên bị đánh sẽ đánh trả nếu với tới. Cung và phép đánh được từ xa.',
     'TỐC cao hơn nhiều thì đánh hai lần.',
     '# TUYỆT CHIÊU', 'Đánh và bị đánh làm đầy thanh nộ. Đầy rồi thì bật khi ngắm.',
-    'Trùm còn nửa máu sẽ cuồng nộ và cũng có tuyệt chiêu.'],
+    'Trùm còn nửa máu sẽ cuồng nộ và cũng có tuyệt chiêu.', 'Từ lượt 2, mỗi lính có một chiêu. Bấm vào địch để xem.'],
   ['# CHỈ SỐ',
     'CÔNG: sức đánh. BẠO: tỉ lệ bạo kích', 'THỦ: đỡ vũ khí. KHÁNG: đỡ phép', 'KHÉO: dễ trúng. NÉ: dễ tránh đòn', 'TỐC: đánh hai lần. MAY: tránh bạo kích', 'BƯỚC: số ô đi được',
     '# TRẠI QUÂN', 'Giữa các màn: mua bán, cất đồ vào kho, đổi đồ cho nhau.',

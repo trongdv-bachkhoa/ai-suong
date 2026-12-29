@@ -7,18 +7,7 @@ import { combo } from './combos.js';
 
 const { S, W, H, GY, FR, clamp, min, max, abs, floor, rnd, pick, PI } = F;
 const OX = -80, OY = 2, HX = 140, FX = 260, DT = 1000 / 60;
-// Khung động tác (chạy, vung, chém, thu, giơ) của các bộ hình có sẵn; bộ hình mới có đủ tên riêng nên không cần bảng này.
-const IDLE = ['idle_0', 'idle_1', 'idle_0', 'idle_1'];
-const pose = (...n) => [...IDLE, ...n];
-const POSES = {
-  lord: pose('atk_1', 'atk_2', 'atk_3', 'atk_4', 'atk_2'), great_lord: pose('atk_1', 'atk_2', 'atk_3', 'atk_4', 'atk_2'),
-  mage: pose('idle_1', 'atk_0', 'atk_3', 'atk_4', 'atk_1'), sage: pose('idle_1', 'atk_0', 'atk_3', 'atk_4', 'atk_1'),
-  archer: pose('atk_4', 'atk_1', 'atk_3', 'atk_4', 'atk_2'), sniper: pose('atk_4', 'atk_1', 'atk_3', 'atk_4', 'atk_2'),
-  cleric: pose('idle_1', 'atk_0', 'atk_3', 'recover_0', 'atk_2'), bishop: pose('idle_1', 'atk_0', 'atk_3', 'recover_0', 'atk_2'),
-  cavalier: pose('atk_1', 'atk_0', 'atk_2', 'atk_4', 'recover_0'), paladin: pose('atk_1', 'atk_0', 'atk_2', 'atk_4', 'recover_0'),
-  samurai: pose('atk_4', 'atk_1', 'atk_3', 'atk_4', 'atk_0'), swordmaster: pose('atk_4', 'atk_1', 'atk_3', 'atk_4', 'atk_0'),
-  halberd: pose('atk_1', 'atk_0', 'atk_4', 'atk_3', 'recover_0'), sentinel: pose('atk_1', 'atk_0', 'atk_4', 'atk_3', 'recover_0'),
-};
+// Khung động tác: chạy, vung, chém, thu, giơ
 const FORM = ['idle_0', 'idle_1', 'idle_0', 'idle_1', 'atk_2', 'atk_0', 'atk_3', 'atk_4', 'raise_0'];
 const HURT = ['idle_0', 'idle_1', 'idle_0', 'idle_1', 'atk_1', 'atk_0', 'hurt_0', 'recover_0', 'atk_1'];
 // Bảng màu theo thời đại
@@ -36,8 +25,7 @@ export class Stage {
   }
   /** Bộ khung cho một bộ hình; mirror: quay mặt sang trái. */
   frames(set, hurt = false) {
-    const { assets } = this.engine, name = set.replace(/^battle_/, '').replace(/_red$/, '');
-    const list = hurt ? HURT : POSES[name] || FORM;
+    const { assets } = this.engine, list = hurt ? HURT : FORM.map(n => (n === 'raise_0' && !assets.has(`${set}_raise_0`) ? 'atk_1' : n));
     return list.map((n, i) => (assets.has(`${set}_${n}`) ? `${set}_${n}` : hurt && i > 5 && assets.has(`${set}_recover_0`) ? `${set}_recover_0` : `${set}_idle_${i % 2}`));
   }
   /**

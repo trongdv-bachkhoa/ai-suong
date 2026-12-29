@@ -830,8 +830,8 @@ export class BattleState {
     if (f.u.era) assets.draw(ctx, `${f.set}_${READY}`, x - 160, 0, { scale: 2, flip: !f.left, mode: f.u.tone || null });
     else if (f.u.face) assets.draw(ctx, faceOf(f.u), x, 62, { scale: 2, flip: !f.left });
     else {   // quái vật không có chân dung: con to vẽ cỡ thường, con nhỏ phóng đôi
-      const name = `${f.set}_${READY}`, scale = assets.manifest.sprites[name].w > 72 ? 1 : 2;
-      assets.draw(ctx, name, x + 48 - 88 * scale, scale === 2 ? -14 : 36, { scale, flip: !f.left });
+      const name = `${f.set}_${READY}`, { w, fw, fh } = assets.manifest.sprites[name], scale = w > 80 ? 1 : 2;
+      assets.draw(ctx, name, x + 48 - fw / 2 * scale, scale === 2 ? 226 - 2 * fh : 156 - fh, { scale, flip: !f.left, mode: f.u.tone || null });
     }
     ctx.restore();
     ctx.fillStyle = YELLOW;
@@ -914,10 +914,11 @@ export class BattleState {
     for (const f of Object.values(this.fighters)) {
       const x = f.left ? 2 : 121;
       panel(ctx, x, 2, 117, 24, f.u.team === 'enemy' ? 'red' : 'blue');
-      glyph(ctx, f.u.element, x + 7, 9);
-      assets.text(ctx, f.u.name, x + (f.u.element ? 21 : 8), 8, { bold: true, shadow: INK });
+      const mark = f.u.element && f.u.name.length < 16, at = mark ? 21 : 7;   // tên dài thì bỏ dấu hệ, rồi bỏ cấp
+      if (mark) glyph(ctx, f.u.element, x + 7, 9);
+      assets.text(ctx, f.u.name, x + at, 8, { bold: true, shadow: INK });
       const level = this.levelPanel?.u === f.u ? this.levelPanel.level : f.u.level;
-      assets.text(ctx, `Lv${level}`, x + 109, 8, { bold: true, shadow: INK, color: GOLD, align: 'right' });
+      if (at + f.u.name.length * 6 < 82) assets.text(ctx, `Lv${level}`, x + 109, 8, { bold: true, shadow: INK, color: GOLD, align: 'right' });
     }
   }
   drawBottom(ctx, assets) {

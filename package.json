@@ -1,11 +1,11 @@
 {
   "name": "ai-suong",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "npx http-server -c-1 -p 8080 .",
-    "assets": "python3 tools/slice_assets.py",
+    "assets": "python3 tools/pack.py",
     "test": "node --test"
   }
 }

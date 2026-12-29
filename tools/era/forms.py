@@ -2,7 +2,7 @@
     python3 tools/era/forms.py variants 12345   -> assets/era/v1..v5.png + quân bản đồ
     python3 tools/era/forms.py crests 2345      -> assets/era/u2..u5.png + quân bản đồ sau thăng bậc
 Mỗi thế = thân của thời đó + HOOK (tay và món cầm khác) + DRESS (đồ mặc thêm) + nhuộm lại vải.
-Xong thì chạy: python3 tools/slice_assets.py --pack-only"""
+Xong thì chạy: python3 tools/pack.py"""
 import os,sys
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'..','..'); os.chdir(HERE)
 import json
@@ -10,7 +10,7 @@ from poses import *
 from gear import *
 import poses,mount,lord
 from game_art import small,hop,BIG
-from ascend import dye
+from dye import dye
 OUT=os.path.join(ROOT,'assets','sliced')
 # thế có hình riêng ở từng thời; thế còn lại dùng hình gốc của thời đó
 ROWS={1:['lucas_sword','lucas_axe','dean_far','dean_quick','dean_knife','silke_bolt','silke_calm','sisa_light','rina_draw','boren_lance','boren_sword'],
@@ -180,7 +180,7 @@ def tint(im,who,st,e,s):
     o[keep]=skin[keep]; return Image.fromarray((o.clip(0,1)*255).astype('uint8'))
 # ---------------------------------------------------------------- thân thời trung cổ (s: 0 trước, 1 sau Thuyết Ấn)
 def body1(who,s,H_,st):
-    f=Fig(); cl={'sword0':'navy','sword1':'purple','axe0':'green','axe1':'red'}.get(st+str(s))
+    f=Fig(); cl={'sword0':'navy','sword1':'purple','axe0':'green','axe1':'red','lance0':'teal','lance1':'navy'}.get(st+str(s))
     if who=='lucas':
         mount.rig.POSE['tilt']=0; g=mount.GAIT[FR[0]]; mount.horse(f,g,'white','gold' if s else 'brown','cream'); mount.barding(f,cl,'gold',122); mount.bridle(f)
         f.part(curve([(62,60),(48,72),(36,92),(30,104),(46,102),(58,96),(68,80)]),cl,5,folds=.8)

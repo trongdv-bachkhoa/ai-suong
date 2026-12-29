@@ -6,7 +6,7 @@ def wheel(f,x,y,r,glow=None):
     if glow: f.glow(ell(x,y,r*.78),glow,1.1,3)
 def rider(f,armor,pants,boot,dy=-14,dx=-4,w=0):
     torso_pts=[(66-w+dx,73+dy),(84+w+dx,73+dy),(89+w+dx,78+dy),(86+dx,99+dy),(65+dx,99+dy),(62-w+dx,78+dy)]; f.part(torso_pts,armor,8)
-def lucas_head(f,dy=-14,dx=-4,rules=BLOND): f.head('lord',-18+dx,11+dy,(79,36,107,62),rules,lambda x,y:((y>59)&((x<85)|(x>101))))
+def lucas_head(f,dy=-14,dx=-4,rules=BLOND): f.head('lucas',dx,dy,rules)
 def lucas2():
     f=Fig()
     # cờ phản quân
@@ -106,7 +106,7 @@ def lucas5():
 def pony(f,ramp,pts): f.part(curve(pts),ramp,4,folds=.8)
 REDH=hair("#2a060c","#7a1420","#c8343c","#ff8a78")
 def rina_head(f,rules=REDH,mask=None):
-    h_accor(f,rules)
+    h_accor(f,rules,'rina')
     if mask: f.part([(66,65),(75,66),(85,64),(84,71),(76,75),(68,71)],mask,3)
 HB=["#22040a","#5a0e18","#a82430","#e0504c","#ffa088"]
 def rina2():

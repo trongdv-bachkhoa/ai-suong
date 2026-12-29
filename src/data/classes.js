@@ -21,8 +21,8 @@ export const CLASSES = {
   lord:          { name: 'LÃNH CHÚA', base: st(19, 5, 6, 7, 5, 5, 2, 5), weapons: ['SWORD', 'AXE', 'LANCE'], move: 'foot', sprite: 'lord', promotesTo: 'great_lord', stances: stances('lord', 'BẠCH MÃ') },
   great_lord:    { name: 'ĐẠI LÃNH CHÚA', weapons: ['SWORD', 'AXE', 'LANCE'], move: 'foot', sprite: 'great_lord', stances: stances('great_lord', 'KIM MÃ VƯƠNG'), gain: st(4, 2, 2, 2, 1, 2, 3, 1) },
 
-  dragon_knight: { name: 'KỴ SĨ RỒNG', base: st(20, 6, 5, 5, 2, 7, 1, 7), weapons: ['LANCE'], move: 'fly', sprite: 'dragon', promotesTo: 'dragon_lord', battle: { seq: [0, 1, 2, 4], impact: 2 } },
-  dragon_lord:   { name: 'LONG VƯƠNG', weapons: ['LANCE', 'AXE'], move: 'fly', sprite: 'dragon', gain: st(4, 2, 2, 2, 0, 2, 2, 1), battle: { seq: [0, 1, 2, 4], impact: 2 } },
+  dragon_knight: { name: 'KỴ SĨ RỒNG', base: st(20, 6, 5, 5, 2, 7, 1, 7), weapons: ['LANCE'], move: 'fly', sprite: 'dragon', promotesTo: 'dragon_lord' },
+  dragon_lord:   { name: 'LONG VƯƠNG', weapons: ['LANCE', 'AXE'], move: 'fly', sprite: 'dragon', gain: st(4, 2, 2, 2, 0, 2, 2, 1) },
 
   mage:          { name: 'PHÁP SƯ', base: st(16, 5, 5, 6, 3, 2, 6, 5), weapons: ['MAGIC'], move: 'foot', sprite: 'mage', promotesTo: 'sage' },
   sage:          { name: 'HIỀN GIẢ', weapons: ['MAGIC', 'STAFF'], move: 'foot', sprite: 'sage', gain: st(3, 3, 2, 2, 0, 2, 3, 1) },
