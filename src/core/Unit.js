@@ -28,7 +28,7 @@ export function classOf(u) {
 /** Số bước đi được lúc này: cưỡi ngựa thì thêm, bị sương làm chậm thì bớt. */
 export const movOf = u => Math.max(1, u.stats.mov + (classOf(u).mov || 0) - (u.chill ? EL.chill.mov : 0));
 /** Tên lớp hiện trên màn hình: theo thời đại, theo thế ngựa. */
-export const titleOf = u => (u.team === 'player' && ERA_TITLES[u.defId]?.[u.era - 2]) || classOf(u).name;
+export const titleOf = u => (u.team === 'player' && ERA_TITLES[stanceOf(u) === 'LANCE' ? 'mounted' : u.defId]?.[u.era - 2]) || classOf(u).name;
 export const elementOf = u => ELEMENTS[u.element] || null;
 export const itemOf = slot => ITEMS[slot.id];
 export const newItem = id => ({ id, uses: ITEMS[id].maxUses });

@@ -1,5 +1,5 @@
 // Nạp manifest + atlas, vẽ sprite theo tên. Tên giống hệt tên file trong assets/sliced/.
-import { classOf } from './Unit.js';
+import { classOf, stanceOf } from './Unit.js';
 import { BOSSES } from '../data/bosses.js';
 
 const loadImage = src => new Promise((ok, fail) => {
@@ -28,19 +28,19 @@ export class Assets {
   }
   /** Ảnh chứa sprite: atlas chung, hoặc tấm riêng của một thời đại. */
   source(s) { return s.sheet ? this.sheets[s.sheet] : this.atlas; }
-  /** Nạp bộ hình giao tranh của thời đại e (2..5): 7 tướng và tên địch chính, mỗi hàng 9 khung 208x156. */
+  /** Nạp bộ hình giao tranh của thời đại e (2..5): 7 tướng và tên địch chính, mỗi hàng 9 khung 208x156; hai hàng cuối là Accor cầm rìu và cưỡi thú. */
   async loadEra(e) {
     const key = `era${e}`;
     if (!e || this.sheets[key]) return;
     const img = await loadImage(`${this.root}assets/era/s${e}.png`), W = 208, H = 156, cv = document.createElement('canvas'), g = cv.getContext('2d');
-    cv.width = W * 9; cv.height = H * 8;
+    cv.width = W * 9; cv.height = H * 10;
     g.drawImage(img, 0, 0);
     g.clearRect(0, H * 7, W * 9, H);   // địch vẽ sẵn quay trái: lật lại cho cùng hướng với mọi bộ hình khác
     for (let i = 0; i < 9; i++) { g.save(); g.translate((i + 1) * W, 0); g.scale(-1, 1); g.drawImage(img, i * W, H * 7, W, H, 0, H * 7, W, H); g.restore(); }
     const names = { idle_0: 0, idle_1: 1, idle_2: 2, idle_3: 3, run_0: 4, atk_0: 5, atk_1: 5, atk_2: 4, atk_3: 6, atk_4: 7, raise_0: 8 };
     const foe = { idle_0: 0, idle_1: 1, idle_2: 2, idle_3: 3, atk_0: 5, atk_1: 5, atk_2: 8, atk_3: 8, atk_4: 8, raise_0: 8, hurt_0: 6, recover_0: 7 };
-    ['accor', 'silke', 'dean', 'sisa', 'lucas', 'rina', 'boren', 'foe'].forEach((who, row) => {
-      for (const [n, i] of Object.entries(who === 'foe' ? foe : names)) this.manifest.sprites[`battle_${key}_${who}_${n}`] = { sheet: key, x: i * W, y: row * H, w: W, h: H, fw: W, fh: 131, ox: who === 'foe' ? -5 : 5, oy: 0 };
+    ['accor', 'silke', 'dean', 'sisa', 'lucas', 'rina', 'boren', 'foe', 'accor_axe', 'accor_horse'].forEach((who, row) => {
+      for (const [n, i] of Object.entries(who === 'foe' ? foe : names)) this.manifest.sprites[`battle_${key}_${who}_${n}`] = { sheet: key, x: i * W, y: row * H, w: W, h: H, fw: W, fh: who === 'accor_horse' ? 146 : 131, ox: who === 'foe' ? -5 : 5, oy: 0 };
     });
     this.sheets[key] = cv;
   }
@@ -140,7 +140,7 @@ export class Assets {
 
   /** Tên bộ hình của một nhân vật: quân địch dùng bản đỏ nếu có. kind: 'map' | 'battle'. */
   unitSet(u, kind) {
-    if (u.era) return `${kind}_era${u.era}_${u.look || u.defId}`;
+    if (u.era) return `${kind}_era${u.era}_${u.look || u.defId}${{ AXE: '_axe', LANCE: '_horse' }[stanceOf(u)] || ''}`;
     if (u.fury) return `${kind}_${BOSSES[u.defId].form}`;
     const base = `${kind}_${classOf(u).sprite}`;
     return u.team === 'enemy' && this.has(`${base}_red_idle_0`) ? `${base}_red` : base;

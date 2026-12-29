@@ -29,6 +29,8 @@ def warp(x,y,fold=False):
         k=max(0,(y-80)/50)+max(0,(62-x)/34); x-=k*q['wind']; y+=math.sin(q['ph']+x*.11+y*.05)*1.7*min(k,1.3)-k*q['wind']*.35
     if y>100: x+=(1 if x>75.5 else -1)*q['step']*min(1,(y-100)/24)*min(1,abs(x-75.5)/6); y+=q['crouch']*max(0,1-(y-100)/26)
     else: x+=q['lean']*(100-y)/50; y+=q['crouch']
+    x+=q.get('dx',0); y+=q.get('dy',0)                                    # ngồi trên lưng thú
+    if q.get('tilt'): x,y=spin(x,y,56,142,q['tilt'])                      # thú chồm lên
     return x+OX,y
 def P(x,y,a,r): a=math.radians(a); return (x+math.cos(a)*r,y+math.sin(a)*r)
 def T(x,y,deg,sx=1,sy=1):

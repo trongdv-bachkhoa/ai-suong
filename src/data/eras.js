@@ -3,6 +3,7 @@
 export const ERAS = { 2: 'THỜI ĐẠI HẢI', 3: 'THỜI HIỆN ĐẠI', 4: 'THỜI MÁY MÓC', 5: 'THỜI TINH TÚ' };
 export const ERA_TITLES = {
   accor: ['HOÀNG ĐẾ', 'CHỈ HUY', 'VUA NEON', 'THIÊN ĐẾ'],
+  mounted: ['SƯ TỬ ĐẾ', 'BẠCH HỔ', 'THIẾT MÃ VƯƠNG', 'KỲ LÂN ĐẾ'],   // Accor khi cưỡi thú
   silke: ['LUYỆN KIM SƯ', 'LÍNH PHUN LỬA', 'DỮ LIỆU SƯ', 'HỐ ĐEN SƯ'],
   dean: ['NGỰ LÂM QUÂN', 'LÍNH BẮN TỈA', 'XẠ THỦ LASER', 'TINH XẠ'],
   sisa: ['Y SƯ', 'QUÂN Y', 'NANO Y SƯ', 'NỮ THẦN'],

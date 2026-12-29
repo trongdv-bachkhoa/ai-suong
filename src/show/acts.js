@@ -57,4 +57,21 @@ const ACT = {
     () => { pose('raise', 420); sfx('charge'); add(700, k => { halo(FX, S.foe.y - 40, 50, '#8a5aff', sin(k * PI)); }, { z: 1 }); tw(S.foe, { y: GY - 70 }, 420, 'out'); S.foe.hold = 1; at(520, () => { pose('follow', 420); S.foe.hold = 0; tw(S.foe, { y: GY }, 90, 'in', () => { crack(FX, 84, '#ff8a2a'); rocks(18, FX, undefined, 5); boom(FX, GY - 8, 34, ['#5a2ad8', '#a87aff', '#fff']); hit(140, { col: '#a87aff' }); shake(15); ring(FX, GY, 150, '#ff8a2a', { flat: .24 }); }); }); return 1500; }],
 };
 
-export { ACT };
+// Accor cưỡi thú hoặc cầm rìu, dùng cho mọi thời; màu lấy theo thời đại. Tổng điểm: 30.
+const ROYAL = {
+  LANCE() {
+    const q = S.hero, [a, b] = S.pal;
+    pose('raise', 330); sfx('roar'); ring(HX, GY, 70, b, { flat: .24 });
+    at(330, () => { q.trail = 1; pose('hit', 300); sfx('whoosh'); tw(q, { x: 420 }, 290, 'line', () => { q.trail = 0; }); many(5, 45, () => spark(5, q.x - 20, GY, ['#c8c0b8', '#8a8478'], { v: 2, lit: false, size: 4 })); });
+    at(450, () => { cut(120, GY - 44, 350, GY - 52, a, 7, 380); sfx('clang'); hit(30, { col: a }); shake(10); if (S.e > 1) pillar(FX, 16, b, 420); });
+    at(680, () => { q.x = 40; q.trail = 1; pose('run', 260); tw(q, { x: HX }, 260, 'out', () => { q.trail = 0; }); });
+    return 1080;
+  },
+  AXE() {
+    const [a, b] = S.pal;
+    leap(FX - 60, 330, 64, () => { slash(FX - 10, GY - 46, 1.2, 118, a, { w: 13 }); crack(FX, 80, S.e > 3 ? b : '#1a1018'); rocks(8, FX); ring(FX, GY, 90, a, { flat: .24 }); sfx('boom'); hit(30, { col: a }); shake(11); if (S.e > 3) pillar(FX, 18, a, 420); });
+    at(760, () => home(300));
+    return 1200;
+  },
+};
+export { ACT, ROYAL };

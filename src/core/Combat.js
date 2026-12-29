@@ -31,7 +31,7 @@ export function strikeStats(a, d, ground, opening = false) {
   const tri = triangle(w, attackWeapon(d));
   const guard = w.type === 'MAGIC' || w.magic ? d.stats.res : d.stats.def;
   const slay = slays(w, d), each = w.brave ? 2 : 1;
-  const luck = Math.floor(a.stats.lck / 2), stance = stanceOf(a), wall = guard + ground.def;
+  const luck = Math.floor(a.stats.lck / 2), stance = stanceOf(a), wall = guard + ground.def + (stanceOf(d) === 'LANCE' ? 2 : 0);   // thú cưỡi có giáp
   const armor = stance === 'AXE' ? Math.floor(wall * (1 - POWER.pierce)) : wall;
   const dodge = (d.element === 'shadow' ? EL.shadow.avo : 0) + (stanceOf(d) === 'SWORD' ? POWER.dodge : 0);
   return {

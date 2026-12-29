@@ -2,7 +2,7 @@
 // Sân khấu gốc rộng 400; game nhìn khoảng x 80..320, nên hero đứng ở 140 (60 trên màn hình) và địch ở 260 (180).
 import * as F from './fx.js';
 import { ULT, ACTING } from './skills.js';
-import { ACT } from './acts.js';
+import { ACT, ROYAL } from './acts.js';
 import { combo } from './combos.js';
 
 const { S, W, H, GY, FR, clamp, min, max, abs, floor, rnd, pick, PI } = F;
@@ -41,7 +41,7 @@ export class Stage {
     return list.map((n, i) => (assets.has(`${set}_${n}`) ? `${set}_${n}` : hurt && i > 5 && assets.has(`${set}_recover_0`) ? `${set}_recover_0` : `${set}_idle_${i % 2}`));
   }
   /**
-   * Diễn một hoạt cảnh. show: { kind: 'ult' | 'act' | 'combo', hero, era, stance, element }.
+   * Diễn một hoạt cảnh. show: { kind: 'ult' | 'act' | 'combo', hero, era, stance, element }; 'act' có stance là đòn cưỡi thú hoặc rìu của Accor.
    * total: sát thương thật; onHit(n, big) được gọi mỗi khi máu địch phải giảm n. Trả về Promise xong khi diễn hết.
    */
   play(show, { heroSet, foeSet, foeTone = null, total, miss = false, heavy = false, onHit }) {
@@ -54,7 +54,7 @@ export class Stage {
     S.heroImg = { frames: this.frames(heroSet), flip: false };
     S.foeImg = { frames: this.frames(foeSet, true), flip: true, tone: foeTone };
     this.words = [];
-    const plan = show.kind === 'ult' ? ULT[hero][era].dmg : show.kind === 'combo' ? 100 : ACT_TOTAL[hero][era], share = show.kind === 'act' ? 1 : .62;
+    const plan = show.kind === 'ult' ? ULT[hero][era].dmg : show.kind === 'combo' ? 100 : show.stance ? 30 : ACT_TOTAL[hero][era], share = show.kind === 'act' ? 1 : .62;
     let seen = 0, dealt = 0;
     S.onHit = (n, big) => {
       if (miss) { S.foe.white = S.foe.shake = 0; if (!seen++) onHit(0, false); return; }
@@ -67,7 +67,7 @@ export class Stage {
     F.use(this.engine.ctx, this.actor.bind(this));
     this.on = true;
     F.at(10, () => {
-      const d = show.kind === 'ult' ? ULT[hero][era].run() : show.kind === 'combo' ? combo(show.stance, show.element) : ACT[hero][era]();
+      const d = show.kind === 'ult' ? ULT[hero][era].run() : show.kind === 'combo' ? combo(show.stance, show.element) : show.stance ? ROYAL[show.stance]() : ACT[hero][era]();
       if (show.kind === 'ult') for (const [t, n, ms] of ACTING[hero][era]) F.at(t, () => F.pose(n, ms));
       F.at(d + 120, () => { if (dealt < total && !miss) onHit(total - dealt, false); this.on = S.busy = false; this.done(); });
     });

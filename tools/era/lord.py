@@ -2,6 +2,7 @@
 from gear import *
 from h3 import rider
 LOOK=[dict(a='navy',c='navy',t='gold',p='black',barde='navy'),dict(a='white',c='red',t='gold',p='white',barde='red')]
+WEAPON=None
 def crown(f,s,dy=0,dx=0):
     if s: f.part([(62+dx,57+dy),(60+dx,46+dy),(66+dx,51+dy),(70+dx,43+dy),(75+dx,50+dy),(80+dx,43+dy),(84+dx,51+dy),(90+dx,46+dy),(88+dx,57+dy)],'gold',2)
     else: f.part([(62+dx,52+dy),(88+dx,52+dy),(88+dx,55+dy),(62+dx,55+dy)],'gold',1)
@@ -18,7 +19,7 @@ def lord_axe(s):
     legs(f,L['p'],'steel' if s else 'brown',9,1,None,111); body(f,L,s)
     f.part([(64,99),(74,99),(73,113),(62,116)],L['a'],4); f.part([(77,99),(87,99),(90,115),(78,113)],L['a'],4)
     arm(f,(62,79),(56,90),(63,98),L['a'],'white' if s else 'brown',8,'gold')
-    axe(f,103,90,-58,s); arm(f,(89,79),(96,89),(103,90),L['a'],'white' if s else 'brown',8,'gold')
+    (WEAPON or (lambda *a:axe(*a,s)))(f,103,90,-58); arm(f,(89,79),(96,89),(103,90),L['a'],'white' if s else 'brown',8,'gold')
     pauldron(f,61,77,8,6.5,'steel' if s else 'navy','gold'); pauldron(f,90,77,8,6.5,'steel' if s else 'navy','gold')
     h_accor(f); crown(f,s); return f
 def lord_horse(s):

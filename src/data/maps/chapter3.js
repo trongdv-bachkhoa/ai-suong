@@ -32,7 +32,7 @@ export default {
 
   // bag: đồ mang theo khi bắt đầu thẳng từ màn này; chơi nối tiếp thì giữ túi đồ cũ.
   players: [
-    { unit: 'accor', x: 7, y: 18, bag: ['silver_sword', 'rapier', 'elixir', 'promo_seal'] },
+    { unit: 'accor', x: 7, y: 18, bag: ['steel_lance', 'silver_sword', 'rapier', 'elixir', 'promo_seal'] },
     { unit: 'lucas', x: 6, y: 17, bag: ['silver_lance', 'javelin', 'steel_sword', 'vulnerary'] },
     { unit: 'dean', x: 6, y: 18, bag: ['silver_bow', 'steel_bow', 'vulnerary'] },
     { unit: 'silke', x: 8, y: 18, bag: ['thunder', 'fire', 'vulnerary'] },

@@ -96,6 +96,7 @@ export class BattleState {
     const era = u.era || (isPromoted(u) ? 1 : 0);
     if (s.skill?.combo && !s.skill.combo.own) return { kind: 'combo', hero, era, ...s.skill.combo };
     if (s.skill) return { kind: 'ult', hero, era };
+    if (hero === 'accor' && ['AXE', 'LANCE'].includes(f.weapon.type)) return { kind: 'act', hero, era, stance: f.weapon.type };
     const act = actOf(hero, era, f.weapon, this.distance);
     return act === null ? null : { kind: 'act', hero, era: act };
   }

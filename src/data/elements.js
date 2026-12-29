@@ -21,7 +21,7 @@ export const EL = {
 export const STANCE = {
   SWORD: { name: 'THẾ KIẾM', note: 'NÉ +10, né là phản đòn' },
   AXE: { name: 'THẾ RÌU', note: 'Xuyên giáp, lan ô cạnh' },
-  LANCE: { name: 'KỴ BINH', note: 'BƯỚC +2, lao xa thêm đau' },
+  LANCE: { name: 'KỴ BINH', note: 'BƯỚC +2, GIÁP +2, lao đau' },
 };
 export const POWER = { dodge: 10, pierce: 0.4, cleave: 0.4, dash: 5 };
 

@@ -53,7 +53,7 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 
 ## Quy tắc đáng chú ý
 
-- Thế của Accor (kiếm, rìu, kị binh) là loại của vũ khí đang đứng đầu túi (`stanceOf`). Lên ngựa chạy quá tầm đi bộ thì lượt đó chỉ đánh bằng thương.
+- Thế của Accor (kiếm, rìu, kị binh) là loại của vũ khí đang đứng đầu túi (`stanceOf`). Lên ngựa chạy quá tầm đi bộ thì lượt đó chỉ đánh bằng thương. Cưỡi thú được thêm 2 bước và 2 giáp; mỗi thời một thú cưỡi, vẽ trong `tools/era/mount.py`.
 - Chiêu thường riêng của tướng (`ACT`) ra khi cầm đúng món sở trường (`actOf`); món khác diễn theo loại vũ khí. Chiêu thường của Sisa là phép chữa.
 - Hệ (`u.element`) chọn ở trại; luật của từng hệ nằm trong Combat, World và AI. Thế x hệ cho ra tuyệt chiêu trong `COMBO`.
 - Bị đóng băng thì mất lượt, cả quân ta lẫn quân địch.

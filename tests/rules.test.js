@@ -210,6 +210,7 @@ test('phe ta thăng cấp thì đổi hình dạng và có tuyệt chiêu mới'
 
 test('tuyệt chiêu: cần đủ nộ, luôn trúng, nhân sát thương rồi về 0', () => {
   const a = createUnit('accor', 'player', 0, 0), d = dummy('iron_axe', { spd: 99 });
+  equip(a, a.bag.findIndex(s => s.id === 'rapier'));
   d.hp = d.stats.hp = 200;
   assert.ok(!skillReady(a));
   addRage(a, 500);
@@ -360,7 +361,8 @@ test('trại quân: kho giữ qua màn, thua thì về trại với đồ đã s
 test('Accor: ba thế theo vũ khí trên tay', () => {
   const a = createUnit('accor', 'player', 0, 0);
   const hold = id => { equip(a, a.bag.findIndex(s => s.id === id)); return a; };
-  assert.equal(stanceOf(a), 'SWORD');
+  assert.equal(stanceOf(a), 'LANCE');   // vua vào truyện là đã cưỡi ngựa
+  hold('rapier');
   assert.deepEqual([classOf(a).sprite, classOf(a).move, movOf(a)], ['lord', 'foot', 5]);
   assert.deepEqual([classOf(hold('iron_axe')).sprite, movOf(a)], ['lord_axe', 5]);
   assert.deepEqual([classOf(hold('iron_lance')).sprite, classOf(a).move, movOf(a)], ['lord_horse', 'horse', 7]);
@@ -386,12 +388,12 @@ test('Accor: ba thế theo vũ khí trên tay', () => {
 });
 
 test('rìu lan, sét nhảy: không hạ gục ai, không đụng quân nhà', () => {
-  const w = World.create('chapter1', 1), a = w.find('accor'), garm = w.find('garm'), hexer = w.find('hexer');
-  equip(a, 1);
+  const w = World.create('chapter1', 1), a = w.find('accor'), garm = w.find('garm'), hexer = w.find('hexer'), hold = t => equip(a, a.bag.findIndex(s => ITEMS[s.id].type === t));
+  hold('AXE');
   hexer.x = garm.x + 1; hexer.y = garm.y; hexer.hp = 2;
   const out = w.aftermath(a, garm, { strikes: [{ side: 'a', dmg: 20 }, { side: 'd', dmg: 50 }] });
   assert.deepEqual(out.map(o => [o.unit, o.amount]), [[hexer, 1]]);
-  a.element = 'thunder'; equip(a, 1); hexer.hp = 18; hexer.x = garm.x + 2;
+  a.element = 'thunder'; hold('SWORD'); hexer.hp = 18; hexer.x = garm.x + 2;
   assert.deepEqual(w.aftermath(a, garm, { strikes: [{ side: 'a', dmg: 20 }] }).map(o => [o.unit, o.amount]), [[hexer, 8]]);
   assert.equal(w.aftermath(a, garm, { strikes: [{ side: 'a', dmg: 0 }] }).length, 0);
 });
@@ -470,7 +472,7 @@ test('hoạt cảnh: đủ tuyệt chiêu cho 7 tướng, 6 thời; tên chiêu 
   const a = createUnit('accor', 'player', 0, 0), names = new Set();
   for (const w of [0, 1, 2]) { const b = { ...a, bag: [a.bag[w]] }; for (const el of ELEMENT_IDS) { const s = skillOf({ ...b, element: el }); assert.equal(s.combo.element, el); names.add(s.name); } }
   assert.equal(names.size, 18);
-  const own = c => skillOf({ ...a, classId: c, element: 'frost' });   // kiếm + Sương giữ hai chiêu gốc
+  const own = c => skillOf({ ...a, bag: [newItem('rapier')], classId: c, element: 'frost' });   // kiếm + Sương giữ hai chiêu gốc
   assert.deepEqual(['lord', 'great_lord'].map(c => [own(c).name, own(c).combo.own]), [['SƯƠNG TRẢM', true], ['VẠN SƯƠNG TRẢM', true]]);
 });
 
@@ -491,6 +493,14 @@ test('chiêu thường riêng: cầm đúng món sở trường thì ra, món kh
   assert.deepEqual(['fire', 'thunder', 'ice'].map(id => act('silke', 0, id)), [0, 1, null]);
   assert.deepEqual([0, 1, 2, 3, 4, 5].map(e => act('sisa', e, 'light')), [null, null, null, 3, null, null]);
   assert.deepEqual([act('accor', 0, 'iron_axe'), act('accor', 0, 'fire_sword'), act('lucas', 0, 'javelin', 2)], [null, null, null]);
+});
+
+test('vua cưỡi thú: đủ hình sáu thời, thêm giáp, có danh hiệu riêng', () => {
+  const a = createUnit('accor', 'player', 0, 0), foe = dummy('iron_lance', { def: 5 }), hold = id => equip(a, a.bag.findIndex(s => s.id === id));
+  hold('iron_axe'); const foot = strikeStats(foe, { ...a, bag: [newItem('silver_lance')], team: 'enemy' }, flat).dmg;
+  assert.equal(strikeStats(foe, { ...a, bag: [newItem('silver_lance')] }, flat).dmg, Math.max(0, foot - 2));
+  hold('iron_lance'); promote(a);
+  for (let e = 2; e < 6; e++) { a.era = e; assert.equal(titleOf(a), ERA_TITLES.mounted[e - 2]); for (const k of ['axe', 'horse']) for (const v of ['idle', 'side']) for (let i = 0; i < 4; i++) assert.ok(manifest.sprites[`map_era${e}_accor_${k}_${v}_${i}`]); }
 });
 
 for (const [id, g] of Object.entries(GATES)) test(`${id}: Cổng Thời Đại đúng dữ liệu, độ khó vừa phải`, t => {

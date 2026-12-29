@@ -69,7 +69,7 @@ export const PAGES = [
     '# LỚN MẠNH', 'Đánh và chữa trị để lên cấp. Từ Lv10, dùng THUYẾT ẤN để thăng cấp, có hình dạng và tuyệt chiêu mới.',
     'Đứng trên RỪNG, ĐỒN, CỔNG để đỡ đòn tốt hơn.'],
   ['# BA THẾ CỦA ACCOR', 'Lúc chọn chỗ đi, bấm vào vũ khí ở góc trên (hoặc Q) là đổi thế.',
-    'KIẾM: khó trúng hơn, né được đòn thì phản đòn ngay.', 'RÌU: xuyên 40% giáp, lan sang địch đứng cạnh mục tiêu.', 'THƯƠNG: lên ngựa, thêm 2 bước, lao càng xa đâm càng đau.',
+    'KIẾM: khó trúng hơn, né được đòn thì phản đòn ngay.', 'RÌU: xuyên 40% giáp, lan sang địch đứng cạnh mục tiêu.', 'THƯƠNG: cưỡi thú, thêm 2 bước, 2 giáp, lao xa đâm đau.',
     '# HỆ & MÔN PHÁI', 'Mỗi người theo một hệ, đổi tự do ở trại. Hệ thêm luật riêng cho mọi đòn đánh.', 'Accor: vũ khí ghép với hệ ra 18 tuyệt chiêu.'],
   ['# SÁU HỆ', 'SƯƠNG: làm chậm rồi đóng băng.', 'LÔI: sét nhảy sang địch bên cạnh.', 'BÓNG TỐI: khó trúng, hút máu, tàng hình khi không giao tranh.', 'ÁC MA: rất đau nhưng tự mất máu, tung tuyệt chiêu thì hóa quỷ.', 'THÁNH QUANG: đỡ đau, hồi máu cho cả nhóm.', 'TRIỆU HỒI: gọi cận vệ hồn, mỗi trận một lần.',
     '# CỔNG THỜI ĐẠI', 'Bốn trận ở bốn thời đại sau, vào từ màn hình đầu. Không ảnh hưởng ván đang chơi.'],

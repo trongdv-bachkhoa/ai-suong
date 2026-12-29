@@ -18,7 +18,7 @@ export const GATES = {
       'Wxx...RRR...xxW', 'WWBWWWWBWWWWBWW', 'WWBWWWWBWWWWBWW', 'xRRRRRRRRRRRRRx', 'xT..T..R..T..Tx', '..T....R....F..', 'TF..T..R..T..T.',
       '...,...R...,...', '.T..RRRRRRR..T.', '....R.....R....', 'T..R...R...R..T', '...R...R...R...', '.T.....R.....T.',
     ]),
-    players: squad([[7, 16], [9, 16], [5, 16], [6, 15], [5, 17], [9, 17], [7, 18]], [['saber', 'handcannon', 'pike'], ['pike'], ['tachi'], ['handcannon'], ['musket'], ['flask'], ['great_staff', 'lamplight']]),
+    players: squad([[7, 16], [9, 16], [5, 16], [6, 15], [5, 17], [9, 17], [7, 18]], [['pike', 'saber', 'handcannon'], ['pike'], ['tachi'], ['handcannon'], ['musket'], ['flask'], ['great_staff', 'lamplight']]),
     enemies: [...at('admiral', [7, 3]), ...at('corsair', [2, 7], [7, 10], [12, 7]), ...at('gunner', [4, 6], [10, 6], [6, 5]), ...at('duelist', [8, 7], [3, 10], [11, 10])],
     win: { type: 'defeat', unit: 'admiral', text: 'Hạ Đô Đốc giữ cảng' },
     talk: {
@@ -35,7 +35,7 @@ export const GATES = {
       'qqqaaqqqqqaaqqq', 'qqqyaqTTTqyaqqq', 'aaaaaaTTTaaaaaa', 'agaaaaaaaaaaaga', 'yyyyyyyyyyyyyyy', 'aaaaagaaagaaaaa', 'qqaaqqqaqqqaaqq',
       'qqyaqqqaqqqyaqq', 'qqaaqqqaqqqaaqq', 'aaaaaaaaaaaaaaa', 'yyyyyyyyyyyyyyy', 'aaaagaaaaagaaaa', 'qqqaaaaaaaaaqqq',
     ]),
-    players: squad([[7, 17], [9, 17], [5, 17], [6, 16], [4, 18], [10, 18], [7, 18]], [['tacblade', 'minigun', 'bikelance'], ['bikelance'], ['monoblade'], ['minigun'], ['sniper'], ['flamer'], ['great_staff', 'syringe']]),
+    players: squad([[7, 17], [9, 17], [5, 17], [6, 16], [4, 18], [10, 18], [7, 18]], [['bikelance', 'tacblade', 'minigun'], ['bikelance'], ['monoblade'], ['minigun'], ['sniper'], ['flamer'], ['great_staff', 'syringe']]),
     enemies: [...at('ironking', [7, 1]), ...at('tank', [3, 5], [11, 5], [7, 10]), ...at('sniper3', [2, 3], [11, 3], [7, 5]), ...at('raider', [4, 9], [10, 9], [1, 10])],
     win: { type: 'defeat', unit: 'ironking', text: 'Phá xe tăng Xích Vương' },
     talk: {
@@ -52,7 +52,7 @@ export const GATES = {
       'nnvnnnvnvnnnvnn', 'nnnnnnnnnnnnnnn', 'vvnnvvvnvvvnnvv', 'nnnnnnnnnnnnnnn', 'nvnnnnvnvnnnnvn', 'nvnnjnvnvnjnnvn', 'nnnnnnnnnnnnnnn',
       'vvvnnnvnvnnnvvv', 'nnnnnnnnnnnnnnn', 'nnvnnnnnnnnnvnn', 'nnnnnnnnnnnnnnn', 'nnnnnnnnnnnnnnn', 'vvnnnnnnnnnnnvv',
     ]),
-    players: squad([[7, 16], [9, 16], [5, 16], [7, 15], [5, 17], [9, 17], [7, 18]], [['beamsword', 'rocketfist', 'beamlance'], ['beamlance'], ['neonblade'], ['rocketfist'], ['railgun'], ['chip'], ['great_staff', 'nanolight']]),
+    players: squad([[7, 16], [9, 16], [5, 16], [7, 15], [5, 17], [9, 17], [7, 18]], [['beamlance', 'beamsword', 'rocketfist'], ['beamlance'], ['neonblade'], ['rocketfist'], ['railgun'], ['chip'], ['great_staff', 'nanolight']]),
     enemies: [...at('mother', [7, 1]), ...at('sentry', [4, 3], [10, 3], [7, 5]), ...at('drone', [2, 8], [7, 8], [12, 8]), ...at('neonblade4', [3, 10], [11, 10])],
     win: { type: 'defeat', unit: 'mother', text: 'Tắt Mẫu Thể trong lõi' },
     talk: {
@@ -69,7 +69,7 @@ export const GATES = {
       'sssusssssssusss', 'sssssssssssssss', 'sskksssussskkss', 'susssssssssssus', 'sssssksssksssss', 'zsssssssssssssz', 'ssukssssssskuss',
       'sssssssusssssss', 'ksssssssssssssk', 'ssssusssssussss', 'sssssssssssssss', 'sssssssssssssss', 'kkssssssssssskk',
     ]),
-    players: squad([[7, 16], [9, 16], [5, 16], [7, 15], [5, 17], [9, 17], [7, 18]], [['starsword', 'moonhammer', 'dragonlance'], ['dragonlance'], ['oniblade'], ['moonhammer'], ['starbow'], ['blackhole'], ['great_staff', 'sunlight']]),
+    players: squad([[7, 16], [9, 16], [5, 16], [7, 15], [5, 17], [9, 17], [7, 18]], [['dragonlance', 'starsword', 'moonhammer'], ['dragonlance'], ['oniblade'], ['moonhammer'], ['starbow'], ['blackhole'], ['great_staff', 'sunlight']]),
     enemies: [...at('faceless', [7, 1]), ...at('cloneRina', [4, 8], [10, 8]), ...at('cloneLucas', [2, 7], [12, 7]), ...at('cloneDean', [5, 3], [9, 3]), ...at('gazer', [7, 5]), ...at('wyrm', [3, 5], [11, 5])],
     win: { type: 'defeat', unit: 'faceless', text: 'Hạ Vô Diện trên mặt trăng' },
     talk: {
