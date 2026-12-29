@@ -7,8 +7,11 @@
 //   magic: vũ khí phép, so với KHÁNG thay vì THỦ     drain: % sát thương hút lại thành máu
 //   note: dòng giải thích ở cửa hàng
 
+import { ERA_ITEMS } from './eras.js';
+
 const weapon = (name, type, might, hit, crit, weight, minRange, maxRange, maxUses, price, icon, extra = {}) =>
   ({ name, type, might, hit, crit, weight, minRange, maxRange, maxUses, price, icon, fx: 'slash', ...extra });
+// Vũ khí của các thời đại sau nằm ở eras.js
 const BRAVE = { brave: true, note: 'Đánh hai nhát liền' };
 const ANTI_AIR = { slay: 'fly', note: 'Khắc quân bay' };
 
@@ -66,6 +69,10 @@ export const ITEMS = {
   leech:        weapon('HẤP HUYẾT',    'MAGIC', 6, 80, 0, 7, 1, 2, 20, 1900, 'icon_tome_dark_4', { fx: 'dark', drain: 50, note: 'Hút nửa sát lực thành máu' }),
   long_bolt:    weapon('THIÊN LÔI',    'MAGIC', 6, 70, 0, 12, 2, 4, 8, 1800, 'icon_scroll_3', { fx: 'thunder', note: 'Đánh xa bốn ô, ít lần dùng' }),
   inferno:      weapon('HỎA NGỤC',     'MAGIC', 13, 80, 5, 10, 1, 2, 20, 2800, 'icon_scroll_1', { fx: 'fire' }),
+
+  spirit_blade: weapon('HỒN KIẾM', 'SWORD', 7, 90, 5, 4, 1, 1, 999, 1, 'icon_sword_light_0'),
+
+  ...ERA_ITEMS,
 
   // Đòn của quái vật: không bị hao mòn trong thực tế vì số lần rất lớn.
   claw:         weapon('MÓNG VUỐT',         'CLAW', 6, 75, 0, 1, 1, 1, 999, 1, 'icon_glove_0'),

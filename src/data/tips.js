@@ -31,6 +31,7 @@ export const TIPS = [
   { id: 'reach', when: m => m.mode === 'move' && m.lens, text: () => 'Ô ĐỎ là chỗ món này đánh tới được sau khi đi. Ô VÀNG là tầm đánh nếu đứng tại ô đang trỏ.' },
   { id: 'step', when: m => m.mode === 'move', text: () => 'Ô XANH là chỗ đi được, ô ĐỎ là chỗ đánh tới. Chọn ô xanh để đi. Bấm vũ khí ở trên (Q) để xem tầm.' },
   { id: 'act', when: m => m.mode === 'menu' && m.selected, text: m => (m.foesInRange(m.selected).length ? 'Có địch trong tầm! Chọn TẤN CÔNG. Muốn đi lại thì bấm X.' : 'Chưa có địch trong tầm thì chọn ĐỢI. Muốn đi lại thì bấm X.') },
+  { id: 'stance', when: m => m.mode === 'move' && m.selected?.defId === 'accor' && m.arms?.length > 1 && m.world.state.turn > 1, text: () => 'ACCOR có ba thế: bấm KIẾM, RÌU hoặc THƯƠNG ở trên để đổi. Cầm THƯƠNG là lên ngựa, đi xa hơn.' },
   // Khi ngắm
   { id: 'skill', when: m => aiming(m) && m.canSkill() && !m.useSkill, text: () => 'Thanh nộ đã đầy! Bấm Q (TAB) hoặc bấm vào thanh đỏ để BẬT tuyệt chiêu, rồi Z để đánh.' },
   { id: 'aim', when: aiming, text: () => 'SÁT LỰC là máu sẽ mất, TRÚNG là tỉ lệ đánh trúng. Bấm biểu tượng hoặc ◄ ► đổi vũ khí, Z để đánh.' },
@@ -67,4 +68,9 @@ export const PAGES = [
     '# TRẠI QUÂN', 'Giữa các màn: mua bán, cất đồ vào kho, đổi đồ cho nhau.',
     '# LỚN MẠNH', 'Đánh và chữa trị để lên cấp. Từ Lv10, dùng THUYẾT ẤN để thăng cấp, có hình dạng và tuyệt chiêu mới.',
     'Đứng trên RỪNG, ĐỒN, CỔNG để đỡ đòn tốt hơn.'],
+  ['# BA THẾ CỦA ACCOR', 'Lúc chọn chỗ đi, bấm vào vũ khí ở góc trên (hoặc Q) là đổi thế.',
+    'KIẾM: khó trúng hơn, né được đòn thì phản đòn ngay.', 'RÌU: xuyên 40% giáp, lan sang địch đứng cạnh mục tiêu.', 'THƯƠNG: lên ngựa, thêm 2 bước, lao càng xa đâm càng đau.',
+    '# HỆ & MÔN PHÁI', 'Mỗi người theo một hệ, đổi tự do ở trại. Hệ thêm luật riêng cho mọi đòn đánh.', 'Accor: vũ khí ghép với hệ ra 18 tuyệt chiêu.'],
+  ['# SÁU HỆ', 'SƯƠNG: làm chậm rồi đóng băng.', 'LÔI: sét nhảy sang địch bên cạnh.', 'BÓNG TỐI: khó trúng, hút máu, tàng hình khi không giao tranh.', 'ÁC MA: rất đau nhưng tự mất máu, tung tuyệt chiêu thì hóa quỷ.', 'THÁNH QUANG: đỡ đau, hồi máu cho cả nhóm.', 'TRIỆU HỒI: gọi cận vệ hồn, mỗi trận một lần.',
+    '# CỔNG THỜI ĐẠI', 'Bốn trận ở bốn thời đại sau, vào từ màn hình đầu. Không ảnh hưởng ván đang chơi.'],
 ];

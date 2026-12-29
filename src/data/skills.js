@@ -24,3 +24,14 @@ export const SKILLS = {
   halberdier: skill('ĐỊA CHẤN', 'smash', 2, 3),
   sentinel: skill('KHAI SƠN PHÁ', 'smash', 2.5, 5),
 };
+
+// Tuyệt chiêu ở các thời đại sau (Cổng Thời Đại); hoạt cảnh nằm trong show/skills.js
+export const ERA_SKILLS = {
+  accor: ['THÂN CHINH', 'ĐỘT KÍCH ĐÊM', 'CẮT TÍN HIỆU', 'KHAI THIÊN KIẾM'],
+  silke: ['PHẢN ỨNG CHUỖI', 'BIỂN LỬA', 'GHI ĐÈ THỰC TẠI', 'NUỐT MẶT TRỜI'],
+  dean: ['ĐẠN NGỰ LÂM', 'TUYỆT MỆNH ĐẠN', 'VỆ TINH KHAI HỎA', 'BẮN RƠI TINH TÚ'],
+  sisa: ['ĐÈN KHÔNG TẮT', 'NHỊP TIM TRỞ LẠI', 'BẦY NANO', 'KHAI SINH'],
+  lucas: ['VÓ NGỰA PHÁ QUÂN', 'ĐUA VỚI TỬ THẦN', 'BỔ NHÀO SIÊU ÂM', 'LONG THẦN XUYÊN'],
+  rina: ['HOA RƠI MỘT KIẾM', 'SÁT NA', 'PHÂN THÂN NEON', 'BÁT KIẾM QUỶ'],
+  boren: ['GẤU THẦN GIẬN', 'BÃO ĐẠN', 'NẮM ĐẤM TÊN LỬA', 'KÉO MẶT TRĂNG'],
+};

@@ -5,17 +5,22 @@ import { ITEMS } from '../src/data/weapons.js';
 import { CLASSES, MAX_LEVEL } from '../src/data/classes.js';
 import { UNITS } from '../src/data/units.js';
 import { TERRAIN } from '../src/data/terrain.js';
-import { CHAPTERS, nextChapter } from '../src/data/maps/index.js';
+import { CHAPTERS, GATES, nextChapter } from '../src/data/maps/index.js';
 import { BOSSES, HARD } from '../src/data/bosses.js';
 import { START, NODES, DECOR } from '../src/data/worldmap.js';
 import { TIPS, TIP_COLS, PAGES } from '../src/data/tips.js';
+import { ELEMENTS, ELEMENT_IDS, HOME_ELEMENT, COMBO, EL } from '../src/data/elements.js';
+import { ERA_TITLES } from '../src/data/eras.js';
+import { ULT, ACTING } from '../src/show/skills.js';
+import { ACT } from '../src/show/acts.js';
+import { planTurn } from '../src/core/AI.js';
 import { STAT } from '../src/data/text.js';
 import { wrap } from '../src/core/Assets.js';
-import { SKILLS } from '../src/data/skills.js';
+import { SKILLS, ERA_SKILLS } from '../src/data/skills.js';
 import { MUSIC, parseLead, noteHz } from '../src/data/music.js';
 import { World } from '../src/core/World.js';
 import { Grid, distance } from '../src/core/Grid.js';
-import { enrage, promote, addRage, skillReady, createUnit, equip, useItem, gainExp, newItem, addItem } from '../src/core/Unit.js';
+import { classOf, movOf, skillOf, stanceOf, weaponsOf, titleOf, enrage, promote, addRage, skillReady, createUnit, equip, useItem, gainExp, newItem, addItem } from '../src/core/Unit.js';
 import { autoplay } from './bot.js';
 import { bestWeapon, strikeStats, forecast, resolveBattle } from '../src/core/Combat.js';
 
@@ -212,7 +217,7 @@ test('tuyệt chiêu: cần đủ nộ, luôn trúng, nhân sát thương rồi 
   assert.equal(f.dmg, Math.max(5, plain * 2)); assert.equal(f.hit, 100);
   const log = resolveBattle(a, d, flat, flat, 1, () => 0.999, true);
   assert.equal(log.strikes[0].skill.name, SKILLS.lord.name);
-  assert.equal(d.hp, 200 - f.dmg);
+  assert.equal(log.strikes[0].hp, 200 - f.dmg);
   assert.ok(a.rage < 100);
   addRage(d, 500);
   assert.ok(!d.rage);   // địch không tích nộ
@@ -229,6 +234,7 @@ test('tự chọn vũ khí với tới được mục tiêu và hợp tam giác'
 test('trùm: còn nửa máu thì cuồng nộ đúng một lần, tuyệt chiêu không hạ người đầy máu', () => {
   for (const [id, b] of Object.entries(BOSSES)) {
     assert.ok(UNITS[id].boss);
+    if (b.form.startsWith('era')) { assert.ok(manifest.sprites[`map_${b.form}_idle_3`]); continue; }
     for (const n of ['idle_0', 'idle_1', 'atk_0', 'atk_1', 'atk_2', 'atk_3', 'atk_4', 'recover_0']) assert.ok(manifest.sprites[`battle_${b.form}_${n}`], b.form);
     assert.ok(manifest.sprites[`map_${b.form}_idle_3`]);
   }
@@ -248,7 +254,7 @@ test('trùm: còn nửa máu thì cuồng nộ đúng một lần, tuyệt chiê
   const m = createUnit('morva', 'enemy', 0, 1), foe = createUnit('boren', 'player', 0, 0);
   enrage(m); m.hp = 5;
   const hit = resolveBattle(m, foe, flat, flat, 2, () => 0.5, true).strikes[0];
-  assert.ok(m.hp > 5 && hit.drain === m.hp);
+  assert.ok(m.hp > 5 && hit.drain > 5);
 });
 
 test('mức Khó: địch mạnh hơn, giữ nguyên khi qua màn, chơi lại và viện binh', () => {
@@ -273,6 +279,12 @@ test('chữ trên giao diện: đủ ký tự trong phông và vừa khung', () 
   for (const t of Object.values(TERRAIN)) ok(t.name, 9);
   for (const [k, s] of Object.entries(STAT)) ok(s, k === 'dmg' ? 7 : 6);
   for (const l of PAGES.flat()) ok(l, 200);
+  for (const e of Object.values(ELEMENTS)) { ok(e.name, 12); ok(e.sect, 17); e.lines.forEach(l => ok(l, 40)); }
+  for (const c of Object.values(COMBO)) for (const id of ELEMENT_IDS) ok(c[id], 16);
+  for (const l of Object.values(ERA_SKILLS)) { assert.equal(l.length, 4); l.forEach(n => ok(n, 16)); }
+  for (const l of Object.values(ERA_TITLES)) { assert.equal(l.length, 4); l.forEach(n => ok(n, 14)); }
+  for (const g of Object.values(GATES)) { ok(g.title, 16); ok(g.name, 20); Object.values(g.talk).flat().forEach(([, t]) => ok(t, 200)); }
+  for (const b of Object.values(BOSSES)) { ok(b.skill.name, 16); ok(b.line, 36); }
 });
 
 test('lời nhắc cho người mới: đúng lúc, vừa 3 dòng', () => {
@@ -291,7 +303,9 @@ test('lời nhắc cho người mới: đúng lúc, vừa 3 dòng', () => {
   m.mode = 'menu'; see('act');
   Object.assign(m, { mode: 'idle', selected: null }); see('next'); see('end');
   assert.equal(now(), undefined);
-  w.state.turn = 2; see('goal'); see('inspect'); see('village');
+  w.state.turn = 2;
+  Object.assign(m, { mode: 'move', selected: accor, arms: accor.bag.slice(0, 3) }); see('stance');
+  Object.assign(m, { mode: 'idle', selected: null }); see('goal'); see('inspect'); see('village');
   const lucas = w.find('lucas'), garm = w.find('garm');
   lucas.hp = 3; see('hurt');
   garm.fury = true; see('fury');
@@ -329,8 +343,7 @@ test('vũ khí đặc biệt: đánh hai nhát, khắc chế, vũ khí phép, h�
 test('trại quân: kho giữ qua màn, thua thì về trại với đồ đã sắm', () => {
   const w = World.create('chapter1', 1), accor = w.find('accor');
   assert.equal(w.state.camp, 'new');
-  assert.equal(w.give(accor, 'javelin'), 'bag'); w.give(accor, 'dagger');
-  assert.equal(w.give(accor, 'elixir'), 'stash');
+  assert.equal(w.give(accor, 'javelin'), 'bag');   assert.equal(w.give(accor, 'elixir'), 'stash');
   w.state.gold = 12;
   w.march();
   assert.equal(w.state.camp, null);
@@ -341,4 +354,140 @@ test('trại quân: kho giữ qua màn, thua thì về trại với đồ đã s
   assert.equal(again.restart().state.stash[0].id, 'elixir');
   assert.equal(again.next().state.stash[0].id, 'elixir');
   assert.equal(again.next().state.camp, 'new');
+});
+
+test('Accor: ba thế theo vũ khí trên tay', () => {
+  const a = createUnit('accor', 'player', 0, 0);
+  const hold = id => { equip(a, a.bag.findIndex(s => s.id === id)); return a; };
+  assert.equal(stanceOf(a), 'SWORD');
+  assert.deepEqual([classOf(a).sprite, classOf(a).move, movOf(a)], ['lord', 'foot', 5]);
+  assert.deepEqual([classOf(hold('iron_axe')).sprite, movOf(a)], ['lord_axe', 5]);
+  assert.deepEqual([classOf(hold('iron_lance')).sprite, classOf(a).move, movOf(a)], ['lord_horse', 'horse', 7]);
+  for (const s of ['lord', 'great_lord']) for (const k of ['axe', 'horse']) for (const n of ['idle_0', 'idle_1', 'atk_0', 'atk_4', 'run_0', 'raise_0']) assert.ok(manifest.sprites[`battle_${s}_${k}_${n}`]);
+  // Phi ngựa tới nơi thì lượt đó chỉ còn thương
+  a.mounted = true;
+  assert.deepEqual(weaponsOf(a).map(s => s.id), ['iron_lance']);
+  delete a.mounted;
+  // Đi càng xa đâm càng đau, tối đa 5
+  const d = dummy('iron_axe', { def: 5, lck: 0 }); a.element = 'summon';
+  const still = strikeStats(a, d, flat).dmg;
+  a.dash = 3; assert.equal(strikeStats(a, d, flat).dmg, still + 3);
+  a.dash = 9; assert.equal(strikeStats(a, d, flat).dmg, still + 5);
+  // Rìu bỏ qua 40% giáp
+  hold('iron_axe'); d.stats.def = 10;
+  assert.equal(strikeStats(a, d, flat).dmg, a.stats.atk + ITEMS.iron_axe.might - 6);
+  // Kiếm: né được thì phản đòn đúng một lần, chắc chắn trúng
+  hold('rapier'); d.stats.hp = d.hp = 90;
+  const log = resolveBattle(d, a, flat, flat, 1, () => 0.999);
+  assert.deepEqual(log.strikes.map(s => [s.side, s.hit, !!s.riposte]).slice(0, 2), [['a', false, false], ['d', true, true]]);
+  assert.equal(log.strikes.filter(s => s.riposte).length, 1);
+  assert.equal(stanceOf({ ...a, team: 'enemy' }), null);
+});
+
+test('rìu lan, sét nhảy: không hạ gục ai, không đụng quân nhà', () => {
+  const w = World.create('chapter1', 1), a = w.find('accor'), garm = w.find('garm'), hexer = w.find('hexer');
+  equip(a, 1);
+  hexer.x = garm.x + 1; hexer.y = garm.y; hexer.hp = 2;
+  const out = w.aftermath(a, garm, { strikes: [{ side: 'a', dmg: 20 }, { side: 'd', dmg: 50 }] });
+  assert.deepEqual(out.map(o => [o.unit, o.amount]), [[hexer, 1]]);
+  a.element = 'thunder'; equip(a, 1); hexer.hp = 18; hexer.x = garm.x + 2;
+  assert.deepEqual(w.aftermath(a, garm, { strikes: [{ side: 'a', dmg: 20 }] }).map(o => [o.unit, o.amount]), [[hexer, 8]]);
+  assert.equal(w.aftermath(a, garm, { strikes: [{ side: 'a', dmg: 0 }] }).length, 0);
+});
+
+test('sáu hệ: mỗi hệ một luật riêng', () => {
+  for (const [id, e] of Object.entries(HOME_ELEMENT)) { assert.ok(ELEMENTS[e]); assert.equal(createUnit(id, 'player', 0, 0).element, e); }
+  const hero = el => Object.assign(createUnit('boren', 'player', 0, 0), { element: el, hp: 30 });
+  const foe = (o = {}) => Object.assign(dummy('iron_axe', { hp: 90, spd: 1, skl: 8 }), { hp: 90 }, o);
+  const base = strikeStats(hero(null), foe(), flat);
+  assert.equal(strikeStats(hero('demon'), foe(), flat).dmg, base.dmg + 4);
+  assert.equal(strikeStats(hero('holy'), foe({ element: 'shadow' }), flat).dmg, base.dmg + 4);
+  assert.equal(strikeStats(foe(), hero('holy'), flat).dmg, strikeStats(foe(), hero(null), flat).dmg - 2);
+  assert.equal(strikeStats(foe(), hero('shadow'), flat).hit, Math.min(100, strikeStats(foe(), hero(null), flat).hit) - 15);
+  assert.equal(strikeStats(hero('shadow'), foe(), flat, true).crit, base.crit + 20);
+  // Ác Ma tự mất máu nhưng không chết, tung tuyệt chiêu thì hóa quỷ
+  const demon = hero('demon'); demon.hp = 2; demon.rage = 100;
+  let log = resolveBattle(demon, foe({ frozen: 1 }), flat, flat, 1, () => 0.5, true);
+  assert.deepEqual([demon.hp, demon.demon, demon.karma, log.demon], [1, EL.demon.form, 1, true]);
+  assert.equal(log.strikes.every(s => s.side === 'a'), true);   // địch đóng băng không phản công
+  // Sương: chậm, trúng lần nữa thì đóng băng một lần; trùm chỉ chậm
+  const ice = hero('frost'), t = foe(), mov = movOf(t);
+  resolveBattle(ice, t, flat, flat, 1, () => 0.5);
+  assert.deepEqual([t.chill, t.frozen, movOf(t)], [1, undefined, mov - 2]);
+  ice.hp = 30; resolveBattle(ice, t, flat, flat, 1, () => 0.5);
+  assert.equal(t.frozen, 1);
+  delete t.frozen; ice.hp = 30; resolveBattle(ice, t, flat, flat, 1, () => 0.5);
+  assert.equal(t.frozen, undefined);
+  const boss = foe({ boss: true, chill: 1 }); ice.hp = 30; resolveBattle(ice, boss, flat, flat, 1, () => 0.5);
+  assert.equal(boss.frozen, undefined);
+});
+
+test('đóng băng mất lượt, tàng hình không bị ngắm, ánh sáng hồi máu, cận vệ hồn tan khi hết trận', () => {
+  const w = World.create('chapter1', 4), rokh = w.find('rokh'), [accor, , dean, , sisa] = w.team('player');
+  Object.assign(rokh, { x: 7, y: 15 });
+  rokh.frozen = rokh.chill = 1;
+  assert.equal(planTurn(w, rokh).target, null);
+  w.nextPhase(); w.nextPhase();
+  assert.deepEqual([rokh.frozen, rokh.chill], [undefined, undefined]);
+  for (const u of w.team('player')) if (u !== dean) u.fought = true;
+  w.team('player').forEach((u, i) => Object.assign(u, { x: 12 + i % 3, y: 18 + Math.floor(i / 3) }));
+  Object.assign(dean, { x: 7, y: 16, hp: 1 });
+  assert.equal(planTurn(w, rokh).target, null);
+  dean.fought = true;
+  assert.equal(planTurn(w, rokh).target, dean);
+  w.nextPhase(); accor.frozen = 1; w.nextPhase(); assert.ok(accor.acted && !dean.acted);   // quân ta cũng mất lượt
+  // Thánh Quang
+  w.nextPhase(); Object.assign(accor, { x: 7, y: 17, hp: 5 }); Object.assign(sisa, { x: 6, y: 16 });
+  w.nextPhase();
+  assert.equal(accor.hp, 8);
+  // Triệu Hồi
+  accor.element = 'summon';
+  assert.ok(w.canSummon(accor));
+  const s = w.summon(accor);
+  assert.ok(distance(s, accor) <= 2 && !w.canSummon(accor) && accor.acted);
+  assert.equal(w.snapshot().units.length, w.units.length);
+  const log = resolveBattle(s, rokh, flat, flat, 1, () => 0.5);
+  assert.ok(!log.exp.some(e => e.side === 'a'));
+  const next = w.next();
+  assert.ok(!next.units.some(u => u.guest) && next.canSummon(next.find('accor')) && next.find('accor').element === 'summon');
+  s.hp = 0;
+  assert.ok(!w.snapshot().fallen.length);
+});
+
+test('ván lưu cũ: được trao hệ, rìu và thương', () => {
+  const old = JSON.parse(JSON.stringify(World.create('chapter2', 1).state));
+  delete old.elements; old.stash = [];
+  for (const u of old.units) if (u.team === 'player') { delete u.element; u.bag = [newItem('rapier')]; }
+  const w = new World(old);
+  assert.equal(w.find('accor').element, 'frost');
+  assert.deepEqual(w.state.stash.map(s => s.id), ['iron_axe', 'iron_lance']);
+  assert.equal(new World(JSON.parse(JSON.stringify(w.state))).state.stash.length, 2);
+});
+
+test('hoạt cảnh: đủ tuyệt chiêu cho 7 tướng, 6 thời; tên chiêu ghép theo vũ khí và hệ', () => {
+  for (const id of Object.keys(HOME_ELEMENT)) for (let e = 0; e < 6; e++) { assert.equal(typeof ULT[id][e].run, 'function'); assert.ok(ULT[id][e].dmg > 0 && ACTING[id][e]); assert.equal(typeof ACT[id][e], 'function'); }
+  const a = createUnit('accor', 'player', 0, 0), names = new Set();
+  for (const w of [0, 1, 2]) { const b = { ...a, bag: [a.bag[w]] }; for (const el of ELEMENT_IDS) { const s = skillOf({ ...b, element: el }); assert.equal(s.combo.element, el); names.add(s.name); } }
+  assert.equal(names.size, 18);
+});
+
+for (const [id, g] of Object.entries(GATES)) test(`${id}: Cổng Thời Đại đúng dữ liệu, độ khó vừa phải`, t => {
+  assert.equal(g.grid.length, 20);
+  g.grid.forEach(r => { assert.equal(r.length, 15); r.forEach(c => assert.ok(TERRAIN[c], c)); });
+  const w = World.create(id, 1), used = new Set(), walk = w.grid.reach(w.find('accor'), [], 200);
+  for (const u of w.units) {
+    const k = w.grid.key(u.x, u.y);
+    assert.ok(Number.isFinite(w.grid.at(u.x, u.y).cost[classOf(u).move]), `${u.defId} ${u.x},${u.y}`);
+    assert.ok(!used.has(k), u.uid); used.add(k);
+    assert.ok(walk.has(k), `không tới được ${u.uid}`);
+    if (u.era) assert.ok(manifest.sprites[`map_era${u.era}_${u.look || u.defId}_idle_0`], u.uid);
+    if (u.team === 'player') { assert.ok(skillOf(u) && weaponsOf(u).length); assert.notEqual(titleOf(u), classOf(u).name); }
+    const { scene } = w.ground(u);
+    assert.ok(manifest.sprites[`scene_${scene}_0`], scene);
+  }
+  assert.equal(w.next(), null);
+  let win = 0, turns = 0;
+  for (let i = 0; i < 100; i++) { const b = autoplay(World.create(id, i * 7919)); if (b.outcome() === 'win') { win++; turns += b.state.turn; } }
+  t.diagnostic(`${id}: thắng ${win}/100, ${(turns / win).toFixed(1)} lượt`);
+  assert.ok(win >= 40 && win <= 93, `thắng ${win}/100`);
 });

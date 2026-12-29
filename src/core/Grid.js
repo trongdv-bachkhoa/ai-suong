@@ -1,6 +1,6 @@
 // Lưới ô: khoảng cách, chi phí đi, Dijkstra.
 import { TERRAIN } from '../data/terrain.js';
-import { classOf } from './Unit.js';
+import { classOf, movOf } from './Unit.js';
 
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 export const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
@@ -21,7 +21,7 @@ export class Grid {
    * Đi xuyên quân cùng phe được nhưng không dừng chung ô (node.stop = false).
    * Trả về Map key -> { x, y, cost, prev, stop }.
    */
-  reach(unit, units, budget = unit.stats.mov) {
+  reach(unit, units, budget = movOf(unit)) {
     const move = classOf(unit).move;
     const taken = new Map(units.filter(u => u !== unit && u.hp > 0).map(u => [this.key(u.x, u.y), u]));
     const start = { x: unit.x, y: unit.y, cost: 0, prev: null, stop: true };

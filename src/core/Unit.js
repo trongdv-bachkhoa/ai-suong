@@ -3,11 +3,33 @@ import { CLASSES, MAX_LEVEL, PROMOTE_LEVEL, BAG_SIZE } from '../data/classes.js'
 import { UNITS } from '../data/units.js';
 import { STAT } from '../data/text.js';
 import { ITEMS } from '../data/weapons.js';
-import { SKILLS, RAGE_MAX } from '../data/skills.js';
+import { ERA_TITLES } from '../data/eras.js';
+import { SKILLS, ERA_SKILLS, RAGE_MAX } from '../data/skills.js';
+import { ELEMENTS, HOME_ELEMENT, EL, COMBO } from '../data/elements.js';
 import { BOSSES, FURY_AT, FURY_HEAL } from '../data/bosses.js';
 
 export const STAT_KEYS = ['hp', 'atk', 'skl', 'spd', 'lck', 'def', 'res'];
-export const classOf = u => CLASSES[u.classId];
+const forms = new Map();
+/** Thế đánh: loại vũ khí đầu tiên trong túi, chỉ với lớp có nhiều thế (Accor). null nếu không có. */
+export function stanceOf(u) {
+  const c = CLASSES[u.classId];
+  if (!c.stances || u.team !== 'player') return null;
+  const s = u.bag.find(s => c.weapons.includes(ITEMS[s.id].type));
+  return s ? ITEMS[s.id].type : null;
+}
+/** Lớp của nhân vật, đã tính thế đánh. */
+export function classOf(u) {
+  const base = CLASSES[u.classId], stance = stanceOf(u), over = stance && base.stances[stance];
+  if (!over) return base;
+  const key = `${u.classId}:${stance}`;
+  if (!forms.has(key)) forms.set(key, { ...base, ...over });
+  return forms.get(key);
+}
+/** Số bước đi được lúc này: cưỡi ngựa thì thêm, bị sương làm chậm thì bớt. */
+export const movOf = u => Math.max(1, u.stats.mov + (classOf(u).mov || 0) - (u.chill ? EL.chill.mov : 0));
+/** Tên lớp hiện trên màn hình: theo thời đại, theo thế ngựa. */
+export const titleOf = u => (u.team === 'player' && ERA_TITLES[u.defId]?.[u.era - 2]) || classOf(u).name;
+export const elementOf = u => ELEMENTS[u.element] || null;
 export const itemOf = slot => ITEMS[slot.id];
 export const newItem = id => ({ id, uses: ITEMS[id].maxUses });
 
@@ -20,6 +42,8 @@ export function createUnit(defId, team, x, y, minLevel = 1) {
     uid: defId, defId, name: d.name, classId: d.class, team, level, exp: 0,
     stats, hp: stats.hp, face: d.face, boss: !!d.boss, ai: d.ai || 'guard',
     bag: d.bag.slice(0, BAG_SIZE).map(newItem), x, y, acted: false, rage: 0,
+    ...(d.look ? { look: d.look, era: d.era } : {}), ...(d.tone ? { tone: d.tone } : {}),
+    ...(d.element || (team === 'player' && HOME_ELEMENT[defId]) ? { element: d.element || HOME_ELEMENT[defId] } : {}),
   };
 }
 
@@ -32,10 +56,17 @@ export function attackWeapon(u) {
   const w = equippedItem(u);
   return w && w.type !== 'STAFF' ? w : null;
 }
-/** Mọi vũ khí đánh được trong túi (không tính trượng). */
-export const weaponsOf = u => u.bag.filter(s => canWield(u, itemOf(s)) && itemOf(s).type !== 'STAFF');
+/** Mọi vũ khí đánh được trong túi (không tính trượng). Đã phi ngựa đi xa thì lượt đó chỉ còn dùng thương. */
+export const weaponsOf = u => u.bag.filter(s => canWield(u, itemOf(s)) && itemOf(s).type !== 'STAFF' && !(u.mounted && itemOf(s).type !== 'LANCE'));
 /** Trùm chỉ có tuyệt chiêu khi đã cuồng nộ; lính địch thì không. */
-export const skillOf = u => (u.team === 'player' ? SKILLS[u.classId] : u.fury ? BOSSES[u.defId].skill : null) || null;
+export function skillOf(u) {
+  if (u.team !== 'player') return u.fury ? BOSSES[u.defId].skill : null;
+  const s = SKILLS[u.classId];
+  if (!s) return null;
+  if (u.era) return { ...s, name: ERA_SKILLS[u.defId][u.era - 2] };
+  const stance = stanceOf(u), name = COMBO[stance]?.[u.element];   // Accor: vũ khí ghép với hệ
+  return name ? { ...s, name, combo: { stance, element: u.element } } : s;
+}
 export const skillReady = u => !!skillOf(u) && (u.rage || 0) >= RAGE_MAX;
 export function addRage(u, n) { if (skillOf(u)) u.rage = Math.min(RAGE_MAX, (u.rage || 0) + n); }
 export const isPromoted = u => !!classOf(u).gain;
@@ -108,6 +139,7 @@ export const furyDue = u => canFury(u) && u.hp > 0 && u.hp <= u.stats.hp * FURY_
 export function enrage(u) {
   const { gain } = BOSSES[u.defId], heal = FURY_HEAL[u.hard ? 'hard' : 'normal'];
   u.fury = true;
+  if (u.era) u.tone = 'light#ff8a8a';
   for (const k in gain) u.stats[k] += gain[k];
   u.hp = Math.max(u.hp, Math.ceil(u.stats.hp * heal / 100));
   u.rage = RAGE_MAX;
@@ -131,3 +163,8 @@ export function gainExp(u, amount, rng) {
   if (u.level >= MAX_LEVEL) u.exp = 0;
   return ups;
 }
+
+/** Xóa mọi trạng thái chỉ có trong một trận. */
+export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'summoned']) delete u[k]; return u; }
+/** Tàng hình: hệ Bóng Tối, lượt này chưa giao tranh. */
+export const isHidden = u => u.team === 'player' && u.element === 'shadow' && !u.fought;

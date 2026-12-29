@@ -54,6 +54,12 @@ export const MUSIC = {
     lead: `D5 . D5 E5 F5 . E5 D5 | A5 . . G5 F5 . E5 . | D5 . A#4 . D5 . F5 . | E5 . C5 . G5 . E5 .
            D5 . D5 E5 F5 . G5 A5 | C6 . . A5 F5 . A5 . | G5 . E5 . C5 . E5 G5 | A5 . . . C#5 . E5 .`,
   },
+  gate: {
+    bpm: 138, volume: 1.4, bass: 'drive', drums: 'k-hsk-hs',
+    chords: [Am, C, G, F, Am, C, E, Am],
+    lead: `A4 . A4 C5 E5 . D5 C5 | G4 . C5 . E5 . G5 . | D5 . B4 . G4 . B4 D5 | C5 . . A4 F4 . A4 .
+           A4 . C5 E5 A5 . G5 E5 | G5 . E5 . C5 . E5 . | B4 . E5 . G#5 . E5 B4 | A4 . . . A4 . - -`,
+  },
 };
 
 const STEPS = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };

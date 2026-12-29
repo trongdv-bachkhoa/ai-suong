@@ -1,5 +1,6 @@
 // Thành phần giao diện dùng chung: hộp xanh viền vàng 1px kiểu J2ME, menu, thanh máu, hộp thoại.
 import { wrap } from './Assets.js';
+import { ELEMENTS } from '../data/elements.js';
 
 export const GOLD = '#f0d078', INK = '#081634', CREAM = '#ffffff', DIM = '#7f93c4', YELLOW = '#ffe14a';
 
@@ -148,4 +149,20 @@ export class Notice {
     if (this.icon) this.engine.assets.draw(ctx, this.icon, x + 8, y + h / 2 - 8);
     this.rows.forEach((r, i) => this.engine.assets.text(ctx, r, x + 12 + pad, y + (h - this.rows.length * 14) / 2 + 2 + i * 14, { shadow: INK }));
   }
+}
+
+// Huy hiệu hệ, 9x9 điểm ảnh: a là màu chính, b màu sáng
+const GLYPHS = {
+  frost: ['....b....', '.a..a..a.', '..a.a.a..', '...aba...', 'baabbbaab', '...aba...', '..a.a.a..', '.a..a..a.', '....b....'],
+  thunder: ['.....bb..', '....bb...', '...bb....', '..bbbb...', '....bb...', '...bb....', '..bb.....', '.ab......', '.a.......'],
+  shadow: ['...aaa...', '.aaa.....', '.aa....b.', 'aaa......', 'aaa......', 'aaa......', '.aa.....a', '.aaaa.aa.', '...aaaa..'],
+  demon: ['a.......a', 'aa.....aa', 'aaa...aaa', '.aaaaaaa.', '.ab.a.ba.', '.aaaaaaa.', '..aa.aa..', '..aaaaa..', '...a.a...'],
+  holy: ['....b....', '....b....', '..b.b.b..', '...aba...', 'bbbbbbbbb', '...aba...', '....b....', '....b....', '....b....'],
+  summon: ['...aaa...', '..aaaaa..', '.aabababa', '.aaaaaaa.', '.aaaaaaa.', '.aaaaaaa.', '.aaaaaaa.', '.a.aa.aa.', '...a...a.'],
+};
+export function glyph(ctx, id, x, y, scale = 1) {
+  if (!GLYPHS[id]) return;
+  const [a, b] = ELEMENTS[id].col;
+  ctx.fillStyle = INK; ctx.fillRect(x - scale, y - scale, 11 * scale, 11 * scale);
+  GLYPHS[id].forEach((row, j) => { for (let i = 0; i < 9; i++) if (row[i] === 'a' || row[i] === 'b') { ctx.fillStyle = row[i] === 'a' ? a : b; ctx.fillRect(x + i * scale, y + j * scale, scale, scale); } });
 }

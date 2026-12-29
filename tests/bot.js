@@ -9,11 +9,11 @@ import { resolveBattle, resolveHeal } from '../src/core/Combat.js';
 
 const LEADER = { chapter1: 'garm', chapter2: 'morva', chapter3: 'varkas' };
 export function autoplay(w) {
-  const { win } = w.chapter;
+  const { win } = w.chapter, leader = LEADER[w.chapter.id] || win.unit;
   while (!w.outcome() && w.state.turn < 60) {
     for (const id of w.team(w.state.phase).map(u => u.uid)) {
       const u = w.units.find(o => o.uid === id);
-      if (!u || u.hp <= 0 || w.outcome()) continue;
+      if (!u || u.hp <= 0 || w.outcome() || u.frozen) continue;
       if (u.team === 'player') {
         u.ai = 'advance';
         const seal = u.bag.findIndex(s => itemOf(s).use?.promote);
@@ -28,9 +28,15 @@ export function autoplay(w) {
           let done = false;
           for (const o of hurt) { const n = reach.find(n => distance(n, o) === 1); if (n) { u.x = n.x; u.y = n.y; resolveHeal(u, o, staff, w.rng); done = true; break; } }
           if (done) continue;
+          if (!weaponsOf(u).length) {   // chỉ có trượng: theo sau Accor, không chắn cổng
+            const lord = w.find('accor'), near = n => distance(n, lord) + (w.grid.at(n.x, n.y).id === 'gate' ? 50 : 0);
+            const n = reach.sort((a, b) => near(a) - near(b))[0];
+            u.x = n.x; u.y = n.y; u.acted = true;
+            continue;
+          }
         }
         // Trùm đã ngã: Accor đi chiếm ô mục tiêu
-        if (win.type === 'seize' && u.defId === 'accor' && !w.find(LEADER[w.chapter.id])) {
+        if (win.type === 'seize' && u.defId === 'accor' && !w.find(leader)) {
           const flood = w.grid.reach({ ...u, x: win.x, y: win.y }, [], 200);
           const far = n => flood.get(w.grid.key(n.x, n.y))?.cost ?? Infinity;
           const n = [...zone.values()].filter(n => n.stop).sort((a, b) => far(a) - far(b))[0];
@@ -38,9 +44,9 @@ export function autoplay(w) {
           continue;
         }
       }
-      const p = planTurn(w, u, u.team === 'player' ? LEADER[w.chapter.id] : 'accor');
+      const p = planTurn(w, u, u.team === 'player' ? leader : 'accor');
       u.x = p.node.x; u.y = p.node.y;
-      if (p.target) { applyWeapon(u, p); resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, skillReady(u)); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
+      if (p.target) { applyWeapon(u, p); w.aftermath(u, p.target, resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, skillReady(u))); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
       w.sweep();
       const keys = w.units.map(o => w.grid.key(o.x, o.y));
       assert.equal(new Set(keys).size, keys.length);

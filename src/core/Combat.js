@@ -1,7 +1,8 @@
 // Công thức giao tranh. Hàm thuần: nhận số liệu, trả kết quả, không vẽ gì.
 import { TRIANGLE, TRIANGLE_BONUS, SLAY_BONUS } from '../data/weapons.js';
 import { RAGE } from '../data/skills.js';
-import { classOf, attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
+import { EL, POWER } from '../data/elements.js';
+import { stanceOf, classOf, attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
 
 export const DOUBLE_SPEED = 4;    // SPD hơn từ mức này thì đánh đúp
 export const CRIT_MULTIPLIER = 3;
@@ -13,32 +14,44 @@ export const inRange = (w, distance) => !!w && distance >= w.minRange && distanc
 /** Vũ khí w có khắc chế nhân vật u không. */
 export const slays = (w, u) => !!w.slay && [classOf(u).move, classOf(u).kind].includes(w.slay);
 
-/** Số liệu một chiều: a đánh d, d đứng trên địa hình `ground`. */
-export function strikeStats(a, d, ground) {
+const DARK = ['undead', 'dark'];
+/** Sát lực cộng thêm nhờ hệ và thế đánh. */
+function edge(a, d, stance) {
+  let n = stance === 'LANCE' ? Math.min(POWER.dash, a.dash || 0) : 0;
+  if (a.element === 'demon') n += EL.demon.dmg;
+  if (a.demon) n += EL.demon.formDmg;
+  if (a.element === 'holy' && (DARK.includes(classOf(d).kind) || ['shadow', 'demon'].includes(d.element))) n += EL.holy.slay;
+  if (d.element === 'holy') n -= EL.holy.guard;
+  return n;
+}
+/** Số liệu một chiều: a đánh d, d đứng trên địa hình `ground`. opening: a là bên ra đòn trước. */
+export function strikeStats(a, d, ground, opening = false) {
   const w = attackWeapon(a);
   if (!w) return null;
   const tri = triangle(w, attackWeapon(d));
   const guard = w.type === 'MAGIC' || w.magic ? d.stats.res : d.stats.def;
   const slay = slays(w, d), each = w.brave ? 2 : 1;
-  const luck = Math.floor(a.stats.lck / 2);
+  const luck = Math.floor(a.stats.lck / 2), stance = stanceOf(a), wall = guard + ground.def;
+  const armor = stance === 'AXE' ? Math.floor(wall * (1 - POWER.pierce)) : wall;
+  const dodge = (d.element === 'shadow' ? EL.shadow.avo : 0) + (stanceOf(d) === 'SWORD' ? POWER.dodge : 0);
   return {
     weapon: w,
     tri,
     slay,
     each,   // số nhát mỗi lần ra đòn
-    dmg: Math.max(0, a.stats.atk + w.might * (slay ? 1 + SLAY_BONUS : 1) + tri * TRIANGLE_BONUS.dmg - (guard + ground.def)),
-    hit: clamp(a.stats.skl * 2 + luck + w.hit + tri * TRIANGLE_BONUS.hit - (d.stats.spd * 2 + d.stats.lck + ground.avo), 0, 100),
-    crit: clamp(w.crit + Math.floor(a.stats.skl / 2) - d.stats.lck, 0, 100),
-    times: a.stats.spd - d.stats.spd >= DOUBLE_SPEED ? each * 2 : each,
+    dmg: Math.max(0, a.stats.atk + w.might * (slay ? 1 + SLAY_BONUS : 1) + tri * TRIANGLE_BONUS.dmg + edge(a, d, stance) - armor),
+    hit: clamp(a.stats.skl * 2 + luck + w.hit + tri * TRIANGLE_BONUS.hit - (d.stats.spd * 2 + d.stats.lck + ground.avo + dodge), 0, 100),
+    crit: clamp(w.crit + Math.floor(a.stats.skl / 2) - d.stats.lck + (opening && a.element === 'shadow' ? EL.shadow.crit : 0), 0, 100),
+    times: !a.chill && a.stats.spd - d.stats.spd >= DOUBLE_SPEED ? each * 2 : each,
   };
 }
 
 /** Dự đoán cả hai chiều; d là null nếu bên thủ không phản công được. */
 export function forecast(a, d, groundA, groundD, distance, skill = false) {
-  const own = inRange(attackWeapon(a), distance) ? strikeStats(a, d, groundD) : null;
+  const own = inRange(attackWeapon(a), distance) ? strikeStats(a, d, groundD, true) : null;
   return {
     a: own && skill ? empower(own, skillOf(a)) : own,
-    d: inRange(attackWeapon(d), distance) ? strikeStats(d, a, groundA) : null,
+    d: !d.frozen && inRange(attackWeapon(d), distance) ? strikeStats(d, a, groundA) : null,
   };
 }
 
@@ -48,9 +61,9 @@ function empower(stats, skill) {
 }
 
 /** Điểm lợi hại khi dùng món `slot` đánh foe từ khoảng cách này; -Infinity nếu không với tới. */
-export function rateWeapon(u, slot, foe, groundU, groundF, distance) {
+export function rateWeapon(u, slot, foe, groundU, groundF, distance, dash = u.dash) {
   if (!inRange(itemOf(slot), distance)) return -Infinity;
-  const f = forecast({ ...u, bag: [slot] }, foe, groundU, groundF, distance), total = f.a.dmg * f.a.times;
+  const f = forecast({ ...u, bag: [slot], dash }, foe, groundU, groundF, distance), total = f.a.dmg * f.a.times;
   let score = Math.min(foe.hp, total) * f.a.hit / 100 * (1 + f.a.crit / 50) + (total >= foe.hp ? 8 * f.a.hit / 100 : 0);
   if (f.d) score -= f.d.dmg * f.d.times * f.d.hit / 100 * 0.4;
   return slot === equipped(u) ? score * 1.1 + 0.5 : score;   // ngang ngửa thì giữ món đang cầm
@@ -92,28 +105,38 @@ function expFor(u, foe, landed, killed) {
 export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = false) {
   const f = forecast(a, d, groundA, groundD, distance, skill);
   const log = { forecast: f, strikes: [], broken: [], exp: [], start: { a: a.hp, d: d.hp } };
-  const landed = new Set();
+  const landed = new Set(), cold = { a: a.chill, d: d.chill };
+  let riposte = false;
+  a.fought = d.fought = true;
   if (skill) a.rage = 0;
-  const strike = (by, to, stats, side, move = null) => {
-    if (!stats || by.hp <= 0 || to.hp <= 0) return;
+  const strike = (by, to, stats, side, move = null, sure = false) => {
+    if (!stats || by.hp <= 0 || to.hp <= 0 || by.frozen) return;   // vừa đóng băng giữa trận thì thôi đánh
     const slot = equipped(by);
     if (!slot || itemOf(slot) !== stats.weapon) return;   // vũ khí đã gãy giữa trận
-    const hit = !!move || rng() * 100 < stats.hit;
+    const hit = !!move || sure || rng() * 100 < stats.hit;
     const crit = hit && !move && rng() * 100 < stats.crit;
     let dmg = hit ? stats.dmg * (crit ? CRIT_MULTIPLIER : 1) : 0;
     if (move && by.boss && to.hp === to.stats.hp) dmg = Math.min(dmg, to.hp - 1);   // tuyệt chiêu của trùm không hạ gục người đang đầy máu
     to.hp = Math.max(canFury(to) ? 1 : 0, to.hp - dmg);
     const entry = { side, hit, crit, dmg, hp: to.hp, broke: null };
     if (move) entry.skill = move;
-    const drain = move?.drain || stats.weapon.drain || 0;
+    if (sure) entry.riposte = true;
+    const drain = (move?.drain || stats.weapon.drain || 0) + (by.element === 'shadow' ? EL.shadow.drain : 0);
     if (drain && dmg) { by.hp = Math.min(by.stats.hp, by.hp + Math.round(dmg * drain / 100)); entry.drain = by.hp; }
     if (hit) {
       landed.add(by);
       if (!move) addRage(by, RAGE.hit + (to.hp <= 0 ? RAGE.kill : 0));
       addRage(to, RAGE.hurt);
       if (wear(by, slot)) entry.broke = stats.weapon.name;
+      if (by.element === 'demon' && dmg && by.hp > 1) { by.hp = Math.max(1, by.hp - EL.demon.cost); entry.cost = by.hp; }
+      if (by.element === 'frost' && dmg && to.hp > 0) entry.frost = freeze(to, to === a, cold[side === 'a' ? 'd' : 'a']);
     }
     log.strikes.push(entry);
+    // Thế kiếm: né được thì phản ngay một nhát chắc chắn trúng, mỗi trận một lần
+    if (!hit && !riposte && stanceOf(to) === 'SWORD') {
+      const s = side === 'a' ? f.d : f.a;
+      if (s) { riposte = true; strike(to, by, s.base || s, side === 'a' ? 'd' : 'a', null, true); }
+    }
   };
   // Mỗi lần ra đòn gồm `each` nhát; tuyệt chiêu chỉ thay nhát đầu tiên
   const round = (by, to, stats, side, move = null) => {
@@ -126,13 +149,22 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
   if (twice(f.a)) round(a, d, f.a.base || f.a, 'a');
   else if (twice(f.d)) round(d, a, f.d, 'd');
   for (const [u, foe, side] of [[a, d, 'a'], [d, a, 'd']]) {
-    if (u.team !== 'player' || u.hp <= 0 || !log.strikes.some(s => s.side === side)) continue;
+    if (u.team !== 'player' || u.guest || u.hp <= 0 || !log.strikes.some(s => s.side === side)) continue;
     const fromExp = u.exp, fromLevel = u.level, amount = expFor(u, foe, landed.has(u), foe.hp <= 0);
     log.exp.push({ side, amount, fromExp, fromLevel, ups: gainExp(u, amount, rng) });
   }
   for (const [u, side] of [[a, 'a'], [d, 'd']]) if (furyDue(u)) { log.fury = side; enrage(u); }
+  if (skill && a.element === 'demon' && a.hp > 0) { a.demon = EL.demon.form; a.karma = (a.karma || 0) + 1; log.demon = true; }
   a.acted = true;
   return log;
+}
+/** Hệ Sương: làm chậm, trúng khi đã chậm từ trước thì đóng băng (mỗi người một lần, trừ trùm). own: đang là lượt của u. */
+function freeze(u, own, cold) {
+  const turns = own ? 2 : 1;   // trừ đi 1 ở cuối lượt của u
+  u.chill = turns;
+  if (!cold || u.boss || u.iced) return 'chill';
+  u.frozen = turns; u.iced = true;
+  return 'ice';
 }
 
 /** allies: đồng đội được hồi cùng khi tung tuyệt chiêu của người cầm trượng. */

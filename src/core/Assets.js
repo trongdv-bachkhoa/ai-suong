@@ -22,7 +22,27 @@ export class Assets {
     ]);
     a.atlas = await loadImage(root + a.manifest.atlas);
     a.tinted = new Map();
+    a.root = root;
+    a.sheets = {};
     return a;
+  }
+  /** Ảnh chứa sprite: atlas chung, hoặc tấm riêng của một thời đại. */
+  source(s) { return s.sheet ? this.sheets[s.sheet] : this.atlas; }
+  /** Nạp bộ hình giao tranh của thời đại e (2..5): 7 tướng và tên địch chính, mỗi hàng 9 khung 208x156. */
+  async loadEra(e) {
+    const key = `era${e}`;
+    if (!e || this.sheets[key]) return;
+    const img = await loadImage(`${this.root}assets/era/s${e}.png`), W = 208, H = 156, cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.width = W * 9; cv.height = H * 8;
+    g.drawImage(img, 0, 0);
+    g.clearRect(0, H * 7, W * 9, H);   // địch vẽ sẵn quay trái: lật lại cho cùng hướng với mọi bộ hình khác
+    for (let i = 0; i < 9; i++) { g.save(); g.translate((i + 1) * W, 0); g.scale(-1, 1); g.drawImage(img, i * W, H * 7, W, H, 0, H * 7, W, H); g.restore(); }
+    const names = { idle_0: 0, idle_1: 1, idle_2: 2, idle_3: 3, run_0: 4, atk_0: 5, atk_1: 5, atk_2: 4, atk_3: 6, atk_4: 7, raise_0: 8 };
+    const foe = { idle_0: 0, idle_1: 1, idle_2: 2, idle_3: 3, atk_0: 5, atk_1: 5, atk_2: 8, atk_3: 8, atk_4: 8, raise_0: 8, hurt_0: 6, recover_0: 7 };
+    ['accor', 'silke', 'dean', 'sisa', 'lucas', 'rina', 'boren', 'foe'].forEach((who, row) => {
+      for (const [n, i] of Object.entries(who === 'foe' ? foe : names)) this.manifest.sprites[`battle_${key}_${who}_${n}`] = { sheet: key, x: i * W, y: row * H, w: W, h: H, fw: W, fh: 131, ox: who === 'foe' ? -5 : 5, oy: 0 };
+    });
+    this.sheets[key] = cv;
   }
   has(name) { return name in this.manifest.sprites; }
   count(group) { return this.manifest.groups[group]?.length || 0; }
@@ -31,7 +51,7 @@ export class Assets {
   draw(ctx, name, x, y, { flip = false, alpha = 1, mode = null, scale = 1 } = {}) {
     const s = this.manifest.sprites[name];
     if (!s) throw new Error(`Thiếu sprite ${name}`);
-    const src = mode ? this.recolored(name, s, mode) : this.atlas;
+    const src = mode ? this.recolored(name, s, mode) : this.source(s);
     const sx = mode ? 0 : s.x, sy = mode ? 0 : s.y, ox = (s.ox || 0) * scale, oy = (s.oy || 0) * scale;   // ox, oy: phần trống đã cắt khi đóng gói
     x = Math.round(x); y = Math.round(y);
     const old = ctx.globalAlpha;
@@ -57,7 +77,7 @@ export class Assets {
    * squash: < 1 là nén người xuống, > 1 là vươn lên.
    */
   actor(ctx, name, x, y, { flip = false, mode = null, alpha = 1, lean = 0, breath = 0, head = 0, squash = 1 } = {}) {
-    const s = this.manifest.sprites[name], src = mode ? this.recolored(name, s, mode) : this.atlas;
+    const s = this.manifest.sprites[name], src = mode ? this.recolored(name, s, mode) : this.source(s);
     const sx = mode ? 0 : s.x, sy = mode ? 0 : s.y, left = s.ox - s.fw / 2, bottom = s.fh - s.oy;
     ctx.save();
     ctx.globalAlpha *= alpha;
@@ -80,7 +100,7 @@ export class Assets {
   }
   /** Tan biến theo từng dòng điểm ảnh, k chạy 0 -> 1. drift là hướng gió. */
   dissolve(ctx, name, x, y, k, { flip = false, drift = 1 } = {}) {
-    const s = this.manifest.sprites[name], src = k < 0.35 ? this.recolored(name, s, 'white') : this.atlas;
+    const s = this.manifest.sprites[name], src = k < 0.35 ? this.recolored(name, s, 'white') : this.source(s);
     const [ox, oy] = k < 0.35 ? [0, 0] : [s.x, s.y];
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y) - s.fh + s.oy);
@@ -100,15 +120,15 @@ export class Assets {
     c = document.createElement('canvas');
     c.width = s.w; c.height = s.h;
     const g = c.getContext('2d');
-    g.drawImage(this.atlas, s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
+    g.drawImage(this.source(s), s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
     if (mode === 'gray') {
       g.globalCompositeOperation = 'saturation'; g.fillStyle = '#888'; g.fillRect(0, 0, s.w, s.h);
       g.globalCompositeOperation = 'destination-in';
-      g.drawImage(this.atlas, s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
+      g.drawImage(this.source(s), s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
     } else if (mode.startsWith('light')) {   // 'light#rrggbb': nhuộm theo ánh sáng của cảnh
       g.globalCompositeOperation = 'multiply'; g.fillStyle = mode.slice(5); g.fillRect(0, 0, s.w, s.h);
       g.globalCompositeOperation = 'destination-in';
-      g.drawImage(this.atlas, s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
+      g.drawImage(this.source(s), s.x, s.y, s.w, s.h, 0, 0, s.w, s.h);
     } else {
       g.globalCompositeOperation = 'source-in';
       g.fillStyle = mode[0] === '#' ? mode : { white: '#fff', red: '#ff4a3a', blue: '#6ab4ff', gold: '#ffd84a' }[mode];
@@ -120,6 +140,7 @@ export class Assets {
 
   /** Tên bộ hình của một nhân vật: quân địch dùng bản đỏ nếu có. kind: 'map' | 'battle'. */
   unitSet(u, kind) {
+    if (u.era) return `${kind}_era${u.era}_${u.look || u.defId}`;
     if (u.fury) return `${kind}_${BOSSES[u.defId].form}`;
     const base = `${kind}_${classOf(u).sprite}`;
     return u.team === 'enemy' && this.has(`${base}_red_idle_0`) ? `${base}_red` : base;

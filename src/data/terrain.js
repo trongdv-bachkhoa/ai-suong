@@ -37,4 +37,17 @@ export const TERRAIN = {
   'h': { id: 'cryptchest', name: 'RƯƠNG', cost: cost(1, 1, 1), def: 0, avo: 0, scene: 'dungeon' },
   'm': { id: 'shop', name: 'CỬA HÀNG', cost: cost(1, 1, 1), def: 0, avo: 0, scene: 'dungeon' },
   'H': { id: 'chest', name: 'RƯƠNG', cost: cost(1, 1, 1), def: 0, avo: 0, scene: 'castle' },
+  // Các thời đại sau (Cổng Thời Đại), vẽ ở core/EraTiles.js
+  'x': { id: 'sand', name: 'BÃI CÁT', cost: cost(1, 1, 2), def: 0, avo: 0, scene: 'era2' },
+  'a': { id: 'asphalt', name: 'MẶT PHỐ', cost: cost(1, 1, 1), def: 0, avo: 0, scene: 'era3' },
+  'y': { id: 'lane', name: 'ĐẠI LỘ', cost: cost(1, 1, 1), def: 0, avo: 0, scene: 'era3' },
+  'q': { id: 'building', name: 'TÒA NHÀ', cost: cost(X, X, X, X), def: 0, avo: 0, scene: 'era3' },
+  'g': { id: 'sandbag', name: 'BAO CÁT', cost: cost(2, 2, 3), def: 2, avo: 15, scene: 'era3' },
+  'n': { id: 'neon', name: 'SÀN NEON', cost: cost(1, 1, 1), def: 0, avo: 0, scene: 'era4' },
+  'v': { id: 'server', name: 'MÁY CHỦ', cost: cost(X, X, X, X), def: 0, avo: 0, scene: 'era4' },
+  'j': { id: 'pad', name: 'BỆ NANO', cost: cost(1, 1, 1), def: 1, avo: 10, heal: 15, scene: 'era4' },
+  's': { id: 'moon', name: 'ĐẤT TRĂNG', cost: cost(1, 1, 1), def: 0, avo: 0, scene: 'era5' },
+  'u': { id: 'crater', name: 'HỐ TRĂNG', cost: cost(2, 2, 3), def: 1, avo: 20, scene: 'era5' },
+  'k': { id: 'alienrock', name: 'ĐÁ LẠ', cost: cost(X, X, X), def: 0, avo: 0, scene: 'era5' },
+  'z': { id: 'beacon', name: 'TRẠM SAO', cost: cost(1, 1, 1), def: 1, avo: 10, heal: 15, scene: 'era5' },
 };

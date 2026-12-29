@@ -1,22 +1,26 @@
 // AI phe địch: chọn (ô đứng, mục tiêu, vũ khí) gây nhiều sát thương nhất; không đánh được ai thì tiến về Accor.
-import { itemOf, canWield, equip } from './Unit.js';
+import { itemOf, weaponsOf, equip, stanceOf, isHidden } from './Unit.js';
 import { forecast } from './Combat.js';
-import { distance } from './Grid.js';
+import { Grid, distance } from './Grid.js';
 
-const attackSlots = u => u.bag.map((s, i) => [itemOf(s), i]).filter(([w]) => canWield(u, w) && w.type !== 'STAFF');
+const attackSlots = u => { const own = weaponsOf(u); return u.bag.map((s, i) => [itemOf(s), i]).filter(([, i]) => own.includes(u.bag[i])); };
 
 /** Trả về { node, target, slot }. target null nghĩa là chỉ di chuyển. */
 export function planTurn(world, u, leadId = world.chapter.lose.unit) {
   const { grid, units } = world;
   const all = grid.reach(u, units);
   const here = all.get(grid.key(u.x, u.y));
+  if (u.frozen) return { node: here, target: null, slot: -1 };
   const spots = u.ai === 'hold' ? [here] : [...all.values()].filter(n => n.stop);
-  const foes = units.filter(o => o.team !== u.team && o.hp > 0);
+  let foes = units.filter(o => o.team !== u.team && o.hp > 0);
+  if (foes.some(o => !isHidden(o))) foes = foes.filter(o => !isHidden(o));   // người hệ Bóng Tối đang tàng hình
   let best = null;
   const bag = [...u.bag];
   for (const [weapon, slot] of attackSlots({ ...u, bag })) {
     const trial = { ...u, bag: [bag[slot], ...bag.filter((_, i) => i !== slot)] };
-    for (const node of spots) for (const foe of foes) {
+    const steps = stanceOf(u) ? [...grid.reach(trial, units).values()].filter(n => n.stop) : spots;   // đổi thế là đổi cách đi
+    for (const node of steps) for (const foe of foes) {
+      trial.dash = steps === spots ? 0 : Grid.path(node).length - 1;
       const d = distance(node, foe);
       if (d < weapon.minRange || d > weapon.maxRange) continue;
       const f = forecast(trial, foe, grid.at(node.x, node.y), world.ground(foe), d);
@@ -45,4 +49,5 @@ export function planTurn(world, u, leadId = world.chapter.lose.unit) {
 
 export function applyWeapon(u, plan) {
   if (plan.slot > 0) equip(u, plan.slot);
+  if (stanceOf(u)) u.dash = Grid.path(plan.node).length - 1;
 }

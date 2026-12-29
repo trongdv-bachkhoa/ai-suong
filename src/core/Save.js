@@ -3,7 +3,8 @@ import { CHAPTERS } from '../data/maps/index.js';
 
 const KEY = 'ai-suong-j2me';
 const TIPS = 'ai-suong-tips';
-let memory = null, tips = null;
+const GATES = 'ai-suong-gates';
+let memory = null, tips = null, gates = null;
 
 export const Save = {
   write(state) {
@@ -31,6 +32,16 @@ export const Save = {
   writeTips(t) {
     tips = JSON.stringify(t);
     try { localStorage.setItem(TIPS, tips); } catch { /* chế độ riêng tư */ }
+  },
+  /** Những Cổng Thời Đại đã vượt: [id]. */
+  readGates() {
+    let raw = gates;
+    try { raw = localStorage.getItem(GATES) ?? gates; } catch { /* dùng bản trong bộ nhớ */ }
+    try { const g = JSON.parse(raw); return Array.isArray(g) ? g : []; } catch { return []; }
+  },
+  passGate(id) {
+    gates = JSON.stringify([...new Set([...Save.readGates(), id])]);
+    try { localStorage.setItem(GATES, gates); } catch { /* chế độ riêng tư */ }
   },
   restore(raw) { if (raw) memory = raw; },
   raw: () => memory,

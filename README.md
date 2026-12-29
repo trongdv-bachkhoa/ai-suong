@@ -26,7 +26,14 @@ src/data/                  weapons, classes, units, skills (tuyệt chiêu), bos
 src/data/music.js          Nhạc nền viết bằng tên nốt (cách ghi ở đầu tệp)
 src/core/                  Engine, Input, Assets, UI, Audio, Save | Grid, Unit, Combat, AI, World (luật chơi, không đụng màn hình)
 src/core/Fx.js             hiệu ứng giao tranh vẽ bằng công thức: mỗi mục trong DEFS là một hàm (x, y, k) ra độ sáng
-src/states/                TitleState, MapState, InventoryState, BattleState, EndState
+src/states/                TitleState, MapState, WorldState, ElementState (Hệ & Phái), InventoryState, BattleState, EndState
+src/data/elements.js       sáu hệ và chiêu kết hợp vũ khí x hệ
+src/data/eras.js           danh hiệu, trang bị, lớp và quân địch của bốn thời đại sau
+src/data/maps/gates.js     bốn trận Cổng Thời Đại
+src/core/EraTiles.js       ô bản đồ của các thời đại sau
+src/show/                  màn diễn chiêu: skills, acts, combos, fx; Stage.js chạy chúng trong BattleState
+assets/era/                dáng chiến đấu của tướng ở thời đại 2 đến 5
+tools/era/                 mã vẽ các dáng, quân địch và biểu tượng thời đại
 tests/rules.test.js        kiểm thử; bot.js là máy tự chơi
 tests/balance.js           đo độ khó khi chơi nối tiếp cả truyện: node tests/balance.js
 ```
@@ -46,6 +53,10 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 
 ## Quy tắc đáng chú ý
 
+- Thế của Accor (kiếm, rìu, kị binh) là loại của vũ khí đang đứng đầu túi (`stanceOf`). Lên ngựa chạy quá tầm đi bộ thì lượt đó chỉ đánh bằng thương.
+- Hệ (`u.element`) chọn ở trại; luật của từng hệ nằm trong Combat, World và AI. Thế x hệ cho ra tuyệt chiêu trong `COMBO`.
+- Bị đóng băng thì mất lượt, cả quân ta lẫn quân địch.
+- Cổng Thời Đại là các trận riêng, không đụng vào file lưu của truyện chính.
 - Công thức DMG, HIT, tam giác vũ khí và đánh đúp nằm trong `src/core/Combat.js`. Chí mạng nhân 3.
 - Khi ngắm mục tiêu, game tự chọn vũ khí tốt nhất (`bestWeapon`); trái/phải để đổi, `Q` bật tuyệt chiêu.
 - Trùm còn nửa máu thì cuồng nộ một lần (`enrage`): đổi hình, mạnh lên, hồi máu và tung tuyệt chiêu ở đòn kế tiếp. Trước đó không thể bị hạ.

@@ -1,9 +1,11 @@
 // Màn hình bản đồ chiến thuật: con trỏ, di chuyển, menu hành động, lượt địch.
 import { WIDTH, HEIGHT } from '../core/Engine.js';
-import { panel, Menu, Dialog, Notice, banner, INK, YELLOW, CREAM, GOLD } from '../core/UI.js';
+import { panel, glyph, Menu, Dialog, Notice, banner, INK, YELLOW, CREAM, GOLD } from '../core/UI.js';
 import { wrap } from '../core/Assets.js';
 import { Grid, distance } from '../core/Grid.js';
-import { classOf, attackWeapon, equipped, equippedItem, staffOf, itemOf, weaponsOf, equip, sealOf, useItem, skillOf, skillReady } from '../core/Unit.js';
+import { classOf, attackWeapon, equipped, equippedItem, staffOf, itemOf, weaponsOf, equip, sealOf, useItem, skillOf, skillReady, stanceOf, titleOf, isHidden } from '../core/Unit.js';
+import { ELEMENTS, STANCE } from '../data/elements.js';
+import { paintEra, moodEra } from '../core/EraTiles.js';
 import { damageText, forecast, inRange, bestWeapon, rateWeapon, resolveBattle, resolveHeal } from '../core/Combat.js';
 import { planTurn, applyWeapon } from '../core/AI.js';
 import { TIP_COLS } from '../data/tips.js';
@@ -45,8 +47,9 @@ export class MapState {
   get units() { return this.world.units; }
 
   async enter() {
-    this.paintGround();
     const { world } = this;
+    if (world.chapter.era) await this.engine.assets.loadEra(world.chapter.era);
+    this.paintGround();
     this.song = this.units.some(u => u.fury) ? 'fury' : world.chapter.music || 'map';
     this.engine.audio.music(this.song);
     if (world.state.fresh) {
@@ -129,7 +132,7 @@ export class MapState {
       this.menu.index = i;
       return this.key('ok');
     }
-    if (this.mode === 'move' && y < 36 && x >= 80) {   // hàng vũ khí: xem tầm từng món
+    if (this.mode === 'move' && y < 36 && x >= 80) {   // hàng vũ khí: xem tầm từng món, với Accor là đổi thế
       const slot = this.arms[Math.floor((x - 85) / 24)];
       return slot && this.focusArm(slot === this.lens ? null : slot);
     }
@@ -190,19 +193,27 @@ export class MapState {
     this.inspect = null;
     this.selected = u;
     this.origin = { x: u.x, y: u.y };
-    this.zone = grid.reach(u, this.units);
+    delete u.mounted; delete u.dash;
     this.lens = null;
     this.arms = this.armsOf(u);
-    this.hits = this.weaponRange(u, [...this.zone.values()].filter(n => n.stop));
+    this.measure();
     this.mode = 'move';
   }
+  /** Tính lại chỗ đi được theo thế đang cầm. walk: đi bộ tới được; ngoài vùng đó chỉ ngựa mới tới. */
+  measure(arms) {
+    const u = this.selected, { grid } = this.world;
+    this.zone = grid.reach(u, this.units);
+    this.onFoot = stanceOf(u) === 'LANCE' ? grid.reach({ ...u, bag: [] }, this.units) : this.zone;
+    this.hits = this.weaponRange(u, [...this.zone.values()].filter(n => n.stop), arms);
+  }
+  rode(n) { return !this.onFoot.get(this.world.grid.key(n.x, n.y))?.stop; }
   armsOf(u) { const staff = staffOf(u); return [...weaponsOf(u), ...(staff ? [staff] : [])]; }
   /** Xem riêng tầm của một vũ khí khi đang chọn chỗ đi; null là xem chung mọi món. Món được xem cũng là món cầm trên tay. */
   focusArm(slot) {
     const u = this.selected;
     this.lens = slot;
     if (slot) equip(u, u.bag.indexOf(slot));
-    this.hits = this.weaponRange(u, [...this.zone.values()].filter(n => n.stop), slot ? [slot] : undefined);
+    this.measure(slot ? [slot] : undefined);
     this.engine.audio.play(slot ? 'ok' : 'move');
   }
   weaponRange(u, spots, arms = this.armsOf(u)) {
@@ -220,8 +231,10 @@ export class MapState {
     for (const n of this.zone.values()) {
       if (!n.stop) continue;
       const g = grid.at(n.x, n.y), place = g.def * 0.5 + g.avo / 25 - n.cost * 0.05;
+      const dash = stanceOf(u) ? Grid.path(n).length - 1 : 0, rode = this.rode(n);
       for (const slot of slots) {
-        const score = rateWeapon(u, slot, foe, g, groundF, distance(n, foe)) + place;
+        if (rode && itemOf(slot).type !== 'LANCE') continue;   // phi ngựa tới thì chỉ dùng được thương
+        const score = rateWeapon(u, slot, foe, g, groundF, distance(n, foe), dash) + place;
         if (score > top) { top = score; best = n; }
       }
     }
@@ -230,7 +243,15 @@ export class MapState {
   /** Bấm thẳng vào địch: tự chọn ô đứng và vũ khí tốt nhất rồi mở bảng dự đoán. */
   async charge(foe) {
     const u = this.selected, own = weaponsOf(u), only = own.includes(this.lens) ? [this.lens] : own;
-    const spot = this.bestSpot(foe, only) || this.bestSpot(foe, own);
+    let spot = this.bestSpot(foe, only) || this.bestSpot(foe, own);
+    const lance = !spot && stanceOf(u) && own.find(s => itemOf(s).type === 'LANCE');
+    if (lance) {   // đi bộ không tới thì thử lên ngựa
+      const before = [...u.bag];
+      equip(u, u.bag.indexOf(lance));
+      this.measure();
+      spot = this.bestSpot(foe, [lance]);
+      if (!spot) { u.bag = before; this.measure(); }
+    }
     if (!spot) return this.engine.audio.play('cancel');
     this.engine.audio.play('ok');
     await this.walk(u, spot);
@@ -252,8 +273,15 @@ export class MapState {
       this.cursor = { x: b.x, y: b.y };
     }
     this.walkers.delete(u.uid);
-    u.x = node.x; u.y = node.y;
+    this.place(u, node);
     this.cursor = { x: u.x, y: u.y };
+  }
+  /** Đặt quân vào ô vừa tới; Accor nhớ đã đi bao xa và có cưỡi ngựa không. */
+  place(u, node) {
+    u.x = node.x; u.y = node.y;
+    if (this.selected !== u || !stanceOf(u)) return;
+    u.dash = Grid.path(node).length - 1;
+    u.mounted = this.rode(node);
   }
 
   // ------------------------------------------------------------ menu
@@ -280,6 +308,7 @@ export class MapState {
     if (this.healTargets(u).length) items.push({ label: 'CHỮA TRỊ', value: 'heal' });
     if (event) items.push({ label: event.type === 'chest' ? 'MỞ RƯƠNG' : 'GHÉ THĂM', value: 'event' });
     if (world.canSeize(u)) items.unshift({ label: 'CHIẾM', value: 'wait' });
+    if (world.canSummon(u)) items.push({ label: 'TRIỆU HỒI', value: 'summon' });
     if (sealOf(u)) items.push({ label: 'THĂNG CẤP', value: 'promote' });
     if (world.ground(u).id === 'shop') items.push({ label: 'MUA BÁN', value: 'shop' });
     items.push({ label: 'TÚI ĐỒ', value: 'item' }, { label: 'ĐỢI', value: 'wait' });
@@ -295,6 +324,15 @@ export class MapState {
     if (v === 'attack' || v === 'heal') return this.startTarget(v);
     if (v === 'wait') { u.acted = true; return this.afterAction(); }
     this.mode = 'busy';
+    if (v === 'summon') {
+      const s = this.world.summon(u);
+      this.engine.audio.play('charge');
+      this.cursor = { x: s.x, y: s.y };
+      this.pop(s, 'XUẤT HIỆN', '#8af0e0');
+      this.born = { unit: s, tick: this.engine.tick };
+      await this.engine.wait(800);
+      return this.afterAction();
+    }
     if (v === 'promote') {
       const before = JSON.parse(JSON.stringify(u));
       useItem(u, u.bag.indexOf(sealOf(u)));
@@ -374,7 +412,8 @@ export class MapState {
     this.engine.audio.play('move');
     if (this.targetKind !== 'attack') { this.weapons = []; return; }
     const u = this.selected, d = distance(u, t);
-    this.weapons = this.bagBefore.filter(s => weaponsOf(u).includes(s) && (inRange(itemOf(s), d) || (this.free && this.bestSpot(t, [s]))));   // giữ thứ tự để biểu tượng không nhảy chỗ
+    const own = weaponsOf(this.free ? { ...u, mounted: false } : u);
+    this.weapons = this.bagBefore.filter(s => own.includes(s) && (this.free ? this.bestSpot(t, [s]) : inRange(itemOf(s), d)));   // giữ thứ tự để biểu tượng không nhảy chỗ
     this.best = bestWeapon(u, t, this.world.ground(u), this.world.ground(t), d);
     const use = this.weapons.includes(this.lens) && inRange(itemOf(this.lens), d) ? this.lens : this.best;   // đã chọn món nào thì giữ món đó
     if (use) equip(u, u.bag.indexOf(use));
@@ -383,7 +422,7 @@ export class MapState {
     const u = this.selected, t = this.targets[this.targetIndex];
     if (this.free) {   // bước sang ô hợp với tầm của vũ khí mới
       const n = this.bestSpot(t, [slot]);
-      u.x = n.x; u.y = n.y;
+      this.place(u, n);
       this.targets = this.foesInRange(u);
       this.targetIndex = this.targets.indexOf(t);
     }
@@ -420,12 +459,18 @@ export class MapState {
     const groundA = world.ground(a), groundD = world.ground(d);
     const log = resolveBattle(a, d, groundA, groundD, distance(a, d), world.rng, skill);
     const dead = [a, d].find(u => u.hp <= 0);
-    const gold = dead?.team === 'enemy' ? world.bounty(dead) : 0;
+    const gold = dead?.team === 'enemy' ? world.bounty(dead) : 0, side = world.aftermath(a, d, log);
     this.persist();
     await this.engine.open(new BattleState({ kind: 'attack', a, d, log, groundA, groundD, distance: distance(a, d), gold }));
     if (log.fury) {
       await this.engine.open(new FuryState(log.fury === 'a' ? a : d));
       this.song = 'fury';
+    }
+    if (side.length) {   // rìu lan, sét nhảy
+      this.engine.audio.play(side.some(s => s.kind === 'bolt') ? 'crackle' : 'cleave');
+      this.arcs = side.map(s => ({ from: s.kind === 'bolt' ? { x: d.x, y: d.y } : null, to: s.unit, life: 26 }));
+      for (const s of side) this.pop(s.unit, `-${s.amount}`, s.kind === 'bolt' ? '#8fe0ff' : '#ffb04a');
+      await this.engine.wait(600);
     }
     world.sweep();
   }
@@ -433,6 +478,7 @@ export class MapState {
   // ------------------------------------------------------------ lượt chơi
   /** Lưu sau mỗi hành động đã chốt; nạp lại sẽ tiếp tục đúng chỗ này. */
   persist() {
+    if (this.world.chapter.gate) return;   // Cổng Thời Đại không đụng tới ván chính
     Save.write(this.world.snapshot());
   }
   afterAction() {
@@ -464,6 +510,14 @@ export class MapState {
     for (const uid of order) {
       const u = this.units.find(o => o.uid === uid && o.hp > 0);
       if (!u) continue;
+      if (u.frozen) {
+        this.cursor = { x: u.x, y: u.y };
+        this.pop(u, 'ĐÓNG BĂNG', '#a8e4ff');
+        engine.audio.play('crackle');
+        await engine.wait(520);
+        u.acted = true;
+        continue;
+      }
       const plan = planTurn(world, u);
       if (plan.target || plan.node.prev) {
         this.cursor = { x: u.x, y: u.y };
@@ -496,17 +550,22 @@ export class MapState {
   async showHeals(list) {
     if (!list.length) return;
     this.engine.audio.play('heal');
-    for (const { unit, amount } of list) this.pops.push({ x: unit.x * TILE + 8, y: unit.y * TILE - 6, text: `+${amount}`, life: 60 });
+    for (const { unit, amount } of list) this.pop(unit, `+${amount}`);
     await this.engine.wait(700);
   }
+  pop(u, text, color = '#a8f07a') { this.pops.push({ x: u.x * TILE + 8, y: u.y * TILE - 6, text, color, life: 60 }); }
   async finish() {
-    const { engine, world } = this, win = world.outcome() === 'win', next = win ? world.next() : world.restart();
+    const { engine, world } = this, win = world.outcome() === 'win', next = win ? world.next() : world.restart(), { gate } = world.chapter;
     this.mode = 'busy';
-    if (next) Save.write(next.state); else Save.clear();   // TIẾP TỤC sẽ về trại trước màn kế, hoặc trước màn vừa thua
+    if (gate) { if (win) Save.passGate(world.chapter.id); } else if (next) Save.write(next.state); else Save.clear();   // TIẾP TỤC sẽ về trại trước màn kế, hoặc trước màn vừa thua
     engine.audio.music(null);
     engine.audio.play(win ? 'win' : 'lose');
     await this.showBanner(win ? 'CHIẾN THẮNG!' : 'THẤT BẠI', win ? 'blue' : 'red');
     await this.talk(win ? 'win' : 'lose');
+    if (gate) {
+      await this.notice(win ? `Đã vượt ${world.chapter.name} sau ${world.state.turn} lượt!` : 'Cổng khép lại. Hãy thử lại với hệ khác.', { life: 400 });
+      return engine.reset(new TitleState());
+    }
     if (!win) {
       await this.notice(`Thua ở lượt ${world.state.turn}. Giữ Accor ở hàng sau khi máu thấp, sắm thêm đồ ở trại rồi chọn TIẾP TỤC để thử lại.`, { life: 400 });
       return engine.reset(new TitleState());
@@ -573,6 +632,7 @@ export class MapState {
       if (c === 'E') put('tile_cave_1', x, y);
       if (c === '~') this.paintMarsh(g, put, x, y);
       if (c && CRYPT.includes(c)) this.paintCrypt(g, put, x, y, c, noise);
+      if (c && chapter.era) paintEra(g, c, x, y, noise, code);
     }
     if (chapter.theme?.tint) { g.fillStyle = chapter.theme.tint; g.fillRect(0, -MARGIN * TILE, cv.width, cv.height); }
     g.fillStyle = 'rgba(8,12,24,.45)';
@@ -624,6 +684,7 @@ export class MapState {
   /** Ánh sáng và sương: chạy mỗi khung hình, vẽ trên quân. */
   drawMood(ctx) {
     const { grid, chapter } = this.world, { tick } = this.engine, w = grid.w * TILE, h = grid.h * TILE;
+    if (chapter.era) moodEra(ctx, grid, tick);
     if (chapter.theme?.mist) for (let i = 0; i < 9; i++) {
       const r = 34 + (i * 17) % 26, span = w + r * 4, x = (i * 97 + tick * (0.12 + (i % 3) * 0.05)) % span - r * 2, y = (i * 61) % h;
       ctx.fillStyle = 'rgba(214,230,232,.055)';
@@ -691,7 +752,15 @@ export class MapState {
       ctx.fillRect(x - 6, y - 3, 12, 4); ctx.fillRect(x - 7, y - 2, 14, 2);
       const { name, flip } = this.spriteFor(u);
       const bob = this.selected === u && this.mode === 'move' ? Math.abs(Math.round(Math.sin(tick / 6) * 2)) : 0;
-      assets.stand(ctx, name, x, y - bob, { flip, mode: u.acted && u.team === this.world.state.phase ? 'gray' : null });
+      const done = u.acted && u.team === this.world.state.phase, rise = this.born?.unit === u ? Math.min(1, (tick - this.born.tick) / 40) : 1;
+      if (u.demon) { ctx.fillStyle = `rgba(255,30,40,${0.3 + 0.12 * Math.sin(tick / 6)})`; ctx.fillRect(x - 9, y - 1, 18, 3); ctx.fillRect(x - 7, y + 2, 14, 1); }
+      assets.stand(ctx, name, x, y - bob + Math.round((1 - rise) * 10), { flip, mode: done ? 'gray' : u.tone || null, alpha: (isHidden(u) ? 0.62 : 1) * rise });
+      if (u.demon && !done) assets.stand(ctx, name, x, y - bob, { flip, mode: '#ff1a2a', alpha: 0.28 });
+      if (u.frozen || u.chill) {
+        assets.stand(ctx, name, x, y - bob, { flip, mode: '#8fd8ff', alpha: u.frozen ? 0.6 : 0.3 });
+        ctx.fillStyle = '#e8faff';
+        for (const [i, h] of u.frozen ? [[-7, 7], [-4, 4], [5, 8], [2, 4]] : [[-7, 3], [6, 3]]) { ctx.fillRect(x + i, y - h, 2, h); }
+      }
       if (u.hp < u.stats.hp) {
         ctx.fillStyle = INK; ctx.fillRect(x - 7, y, 14, 3);
         ctx.fillStyle = u.hp / u.stats.hp > 0.5 ? '#8be04a' : u.hp / u.stats.hp > 0.25 ? '#ffd23a' : '#ff5a3a';
@@ -749,6 +818,20 @@ export class MapState {
       }
     }
   }
+  /** Tia sét nhảy và vệt rìu lan giữa các ô. */
+  drawArcs(ctx) {
+    this.arcs = (this.arcs || []).filter(a => a.life-- > 0);
+    for (const { from, to, life } of this.arcs) {
+      const x = to.x * TILE + 8, y = to.y * TILE + 6;
+      if (!from) { ctx.fillStyle = life % 4 < 2 ? '#ffffff' : '#ffb04a'; for (let i = -6; i <= 6; i++) ctx.fillRect(x + i, y + Math.round(i * i / 9) - 4, 2, 2); continue; }
+      const x0 = from.x * TILE + 8, y0 = from.y * TILE + 6, n = 14;
+      for (let i = 0; i <= n; i++) {
+        const k = i / n, j = i % n ? (Math.random() - 0.5) * 7 : 0;
+        ctx.fillStyle = i % 3 ? '#8fe0ff' : '#ffffff';
+        ctx.fillRect(Math.round(x0 + (x - x0) * k + j), Math.round(y0 + (y - y0) * k + j), 2, 3);
+      }
+    }
+  }
   /** Mũi tên nhảy trên ô mà lời nhắc đang nói tới. */
   drawPointer(ctx) {
     const p = this.tips.now?.at?.(this);
@@ -765,6 +848,12 @@ export class MapState {
       ctx.fillStyle = on ? '#3a7ae8' : '#16306e'; ctx.fillRect(x + 1, 9, 20, 20);
       assets.draw(ctx, itemOf(s).icon, x + 3, 11);
     });
+    const stance = STANCE[stanceOf(this.selected)];
+    if (stance) {   // Accor: đổi vũ khí là đổi thế
+      panel(ctx, 80, 36, 158, 32, 'dark');
+      assets.text(ctx, stance.name, 88, 39, { bold: true, color: YELLOW, shadow: INK });
+      assets.text(ctx, stance.note.length > 24 ? wrap(stance.note, 24)[0] : stance.note, 88, 52, { shadow: INK });
+    }
     put(this.lens ? 'TẦM' : 'XEM', 7, { color: GOLD });
     put(this.lens ? reachText(itemOf(this.lens)) : 'TẦM', 20, { color: this.lens ? YELLOW : GOLD });
   }
@@ -786,9 +875,10 @@ export class MapState {
     const u = world.unitAt(cursor.x, cursor.y) || this.selected;
     if (u) {
       panel(ctx, 2, 270, 104, 48, u.team === 'enemy' ? 'red' : 'blue');
-      put(u.name, 9, 274);
+      glyph(ctx, u.element, 9, 275);
+      put(u.name, u.element ? 22 : 9, 274);
       put(`Lv${u.level}`, 99, 274, { align: 'right', color: GOLD });
-      put(classOf(u).name, 9, 287, { bold: false });
+      put(titleOf(u), 9, 287, { bold: false });
       put(`${STAT.hp}:${two(u.hp)}/${two(u.stats.hp)}`, 9, 300);
       const w = equippedItem(u);
       if (w) assets.draw(ctx, w.icon, 84, 299);
@@ -858,6 +948,7 @@ export class MapState {
     put(`×${now.uses}`, w - 7, icons + 24, { align: 'right', color: now.uses < 6 ? '#ff8a7a' : GOLD });
   }
   draw(ctx) {
+    if (!this.ground) return;   // đang nạp hình của thời đại
     const cx = Math.round(this.cam.x), cy = Math.round(this.cam.y);
     ctx.save();
     ctx.translate(-cx, -cy);
@@ -872,7 +963,8 @@ export class MapState {
     this.drawUnits(ctx);
     this.drawMood(ctx);
     if (this.mode !== 'busy' || this.world.state.phase === 'enemy') this.drawCursor(ctx);
-    for (const p of this.pops) this.engine.assets.text(ctx, p.text, p.x, p.y - (60 - p.life) / 5, { align: 'center', color: '#a8f07a', shadow: 'outline', bold: true });
+    this.drawArcs(ctx);
+    for (const p of this.pops) this.engine.assets.text(ctx, p.text, p.x, p.y - (60 - p.life) / 5, { align: 'center', color: p.color, shadow: 'outline', bold: true });
     this.drawPointer(ctx);
     ctx.restore();
     this.drawHud(ctx);

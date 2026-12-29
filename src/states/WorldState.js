@@ -6,6 +6,7 @@ import { NODES, LABELS } from '../data/worldmap.js';
 import { CHAPTERS } from '../data/maps/index.js';
 import { Save } from '../core/Save.js';
 import { InventoryState } from './InventoryState.js';
+import { ElementState } from './ElementState.js';
 import { HelpState } from './HelpState.js';
 import { MapState } from './MapState.js';
 import { TitleState } from './TitleState.js';
@@ -41,8 +42,9 @@ export class WorldState {
     }
     this.menu = new Menu(engine.assets, [
       { label: 'TIẾN QUÂN', value: 'march' }, { label: 'CỬA HÀNG', value: 'shop' }, { label: 'TÚI & KHO', value: 'bag' },
+      { label: 'HỆ & PHÁI', value: 'element' },
       { label: 'CÁCH CHƠI', value: 'help' }, { label: 'MÀN HÌNH ĐẦU', value: 'title' },
-    ], 136, PANEL_Y, { width: 102 });
+    ], 136, 219, { width: 102 });
   }
   key(action) {
     const { engine } = this;
@@ -67,6 +69,7 @@ export class WorldState {
       this.save();
       return engine.reset(new MapState(world));
     }
+    if (v === 'element') return engine.open(new ElementState(world, { onChange: () => this.save() }));
     if (v === 'help') return engine.open(new HelpState());
     if (v === 'title') return engine.reset(new TitleState());
     engine.open(new InventoryState(world, world.team('player')[0], 'camp', { tab: v === 'bag' ? 'BAG' : 'BUY', onChange: () => this.save() }));
