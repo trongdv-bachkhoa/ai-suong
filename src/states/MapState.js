@@ -7,6 +7,7 @@ import { nextChapter } from '../data/maps/index.js';
 import { equipped, equippedItem, staffOf, itemOf, weaponsOf, equip, sealOf, useItem, skillOf, skillReady, stanceOf, styleOf, titleOf, isHidden, rankIn } from '../core/Unit.js';
 import { ACTS, SECTS, RANKS, TASK_STEPS } from '../data/sects.js';
 import { artOf, ART_FX, UNLOCK } from '../data/arts.js';
+import { drillOf } from '../data/drills.js';
 import { Fx } from '../core/Fx.js';
 import { Choice } from './Choice.js';
 import { EraState } from './EraState.js';
@@ -414,6 +415,16 @@ export class MapState {
     await engine.wait(260);
     this.afterAction();
   }
+  /** Lính dựng khiên che nhau. */
+  async showBrace(u, r) {
+    if (!r) return;
+    this.cursor = { x: u.x, y: u.y };
+    this.wave = { at: [u.x * TILE + 8, u.y * TILE + 8], r: 1, col: r.drill.col, tick: this.engine.tick };
+    this.engine.audio.play('charge');
+    this.pop(u, r.drill.name, r.drill.col);
+    for (const o of r.covered) this.fx.play('guard', 'steel', o.x * TILE + 8, o.y * TILE + 8, { scale: 0.5, delay: 6 });
+    await this.engine.wait(520);
+  }
   near(art, u) { return this.world.near(art.aim ? this.targets[this.targetIndex] : u, 'enemy', art.r); }
   async viewUnit(u) {
     this.engine.audio.play('ok');
@@ -621,9 +632,10 @@ export class MapState {
           applyWeapon(u, plan);
           this.cursor = { x: plan.target.x, y: plan.target.y };
           await engine.wait(200);
-          await this.fight(u, plan.target, skillReady(u));
+          await this.fight(u, plan.target, skillReady(u) || world.drill(u) || false);
         }
       }
+      if (!plan.target && u.hp > 0) await this.showBrace(u, world.brace(u));
       u.acted = true;
       if (world.outcome()) return this.finish();
       this.persist();
@@ -904,6 +916,7 @@ export class MapState {
         ctx.fillStyle = INK; ctx.fillRect(x - 9, y - 24, 5, 7);
         ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x - 8, y - 21, 3, 3); ctx.fillStyle = YELLOW; ctx.fillRect(x - 7, y - 23, 1, 4);
       }
+      if (u.team === 'enemy' && u.boon?.wall > 0) { ctx.fillStyle = INK; ctx.fillRect(x - 10, y - 12, 7, 8); ctx.fillStyle = '#dfe6f4'; ctx.fillRect(x - 9, y - 11, 5, 4); ctx.fillRect(x - 8, y - 7, 3, 2); }
       if (u.boss) { ctx.fillStyle = INK; ctx.fillRect(x + 3, y - 25, 7, 6); ctx.fillStyle = YELLOW; ctx.fillRect(x + 4, y - 22, 5, 2); for (const i of [0, 2, 4]) ctx.fillRect(x + 4 + i, y - 24, 1, 2); }
     }
   }
@@ -911,6 +924,15 @@ export class MapState {
   get artShown() { return this.mode === 'menu' ? artOf(String(this.menu.value).slice(3)) : this.mode === 'target' ? artOf(this.targetKind) : null; }
   get note() { return this.mode === 'menu' ? this.menu.items[this.menu.index].note : this.mode === 'target' ? artOf(this.targetKind)?.note || this.useSkill?.note : null; }
   drawNote(ctx) {
+    const foe = this.mode === 'idle' && this.inspect?.unit, drill = foe && drillOf(foe);
+    if (drill) {   // đang xem một tên địch: chiêu của nó
+      const { assets } = this.engine, rows = wrap(drill.note, 36), h = 20 + rows.length * 12;
+      panel(ctx, 2, TIP_Y - h - 18, 236, h, 'red');
+      assets.text(ctx, `CHIÊU: ${drill.name}`, 10, TIP_Y - h - 14, { bold: true, shadow: INK, color: foe.drilled ? '#c8a0a8' : YELLOW });
+      assets.text(ctx, foe.drilled ? 'ĐÃ DÙNG' : 'MỘT LẦN', 230, TIP_Y - h - 14, { align: 'right', shadow: INK, color: CREAM });
+      rows.forEach((row, i) => assets.text(ctx, row, 10, TIP_Y - h - 1 + i * 12, { shadow: INK, color: CREAM }));
+      return;
+    }
     if (!this.note) return;
     panel(ctx, 2, TIP_Y, 236, 50, 'dark');
     wrap(this.note, TIP_COLS).forEach((row, i) => this.engine.assets.text(ctx, row, 12, TIP_Y + 5 + i * 14, { shadow: INK, color: CREAM }));

@@ -121,7 +121,7 @@ export class BattleState {
       for (const [name, pal] of ACCENT[f.u.element] || []) list.push([name, pal]);
     }
     if (this.log?.strikes[0]?.skill) list.push(['cross', 'gold'], ['blast', 'fire'], ['quake', 'dust'], ['rays', 'holy']);
-    const art = this.log?.art && ART_FX[this.log.art.sect];
+    const art = this.log?.art && (this.log.art.fx || ART_FX[this.log.art.sect]);
     if (art) list.push(['circle', art[0]], ...art[1].map(n => [n, art[0]]));
     if (this.log?.strikes.some(s => s.crit)) list.push(['cross', 'gold']);
     if (this.log?.strikes.some(s => s.hit && !s.dmg)) list.push(['guard', 'steel']);
@@ -312,15 +312,15 @@ export class BattleState {
     const { seq, impact } = classOf(me.u).battle || DEFAULT_ANIM;
     this.pose(me, `atk_${seq[0]}`);
     engine.audio.play('charge');
-    const { sect } = s.skill, [pal, marks] = ART_FX[sect] || [SPELLS[w.fx] ? w.fx : 'holy', []], tones = sect ? PALETTES[pal].slice(1, 4) : COLORS[w.fx];
+    const { sect, foe: drill } = s.skill, own = sect ? SECTS[sect].col : s.skill.col, [pal, marks] = s.skill.fx || ART_FX[sect] || [SPELLS[w.fx] ? w.fx : 'holy', []], tones = own ? PALETTES[pal].slice(1, 4) : COLORS[w.fx];
     const mark = (i, delay = 0) => { const n = marks[i % marks.length]; if (n) fx.play(n, pal, foe.x, ['quake', 'ground', 'spikes', 'shafts', 'halo', 'circle'].includes(n) ? FLOOR + 2 : CHEST, { dir: i % 2 ? -me.dir : me.dir, at: 1, delay }); };
-    await this.cutIn(me, name, sect ? SECTS[sect].col : null, s.skill.uses > 1 ? 480 : 720);
+    await this.cutIn(me, name, own || null, drill ? 380 : s.skill.uses > 1 ? 480 : 720);
     this.dark = 0.6;
     this.focusSide = s.side;
     this.focus = 40;
-    me.glow = sect ? SECTS[sect].col : '#ffd84a';
+    me.glow = own || '#ffd84a';
     this.fx.play('circle', pal, me.x, FLOOR, { back: true, life: 50 });
-    for (let i = 0; i < 5; i++) { this.gather(me, SPELLS[pal] ? pal : SPELLS[w.fx] ? w.fx : 'holy'); await engine.wait(70); }
+    for (let i = 0; i < (drill ? 2 : 5); i++) { this.gather(me, SPELLS[pal] ? pal : SPELLS[w.fx] ? w.fx : 'holy'); await engine.wait(70); }
     me.ghost = 'gold';
     this.combo = { n: 0, dmg: 0, born: 0, x: me.left ? 34 : 206 };
     for (let i = 0; i < chain; i++) {
@@ -333,7 +333,7 @@ export class BattleState {
       foe.x = foe.home + me.dir * (3 + (i % 3) * 3);
       engine.audio.play(i % 2 ? 'hit' : 'slice');
       this.sparks(foe.x, CHEST + (i % 3 - 1) * 12, 9, tones, me.dir * (i % 2 ? -1 : 1), 1.1);
-      if (sect) mark(i);
+      if (own) mark(i);
       engine.punch(2, 6, 2);
       await engine.wait(34);
       foe.flash = 0;
@@ -342,7 +342,7 @@ export class BattleState {
     this.combo = { ...this.combo, n: hits, dmg: s.dmg, born: engine.tick, last: true };
     fx.play('cross', 'gold', foe.x, CHEST, { dir: me.dir, at: 2 });
     if (w.fx === 'slash') fx.play('rays', 'holy', foe.x, CHEST, { at: 1 });
-    if (sect) { marks.forEach((_, i) => mark(i, i * 5)); this.sparks(foe.x, CHEST, 30, tones, me.dir, 1.4); this.rings.push({ x: foe.x, y: CHEST, r: 8, life: 18, color: SECTS[sect].col, big: true }); }
+    if (own) { marks.forEach((_, i) => mark(i, i * 5)); this.sparks(foe.x, CHEST, 30, tones, me.dir, 1.4); this.rings.push({ x: foe.x, y: CHEST, r: 8, life: 18, color: own, big: true }); }
     me.trail = false;
     me.turn = 1;
     await this.impact(me, foe, { ...s, crit: true, title: name }, w);

@@ -71,7 +71,8 @@ export function autoplay(w) {
       const go = w.approach(u, p), end = go.path[go.path.length - 1];
       u.x = end.x; u.y = end.y; p.target = go.target;
       if (!p.target && u.team === 'player' && tryAct(w, u)) continue;
-      if (p.target) { applyWeapon(u, p); w.aftermath(u, p.target, resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, skillReady(u) || w.strikes(u).pop() || false)); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
+      if (p.target) { applyWeapon(u, p); w.aftermath(u, p.target, resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, skillReady(u) || w.strikes(u).pop() || w.drill(u) || false)); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
+      else if (u.team === 'enemy') w.brace(u);
       w.sweep();
       const keys = w.units.map(o => w.grid.key(o.x, o.y));
       assert.equal(new Set(keys).size, keys.length);

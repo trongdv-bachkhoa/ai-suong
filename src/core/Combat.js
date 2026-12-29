@@ -64,9 +64,9 @@ export function forecast(a, d, groundA, groundD, distance, skill = false) {
   };
 }
 
-/** Đòn mở màn bằng tuyệt chiêu: luôn trúng, không chí mạng. base là đòn thường, dùng cho nhát đánh đúp phía sau. */
+/** Đòn mở màn bằng tuyệt chiêu: luôn trúng (trừ chiêu của lính), không chí mạng. base là đòn thường, dùng cho nhát đánh đúp phía sau. */
 function empower(stats, skill) {
-  return { ...stats, dmg: Math.max(5, Math.round(stats.dmg * skill.power)), hit: 100, crit: 0, base: stats };
+  return { ...stats, dmg: Math.max(5, Math.round(stats.dmg * skill.power)), hit: skill.foe ? Math.min(100, stats.hit + 10) : 100, crit: 0, base: stats };
 }
 
 /** Điểm lợi hại khi dùng món `slot` đánh foe từ khoảng cách này; -Infinity nếu không với tới. */
@@ -124,13 +124,13 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     if (!stats || by.hp <= 0 || to.hp <= 0 || by.frozen) return;   // vừa đóng băng giữa trận thì thôi đánh
     const slot = equipped(by);
     if (!slot || itemOf(slot) !== stats.weapon) return;   // vũ khí đã gãy giữa trận
-    const hit = !!move || sure || rng() * 100 < stats.hit;
+    const hit = (!!move && !move.foe) || sure || rng() * 100 < stats.hit;
     const crit = hit && !move && (sure === 'crit' || rng() * 100 < stats.crit);
     let dmg = hit ? stats.dmg * (crit ? CRIT_MULTIPLIER : 1) : 0;
-    if (move && by.boss && to.hp === to.stats.hp) dmg = Math.min(dmg, to.hp - 1);   // tuyệt chiêu của trùm không hạ gục người đang đầy máu
+    if (move && (by.boss || move.foe) && to.hp === to.stats.hp) dmg = Math.min(dmg, to.hp - 1);   // tuyệt chiêu của trùm và chiêu của lính không hạ gục người đang đầy máu
     to.hp = Math.max(canFury(to) ? 1 : 0, to.hp - dmg);
     const entry = { side, hit, crit, dmg, hp: to.hp, broke: null };
-    if (move) entry.skill = move;
+    if (move && hit) entry.skill = move;
     if (sure) entry.riposte = true;
     const drain = (move?.drain || move?.eff?.drain || stats.weapon.drain || 0) + (by.element === 'shadow' ? EL.shadow.drain : 0) + (styleOf(by).drain || 0);
     if (drain && dmg) { by.hp = Math.min(by.stats.hp, by.hp + Math.round(dmg * drain / 100)); entry.drain = by.hp; }

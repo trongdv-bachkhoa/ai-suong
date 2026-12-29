@@ -5,6 +5,7 @@ import { UNITS } from '../data/units.js';
 import { ITEMS } from '../data/weapons.js';
 import { HOME_ELEMENT, EL } from '../data/elements.js';
 import { SECTS, HOME_SECT, SECRET_AT, ACTS } from '../data/sects.js';
+import { drillOf, DRILL_TURN } from '../data/drills.js';
 import { artOf } from '../data/arts.js';
 import { perk, artsOf, createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted } from './Unit.js';
 import { strikeStats, inRange } from './Combat.js';
@@ -340,7 +341,7 @@ export class World {
     if (d.decoy) train(this.units.find(o => o.uid === d.owner) || {}, 'anhmon');
     if (a.classId === 'beast') train(this.units.find(o => o.uid === a.owner) || {}, 'nguthu');
     const { art } = log, eff = art?.eff || {};
-    if (art) this.spend(a, art.id);
+    if (art?.foe) a.drilled = true; else if (art) this.spend(a, art.id);
     if (eff.boon) this.bless(a, eff.boon);
     if (d.hp <= 0 && a.hp > 0 && a.hp < a.stats.hp && perk(a, 'feast')) { const hp = a.hp; a.hp = Math.min(a.stats.hp, hp + perk(a, 'feast')); log.feast = a.hp - hp; }
     if (!total) return out;
@@ -403,6 +404,20 @@ export class World {
   strikes(u) { return artsOf(u).map(artOf).filter(a => a.kind === 'hit' && this.left(u, a.id) > 0); }
   spend(u, id) { (u.used ||= {})[id] = (u.used[id] || 0) + 1; train(u, artOf(id).sect); }
   bless(u, boon, t = 1) { u.boon = { ...u.boon, ...boon, t: Math.max(t, u.boon?.t || 0) }; }
+  /** Chiêu của lính địch còn dùng được: đòn đánh khi có mục tiêu, thế thủ khi quân ta lại gần mà chưa với tới. */
+  drill(u, kind = 'hit') {
+    const d = drillOf(u);
+    return d?.kind === kind && !u.drilled && this.state.turn >= DRILL_TURN ? d : null;
+  }
+  /** Lính vào thế thủ. Trả về những người được che, null nếu không tung. */
+  brace(u) {
+    const d = this.drill(u, 'guard');
+    if (!d || u.frozen || !this.near(u, 'player', 4).length) return null;
+    u.drilled = true;
+    const covered = this.near(u, 'enemy', d.r);
+    for (const o of covered) this.bless(o, d.boon, 2);
+    return { drill: d, covered };
+  }
   /** Các nút môn phái bấm được khi đứng tại chỗ này. */
   actsOf(u) { return [...Object.keys(ACTS), ...artsOf(u).filter(id => artOf(id).kind === 'field')].filter(id => this.left(u, id) > 0 && this.canAct(u, id)); }
   canAct(u, id) {
