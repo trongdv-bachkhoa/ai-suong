@@ -4,6 +4,7 @@
 // ai (phe địch): advance = chủ động tiến công, guard = chỉ đánh khi có mục tiêu trong tầm, hold = đứng yên giữ chỗ
 
 import { ERA_UNITS } from './eras.js';
+import { FOE_UNITS } from './foes.js';
 
 const g = (hp, atk, skl, spd, lck, def, res) => ({ hp, atk, skl, spd, lck, def, res });
 
@@ -46,4 +47,5 @@ export const UNITS = {
 
   // Cổng Thời Đại
   ...ERA_UNITS,
+  ...FOE_UNITS,
 };

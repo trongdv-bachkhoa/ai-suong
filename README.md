@@ -22,19 +22,24 @@ assets/raw/                sprite sheet gốc
 assets/sliced/             từng ảnh đã cắt: map_lord_idle_0.png, battle_lord_atk_1.png, tile_grass_0.png, icon_sword_iron_0.png
 assets/manifest.json       danh sách ảnh, đường dẫn và vị trí trong atlas.png
 src/main.js                khởi động
-src/data/                  weapons, classes, units, skills (tuyệt chiêu), bosses (trùm cuồng nộ, mức Khó), terrain, maps/chapter1..3
+src/data/                  weapons, classes, units, skills (tuyệt chiêu), bosses (trùm cuồng nộ, mức Khó), terrain, maps/chapter1..3, maps/part1..5 (chương 4 đến 20), maps/kit.js
 src/data/music.js          Nhạc nền viết bằng tên nốt (cách ghi ở đầu tệp)
 src/core/                  Engine, Input, Assets, UI, Audio, Save | Grid, Unit, Combat, AI, World (luật chơi, không đụng màn hình)
 src/core/Fx.js             hiệu ứng giao tranh vẽ bằng công thức: mỗi mục trong DEFS là một hàm (x, y, k) ra độ sáng
 src/states/                TitleState, MapState, WorldState, ElementState (Hệ & Phái), InventoryState, BattleState, EndState
 src/data/elements.js       sáu hệ và chiêu kết hợp vũ khí x hệ
+src/data/styles.js         thế đánh theo vũ khí của bảy tướng
+src/data/sects.js          18 môn phái, sáu bí truyền, nút riêng, hợp kích
+src/data/foes.js           quân địch và vũ khí của các chương sau
+src/data/endings.js        ba cái kết
 src/data/eras.js           danh hiệu, trang bị, lớp và quân địch của bốn thời đại sau
 src/data/maps/gates.js     bốn trận Cổng Thời Đại
 src/core/EraTiles.js       ô bản đồ của các thời đại sau
 src/show/                  màn diễn chiêu: skills, acts, combos, fx; Stage.js chạy chúng trong BattleState
 assets/era/                dáng chiến đấu của tướng ở thời đại 2 đến 5
+tools/beasts.py            sói và trụ bắn
 tools/era/                 mã vẽ các dáng, quân địch và biểu tượng thời đại
-tests/rules.test.js        kiểm thử; bot.js là máy tự chơi
+tests/rules.test.js        kiểm thử luật; story.test.js: thế, phái, truyện; plays0..3: máy tự chơi từng chương; bot.js là máy tự chơi
 tests/balance.js           đo độ khó khi chơi nối tiếp cả truyện: node tests/balance.js
 ```
 
@@ -46,12 +51,18 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 - **Tướng mới:** thêm một mục vào `src/data/units.js`, đặt vị trí trong `players` hoặc `enemies` của màn.
 - **Lớp mới:** thêm vào `classes.js`, `sprite` là tên bộ hình trong manifest.
 - **Vũ khí mới:** thêm một dòng vào `weapons.js`, `icon` là tên ảnh `icon_*`.
-- **Màn mới:** chép `maps/chapter1.js`, rồi thêm vào `maps/index.js`. Thứ tự trong đó là thứ tự chơi.
+- **Màn mới:** viết bằng `chapter()` trong `maps/kit.js` (xem `maps/part5.js`), rồi thêm vào `maps/index.js`. Thứ tự trong đó là thứ tự chơi.
 - **Viện binh, chiêu mộ, sương mù:** xem `reinforcements`, `events` và `theme` trong `maps/chapter2.js`.
 
 `npm test` báo ngay nếu dữ liệu trỏ tới ảnh, lớp hay vật phẩm không tồn tại.
 
 ## Quy tắc đáng chú ý
+
+- Truyện 20 chương, 5 phần. Đầu các chương 6, 10, 13, 17 là thời đại mới: cả đội đổi hình, lò rèn tự đổi vũ khí (`reforge`), chiếu bằng `EraState`.
+- Sức địch từng chương nằm ở `FORCE` trong `maps/kit.js`, chỉnh theo máy tự chơi; địch còn tự nhích theo cấp trung bình của đội.
+- `choice` sau trận ghi vào `state.story`; `when` của người chơi và `endingsOf` đọc từ đó. Tha cả ba người thì mở kết ẩn; kết GIỮ ẤN mở vòng lặp 2.
+- Môn phái: `u.sect` là phái chính, `u.sect2` là phái phụ (từ chương 6). `u.lore` đếm nhiệm vụ, `TASK_STEPS` là mốc lên bậc.
+- Luật thời đại: `towns` (thuế), `barrage` (pháo ngắm trước), `console` (bàn phím mở cửa, đổi phe trụ súng), cổng dịch chuyển, `rules.gravity`.
 
 - Thế của Accor (kiếm, rìu, kị binh) là loại của vũ khí đang đứng đầu túi (`stanceOf`). Lên ngựa chạy quá tầm đi bộ thì lượt đó chỉ đánh bằng thương. Cưỡi thú được thêm 2 bước và 2 giáp; mỗi thời một thú cưỡi, vẽ trong `tools/era/mount.py`.
 - Chiêu thường riêng của tướng (`ACT`) ra khi cầm đúng món sở trường (`actOf`); món khác diễn theo loại vũ khí. Chiêu thường của Sisa là phép chữa.

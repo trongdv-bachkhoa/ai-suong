@@ -1,5 +1,7 @@
 // Màn 3: lăng mộ. Phòng ngoài, vòng dung nham (đi vòng hai bên), rồi điện thờ của trùm cuối.
+import { force, FORCE } from './kit.js';
 export default {
+  boost: force(FORCE[3]),
   id: 'chapter3',
   title: 'CHƯƠNG 3',
   name: 'Lăng vua Varkas',
@@ -77,14 +79,16 @@ export default {
       ['varkas', 'Ba trăm năm... Cuối cùng cũng có một vị vua trẻ mang vương miện đến cho ta.'],
     ],
     boss: [
-      ['varkas', 'Ngươi chém được thân xác này, nhưng sương sẽ còn mãi.'],
+      ['varkas', 'Ngươi chém được thân xác này, nhưng sương phải còn mãi. Phải còn mãi!'],
       ['accor', 'Sương nào rồi cũng tan khi trời sáng.'],
     ],
     win: [
       ['varkas', 'Ánh sáng... Ta đã quên mất... nó ấm thế nào...'],
+      ['varkas', 'Vua trẻ... giờ thì đến lượt ngươi canh trời...'],
       ['silke', 'Sương đang rút. Cậu nghe không? Có tiếng chim.'],
-      ['accor', 'Về thôi. Bên sông Lam còn cả một tòa thành chờ dựng lại.'],
+      ['accor', 'Canh trời? Thôi, về đã. Kinh thành đang đợi tin vui.'],
     ],
     lose: [['accor', 'Ta... chưa thể... dừng ở đây...']],
+    loop: [['accor', 'Varkas. Ta biết ông đang che cho chúng ta khỏi cái gì.'], ['varkas', 'Vậy sao ngươi vẫn tới?']],
   },
 };

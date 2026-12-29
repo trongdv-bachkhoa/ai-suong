@@ -3,9 +3,11 @@ import { CLASSES, MAX_LEVEL, PROMOTE_LEVEL, BAG_SIZE } from '../data/classes.js'
 import { UNITS } from '../data/units.js';
 import { STAT } from '../data/text.js';
 import { ITEMS } from '../data/weapons.js';
-import { ERA_TITLES } from '../data/eras.js';
+import { ERA_TITLES, ERA_ARMS } from '../data/eras.js';
 import { SKILLS, ERA_SKILLS, RAGE_MAX } from '../data/skills.js';
 import { ELEMENTS, HOME_ELEMENT, EL, COMBO } from '../data/elements.js';
+import { STYLES } from '../data/styles.js';
+import { SECTS, HOME_SECT, DUOS, TASK_STEPS } from '../data/sects.js';
 import { BOSSES, FURY_AT, FURY_HEAL } from '../data/bosses.js';
 
 export const STAT_KEYS = ['hp', 'atk', 'skl', 'spd', 'lck', 'def', 'res'];
@@ -17,8 +19,38 @@ export function stanceOf(u) {
   const s = u.bag.find(s => c.weapons.includes(ITEMS[s.id].type));
   return s ? ITEMS[s.id].type : null;
 }
-/** Lớp của nhân vật, đã tính thế đánh. */
+/** Luật của thế đang cầm (data/styles.js), chỉ phe ta. Không có thì là đối tượng rỗng. */
+const PLAIN = {};
+export function styleOf(u) {
+  const own = u.team === 'player' && !u.guest && STYLES[u.defId];
+  if (!own) return PLAIN;
+  const s = u.bag.find(s => canWield(u, ITEMS[s.id]));
+  return (s && own.set[own.key(ITEMS[s.id])]) || PLAIN;
+}
+/** Bậc trong phái `id`: 0 là không theo. Phái phụ luôn ở bậc 1. */
+export function rankIn(u, id) {
+  if (u.sect === id) return 1 + TASK_STEPS.filter(n => (u.lore?.[id] || 0) >= n).length;
+  return u.sect2 === id ? 1 : 0;
+}
+/** Số liệu của phái theo bậc; 0 nếu không theo phái đó. */
+export const sectVal = (u, id, key) => { const r = rankIn(u, id); return r ? SECTS[id].v[key][r - 1] : 0; };
+export const duoOf = u => DUOS.find(d => d.pair.includes(u.sect) && d.pair.includes(u.sect2) && u.sect !== u.sect2) || null;
+/** Làm nhiệm vụ của phái; đủ số lần thì lên bậc và ghi vào u.news để màn hình báo. */
+export function train(u, id, n = 1) {
+  if (u.guest || u.sect !== id) return;
+  const before = rankIn(u, id);
+  (u.lore ||= {})[id] = (u.lore[id] || 0) + n;
+  if (rankIn(u, id) > before) (u.news ||= []).push(id);
+}
+/** Lớp của nhân vật, đã tính thế đánh và phép bay của Long Kỵ. */
 export function classOf(u) {
+  const c = shapeOf(u);
+  if (c.move === 'fly' || !rankIn(u, 'longky')) return c;
+  const key = `fly:${c.sprite}:${u.classId}`;
+  if (!forms.has(key)) forms.set(key, { ...c, move: 'fly' });
+  return forms.get(key);
+}
+function shapeOf(u) {
   const base = CLASSES[u.classId], stance = stanceOf(u), over = stance && base.stances[stance];
   if (!over) return base;
   const key = `${u.classId}:${stance}`;
@@ -26,7 +58,7 @@ export function classOf(u) {
   return forms.get(key);
 }
 /** Số bước đi được lúc này: cưỡi ngựa thì thêm, bị sương làm chậm thì bớt. */
-export const movOf = u => Math.max(1, u.stats.mov + (classOf(u).mov || 0) - (u.chill ? EL.chill.mov : 0));
+export const movOf = u => (classOf(u).fixed ? 0 : Math.max(1, u.stats.mov + (classOf(u).mov || 0) + (u.leap || 0) + sectVal(u, 'longky', 'mov') - (u.chill ? EL.chill.mov : 0)));
 /** Tên lớp hiện trên màn hình: theo thời đại, theo thế ngựa. */
 export const titleOf = u => (u.team === 'player' && ERA_TITLES[stanceOf(u) === 'LANCE' ? 'mounted' : u.defId]?.[u.era - 2]) || classOf(u).name;
 export const elementOf = u => ELEMENTS[u.element] || null;
@@ -43,6 +75,7 @@ export function createUnit(defId, team, x, y, minLevel = 1) {
     stats, hp: stats.hp, face: d.face, boss: !!d.boss, ai: d.ai || 'guard',
     bag: d.bag.slice(0, BAG_SIZE).map(newItem), x, y, acted: false, rage: 0,
     ...(d.look ? { look: d.look, era: d.era } : {}), ...(d.tone ? { tone: d.tone } : {}),
+    ...(d.size ? { size: d.size } : {}), ...(team === 'player' && HOME_SECT[defId] ? { sect: HOME_SECT[defId] } : {}),
     ...(d.element || (team === 'player' && HOME_ELEMENT[defId]) ? { element: d.element || HOME_ELEMENT[defId] } : {}),
   };
 }
@@ -61,6 +94,7 @@ export const weaponsOf = u => u.bag.filter(s => canWield(u, itemOf(s)) && itemOf
 /** Trùm chỉ có tuyệt chiêu khi đã cuồng nộ; lính địch thì không. */
 export function skillOf(u) {
   if (u.team !== 'player') return u.fury ? BOSSES[u.defId].skill : null;
+  if (u.guest) return null;
   const s = SKILLS[u.classId];
   if (!s) return null;
   if (u.era) return { ...s, name: ERA_SKILLS[u.defId][u.era - 2] };
@@ -141,7 +175,8 @@ export const furyDue = u => canFury(u) && u.hp > 0 && u.hp <= u.stats.hp * FURY_
 export function enrage(u) {
   const { gain } = BOSSES[u.defId], heal = FURY_HEAL[u.hard ? 'hard' : 'normal'];
   u.fury = true;
-  if (u.era) u.tone = 'light#ff8a8a';
+  if (u.era) u.tone = BOSSES[u.defId].tone || 'light#ff8a8a';
+  if (BOSSES[u.defId].look) u.look = BOSSES[u.defId].look;   // mặt nạ rơi xuống
   for (const k in gain) u.stats[k] += gain[k];
   u.hp = Math.max(u.hp, Math.ceil(u.stats.hp * heal / 100));
   u.rage = RAGE_MAX;
@@ -167,6 +202,18 @@ export function gainExp(u, amount, rng) {
 }
 
 /** Xóa mọi trạng thái chỉ có trong một trận. */
-export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'summoned']) delete u[k]; return u; }
+export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'summoned', 'used', 'venom', 'watch', 'leap', 'ghost']) delete u[k]; return u; }
+/** Món đồ của thời đại `era` cho từng tướng; đồ cũ cùng loại được đem ra lò rèn đổi lấy. */
+export function reforge(u, era) {
+  const kit = (ERA_ARMS[u.defId] || [])[era - 2] || [], old = new Set((ERA_ARMS[u.defId] || []).flat()), out = [], swaps = [];
+  const bag = u.bag.filter(s => !kit.includes(s.id));
+  for (const id of kit) {
+    const same = bag.filter(s => ITEMS[s.id].type === ITEMS[id].type), i = bag.indexOf(same.find(s => old.has(s.id)) || same.sort((a, b) => ITEMS[a.id].might - ITEMS[b.id].might)[0]);
+    if (i >= 0) swaps.push([bag.splice(i, 1)[0].id, id]);
+    out.push(newItem(id));
+  }
+  u.bag = [...out, ...bag];
+  return { swaps, over: u.bag.splice(BAG_SIZE) };
+}
 /** Tàng hình: hệ Bóng Tối, lượt này chưa giao tranh. */
-export const isHidden = u => u.team === 'player' && u.element === 'shadow' && !u.fought;
+export const isHidden = u => u.team === 'player' && (u.element === 'shadow' || !!u.ghost) && !u.fought;

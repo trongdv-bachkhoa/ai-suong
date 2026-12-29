@@ -1,6 +1,6 @@
 import { Menu, INK, YELLOW } from '../core/UI.js';
 import { Save } from '../core/Save.js';
-import { CHAPTERS, GATES } from '../data/maps/index.js';
+import { CHAPTERS, GATES, PARTS } from '../data/maps/index.js';
 import { World } from '../core/World.js';
 import { ElementState } from './ElementState.js';
 import { MapState } from './MapState.js';
@@ -17,12 +17,19 @@ export class TitleState {
   showMain() {
     const saved = Save.read(), items = [{ label: 'CHƠI MỚI', value: 'new' }, { label: 'CHỌN MÀN', value: 'pick' }, { label: 'CỔNG THỜI ĐẠI', value: 'gate' }, { label: 'CÁCH CHƠI', value: 'help' }];
     if (saved) items.unshift({ label: `TIẾP TỤC (${Object.keys(CHAPTERS).indexOf(saved.chapter) + 1}${saved.hard ? ' KHÓ' : ''})`, value: 'continue' });
+    if (Save.readEndings().includes('keep')) items.splice(saved ? 2 : 1, 0, { label: 'VÒNG LẶP 2', value: 'loop' });
     this.picking = this.chapter = null;
+    this.loop = 0;
     this.menu = new Menu(this.engine.assets, items, 62, 208, { width: 116 });
   }
-  showChapters() {
+  showParts() {
+    this.picking = 'part';
+    this.menu = new Menu(this.engine.assets, PARTS.map(([name, a, b], i) => ({ label: `${i + 1}. ${name} (${a}-${b})`, value: i })), 32, 208, { width: 176 });
+  }
+  showChapters(part) {
     this.picking = 'chapter';
-    this.menu = new Menu(this.engine.assets, Object.values(CHAPTERS).map((c, i) => ({ label: `${i + 1}. ${c.name}`, value: c.id })), 34, 208, { width: 172 });
+    const [, a, b] = PARTS[part];
+    this.menu = new Menu(this.engine.assets, Object.values(CHAPTERS).slice(a - 1, b).map((c, i) => ({ label: `${a + i}. ${c.name}`, value: c.id })), 22, 208, { width: 196 });
   }
   /** Bốn trận ở các thời đại sau, chơi riêng, không đụng ván đang lưu. */
   showGates() {
@@ -46,7 +53,9 @@ export class TitleState {
   choose() {
     const { value } = this.menu;
     this.engine.audio.play('ok');
-    if (value === 'pick') return this.showChapters();
+    if (value === 'pick') return this.showParts();
+    if (this.picking === 'part') return this.showChapters(value);
+    if (value === 'loop') { this.loop = 1; return this.showModes('chapter1'); }
     if (value === 'gate') return this.showGates();
     if (value === 'help') return this.engine.open(new HelpState());
     if (value === 'new') return this.showModes('chapter1');
@@ -55,7 +64,7 @@ export class TitleState {
       const world = World.create(this.chapter, undefined, { hard: value === 'hard' });
       return this.engine.open(new ElementState(world, { go: () => this.engine.reset(new MapState(world)) }));
     }
-    this.engine.reset(resume(value === 'continue' ? new World(Save.read()) : World.create(this.chapter, undefined, { hard: value === 'hard' })));
+    this.engine.reset(resume(value === 'continue' ? new World(Save.read()) : World.create(this.chapter, undefined, { hard: value === 'hard', loop: this.loop })));
   }
   draw(ctx) {
     const { assets, tick } = this.engine;
@@ -67,8 +76,8 @@ export class TitleState {
     assets.text(ctx, 'Chiến thuật theo lượt', 120, 102, { align: 'center', shadow: 'outline' });
     PARADE.forEach((c, i) => assets.stand(ctx, `battle_${c}_idle_0`, 24 + i * 48, 204, {}));
     this.menu.draw(ctx);
-    if (this.picking === 'mode') assets.text(ctx, this.menu.value === 'hard' ? 'Địch cao cấp và khỏe hơn' : 'Dành cho lần chơi đầu', 120, 254, { align: 'center', color: '#c8d4f4' });
+    if (this.picking === 'mode') assets.text(ctx, this.loop ? 'Vòng lặp 2: địch hơn 2 cấp, Accor nhớ mọi thứ' : this.menu.value === 'hard' ? 'Địch cao cấp và khỏe hơn' : 'Dành cho lần chơi đầu', 120, 254, { align: 'center', color: '#c8d4f4' });
     if (tick % 60 < 42) assets.text(ctx, 'Z / ENTER / BẤM ĐỂ CHỌN', 120, 302, { align: 'center', color: YELLOW, shadow: INK });
-    assets.text(ctx, 'v1.2', 236, 304, { align: 'right', color: '#5f6f9c' });
+    assets.text(ctx, 'v1.3', 236, 304, { align: 'right', color: '#5f6f9c' });
   }
 }

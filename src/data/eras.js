@@ -12,26 +12,37 @@ export const ERA_TITLES = {
   boren: ['GẤU SẮT', 'SÚNG MÁY', 'GIÁP MÁY', 'NGƯU VƯƠNG'],
 };
 
+/** Vũ khí sở trường của từng tướng ở thời đại 2, 3, 4, 5. Sang thời mới, lò rèn đổi đồ cũ lấy bộ này. */
+export const ERA_ARMS = {
+  accor: [['pike', 'saber', 'handcannon'], ['bikelance', 'tacblade', 'minigun'], ['beamlance', 'beamsword', 'rocketfist'], ['dragonlance', 'starsword', 'moonhammer']],
+  lucas: [['pike', 'saber'], ['bikelance', 'tacblade'], ['beamlance', 'beamsword'], ['dragonlance', 'starsword']],
+  rina: [['tachi'], ['monoblade'], ['neonblade'], ['oniblade']],
+  boren: [['handcannon', 'pike'], ['minigun', 'bikelance'], ['rocketfist', 'beamlance'], ['moonhammer', 'dragonlance']],
+  dean: [['musket', 'saber'], ['sniper', 'tacblade'], ['railgun', 'beamsword'], ['starbow', 'starsword']],
+  silke: [['flask', 'thunder'], ['flamer', 'long_bolt'], ['chip'], ['blackhole']],
+  sisa: [['great_staff', 'lamplight'], ['great_staff', 'syringe'], ['great_staff', 'nanolight'], ['great_staff', 'sunlight']],
+};
+
 const w = (name, type, might, hit, crit, minRange, maxRange, icon, extra = {}) =>
   ({ name, type, might, hit, crit, weight: 6, minRange, maxRange, maxUses: 60, price: 5000, icon: `icon_era_${icon}_0`, fx: 'slash', ...extra });
 export const ERA_ITEMS = {
   saber: w('NGỰ KIẾM', 'SWORD', 10, 90, 10, 1, 1, 'saber'), tacblade: w('QUÂN ĐAO', 'SWORD', 11, 90, 10, 1, 1, 'tacblade'),
-  beamsword: w('KIẾM ÁNH SÁNG', 'SWORD', 12, 90, 10, 1, 2, 'beam'), starsword: w('KIẾM SAO', 'SWORD', 13, 90, 15, 1, 2, 'star'),
+  beamsword: w('KIẾM ÁNH SÁNG', 'SWORD', 12, 90, 10, 1, 2, 'beam', { tech: 'energy', note: 'Năng lượng: khắc máy móc' }), starsword: w('KIẾM SAO', 'SWORD', 13, 90, 15, 1, 2, 'star', { tech: 'energy', note: 'Năng lượng: khắc máy móc' }),
   flask: w('BÌNH LỬA', 'MAGIC', 9, 90, 5, 1, 2, 'flask', { fx: 'fire' }), flamer: w('SÚNG LỬA', 'MAGIC', 10, 90, 5, 1, 2, 'flame', { fx: 'fire' }),
-  chip: w('CHIP LỖI', 'MAGIC', 11, 90, 10, 1, 2, 'chip', { fx: 'thunder' }), blackhole: w('HỐ ĐEN', 'MAGIC', 12, 90, 10, 1, 3, 'hole', { fx: 'dark' }),
-  musket: w('HỎA MAI', 'BOW', 10, 85, 10, 1, 2, 'musket', { fx: 'slash' }), sniper: w('SÚNG NGẮM', 'BOW', 11, 90, 20, 2, 3, 'sniper'),
-  railgun: w('SÚNG RAY', 'BOW', 12, 90, 15, 2, 3, 'rail', { slay: 'fly', note: 'Khắc quân bay' }), starbow: w('CUNG SAO', 'BOW', 13, 90, 15, 1, 3, 'starbow', { slay: 'fly', note: 'Khắc quân bay' }),
+  chip: w('CHIP LỖI', 'MAGIC', 11, 90, 10, 1, 2, 'chip', { fx: 'thunder', tech: 'pulse', note: 'Xung điện: khắc giáp nặng' }), blackhole: w('HỐ ĐEN', 'MAGIC', 12, 90, 10, 1, 3, 'hole', { fx: 'dark' }),
+  musket: w('HỎA MAI', 'BOW', 10, 85, 10, 1, 2, 'musket', { fx: 'slash', tech: 'bullet', note: 'Đạn: khắc người không giáp' }), sniper: w('SÚNG NGẮM', 'BOW', 11, 90, 20, 2, 3, 'sniper', { tech: 'bullet', note: 'Đạn: khắc người không giáp' }),
+  railgun: w('SÚNG RAY', 'BOW', 12, 90, 15, 2, 3, 'rail', { slay: 'fly', note: 'Khắc quân bay', tech: 'energy' }), starbow: w('CUNG SAO', 'BOW', 13, 90, 15, 1, 3, 'starbow', { slay: 'fly', note: 'Khắc quân bay' }),
   lamplight: w('ĐÈN THÁNH', 'MAGIC', 7, 95, 5, 1, 2, 'lamp', { fx: 'holy' }), syringe: w('KIM TIÊM', 'MAGIC', 8, 95, 5, 1, 2, 'syringe', { fx: 'holy' }),
-  nanolight: w('TIA NANO', 'MAGIC', 9, 95, 5, 1, 2, 'nano', { fx: 'holy' }), sunlight: w('ÁNH DƯƠNG', 'MAGIC', 10, 95, 5, 1, 2, 'sun', { fx: 'holy' }),
+  nanolight: w('TIA NANO', 'MAGIC', 9, 95, 5, 1, 2, 'nano', { fx: 'holy', tech: 'energy', note: 'Năng lượng: khắc máy móc' }), sunlight: w('ÁNH DƯƠNG', 'MAGIC', 10, 95, 5, 1, 2, 'sun', { fx: 'holy' }),
   pike: w('THƯƠNG CỜ', 'LANCE', 11, 85, 5, 1, 1, 'pike'), bikelance: w('GIÁO MÔ TÔ', 'LANCE', 12, 85, 5, 1, 1, 'bikelance'),
-  beamlance: w('THƯƠNG TIA', 'LANCE', 13, 85, 10, 1, 2, 'beamlance'), dragonlance: w('GIÁO RỒNG SAO', 'LANCE', 14, 85, 10, 1, 2, 'dragonlance'),
+  beamlance: w('THƯƠNG TIA', 'LANCE', 13, 85, 10, 1, 2, 'beamlance', { tech: 'energy', note: 'Năng lượng: khắc máy móc' }), dragonlance: w('GIÁO RỒNG SAO', 'LANCE', 14, 85, 10, 1, 2, 'dragonlance'),
   tachi: w('TRƯỜNG ĐAO', 'SWORD', 9, 90, 20, 1, 1, 'katana'), monoblade: w('ĐAO ĐƠN TỬ', 'SWORD', 10, 90, 20, 1, 1, 'mono'),
   neonblade: w('KIẾM NEON', 'SWORD', 11, 90, 20, 1, 1, 'neon'), oniblade: w('QUỶ KIẾM', 'SWORD', 12, 90, 25, 1, 1, 'oni'),
-  handcannon: w('PHÁO TAY', 'AXE', 12, 80, 5, 1, 2, 'handcannon'), minigun: w('SÚNG SÁU NÒNG', 'AXE', 13, 80, 5, 1, 2, 'minigun'),
-  rocketfist: w('ĐẤM TÊN LỬA', 'AXE', 14, 80, 5, 1, 2, 'fist'), moonhammer: w('BÚA TRĂNG', 'AXE', 15, 80, 10, 1, 2, 'moon'),
+  handcannon: w('PHÁO TAY', 'AXE', 12, 80, 5, 1, 2, 'handcannon', { tech: 'bullet', note: 'Đạn: khắc người không giáp' }), minigun: w('SÚNG SÁU NÒNG', 'AXE', 13, 80, 5, 1, 2, 'minigun', { tech: 'bullet', note: 'Đạn: khắc người không giáp' }),
+  rocketfist: w('ĐẤM TÊN LỬA', 'AXE', 14, 80, 5, 1, 2, 'fist', { tech: 'pulse', note: 'Xung điện: khắc giáp nặng' }), moonhammer: w('BÚA TRĂNG', 'AXE', 15, 80, 10, 1, 2, 'moon'),
   // Vũ khí của địch
-  rifle: w('SÚNG TRƯỜNG', 'BOW', 7, 80, 0, 1, 2, 'rifle'), cannon: w('PHÁO TĂNG', 'BREATH', 10, 75, 0, 1, 2, 'cannon', { fx: 'fire', maxUses: 999 }),
-  laser: w('MẮT LASER', 'MAGIC', 8, 80, 5, 1, 2, 'eye', { fx: 'thunder', maxUses: 999 }), droneshot: w('TIA DRONE', 'MAGIC', 6, 80, 0, 1, 2, 'drone', { fx: 'thunder', maxUses: 999 }),
+  rifle: w('SÚNG TRƯỜNG', 'BOW', 7, 80, 0, 1, 2, 'rifle', { tech: 'bullet', note: 'Đạn: khắc người không giáp' }), cannon: w('PHÁO TĂNG', 'BREATH', 10, 75, 0, 1, 2, 'cannon', { fx: 'fire', maxUses: 999 }),
+  laser: w('MẮT LASER', 'MAGIC', 8, 80, 5, 1, 2, 'eye', { fx: 'thunder', maxUses: 999, tech: 'energy', note: 'Năng lượng: khắc máy móc' }), droneshot: w('TIA DRONE', 'MAGIC', 6, 80, 0, 1, 2, 'drone', { fx: 'thunder', maxUses: 999, tech: 'pulse', note: 'Xung điện: khắc giáp nặng' }),
   voidblade: w('KIẾM HƯ VÔ', 'SWORD', 12, 85, 5, 1, 2, 'void', { fx: 'dark', magic: true, maxUses: 999 }),
 };
 
@@ -39,6 +50,8 @@ const st = (hp, atk, skl, spd, lck, def, res, mov) => ({ hp, atk, skl, spd, lck,
 // sprite chỉ là hình dự phòng: các lớp này luôn dùng hình của thời đại (look)
 export const ERA_CLASSES = {
   tank: { name: 'XE TĂNG', kind: 'machine', base: st(27, 7, 5, 1, 0, 9, 3, 4), weapons: ['BREATH'], move: 'armor', sprite: 'general' },
+  turret: { name: 'TRỤ BẮN', kind: 'machine', fixed: true, base: st(16, 6, 6, 2, 0, 5, 3, 0), weapons: ['BOW'], move: 'armor', sprite: 'turret' },
+  beast: { name: 'SÓI', base: st(18, 6, 6, 8, 2, 4, 3, 7), weapons: ['CLAW'], move: 'foot', sprite: 'wolf' },
   robot: { name: 'NGƯỜI MÁY', kind: 'machine', base: st(26, 7, 6, 4, 0, 8, 5, 5), weapons: ['MAGIC'], move: 'armor', sprite: 'general' },
   voidking: { name: 'CHÚA HƯ VÔ', kind: 'dark', base: st(26, 7, 7, 7, 4, 7, 7, 5), weapons: ['SWORD'], move: 'foot', sprite: 'lich' },
 };

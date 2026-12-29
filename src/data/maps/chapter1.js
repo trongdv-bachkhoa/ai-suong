@@ -68,6 +68,7 @@ export default {
       ['', 'Rạng sáng, đoàn quân của Accor dừng lại bên bờ nam sông Lam. Bên kia là tòa thành vừa rơi vào tay giặc.'],
       ['lucas', 'Hai cây cầu còn nguyên. Chúng muốn dụ ta qua sông.'],
       ['accor', 'Vậy ta chọn chỗ để đánh. Giữ đầu cầu trước, đợi chúng tràn sang rồi hãy tiến.'],
+      ['dean', 'Này, bên kia sông có ai đeo mặt nạ đứng nhìn mình. Ơ... biến mất rồi.'],
       ['silke', 'Trong thành có một Thuyết Ấn. Lấy được nó, sức mạnh của cậu sẽ thức tỉnh.'],
       ['garm', 'Một lũ trẻ con! Ai bước qua cổng thành này, ta chém!'],
     ],
@@ -80,5 +81,6 @@ export default {
       ['accor', 'Mở cổng, treo lại cờ của dân làng. Sáng mai ta đi tiếp về phương bắc.'],
     ],
     lose: [['accor', 'Mọi người... rút lui đi...']],
+    loop: [['', 'Bờ sông này, giọng nói này. Accor đưa tay lên mặt và chạm vào một vết hằn, như của một chiếc mặt nạ.'], ['accor', 'Lần này ta sẽ làm khác.']],
   },
 };

@@ -77,7 +77,9 @@ export class Assets {
    * squash: < 1 là nén người xuống, > 1 là vươn lên.
    */
   actor(ctx, name, x, y, { flip = false, mode = null, alpha = 1, lean = 0, breath = 0, head = 0, squash = 1 } = {}) {
-    const s = this.manifest.sprites[name], src = mode ? this.recolored(name, s, mode) : this.source(s);
+    const s = this.manifest.sprites[name];
+    if (!s) throw new Error(`Thiếu sprite ${name}`);
+    const src = mode ? this.recolored(name, s, mode) : this.source(s);
     const sx = mode ? 0 : s.x, sy = mode ? 0 : s.y, left = s.ox - s.fw / 2, bottom = s.fh - s.oy;
     ctx.save();
     ctx.globalAlpha *= alpha;

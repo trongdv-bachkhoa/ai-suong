@@ -7,13 +7,24 @@ import { planTurn, applyWeapon } from '../src/core/AI.js';
 import { skillReady, useItem, staffOf, itemOf, addItem, weaponsOf, canWield } from '../src/core/Unit.js';
 import { resolveBattle, resolveHeal } from '../src/core/Combat.js';
 
-const LEADER = { chapter1: 'garm', chapter2: 'morva', chapter3: 'varkas' };
+const LEADER = { chapter2: 'morva' };
+/** Bấm nút của môn phái khi có ích: đủ để thử hết luật, không cố chơi hay. */
+function tryAct(w, u) {
+  const near = w.team('enemy').filter(o => distance(o, u) <= 5).length;
+  for (const id of w.actsOf(u)) {
+    if (id === 'rewind' || id === 'freeze' || id === 'swap' || (!near && !['revive', 'song'].includes(id))) continue;
+    const [t] = w.actTargets(u, id).sort((a, b) => b.stats.atk - a.stats.atk);
+    w.act(u, id, t);
+    return true;
+  }
+  return false;
+}
 export function autoplay(w) {
-  const { win } = w.chapter, leader = LEADER[w.chapter.id] || win.unit;
+  const { win } = w.chapter, leader = w.chapter.leader || LEADER[w.chapter.id] || win.unit;
   while (!w.outcome() && w.state.turn < 60) {
     for (const id of w.team(w.state.phase).map(u => u.uid)) {
       const u = w.units.find(o => o.uid === id);
-      if (!u || u.hp <= 0 || w.outcome() || u.frozen) continue;
+      if (!u || u.hp <= 0 || w.outcome() || u.frozen || u.still) continue;
       if (u.team === 'player') {
         u.ai = 'advance';
         const seal = u.bag.findIndex(s => itemOf(s).use?.promote);
@@ -35,6 +46,17 @@ export function autoplay(w) {
             continue;
           }
         }
+        // Cửa còn khóa: người đứng gần nhất đi chiếm bàn phím
+        const pads = Object.entries(w.chapter.events).filter(([k, e]) => e.type === 'console' && !w.state.done[k]).map(([k]) => k.split(',').map(Number));
+        if (pads.length) {
+          const [x, y] = pads[0], mine = w.team('player').filter(o => !o.guest && o.defId !== 'accor').sort((a, b) => distance(a, { x, y }) - distance(b, { x, y }))[0];
+          if (mine === u) {
+            const flood = w.grid.reach({ ...u, x, y }, [], 200), far = n => flood.get(w.grid.key(n.x, n.y))?.cost ?? Infinity;
+            const n = [...zone.values()].filter(n => n.stop).sort((a, b) => far(a) - far(b))[0];
+            u.x = n.x; u.y = n.y;
+            if (n.x === x && n.y === y) { w.claim(u); continue; }
+          }
+        }
         // Trùm đã ngã: Accor đi chiếm ô mục tiêu
         if (win.type === 'seize' && u.defId === 'accor' && !w.find(leader)) {
           const flood = w.grid.reach({ ...u, x: win.x, y: win.y }, [], 200);
@@ -45,12 +67,14 @@ export function autoplay(w) {
         }
       }
       const p = planTurn(w, u, u.team === 'player' ? leader : 'accor');
-      u.x = p.node.x; u.y = p.node.y;
+      const go = w.approach(u, p), end = go.path[go.path.length - 1];
+      u.x = end.x; u.y = end.y; p.target = go.target;
+      if (!p.target && u.team === 'player' && tryAct(w, u)) continue;
       if (p.target) { applyWeapon(u, p); w.aftermath(u, p.target, resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, skillReady(u))); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
       w.sweep();
       const keys = w.units.map(o => w.grid.key(o.x, o.y));
       assert.equal(new Set(keys).size, keys.length);
-      w.units.forEach(o => assert.ok(o.hp > 0 && o.hp <= o.stats.hp && o.bag.length <= 5));
+      w.units.forEach(o => assert.ok(o.hp > 0 && (o.decoy || o.hp <= o.stats.hp) && o.bag.length <= 5, `${o.defId} ${o.hp}`));
     }
     if (!w.outcome()) w.nextPhase();
   }

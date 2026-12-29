@@ -1,8 +1,8 @@
 // Công thức giao tranh. Hàm thuần: nhận số liệu, trả kết quả, không vẽ gì.
 import { TRIANGLE, TRIANGLE_BONUS, SLAY_BONUS } from '../data/weapons.js';
 import { RAGE } from '../data/skills.js';
-import { EL, POWER } from '../data/elements.js';
-import { stanceOf, classOf, attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
+import { EL } from '../data/elements.js';
+import { styleOf, sectVal, rankIn, train, isHidden, classOf, attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
 
 export const DOUBLE_SPEED = 4;    // SPD hơn từ mức này thì đánh đúp
 export const CRIT_MULTIPLIER = 3;
@@ -16,8 +16,14 @@ export const slays = (w, u) => !!w.slay && [classOf(u).move, classOf(u).kind].in
 
 const DARK = ['undead', 'dark'];
 /** Sát lực cộng thêm nhờ hệ và thế đánh. */
-function edge(a, d, stance) {
-  let n = stance === 'LANCE' ? Math.min(POWER.dash, a.dash || 0) : 0;
+function edge(a, d, w) {
+  const style = styleOf(a);
+  let n = Math.min((style.dash || 0) + sectVal(a, 'longthuong', 'dash'), a.dash || 0) + (style.dmg || 0);
+  n += Math.floor(sectVal(a, 'cuongphu', 'rage') * (1 - a.hp / a.stats.hp));
+  const { kind, move } = classOf(d);   // vòng khắc chế từ thời Hiện Đại
+  if (w.tech === 'bullet' && kind !== 'machine' && move !== 'armor') n += 2;
+  if (w.tech === 'energy' && kind === 'machine') n += 3;
+  if (w.tech === 'pulse' && move === 'armor') n += 3;
   if (a.element === 'demon') n += EL.demon.dmg;
   if (a.demon) n += EL.demon.formDmg;
   if (a.element === 'holy' && (DARK.includes(classOf(d).kind) || ['shadow', 'demon'].includes(d.element))) n += EL.holy.slay;
@@ -31,18 +37,19 @@ export function strikeStats(a, d, ground, opening = false) {
   const tri = triangle(w, attackWeapon(d));
   const guard = w.type === 'MAGIC' || w.magic ? d.stats.res : d.stats.def;
   const slay = slays(w, d), each = w.brave ? 2 : 1;
-  const luck = Math.floor(a.stats.lck / 2), stance = stanceOf(a), wall = guard + ground.def + (stanceOf(d) === 'LANCE' ? 2 : 0);   // thú cưỡi có giáp
-  const armor = stance === 'AXE' ? Math.floor(wall * (1 - POWER.pierce)) : wall;
-  const dodge = (d.element === 'shadow' ? EL.shadow.avo : 0) + (stanceOf(d) === 'SWORD' ? POWER.dodge : 0);
+  const style = styleOf(a), cover = styleOf(d), luck = Math.floor(a.stats.lck / 2), wall = guard + ground.def + (cover.wall || 0);
+  const armor = Math.floor(wall * (1 - (style.pierce || 0)));
+  const dodge = (d.element === 'shadow' ? EL.shadow.avo : 0) + (cover.dodge || 0) + sectVal(d, 'thienkiem', 'dodge');
+  const sneak = opening ? (a.element === 'shadow' ? EL.shadow.crit : 0) + (style.crit || 0) + (isHidden(a) ? sectVal(a, 'anhmon', 'crit') : 0) : 0;
   return {
     weapon: w,
     tri,
     slay,
     each,   // số nhát mỗi lần ra đòn
-    dmg: Math.max(0, a.stats.atk + w.might * (slay ? 1 + SLAY_BONUS : 1) + tri * TRIANGLE_BONUS.dmg + edge(a, d, stance) - armor),
-    hit: clamp(a.stats.skl * 2 + luck + w.hit + tri * TRIANGLE_BONUS.hit - (d.stats.spd * 2 + d.stats.lck + ground.avo + dodge), 0, 100),
-    crit: clamp(w.crit + Math.floor(a.stats.skl / 2) - d.stats.lck + (opening && a.element === 'shadow' ? EL.shadow.crit : 0), 0, 100),
-    times: !a.chill && a.stats.spd - d.stats.spd >= DOUBLE_SPEED ? each * 2 : each,
+    dmg: Math.max(0, a.stats.atk + w.might * (slay ? 1 + SLAY_BONUS : 1) + tri * TRIANGLE_BONUS.dmg + edge(a, d, w) - armor),
+    hit: clamp(a.stats.skl * 2 + luck + w.hit + (style.hit || 0) + tri * TRIANGLE_BONUS.hit - (d.stats.spd * 2 + d.stats.lck + ground.avo + dodge), 0, 100),
+    crit: clamp(w.crit + Math.floor(a.stats.skl / 2) - d.stats.lck + sneak, 0, 100),
+    times: !a.chill && a.stats.spd - d.stats.spd >= (style.quick || DOUBLE_SPEED) ? each * 2 : each,
   };
 }
 
@@ -104,38 +111,41 @@ function expFor(u, foe, landed, killed) {
  */
 export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = false) {
   const f = forecast(a, d, groundA, groundD, distance, skill);
-  const log = { forecast: f, strikes: [], broken: [], exp: [], start: { a: a.hp, d: d.hp } };
+  const log = { forecast: f, strikes: [], broken: [], exp: [], start: { a: a.hp, d: d.hp }, guard: groundD.guard || null };
   const landed = new Set(), cold = { a: a.chill, d: d.chill };
   let riposte = false;
   a.fought = d.fought = true;
   if (skill) a.rage = 0;
+  if (a.hp * 2 < a.stats.hp) train(a, 'cuongphu');
   const strike = (by, to, stats, side, move = null, sure = false) => {
     if (!stats || by.hp <= 0 || to.hp <= 0 || by.frozen) return;   // vừa đóng băng giữa trận thì thôi đánh
     const slot = equipped(by);
     if (!slot || itemOf(slot) !== stats.weapon) return;   // vũ khí đã gãy giữa trận
     const hit = !!move || sure || rng() * 100 < stats.hit;
-    const crit = hit && !move && rng() * 100 < stats.crit;
+    const crit = hit && !move && (sure === 'crit' || rng() * 100 < stats.crit);
     let dmg = hit ? stats.dmg * (crit ? CRIT_MULTIPLIER : 1) : 0;
     if (move && by.boss && to.hp === to.stats.hp) dmg = Math.min(dmg, to.hp - 1);   // tuyệt chiêu của trùm không hạ gục người đang đầy máu
     to.hp = Math.max(canFury(to) ? 1 : 0, to.hp - dmg);
     const entry = { side, hit, crit, dmg, hp: to.hp, broke: null };
     if (move) entry.skill = move;
     if (sure) entry.riposte = true;
-    const drain = (move?.drain || stats.weapon.drain || 0) + (by.element === 'shadow' ? EL.shadow.drain : 0);
+    const drain = (move?.drain || stats.weapon.drain || 0) + (by.element === 'shadow' ? EL.shadow.drain : 0) + (styleOf(by).drain || 0);
     if (drain && dmg) { by.hp = Math.min(by.stats.hp, by.hp + Math.round(dmg * drain / 100)); entry.drain = by.hp; }
     if (hit) {
       landed.add(by);
       if (!move) addRage(by, RAGE.hit + (to.hp <= 0 ? RAGE.kill : 0));
       addRage(to, RAGE.hurt);
       if (wear(by, slot)) entry.broke = stats.weapon.name;
+      if (rankIn(by, 'doccoc') && dmg && to.hp > 0) { to.venom = Math.min(sectVal(by, 'doccoc', 'stack'), (to.venom || 0) + 1); train(by, 'doccoc'); }
       if (by.element === 'demon' && dmg && by.hp > 1) { by.hp = Math.max(1, by.hp - EL.demon.cost); entry.cost = by.hp; }
       if (by.element === 'frost' && dmg && to.hp > 0) entry.frost = freeze(to, to === a, cold[side === 'a' ? 'd' : 'a']);
     }
     log.strikes.push(entry);
     // Thế kiếm: né được thì phản ngay một nhát chắc chắn trúng, mỗi trận một lần
-    if (!hit && !riposte && stanceOf(to) === 'SWORD') {
+    const master = rankIn(to, 'thienkiem');
+    if (!hit && !riposte && (master || styleOf(to).riposte)) {
       const s = side === 'a' ? f.d : f.a;
-      if (s) { riposte = true; strike(to, by, s.base || s, side === 'a' ? 'd' : 'a', null, true); }
+      if (s) { riposte = true; strike(to, by, s.base || s, side === 'a' ? 'd' : 'a', null, master ? 'crit' : true); if (master) train(to, 'thienkiem'); }
     }
   };
   // Mỗi lần ra đòn gồm `each` nhát; tuyệt chiêu chỉ thay nhát đầu tiên
@@ -167,13 +177,15 @@ function freeze(u, own, cold) {
   return 'ice';
 }
 
+export const mendOf = (u, staff) => staff.might + u.stats.atk + (styleOf(u).mend || 0) + sectVal(u, 'thanhy', 'mend');
 /** allies: đồng đội được hồi cùng khi tung tuyệt chiêu của người cầm trượng. */
 export function resolveHeal(healer, target, slot, rng, allies = null) {
-  const staff = itemOf(slot), before = target.hp;
-  target.hp = Math.min(target.stats.hp, target.hp + staff.might + healer.stats.atk);
+  const staff = itemOf(slot), before = target.hp, power = mendOf(healer, staff);
+  target.hp = Math.min(target.stats.hp, target.hp + power);
+  train(healer, 'thanhy');
   const extra = [];
   for (const u of allies || []) {
-    const n = Math.min(u.stats.hp - u.hp, staff.might + healer.stats.atk);
+    const n = Math.min(u.stats.hp - u.hp, power);
     if (u === target || n <= 0) continue;
     u.hp += n;
     extra.push({ unit: u, amount: n });

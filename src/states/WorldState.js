@@ -3,12 +3,13 @@ import { panel, Menu, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { wrap } from '../core/Assets.js';
 import { paintWorld, paintPuff, route } from '../core/WorldMap.js';
 import { NODES, LABELS } from '../data/worldmap.js';
-import { CHAPTERS } from '../data/maps/index.js';
+import { CHAPTERS, PARTS } from '../data/maps/index.js';
 import { Save } from '../core/Save.js';
 import { InventoryState } from './InventoryState.js';
 import { ElementState } from './ElementState.js';
 import { HelpState } from './HelpState.js';
 import { MapState } from './MapState.js';
+import { EraState } from './EraState.js';
 import { TitleState } from './TitleState.js';
 
 const PANEL_Y = 233;
@@ -19,7 +20,8 @@ export const resume = world => (world.state.camp && NODES[world.state.chapter] ?
 export class WorldState {
   constructor(world) {
     this.world = world;
-    this.ids = Object.keys(NODES);
+    this.page = NODES[world.state.chapter].page || 0;
+    this.ids = Object.keys(NODES).filter(id => (NODES[id].page || 0) === this.page);
     this.at = this.ids.indexOf(world.state.chapter);
     this.road = route(world.state.chapter);
     this.k = world.state.camp === 'new' ? 0 : 1;     // đã đi được bao nhiêu phần đường
@@ -27,9 +29,11 @@ export class WorldState {
   }
   save() { Save.write(this.world.snapshot()); }
   async enter() {
+    if (this.world.chapter.era) await this.engine.assets.loadEra(this.world.chapter.era);
     const { engine, world } = this;
     engine.audio.music('title');
-    this.land = paintWorld(engine.assets);
+    this.land = paintWorld(engine.assets, this.page);
+    if (world.state.forged) { await engine.open(new EraState(world)); delete world.state.forged; this.save(); }
     this.puff = paintPuff();
     this.save();
     if (this.k < 1) {
@@ -81,13 +85,13 @@ export class WorldState {
     const put = (t, x, y, opt) => assets.text(ctx, t, x, y, { bold: true, shadow: INK, ...opt });
     ctx.fillStyle = '#0a1a48'; ctx.fillRect(0, 0, 240, 320);
     ctx.drawImage(this.land, 0, 0);
-    for (const [t, x, y, color] of LABELS) assets.text(ctx, t, x, y, { align: 'center', color, shadow: INK });
+    for (const [t, x, y, color] of this.page ? [] : LABELS) assets.text(ctx, t, x, y, { align: 'center', color, shadow: INK });
     this.ids.slice(0, this.at + 1).forEach((id, i) => this.drawRoad(ctx, i === this.at ? this.road : route(id), i === this.at ? this.k : 1, i < this.at));
     this.ids.forEach((id, i) => {
       const n = NODES[id];
       if (i < this.at) assets.draw(ctx, 'tile_flag_1', n.x + 16, n.y - 30);
       if (i > this.at) return;
-      const name = `${i + 1}. ${CHAPTERS[id].name}`, half = name.length * 3;
+      const name = i === this.at ? `${id.slice(7)}. ${CHAPTERS[id].name}` : id.slice(7), half = name.length * 3;
       if (i < this.at || this.k === 1) assets.text(ctx, name, Math.max(half + 4, Math.min(236 - half, n.x)), n.y + 6, { align: 'center', color: i === this.at ? YELLOW : CREAM, shadow: 'outline' });
     });
     if (this.k === 1) { const n = NODES[state.chapter]; assets.text(ctx, '▼', n.x, n.y - 46 + Math.round(Math.abs(Math.sin(tick / 12)) * 5), { align: 'center', bold: true, color: YELLOW, shadow: 'outline' }); }
@@ -95,8 +99,8 @@ export class WorldState {
     this.drawFog(ctx);
 
     panel(ctx, 2, 2, 236, 22, 'dark');
-    put('BẢN ĐỒ THẾ GIỚI', 10, 7);
-    if (state.hard) put('KHÓ', 118, 7, { color: '#ff8a7a' });
+    put(`PHẦN ${this.page + 1}: ${PARTS[this.page][0]}`, 10, 7);
+    if (state.hard) put('KHÓ', 164, 7, { align: 'right', color: '#ff8a7a' });
     put(`${state.gold} G`, 230, 7, { align: 'right', color: GOLD });
     panel(ctx, 2, PANEL_Y, 132, 85);
     put(chapter.title, 10, PANEL_Y + 6, { color: YELLOW });

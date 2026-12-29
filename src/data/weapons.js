@@ -8,6 +8,7 @@
 //   note: dòng giải thích ở cửa hàng
 
 import { ERA_ITEMS } from './eras.js';
+import { FOE_ITEMS } from './foes.js';
 
 const weapon = (name, type, might, hit, crit, weight, minRange, maxRange, maxUses, price, icon, extra = {}) =>
   ({ name, type, might, hit, crit, weight, minRange, maxRange, maxUses, price, icon, fx: 'slash', ...extra });
@@ -73,6 +74,7 @@ export const ITEMS = {
   spirit_blade: weapon('HỒN KIẾM', 'SWORD', 7, 90, 5, 4, 1, 1, 999, 1, 'icon_sword_light_0'),
 
   ...ERA_ITEMS,
+  ...FOE_ITEMS,
 
   // Đòn của quái vật: không bị hao mòn trong thực tế vì số lần rất lớn.
   claw:         weapon('MÓNG VUỐT',         'CLAW', 6, 75, 0, 1, 1, 1, 999, 1, 'icon_glove_0'),

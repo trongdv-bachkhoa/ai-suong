@@ -3,7 +3,11 @@ import { TERRAIN } from '../data/terrain.js';
 import { classOf, movOf } from './Unit.js';
 
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-export const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+const gap = (p, m = 1, q, n = 1) => Math.max(0, q - (p + m - 1), p - (q + n - 1));
+/** Khoảng cách theo ô; quân có `size` chiếm size x size ô, (x, y) là góc trên trái. */
+export const distance = (a, b) => gap(a.x, a.size, b.x, b.size) + gap(a.y, a.size, b.y, b.size);
+export const covers = (u, x, y) => x >= u.x && y >= u.y && x < u.x + (u.size || 1) && y < u.y + (u.size || 1);
+const cellsOf = u => (u.size ? Array.from({ length: u.size ** 2 }, (_, i) => [u.x + i % u.size, u.y + Math.floor(i / u.size)]) : [[u.x, u.y]]);
 
 export class Grid {
   constructor(rows) {
@@ -23,7 +27,8 @@ export class Grid {
    */
   reach(unit, units, budget = movOf(unit)) {
     const move = classOf(unit).move;
-    const taken = new Map(units.filter(u => u !== unit && u.hp > 0).map(u => [this.key(u.x, u.y), u]));
+    const taken = new Map(units.filter(u => u !== unit && u.hp > 0).flatMap(u => cellsOf(u).map(([x, y]) => [this.key(x, y), u])));
+    const gates = this.portals();
     const start = { x: unit.x, y: unit.y, cost: 0, prev: null, stop: true };
     const seen = new Map([[this.key(unit.x, unit.y), start]]);
     const open = [start];
@@ -32,8 +37,9 @@ export class Grid {
       for (let i = 1; i < open.length; i++) if (open[i].cost < open[best].cost) best = i;
       const node = open.splice(best, 1)[0];
       if (seen.get(this.key(node.x, node.y)) !== node) continue;   // đã có đường rẻ hơn
-      for (const [dx, dy] of DIRS) {
-        const x = node.x + dx, y = node.y + dy;
+      const near = DIRS.map(([dx, dy]) => [node.x + dx, node.y + dy]);
+      if (gates.length && this.code(node.x, node.y) === 'e') near.push(...gates.filter(([x, y]) => x !== node.x || y !== node.y));   // ô dịch chuyển nối với nhau
+      for (const [x, y] of near) {
         if (!this.inside(x, y)) continue;
         const cost = node.cost + this.at(x, y).cost[move], k = this.key(x, y);
         if (cost > budget || !Number.isFinite(cost)) continue;
@@ -47,6 +53,11 @@ export class Grid {
       }
     }
     return seen;
+  }
+
+  portals() {
+    if (!this.gates) { this.gates = []; this.rows.forEach((r, y) => r.forEach((c, x) => { if (c === 'e') this.gates.push([x, y]); })); }
+    return this.gates;
   }
 
   static path(node) {

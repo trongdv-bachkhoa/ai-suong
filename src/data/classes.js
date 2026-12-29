@@ -27,8 +27,8 @@ export const CLASSES = {
   mage:          { name: 'PHÁP SƯ', base: st(16, 5, 5, 6, 3, 2, 6, 5), weapons: ['MAGIC'], move: 'foot', sprite: 'mage', promotesTo: 'sage' },
   sage:          { name: 'HIỀN GIẢ', weapons: ['MAGIC', 'STAFF'], move: 'foot', sprite: 'sage', gain: st(3, 3, 2, 2, 0, 2, 3, 1) },
 
-  archer:        { name: 'CUNG THỦ', base: st(17, 5, 7, 6, 3, 4, 2, 5), weapons: ['BOW'], move: 'foot', sprite: 'archer', promotesTo: 'sniper' },
-  sniper:        { name: 'THẦN XẠ', weapons: ['BOW'], move: 'foot', sprite: 'sniper', gain: st(4, 3, 3, 1, 1, 2, 2, 1) },
+  archer:        { name: 'CUNG THỦ', base: st(17, 5, 7, 6, 3, 4, 2, 5), weapons: ['BOW', 'SWORD'], move: 'foot', sprite: 'archer', promotesTo: 'sniper' },
+  sniper:        { name: 'THẦN XẠ', weapons: ['BOW', 'SWORD'], move: 'foot', sprite: 'sniper', gain: st(4, 3, 3, 1, 1, 2, 2, 1) },
 
   assassin:      { name: 'SÁT THỦ', base: st(16, 4, 8, 9, 2, 3, 2, 6), weapons: ['SWORD'], move: 'foot', sprite: 'assassin', promotesTo: 'shadow' },
   shadow:        { name: 'BÓNG ĐÊM', weapons: ['SWORD', 'BOW'], move: 'foot', sprite: 'assassin', gain: st(3, 2, 3, 3, 0, 2, 2, 1) },
@@ -36,7 +36,7 @@ export const CLASSES = {
   cleric:        { name: 'TU SĨ', base: st(15, 3, 4, 6, 6, 2, 7, 5), weapons: ['STAFF', 'MAGIC'], move: 'foot', sprite: 'cleric', promotesTo: 'bishop' },
   bishop:        { name: 'GIÁM MỤC', weapons: ['STAFF', 'MAGIC'], move: 'foot', sprite: 'bishop', gain: st(4, 3, 2, 2, 1, 2, 3, 1) },
 
-  cavalier:      { name: 'KỴ SĨ', base: st(20, 6, 5, 6, 3, 6, 1, 7), weapons: ['LANCE', 'SWORD'], move: 'horse', sprite: 'cavalier', promotesTo: 'paladin' },
+  cavalier:      { name: 'KỴ SĨ', base: st(20, 6, 5, 6, 3, 6, 1, 7), weapons: ['LANCE', 'SWORD', 'AXE'], move: 'horse', sprite: 'cavalier', promotesTo: 'paladin' },
   paladin:       { name: 'THÁNH KỴ SĨ', weapons: ['LANCE', 'SWORD', 'AXE'], move: 'horse', sprite: 'paladin', gain: st(4, 2, 2, 2, 0, 2, 3, 1) },
 
   general:       { name: 'TRỌNG GIÁP', base: st(22, 7, 4, 2, 2, 9, 1, 4), weapons: ['LANCE', 'AXE'], move: 'armor', sprite: 'general', promotesTo: 'warden' },

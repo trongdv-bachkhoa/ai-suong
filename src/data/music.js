@@ -60,6 +60,43 @@ export const MUSIC = {
     lead: `A4 . A4 C5 E5 . D5 C5 | G4 . C5 . E5 . G5 . | D5 . B4 . G4 . B4 D5 | C5 . . A4 F4 . A4 .
            A4 . C5 E5 A5 . G5 E5 | G5 . E5 . C5 . E5 . | B4 . E5 . G#5 . E5 B4 | A4 . . . A4 . - -`,
   },
+  // Truyện từ màn 4
+  siege: {
+    bpm: 128, volume: 1.4, bass: 'march', drums: 'k-kss-kh',
+    chords: [Dm, C, Bb, A, Dm, F, A, Dm],
+    lead: `D5 . D5 . F5 . E5 D5 | C5 . . G4 C5 . E5 . | D5 . . A#4 D5 . F5 . | E5 . C#5 . A4 . . .
+           D5 . F5 . A5 . G5 F5 | F5 . . C5 A4 . C5 . | E5 . E5 F5 E5 . C#5 . | D5 . . . D5 . - -`,
+  },
+  desert: {
+    bpm: 108, volume: 1.5, bass: 'march', drums: 'k-hsk-sh',
+    chords: [E, E, Am, E, Dm, Am, E, E],
+    lead: `E5 . F5 E5 D5 . C5 B4 | G#4 . . B4 E5 . . . | A4 . C5 . E5 . D5 C5 | B4 . . . G#4 . . .
+           F5 . . E5 D5 . F5 . | E5 . C5 . A4 . C5 . | B4 . C5 B4 G#4 . F5 . | E5 . . . . . - -`,
+  },
+  city: {
+    bpm: 132, volume: 1.4, bass: 'drive', drums: 'k-s-k-sh',
+    chords: [Am, G, F, E, Am, C, F, G],
+    lead: `A4 - A4 C5 - C5 D5 E5 | D5 . . B4 G4 . . . | F4 - A4 C5 - A4 C5 F5 | E5 . . . B4 . G#4 .
+           A4 - C5 E5 - E5 G5 E5 | G5 . . E5 C5 . . . | A5 - G5 F5 - C5 A4 C5 | B4 . D5 . G5 . - -`,
+  },
+  neon: {
+    bpm: 144, volume: 1.3, bass: 'drive', drums: 'khshkhsh',
+    chords: [Cm, Ab, Bbl, Gd, Cm, Ab, Gd, Cm],
+    lead: `C5 G4 D#5 G4 C5 G4 D5 D#5 | C5 G#4 D#5 G#4 C5 . . . | A#4 F4 D5 F4 A#4 F4 C5 D5 | B4 . G4 . D5 . . .
+           G5 . D#5 . C5 . D#5 . | G#5 . G5 . D#5 . C5 . | B4 D5 F5 D5 B4 . G4 . | C5 . . . . . - -`,
+  },
+  moon: {
+    bpm: 76, volume: 1.6, bass: 'long', drums: '--------',
+    chords: [F, C, Am, G, F, C, E, Am],
+    lead: `A5 . . . . . F5 . | G5 . . . E5 . . . | C5 . . E5 . . A5 . | B5 . . . . . G5 .
+           A5 . . . C6 . . . | G5 . . E5 . . . . | G#5 . . . B4 . E5 . | A4 . . . . . - -`,
+  },
+  finale: {
+    bpm: 126, volume: 1.4, bass: 'drive', drums: 'k-hsk-hs',
+    chords: [Am, F, C, G, F, G, E, Am],
+    lead: `E5 . . . C5 . B4 . | A4 . C5 . F5 . . . | G5 . E5 . C5 . E5 . | D5 . . . B4 . D5 .
+           C6 . . . A5 . F5 . | B5 . . . G5 . D5 . | G#5 . B5 . E5 . G#5 . | A5 . . . . . - -`,
+  },
 };
 
 const STEPS = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };

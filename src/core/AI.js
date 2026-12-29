@@ -1,5 +1,5 @@
 // AI phe địch: chọn (ô đứng, mục tiêu, vũ khí) gây nhiều sát thương nhất; không đánh được ai thì tiến về Accor.
-import { itemOf, weaponsOf, equip, stanceOf, isHidden } from './Unit.js';
+import { itemOf, weaponsOf, equip, stanceOf, isHidden, classOf } from './Unit.js';
 import { forecast } from './Combat.js';
 import { Grid, distance } from './Grid.js';
 
@@ -8,7 +8,7 @@ const attackSlots = u => { const own = weaponsOf(u); return u.bag.map((s, i) => 
 /** Trả về { node, target, slot }. target null nghĩa là chỉ di chuyển. */
 export function planTurn(world, u, leadId = world.chapter.lose.unit) {
   const { grid, units } = world;
-  const all = grid.reach(u, units);
+  const all = grid.reach(u, units), run = u.team === 'player';   // chạy đà chỉ có lợi cho phe ta
   const here = all.get(grid.key(u.x, u.y));
   if (u.frozen) return { node: here, target: null, slot: -1 };
   const spots = u.ai === 'hold' ? [here] : [...all.values()].filter(n => n.stop);
@@ -20,8 +20,8 @@ export function planTurn(world, u, leadId = world.chapter.lose.unit) {
     const trial = { ...u, bag: [bag[slot], ...bag.filter((_, i) => i !== slot)] };
     const steps = stanceOf(u) ? [...grid.reach(trial, units).values()].filter(n => n.stop) : spots;   // đổi thế là đổi cách đi
     for (const node of steps) for (const foe of foes) {
-      trial.dash = steps === spots ? 0 : Grid.path(node).length - 1;
-      const d = distance(node, foe);
+      trial.dash = run ? Grid.path(node).length - 1 : 0;
+      const d = distance(u.size ? { ...node, size: u.size } : node, foe);
       if (d < weapon.minRange || d > weapon.maxRange) continue;
       const f = forecast(trial, foe, grid.at(node.x, node.y), world.ground(foe), d);
       if (!f.a || !f.a.dmg) continue;
@@ -30,12 +30,12 @@ export function planTurn(world, u, leadId = world.chapter.lose.unit) {
       if (total >= foe.hp) score += 60 * f.a.hit / 100;           // kết liễu được
       if (foe.defId === leadId) score += 8;
       if (f.d) score -= f.d.dmg * f.d.times * f.d.hit / 100 * 3;  // tránh ăn phản đòn
-      score += grid.at(node.x, node.y).def * 2 + grid.at(node.x, node.y).avo * 0.1 - node.cost * 0.05;
+      score += grid.at(node.x, node.y).def * 2 + grid.at(node.x, node.y).avo * 0.1 - node.cost * 0.05 - (run && world.aimedAt(node.x, node.y) ? 30 : 0);
       if (!best || score > best.score) best = { score, node, target: foe, slot };
     }
   }
   if (best) return best;
-  if (u.ai !== 'advance' || !foes.length) return { node: here, target: null, slot: -1 };
+  if (u.ai !== 'advance' || !foes.length || classOf(u).fixed) return { node: here, target: null, slot: -1 };
   // Tính đường ngược từ Accor (hoặc kẻ gần nhất) để biết ô nào trong tầm đi là gần đích nhất.
   const lead = foes.find(o => o.defId === leadId) || foes[0];
   const flood = grid.reach({ ...u, x: lead.x, y: lead.y }, [], 200);
@@ -49,5 +49,5 @@ export function planTurn(world, u, leadId = world.chapter.lose.unit) {
 
 export function applyWeapon(u, plan) {
   if (plan.slot > 0) equip(u, plan.slot);
-  if (stanceOf(u)) u.dash = Grid.path(plan.node).length - 1;
+  if (u.team === 'player') u.dash = Grid.path(plan.node).length - 1;
 }

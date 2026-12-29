@@ -4,7 +4,8 @@ import { CHAPTERS } from '../data/maps/index.js';
 const KEY = 'ai-suong-j2me';
 const TIPS = 'ai-suong-tips';
 const GATES = 'ai-suong-gates';
-let memory = null, tips = null, gates = null;
+const ENDINGS = 'ai-suong-endings';
+let memory = null, tips = null, gates = null, endings = null;
 
 export const Save = {
   write(state) {
@@ -42,6 +43,16 @@ export const Save = {
   passGate(id) {
     gates = JSON.stringify([...new Set([...Save.readGates(), id])]);
     try { localStorage.setItem(GATES, gates); } catch { /* chế độ riêng tư */ }
+  },
+  /** Những cái kết đã thấy: [id]. */
+  readEndings() {
+    let raw = endings;
+    try { raw = localStorage.getItem(ENDINGS) ?? endings; } catch { /* dùng bản trong bộ nhớ */ }
+    try { const e = JSON.parse(raw); return Array.isArray(e) ? e : []; } catch { return []; }
+  },
+  passEnding(id) {
+    endings = JSON.stringify([...new Set([...Save.readEndings(), id])]);
+    try { localStorage.setItem(ENDINGS, endings); } catch { /* chế độ riêng tư */ }
   },
   restore(raw) { if (raw) memory = raw; },
   raw: () => memory,
