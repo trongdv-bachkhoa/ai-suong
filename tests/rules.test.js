@@ -469,6 +469,8 @@ test('hoạt cảnh: đủ tuyệt chiêu cho 7 tướng, 6 thời; tên chiêu 
   const a = createUnit('accor', 'player', 0, 0), names = new Set();
   for (const w of [0, 1, 2]) { const b = { ...a, bag: [a.bag[w]] }; for (const el of ELEMENT_IDS) { const s = skillOf({ ...b, element: el }); assert.equal(s.combo.element, el); names.add(s.name); } }
   assert.equal(names.size, 18);
+  const own = c => skillOf({ ...a, classId: c, element: 'frost' });   // kiếm + Sương giữ hai chiêu gốc
+  assert.deepEqual(['lord', 'great_lord'].map(c => [own(c).name, own(c).combo.own]), [['SƯƠNG TRẢM', true], ['VẠN SƯƠNG TRẢM', true]]);
 });
 
 for (const [id, g] of Object.entries(GATES)) test(`${id}: Cổng Thời Đại đúng dữ liệu, độ khó vừa phải`, t => {

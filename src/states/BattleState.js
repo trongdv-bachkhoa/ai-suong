@@ -85,7 +85,7 @@ export class BattleState {
     const { u } = f, hero = u.defId;
     if (u.team !== 'player' || !ULT[hero] || this.kind === 'heal') return null;
     const era = u.era || (isPromoted(u) ? 1 : 0);
-    if (s.skill?.combo) return { kind: 'combo', hero, era, ...s.skill.combo };
+    if (s.skill?.combo && !s.skill.combo.own) return { kind: 'combo', hero, era, ...s.skill.combo };
     if (s.skill) return { kind: 'ult', hero, era };
     return era > 1 && hero !== 'sisa' ? { kind: 'act', hero, era } : null;   // chiêu thường của Sisa là phép chữa trị
   }

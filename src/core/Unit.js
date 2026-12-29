@@ -65,7 +65,9 @@ export function skillOf(u) {
   if (!s) return null;
   if (u.era) return { ...s, name: ERA_SKILLS[u.defId][u.era - 2] };
   const stance = stanceOf(u), name = COMBO[stance]?.[u.element];   // Accor: vũ khí ghép với hệ
-  return name ? { ...s, name, combo: { stance, element: u.element } } : s;
+  if (!name) return s;
+  const own = stance === 'SWORD' && u.element === 'frost';   // kiếm + Sương là chiêu gốc: Sương Trảm, thăng cấp thành Vạn Sương Trảm
+  return { ...s, name: own ? s.name : name, combo: { stance, element: u.element, own } };
 }
 export const skillReady = u => !!skillOf(u) && (u.rage || 0) >= RAGE_MAX;
 export function addRage(u, n) { if (skillOf(u)) u.rage = Math.min(RAGE_MAX, (u.rage || 0) + n); }

@@ -3,6 +3,7 @@ import { panel, glyph, INK, GOLD, CREAM, YELLOW, DIM } from '../core/UI.js';
 import { titleOf } from '../core/Unit.js';
 import { ELEMENTS, ELEMENT_IDS, COMBO } from '../data/elements.js';
 import { CLASSES } from '../data/classes.js';
+import { SKILLS } from '../data/skills.js';
 
 const SLOT = 33, LIST_Y = 74, ROW = 21, COL = 118;
 
@@ -99,7 +100,7 @@ export class ElementState {
       put('TUYỆT CHIÊU GHÉP', 104, y, { color: GOLD });
       ['SWORD', 'AXE', 'LANCE'].forEach((s, i) => {
         assets.draw(ctx, { SWORD: 'icon_sword_iron_0', AXE: 'icon_axe_iron_0', LANCE: 'icon_lance_iron_0' }[s], 103, y + 12 + i * 13, {});
-        put(COMBO[s][this.id], 121, y + 14 + i * 13, { bold: false, color: '#ffb04a' });
+        put(s === 'SWORD' && this.id === 'frost' ? SKILLS[u.classId].name : COMBO[s][this.id], 121, y + 14 + i * 13, { bold: false, color: '#ffb04a' });
       });
     }
     put(u.name, 10, 144, { color: YELLOW });
