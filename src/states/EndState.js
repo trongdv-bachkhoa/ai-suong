@@ -13,7 +13,7 @@ export class EndState {
     this.karma = this.party.reduce((n, u) => n + (u.karma || 0), 0);
     this.age = 0; this.page = 0;
   }
-  async enter() { this.engine.audio.music('title'); if (this.era) await this.engine.assets.loadEra(this.era); this.ready = true; }
+  async enter() { this.engine.audio.music('title'); await this.engine.assets.loadEra(this.era); this.ready = true; }
   update() { this.age++; }
   get last() { return this.page > this.end.lines.length; }
   key(action) { if (action === 'ok' && this.age > 40) this.turn(); }

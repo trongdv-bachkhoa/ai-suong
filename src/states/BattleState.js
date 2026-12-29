@@ -6,7 +6,7 @@ import { damageText } from '../core/Combat.js';
 import { ELEMENTS } from '../data/elements.js';
 import { Stage } from '../show/Stage.js';
 import { ULT } from '../show/skills.js';
-import { isPromoted, classOf, equippedItem, attackWeapon, STAT_KEYS } from '../core/Unit.js';
+import { faceOf, isPromoted, classOf, equippedItem, attackWeapon, STAT_KEYS } from '../core/Unit.js';
 
 const FLOOR = 192;                 // chân nhân vật
 const HOME = { left: 60, right: 180 };
@@ -819,7 +819,7 @@ export class BattleState {
     }
     const slide = (1 - Math.min(1, k * 5)) ** 2 * 120 - k * 14, x = f.left ? 8 - slide : 136 + slide;
     if (f.u.era) assets.draw(ctx, `${f.set}_${READY}`, x - 160, 0, { scale: 2, flip: !f.left, mode: f.u.tone || null });
-    else if (f.u.face) assets.draw(ctx, f.u.face, x, 62, { scale: 2, flip: !f.left });
+    else if (f.u.face) assets.draw(ctx, faceOf(f.u), x, 62, { scale: 2, flip: !f.left });
     else {   // quái vật không có chân dung: con to vẽ cỡ thường, con nhỏ phóng đôi
       const name = `${f.set}_${READY}`, scale = assets.manifest.sprites[name].w > 72 ? 1 : 2;
       assets.draw(ctx, name, x + 48 - 88 * scale, scale === 2 ? -14 : 36, { scale, flip: !f.left });
@@ -942,7 +942,7 @@ export class BattleState {
     const l = this.levelPanel;
     panel(ctx, 10, 34, 220, 116);
     assets.text(ctx, 'LÊN CẤP!', 120, 38, { align: 'center', bold: true, scale: 2, color: this.engine.tick % 16 < 8 ? YELLOW : CREAM, shadow: INK });
-    if (l.u.face) { ctx.fillStyle = GOLD; ctx.fillRect(18, 71, 50, 50); assets.draw(ctx, l.u.face, 19, 72); }
+    if (l.u.face) { ctx.fillStyle = GOLD; ctx.fillRect(18, 71, 50, 50); assets.draw(ctx, faceOf(l.u), 19, 72); }
     assets.text(ctx, `Lv ${l.level}`, 43, 126, { align: 'center', bold: true, color: GOLD, shadow: INK });
     STAT_KEYS.forEach((k, i) => {
       const x = i % 2 ? 154 : 80, y = 70 + Math.floor(i / 2) * 17, up = l.shown.has(k);

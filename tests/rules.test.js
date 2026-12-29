@@ -22,7 +22,9 @@ import { SKILLS, ERA_SKILLS } from '../src/data/skills.js';
 import { MUSIC, parseLead, noteHz } from '../src/data/music.js';
 import { World } from '../src/core/World.js';
 import { Grid, distance } from '../src/core/Grid.js';
-import { classOf, movOf, skillOf, stanceOf, weaponsOf, staffOf, titleOf, enrage, promote, addRage, skillReady, createUnit, equip, useItem, gainExp, newItem, addItem } from '../src/core/Unit.js';
+import { classOf, movOf, skillOf, stanceOf, weaponsOf, staffOf, titleOf, enrage, promote, addRage, skillReady, createUnit, equip, useItem, gainExp, newItem, addItem, faceOf, isRisen } from '../src/core/Unit.js';
+import { RISE_LEVEL, RISE_GAIN, RISE_TITLES } from '../src/data/eras.js';
+import { eraRows } from '../src/core/Assets.js';
 import { autoplay } from './bot.js';
 import { bestWeapon, strikeStats, forecast, resolveBattle } from '../src/core/Combat.js';
 
@@ -515,4 +517,40 @@ for (const [id, g] of Object.entries(GATES)) test(`${id}: Cổng Thời Đại �
   for (let i = 0; i < 100; i++) { const b = autoplay(World.create(id, i * 7919)); if (b.outcome() === 'win') { win++; turns += b.state.turn; } }
   t.diagnostic(`${id}: thắng ${win}/100, ${(turns / win).toFixed(1)} lượt`);
   assert.ok(win >= 40 && win <= 93, `thắng ${win}/100`);
+});
+
+test('thăng bậc theo thời đại: đủ cấp mới được, mỗi thời một lần, sang thời sau lại thăng tiếp', () => {
+  for (const [id, era] of [['chapter6', 2], ['chapter10', 3], ['chapter13', 4], ['chapter17', 5]]) {
+    const w = World.create(id, 1), u = w.find('silke') || w.find('accor');
+    delete u.rise;
+    u.level = RISE_LEVEL[era - 2] - 1;
+    u.bag = [...u.bag.slice(0, 3), newItem('promo_seal')];
+    const at = u.bag.length - 1, atk = u.stats.atk, power = skillOf(u).power, title = titleOf(u), face = faceOf(u);
+    assert.equal(useItem(u, at).ok, false);
+    u.level++;
+    assert.equal(useItem(u, at).ok, true);
+    assert.equal(u.stats.atk, atk + RISE_GAIN[u.defId].atk);
+    assert.ok(skillOf(u).power > power);
+    assert.notEqual(titleOf(u), title);
+    assert.notEqual(faceOf(u), face);
+    u.bag.push(newItem('promo_seal'));
+    assert.equal(useItem(u, u.bag.length - 1).ok, false, 'mỗi thời chỉ một lần');
+    if (era < 5) { u.era = era + 1; u.level = 30; assert.ok(!isRisen(u)); assert.equal(useItem(u, u.bag.length - 1).ok, true); }
+  }
+});
+test('thăng bậc ở trại: dùng ấn có sẵn trước, hết ấn thì trừ tiền, thiếu tiền thì thôi', () => {
+  const w = World.create('chapter6', 1);
+  for (const u of w.team('player')) { delete u.rise; u.level = 20; u.bag = u.bag.filter(s => s.id !== 'promo_seal').slice(0, 4); }
+  const [a, b, c] = w.risers(), { price } = w.sealFor(a);
+  w.state.stash = [newItem('promo_seal')]; w.state.gold = price;
+  assert.ok(w.rise(a)); assert.equal(w.state.gold, price); assert.equal(w.state.stash.length, 0);
+  assert.ok(w.rise(b)); assert.equal(w.state.gold, 0);
+  assert.equal(w.rise(c), false);
+  assert.ok(!w.risers().includes(a) && w.risers().includes(c));
+});
+test('đủ ảnh: chân dung theo thời đại, hình bản đồ theo thế và theo bậc', () => {
+  const has = n => assert.ok(manifest.sprites[n], `thiếu ảnh ${n}`);
+  for (const id in RISE_GAIN) for (const era of [0, 2, 3, 4, 5]) for (const rise of [0, era]) has(faceOf({ defId: id, team: 'player', bag: [], era, rise, classId: era ? CLASSES[UNITS[id].class].promotesTo : UNITS[id].class }));
+  for (const e of [1, 2, 3, 4, 5]) for (const { who } of eraRows(e)) if (who !== 'foe') for (let i = 0; i < 4; i++) { has(`map_era${e}_${who}_idle_${i}`); has(`map_era${e}_${who}_side_${i}`); }
+  for (const list of [RISE_TITLES, ERA_TITLES]) for (const t of Object.values(list).flat()) assert.ok(t.length <= 14, t);
 });

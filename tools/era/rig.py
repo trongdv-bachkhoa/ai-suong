@@ -122,7 +122,13 @@ def put(t,al,color,arr=None):
     al=np.asarray(al)[...,None]; c=arr if arr is not None else np.ones(t.shape[:2]+(3,))*color
     a0=t[...,3:]; a=al+a0*(1-al); t[...,:3]=np.where(a>1e-6,(c*al+t[...,:3]*a0*(1-al))/np.maximum(a,1e-6),0); t[...,3:]=a
 # ---- đầu lấy từ hình gốc để giữ khuôn mặt; cằm đặt ở (75,72)
-def h_accor(f,rules=()): f.head('lord',-18,11,(79,36,107,62),rules,lambda x,y:((y>59)&((x<85)|(x>101))))
+KING=[(190,255,.2,1,["#090b16","#1c2238","#3a4468","#8894c0"])]
+def h_accor(f,rules=None):
+    f.head('lord',-18,11,(79,36,107,62),KING if rules is None else rules,lambda x,y:((y>59)&((x<85)|(x>101))))
+    if rules is None: streak(f)
+def streak(f,dx=0,dy=0,c=("#7c88a8","#d6def0","#ffffff")):
+    """Lọn tóc bạc của nhà vua."""
+    p=[(79,49),(80,50),(81,51),(82,52),(82,53),(83,54),(83,55),(84,56)]; f.dots([(x+dx,y+dy) for x,y in p],c[1]); f.dots([(x+dx-1,y+dy) for x,y in p[1:]],c[2]); f.dots([(x+dx+1,y+dy+1) for x,y in p[2:7]],c[0])
 def h_silke(f,rules=()): f.head('mage',-16,10,(73,38,105,65),rules)
 def h_dean(f,rules=()): f.head('archer',-16,11,(74,35,105,64),rules,lambda x,y:(x<78)&(y>49))
 def h_sisa(f,rules=()): f.head('cleric',-12,12,(66,37,98,74),rules,lambda x,y:((y>61)&(x>77))|((y>64)&(x<70)&(y>72)))

@@ -18,7 +18,7 @@ export class ElementState {
     this.pick(this.party[0]);
   }
   async enter() {
-    if (this.world.chapter.era) await this.engine.assets.loadEra(this.world.chapter.era);
+    await this.engine.assets.loadEra(this.world.chapter.era);
     this.ready = true;
   }
   get ids() { return this.tab === 'sect' ? SECT_IDS : ELEMENT_IDS; }

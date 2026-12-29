@@ -84,6 +84,7 @@ export function autoplay(w) {
 /** Mua sắm như một người chơi vừa phải: Thuyết Ấn cho người đủ cấp, thuốc và thay vũ khí sắp hỏng. */
 export function shopping(w) {
   const buy = (u, id) => { if (w.state.gold >= ITEMS[id].price && addItem(u, id)) w.state.gold -= ITEMS[id].price; };
+  for (const u of w.risers()) w.rise(u);
   for (const u of w.team('player')) {
     u.bag = u.bag.filter(s => s.uses > 3 || itemOf(s).type === 'ITEM');
     if (staffOf(u) === null && u.classId === 'cleric') buy(u, 'heal_staff');

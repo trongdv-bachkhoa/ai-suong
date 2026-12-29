@@ -12,6 +12,25 @@ export const ERA_TITLES = {
   boren: ['GẤU SẮT', 'SÚNG MÁY', 'GIÁP MÁY', 'NGƯU VƯƠNG'],
 };
 
+/** Thăng bậc: mỗi thời đại sau thời trung cổ, đủ cấp thì dùng Thuyết Ấn được một lần nữa. Bậc chỉ có giá trị trong thời đó, chỉ số thì giữ mãi. */
+export const RISE_LEVEL = [14, 18, 21, 24];
+export const RISE_POWER = 0.3;   // tuyệt chiêu mạnh thêm chừng này lần sát lực
+export const RISE_TITLES = {
+  accor: ['ĐẠI HOÀNG ĐẾ', 'TỔNG TƯ LỆNH', 'NEON ĐẠI ĐẾ', 'SÁNG THẾ ĐẾ'],
+  mounted: ['HOÀNG SƯ ĐẾ', 'BẠCH HỔ VƯƠNG', 'THIẾT MÃ THẦN', 'KỲ LÂN THÁNH'],
+  silke: ['ĐẠI LUYỆN KIM', 'HỎA THẦN', 'CHÚA DỮ LIỆU', 'HẮC TINH HẬU'],
+  dean: ['NGỰ LÂM TRƯỞNG', 'VUA BẮN TỈA', 'THẦN LASER', 'TINH XẠ THẦN'],
+  sisa: ['THẦN Y', 'THÁNH QUÂN Y', 'NANO THÁNH NỮ', 'SÁNG THẾ THẦN'],
+  lucas: ['KỴ VƯƠNG', 'THẦN XA', 'PHI KỴ VƯƠNG', 'LONG KỴ THẦN'],
+  rina: ['KIẾM THÁNH', 'BÓNG ĐÊM', 'NINJA VƯƠNG', 'THIÊN KIẾM'],
+  boren: ['GẤU THẦN', 'PHÁO THẦN', 'CỰ GIÁP VƯƠNG', 'NGƯU THẦN'],
+};
+const up = (hp, atk, skl, spd, lck, def, res) => ({ hp, atk, skl, spd, lck, def, res });
+export const RISE_GAIN = {
+  accor: up(3, 2, 1, 1, 1, 1, 1), silke: up(2, 2, 1, 1, 0, 1, 2), dean: up(2, 2, 2, 1, 1, 1, 0), sisa: up(3, 1, 1, 1, 1, 1, 2),
+  lucas: up(3, 2, 1, 1, 0, 2, 1), rina: up(2, 2, 2, 2, 0, 1, 0), boren: up(4, 2, 1, 0, 0, 2, 1),
+};
+
 /** Vũ khí sở trường của từng tướng ở thời đại 2, 3, 4, 5. Sang thời mới, lò rèn đổi đồ cũ lấy bộ này. */
 export const ERA_ARMS = {
   accor: [['pike', 'saber', 'handcannon'], ['bikelance', 'tacblade', 'minigun'], ['beamlance', 'beamsword', 'rocketfist'], ['dragonlance', 'starsword', 'moonhammer']],

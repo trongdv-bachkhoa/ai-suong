@@ -10,7 +10,7 @@ const g = (hp, atk, skl, spd, lck, def, res) => ({ hp, atk, skl, spd, lck, def, 
 
 export const UNITS = {
   // ----- Phe ta -----
-  accor: { name: 'ACCOR', class: 'lord', level: 9, face: 'face_accor_0', bonus: { hp: 1, lck: 2 }, growth: g(85, 50, 55, 60, 50, 35, 25), bag: ['iron_lance', 'rapier', 'iron_axe', 'vulnerary'] },
+  accor: { name: 'ACCOR', class: 'lord', level: 9, face: 'face_king_0', bonus: { hp: 1, lck: 2 }, growth: g(85, 50, 55, 60, 50, 35, 25), bag: ['iron_lance', 'rapier', 'iron_axe', 'vulnerary'] },
   sisa:  { name: 'SISA', class: 'cleric', level: 7, face: 'face_cleric_0', bonus: { res: 1 }, growth: g(55, 45, 45, 45, 70, 15, 60), bag: ['heal_staff', 'light', 'vulnerary'] },
   dean:  { name: 'DEAN', class: 'archer', level: 8, face: 'face_archer_0', bonus: { skl: 1 }, growth: g(70, 45, 65, 50, 40, 25, 20), bag: ['iron_bow', 'steel_bow', 'vulnerary'] },
   lucas: { name: 'LUCAS', class: 'cavalier', level: 8, face: 'face_knight_0', bonus: { def: 1 }, growth: g(80, 50, 45, 45, 35, 40, 15), bag: ['iron_lance', 'iron_sword', 'javelin', 'vulnerary'] },

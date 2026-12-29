@@ -2,7 +2,7 @@
 // mode: 'bag' (dùng trong lượt), 'view' (chỉ xem), 'shop' (cửa hàng trong trận), 'camp' (giữa các màn: cả đội, có kho).
 // Đóng lại trả về { used, committed }.
 import { panel, hpBar, Menu, Notice, INK, GOLD, CREAM, DIM, YELLOW } from '../core/UI.js';
-import { classOf, itemOf, canWield, equipped, equip, useItem, whyNotUse } from '../core/Unit.js';
+import { faceOf, titleOf, itemOf, canWield, equipped, equip, useItem, whyNotUse } from '../core/Unit.js';
 import { sheet } from '../core/Combat.js';
 import { ITEMS } from '../data/weapons.js';
 import { STAT } from '../data/text.js';
@@ -214,9 +214,9 @@ export class InventoryState {
       if (on) { ctx.fillStyle = YELLOW; ctx.fillRect(x, 27, 30, 27); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(x + 1, 28, 28, 25); }
       assets.stand(ctx, `${set}_idle_${on ? Math.floor(tick / 7) % 4 : 0}`, x + 15, 53, { mode: can ? null : 'gray' });
     });
-    if (this.party.length === 1) { put(u.name, 46, 28, { color: YELLOW }); put(`${classOf(u).name}  Lv${u.level}`, 46, 41, { bold: false }); }
+    if (this.party.length === 1) { put(u.name, 46, 28, { color: YELLOW }); put(`${titleOf(u)}  Lv${u.level}`, 46, 41, { bold: false }); }
     if (item) drawCard(ctx, assets, u, chosen.id, 2, 58);
-    else { panel(ctx, 2, 58, 236, 94); put(u.name, 12, 66, { color: YELLOW }); put(`${classOf(u).name}  Lv${u.level}`, 12, 82, { bold: false }); }
+    else { panel(ctx, 2, 58, 236, 94); put(u.name, 12, 66, { color: YELLOW }); put(`${titleOf(u)}  Lv${u.level}`, 12, 82, { bold: false }); }
     if (item && this.party.length > 1) put(`${u.name} Lv${u.level}`, 226, 133, { align: 'right', bold: false, color: '#a9ccff' });
   }
   /** Nửa trên khi xem một người: chân dung và chỉ số. */
@@ -226,11 +226,11 @@ export class InventoryState {
     ctx.fillStyle = INK; ctx.fillRect(12, 36, 54, 54);
     ctx.fillStyle = GOLD; ctx.fillRect(13, 37, 52, 52);
     ctx.fillStyle = '#4f86b8'; ctx.fillRect(15, 39, 48, 48);
-    if (u.face) assets.draw(ctx, u.face, 15, 39);
+    if (u.face) assets.draw(ctx, faceOf(u), 15, 39);
     else assets.draw(ctx, `${assets.unitSet(u, 'map')}_idle_0`, 15, 39, { scale: 2 });
     put(u.name, 12, 96);
     put(`Lv${u.level}`, 12, 110, { color: GOLD });
-    put(classOf(u).name, 12, 124, { bold: false });
+    put(titleOf(u), 12, 124, { bold: false });
 
     put(`${STAT.hp}:`, 94, 34, { color: GOLD });
     put(`${two(u.hp)}/${two(u.stats.hp)}`, 152, 34, { align: 'right' });

@@ -12,7 +12,7 @@ export const FOE_UNITS = {
   wolf: { name: 'SÓI', class: 'beast', level: 1, face: null, growth: g(65, 45, 50, 50, 20, 30, 25), bag: ['claw'], ai: 'advance' },
   gunpost: { name: 'TRỤ BẮN', class: 'turret', level: 1, face: null, growth: g(50, 45, 40, 10, 0, 35, 25), bag: ['bolt_gun'], ai: 'hold' },
   decoy: { name: 'HÌNH NỘM', class: 'spirit', level: 1, face: null, growth: g(0, 0, 0, 0, 0, 0, 0), bag: [], ai: 'hold' },
-  young: { name: 'ACCOR TRẺ', class: 'lord', level: 24, face: 'face_accor_0', bonus: { hp: 8 }, growth: g(85, 50, 55, 60, 50, 40, 35), bag: ['rapier'], ai: 'hold' },
+  young: { name: 'ACCOR TRẺ', class: 'lord', level: 24, face: 'face_king_0', bonus: { hp: 8 }, growth: g(85, 50, 55, 60, 50, 40, 35), bag: ['rapier'], ai: 'hold' },
 
   // Phần 1: kinh thành
   guardsman: foe('CẤM VỆ', 'halberdier', null, HEAVY, ['iron_lance'], 'guard', { face: 'face_knight_0' }),
@@ -33,7 +33,7 @@ export const FOE_UNITS = {
   icewitch: foe('BĂNG SƯ', 'mage', 'frost', CASTER, ['ice'], 'guard', era('silke', 2, ICE)),
   snowqueen: boss('TUYẾT HẬU', 'dragon_knight', 'frost', CHIEF, ['steel_lance', 'spear'], { hp: 9, skl: 4, res: 5 }, { face: 'face_princess_0' }),
   bosun: foe('THỦY THỦ', 'berserker', null, MAN, ['iron_axe', 'hand_axe'], 'advance', { face: 'face_viking_0' }),
-  lucasfoe: boss('LUCAS', 'cavalier', 'holy', CHIEF, ['pike', 'spear'], { hp: 10, def: 2, res: 4 }, { face: 'face_knight_0', look: 'lucas', era: 2 }),
+  lucasfoe: boss('LUCAS', 'cavalier', 'holy', CHIEF, ['pike', 'spear'], { hp: 10, def: 2, res: 4 }, { face: 'face_era2_lucas_0', look: 'lucas', era: 2 }),
   legion: foe('LÍNH LIÊN MINH', 'halberdier', 'holy', HEAVY, ['steel_lance'], 'guard', era('boren', 2)),
   lancer2: foe('KỴ LIÊN MINH', 'cavalier', 'holy', MAN, ['steel_lance'], 'advance', era('lucas', 2)),
 

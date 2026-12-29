@@ -10,6 +10,9 @@ import { ElementState } from './ElementState.js';
 import { HelpState } from './HelpState.js';
 import { MapState } from './MapState.js';
 import { EraState } from './EraState.js';
+import { PromoteState } from './PromoteState.js';
+import { Choice } from './Choice.js';
+import { ascend, faceOf, titleOf, nextRise } from '../core/Unit.js';
 import { TitleState } from './TitleState.js';
 
 const PANEL_Y = 233;
@@ -29,7 +32,7 @@ export class WorldState {
   }
   save() { Save.write(this.world.snapshot()); }
   async enter() {
-    if (this.world.chapter.era) await this.engine.assets.loadEra(this.world.chapter.era);
+    await this.engine.assets.loadEra(this.world.chapter.era);
     const { engine, world } = this;
     engine.audio.music('title');
     this.land = paintWorld(engine.assets, this.page);
@@ -44,11 +47,16 @@ export class WorldState {
       this.save();
       engine.audio.play('ok');
     }
+    this.openMenu();
+  }
+  openMenu() {
+    const { engine, world } = this, ready = world.risers().length;
     this.menu = new Menu(engine.assets, [
+      ...(ready ? [{ label: `THĂNG BẬC (${ready})`, value: 'rise' }] : []),
       { label: 'TIẾN QUÂN', value: 'march' }, { label: 'CỬA HÀNG', value: 'shop' }, { label: 'TÚI & KHO', value: 'bag' },
       { label: 'HỆ & PHÁI', value: 'element' },
       { label: 'CÁCH CHƠI', value: 'help' }, { label: 'MÀN HÌNH ĐẦU', value: 'title' },
-    ], 136, 219, { width: 102 });
+    ], 136, ready ? 203 : 219, { width: 102 });
   }
   key(action) {
     const { engine } = this;
@@ -65,6 +73,23 @@ export class WorldState {
     if (i >= 0) { this.menu.index = i; return this.key('ok'); }
     if (Math.abs(x - n.x) < 28 && Math.abs(y - n.y + 10) < 22) this.choose('march');
   }
+  /** Lần lượt hỏi từng người đủ cấp; chưa có ấn thì mua luôn, hết tiền thì dừng ở người đó. */
+  async rise() {
+    const { engine, world } = this;
+    this.menu = null;
+    for (const u of world.risers()) {
+      const { price } = world.sealFor(u), before = JSON.parse(JSON.stringify(u)), after = JSON.parse(JSON.stringify(u)), poor = price > world.state.gold;
+      ascend(after);
+      const text = `${u.name} đủ cấp thăng ${nextRise(u).kind === 'rise' ? 'bậc' : 'cấp'}: ${titleOf(after)}. ${!price ? 'Có sẵn Thuyết Ấn.' : poor ? `Cần ${price} G mua Thuyết Ấn.` : `Mua Thuyết Ấn ${price} G.`}`;
+      const pick = await engine.open(new Choice(text, [...(poor ? [] : [{ value: 'go', label: 'THĂNG NGAY' }, { value: 'skip', label: 'ĐỂ SAU' }]), { value: 'stop', label: 'VỀ TRẠI' }], { face: faceOf(after) }));
+      if (pick === 'stop') break;
+      if (pick !== 'go') continue;
+      world.rise(u);
+      this.save();
+      await engine.open(new PromoteState(before, u));
+    }
+    this.openMenu();
+  }
   choose(v) {
     const { engine, world } = this;
     engine.audio.play('ok');
@@ -73,10 +98,11 @@ export class WorldState {
       this.save();
       return engine.reset(new MapState(world));
     }
+    if (v === 'rise') return this.rise();
     if (v === 'element') return engine.open(new ElementState(world, { onChange: () => this.save() }));
     if (v === 'help') return engine.open(new HelpState());
     if (v === 'title') return engine.reset(new TitleState());
-    engine.open(new InventoryState(world, world.team('player')[0], 'camp', { tab: v === 'bag' ? 'BAG' : 'BUY', onChange: () => this.save() }));
+    engine.open(new InventoryState(world, world.team('player')[0], 'camp', { tab: v === 'bag' ? 'BAG' : 'BUY', onChange: () => this.save() })).then(() => this.openMenu());
   }
 
   draw(ctx) {

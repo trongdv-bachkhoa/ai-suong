@@ -36,7 +36,7 @@ src/data/eras.js           danh hiệu, trang bị, lớp và quân địch củ
 src/data/maps/gates.js     bốn trận Cổng Thời Đại
 src/core/EraTiles.js       ô bản đồ của các thời đại sau
 src/show/                  màn diễn chiêu: skills, acts, combos, fx; Stage.js chạy chúng trong BattleState
-assets/era/                dáng chiến đấu của tướng ở thời đại 2 đến 5
+assets/era/                dáng chiến đấu theo thời đại: s là hình gốc, v là hình theo thế, u là lớp trang sức của người đã thăng bậc
 tools/beasts.py            sói và trụ bắn
 tools/era/                 mã vẽ các dáng, quân địch và biểu tượng thời đại
 tests/rules.test.js        kiểm thử luật; story.test.js: thế, phái, truyện; plays0..3: máy tự chơi từng chương; bot.js là máy tự chơi
@@ -61,6 +61,9 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 - Truyện 20 chương, 5 phần. Đầu các chương 6, 10, 13, 17 là thời đại mới: cả đội đổi hình, lò rèn tự đổi vũ khí (`reforge`), chiếu bằng `EraState`.
 - Sức địch từng chương nằm ở `FORCE` trong `maps/kit.js`, chỉnh theo máy tự chơi; địch còn tự nhích theo cấp trung bình của đội.
 - `choice` sau trận ghi vào `state.story`; `when` của người chơi và `endingsOf` đọc từ đó. Tha cả ba người thì mở kết ẩn; kết GIỮ ẤN mở vòng lặp 2.
+- Thăng bậc: mỗi thời đại 2 đến 5 dùng Thuyết Ấn được một lần (`RISE_LEVEL`, `RISE_GAIN`, `RISE_TITLES` trong `data/eras.js`), ghi vào `u.rise`. Nút THĂNG BẬC ở trại lấy ấn có sẵn hoặc mua luôn (`World.rise`). Sang thời mới, người tụt cấp được kéo lên (`catchUp`).
+- Đổi vũ khí là đổi hình: `Assets.unitSet` tìm hình theo thế (`ERA_FORMS`), rồi hình đã thăng bậc (`_up`), cuối cùng mới tới hình gốc. Vẽ thêm thế thì sửa `tools/era/forms.py` rồi chạy `forms.py variants` và `forms.py crests`.
+- Chân dung theo thời đại do `faceOf` chọn, vẽ bằng `tools/era/faces.py`.
 - Môn phái: `u.sect` là phái chính, `u.sect2` là phái phụ (từ chương 6). `u.lore` đếm nhiệm vụ, `TASK_STEPS` là mốc lên bậc.
 - Luật thời đại: `towns` (thuế), `barrage` (pháo ngắm trước), `console` (bàn phím mở cửa, đổi phe trụ súng), cổng dịch chuyển, `rules.gravity`.
 

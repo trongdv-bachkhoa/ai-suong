@@ -1,4 +1,5 @@
 from gear import *
+HOOK=None                                                                 # tay và món cầm thay cho bản gốc, xem forms.py
 WEAPON=None                                                               # món thay cho kiếm của Accor, xem mount.py
 def accor2():
     f=Fig()
@@ -105,11 +106,13 @@ def dean2():
     f.part([(63,78),(67,76),(89,96),(86,100)],'brown',2)
     for i in range(4): f.part(limb(68+i*4.6,82+i*4.3,2.4,66.5+i*4.6,86+i*4.3,2.4),'gold',1.2)
     f.part([(63,96),(88,96),(88,100),(63,100)],'brown',2)
-    with grip('gun'):
-        arm(f,(89,80),(94,91),(84,94),'green','brown',7.5,'gold')
-        musket(f,82,93,-34,60)
-        arm(f,(62,80),(57,92),(68,99),'green','brown',7.5,'gold')
-        f.part(ell(98,83,3.4),'skin',3)
+    if HOOK: HOOK(f)
+    else:
+        with grip('gun'):
+            arm(f,(89,80),(94,91),(84,94),'green','brown',7.5,'gold')
+            musket(f,82,93,-34,60)
+            arm(f,(62,80),(57,92),(68,99),'green','brown',7.5,'gold')
+            f.part(ell(98,83,3.4),'skin',3)
     h_dean(f)
     f.part(curve([(52,58),(58,49),(75,46),(93,48),(100,55),(88,53),(75,52),(62,54)]),'brown',3)
     f.part(curve([(62,50),(64,38),(75,34),(87,37),(89,49),(75,48)]),'brown',5); f.part([(62,47),(89,46),(89,49),(62,50)],'gold',1.5)
@@ -122,11 +125,13 @@ def dean3():
     torso(f,'camo',0,101,folds=.5)
     f.part([(65,80),(88,80),(88,95),(64,95)],'olive',4)
     for x in (66,74,82): f.part([(x,87),(x+5.5,87),(x+5.5,95),(x,95)],'brown',2)
-    with grip('gun'):
-        arm(f,(89,81),(96,92),(90,97),'camo','black',8)
-        sniper(f,80,93,-28)
-        arm(f,(62,81),(57,93),(70,100),'camo','black',8)
-        f.part(ell(99,84,3.6),'black',3)
+    if HOOK: HOOK(f)
+    else:
+        with grip('gun'):
+            arm(f,(89,81),(96,92),(90,97),'camo','black',8)
+            sniper(f,80,93,-28)
+            arm(f,(62,81),(57,93),(70,100),'camo','black',8)
+            f.part(ell(99,84,3.6),'black',3)
     h_dean(f,[(75,175,.2,1,R['camo'])])
     rng=np.random.default_rng(4)                                          # lá ngụy trang
     for x,y in [(63,56),(60,62),(59,68),(56,82),(52,95),(95,86),(98,100),(50,108),(64,73),(90,74)]:
@@ -140,11 +145,13 @@ def dean4():
     legs(f,'dark','green',9.5,2,'green',113)
     torso(f,'dark',1,101); f.part([(64,76),(87,76),(89,84),(82,93),(69,93),(62,84)],'green',5)
     f.glow([(67,82),(75,88),(84,82)],c,1.1,3)
-    with grip('gun'):
-        arm(f,(90,81),(98,92),(92,96),'dark','dark',8.5,'green')
-        railgun(f,80,94,-24,c,64)
-        arm(f,(61,81),(55,93),(69,101),'dark','dark',8.5,'green')
-        f.part(ell(100,86,4),'dark',3)
+    if HOOK: HOOK(f)
+    else:
+        with grip('gun'):
+            arm(f,(90,81),(98,92),(92,96),'dark','dark',8.5,'green')
+            railgun(f,80,94,-24,c,64)
+            arm(f,(61,81),(55,93),(69,101),'dark','dark',8.5,'green')
+            f.part(ell(100,86,4),'dark',3)
     pauldron(f,61,79,7,6.5,'green'); f.glow([(57,79),(65,78)],c,.9,2)
     h_dean(f,[(75,175,.2,1,["#06121c","#12303c","#1f5a60","#48b09c"])])
     f.glow([(66,60),(91,60)],c,2.6,3)
@@ -165,14 +172,16 @@ def dean5():
     legs(f,'void','green',10,3,'gold',113)
     torso(f,'void',1.5,101); f.part([(62,75),(89,75),(92,83),(84,93),(75,96),(67,93),(59,83)],'green',6); f.part([(68,77),(83,77),(80,88),(75,92),(71,88)],'gold',3)
     f.glow([(75,79),(78,83),(75,88),(72,83)],c,1,4,close=True)
-    # cung sao
-    bow=curve([(100,30),(116,46),(121,66),(113,80),(121,94),(116,114),(100,130)])
-    f.glow(bow,c,3.4,5); 
-    f.part(limb(113,70,5,113,90,5),'gold',2)
-    f.glow([(100,30),(62,82),(100,130)],"#e8fff8",.6,2); f.glow([(62,82),(128,79)],g,2.4,5)
-    f.glow([(126,74),(141,78),(127,84),(131,79)],g,1,4,close=True)
-    arm(f,(90,81),(101,84),(112,80),'void','gold',9,'green')
-    arm(f,(61,81),(50,85),(62,83),'void','gold',9,'green')
+    if HOOK: HOOK(f)
+    else:
+        # cung sao
+        bow=curve([(100,30),(116,46),(121,66),(113,80),(121,94),(116,114),(100,130)])
+        f.glow(bow,c,3.4,5); 
+        f.part(limb(113,70,5,113,90,5),'gold',2)
+        f.glow([(100,30),(62,82),(100,130)],"#e8fff8",.6,2); f.glow([(62,82),(128,79)],g,2.4,5)
+        f.glow([(126,74),(141,78),(127,84),(131,79)],g,1,4,close=True)
+        arm(f,(90,81),(101,84),(112,80),'void','gold',9,'green')
+        arm(f,(61,81),(50,85),(62,83),'void','gold',9,'green')
     for s,x in ((-1,60),(1,91)): f.part([(x-s*6,73),(x+s*3,70),(x+s*13,66),(x+s*8,80),(x-s*3,84)],'green',4); f.part([(x-s*4,76),(x+s*2,74),(x+s*8,72),(x+s*4,79)],'gold',2)
     h_dean(f,[(75,175,.2,1,["#061410","#0e4a3c","#1fa07c","#8affd0"]),(12,34,.45,1,["#4a5a10","#a8c83a","#e0ff8a","#ffffff"])])
     f.glow([(80,59),(85,59)],g,2.4,4)

@@ -1,10 +1,11 @@
 // Trạng thái một màn chơi (JSON thuần, lưu được) cùng các quy tắc theo lượt.
 import { STAGES, nextChapter } from '../data/maps/index.js';
 import { HARD } from '../data/bosses.js';
+import { UNITS } from '../data/units.js';
 import { ITEMS } from '../data/weapons.js';
 import { HOME_ELEMENT, EL } from '../data/elements.js';
 import { SECTS, HOME_SECT, SECRET_AT, ACTS } from '../data/sects.js';
-import { createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, classOf, itemOf, isPromoted } from './Unit.js';
+import { createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted } from './Unit.js';
 import { strikeStats, inRange } from './Combat.js';
 import { BAG_SIZE, CLASSES } from '../data/classes.js';
 import { Grid, distance, covers } from './Grid.js';
@@ -84,11 +85,13 @@ export class World {
         if (p.bag) u.bag = p.bag.map(newItem);
       }
       if (c.era && !c.gate && (u.era || 1) < c.era) {   // sang thời đại mới: đổi hình dạng, lò rèn đổi vũ khí
+        catchUp(u, c.partyLevel - 2);
         if (!isPromoted(u)) promote(u);
         const { swaps, over } = reforge(u, c.era);
         if (c.dawn) forged.push({ id: u.defId, from: u.era || 0, swaps });
         box.push(...over);
         u.era = c.era;
+        if (!party && canRise(u)) ascend(u);   // vào thẳng giữa truyện thì coi như đã thăng bậc
         u.hp = u.stats.hp;
       }
       if (c.rules?.gravity) u.leap = 1;
@@ -98,7 +101,7 @@ export class World {
     });
     // Người vắng mặt ở màn này: đồ đạc trả về kho, cấp và chỉ số giữ lại
     const away = (party || []).filter(u => !used.has(u.defId)).map(u => { box.push(...u.bag); return { ...settle(u), bag: [] }; });
-    const mean = units.reduce((n, u) => n + u.level, 0) / units.length, extra = (c.foeLevel && party ? Math.max(-3, Math.min(5, Math.round((mean - c.partyLevel) * 0.6))) : 0) + loop * 2;
+    const mean = units.reduce((n, u) => n + u.level, 0) / units.length, extra = (c.foeLevel && party ? Math.max(-3, Math.min(8, Math.round((mean - c.partyLevel) * (c.era ? 1.2 : 0.6)))) : 0) + loop * 2;
     const lone = c.foeLevel ? c.enemies.filter(p => !p.key).slice(0, missing).length : 0;   // thiếu người thì địch cũng bớt
     let cut = lone;
     [...c.enemies].reverse().filter(p => !(cut > 0 && !p.key && cut--)).reverse().forEach((p, i) => {
@@ -118,6 +121,28 @@ export class World {
     if (!id) return null;
     const party = JSON.parse(JSON.stringify([...this.team('player'), ...(this.state.fallen || []), ...(this.state.away || [])].filter(u => !u.guest)));
     return World.create(id, this.state.seed, { party, gold: this.state.gold, hard: !!this.state.hard, stash: this.state.stash, story: { ...this.state.story }, sects: [...new Set([...this.state.sects, ...(this.chapter.teach ? [this.chapter.teach] : [])])], loop: this.state.loop });
+  }
+  /** Người dẫn chuyện và chân dung của họ lúc này: tướng ta mang mặt đúng thời đại, kể cả khi đang vắng. */
+  cast() {
+    const { state, chapter } = this, all = [...state.units, ...(state.fallen || []), ...(state.away || [])], out = { ...UNITS };
+    for (const id in HOME_SECT) {
+      const u = all.find(o => o.defId === id && o.team === 'player' && !o.guest);
+      out[id] = { ...UNITS[id], face: faceOf(u ? { ...u, era: Math.max(u.era || 0, chapter.era || 0) } : { defId: id, team: 'player', classId: UNITS[id].class, bag: [], era: chapter.era }) };
+    }
+    return out;
+  }
+  /** Ấn dành cho u: trong túi mình, trong kho, rồi túi người khác; không có thì price là giá mua. */
+  sealFor(u) {
+    const { state } = this, boxes = [u.bag, state.stash || [], ...this.team('player').map(o => o.bag)], box = boxes.find(b => b.some(s => itemOf(s).use?.promote));
+    return box ? { box, i: box.findIndex(s => itemOf(s).use?.promote) } : { price: ITEMS.promo_seal.price };
+  }
+  risers() { return this.team('player').filter(u => !u.guest && canRise(u)); }
+  /** Thăng cấp ngay ở trại. Trả về false nếu thiếu tiền. */
+  rise(u) {
+    const s = this.sealFor(u);
+    if (s.box) s.box.splice(s.i, 1); else if (this.state.gold < s.price) return false; else this.state.gold -= s.price;
+    ascend(u);
+    return true;
   }
   /** Rời trại, vào trận. Thua thì quay về đúng trại này với đồ đã sắm. */
   march() {

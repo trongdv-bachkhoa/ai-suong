@@ -1,5 +1,5 @@
 // Nạp manifest + atlas, vẽ sprite theo tên. Tên giống hệt tên file trong assets/sliced/.
-import { classOf, stanceOf } from './Unit.js';
+import { classOf, stanceOf, styleKey, isRisen, isPromoted } from './Unit.js';
 import { BOSSES } from '../data/bosses.js';
 
 const loadImage = src => new Promise((ok, fail) => {
@@ -13,6 +13,23 @@ const loadJson = async src => {
   if (!r.ok) throw new Error(`Không nạp được ${src} (${r.status})`);
   return r.json();
 };
+
+/** Thế có hình riêng ở từng thời đại, đúng thứ tự hàng trong assets/era/v<e>.png (tools/era/forms.py). Thế không có ở đây dùng hình gốc của thời đó. */
+export const ERA_FORMS = {
+  1: ['lucas_sword', 'lucas_axe', 'dean_far', 'dean_quick', 'dean_knife', 'silke_bolt', 'silke_calm', 'sisa_light', 'rina_draw', 'boren_lance', 'boren_sword'],
+  2: ['lucas_sword', 'lucas_axe', 'dean_far', 'dean_knife', 'silke_bolt', 'silke_calm', 'sisa_staff', 'rina_flow', 'boren_lance', 'boren_sword'],
+  3: ['lucas_sword', 'lucas_axe', 'dean_quick', 'dean_knife', 'silke_bolt', 'silke_calm', 'sisa_staff', 'rina_flow', 'boren_lance', 'boren_sword'],
+  4: ['lucas_sword', 'lucas_axe', 'dean_quick', 'dean_knife', 'silke_fire', 'silke_calm', 'sisa_staff', 'rina_flow', 'boren_lance', 'boren_sword'],
+  5: ['lucas_sword', 'lucas_axe', 'dean_far', 'dean_knife', 'silke_fire', 'silke_bolt', 'sisa_light', 'rina_flow', 'boren_lance', 'boren_sword'],
+};
+const BASE_ROWS = ['accor', 'silke', 'dean', 'sisa', 'lucas', 'rina', 'boren', 'foe', 'accor_axe', 'accor_horse'];
+/** Các hàng của một thời đại sau khi ghép: [{ who, sheet, row, crest }]; crest là hàng trang sức trong u<e>.png. */
+export function eraRows(e) {
+  const forms = ERA_FORMS[e].map((who, row) => ({ who, sheet: 'v', row }));
+  if (e === 1) return [...forms, ...forms.map(f => ({ ...f, who: `${f.who}_up`, row: f.row + forms.length }))];
+  const base = [...BASE_ROWS.map((who, row) => ({ who, sheet: 's', row })), ...forms];
+  return [...base, ...base.filter(b => b.who !== 'foe').map((b, i) => ({ ...b, who: `${b.who}_up`, crest: i * 2 }))];
+}
 
 export class Assets {
   static async load(root = '') {
@@ -28,19 +45,29 @@ export class Assets {
   }
   /** Ảnh chứa sprite: atlas chung, hoặc tấm riêng của một thời đại. */
   source(s) { return s.sheet ? this.sheets[s.sheet] : this.atlas; }
-  /** Nạp bộ hình giao tranh của thời đại e (2..5): 7 tướng và tên địch chính, mỗi hàng 9 khung 208x156; hai hàng cuối là Accor cầm rìu và cưỡi thú. */
+  /**
+   * Nạp bộ hình giao tranh của thời đại e, mỗi hàng 9 khung 208x156. Thời 1: hình theo thế (v1).
+   * Thời 2..5: s là 7 tướng, tên địch chính và Accor cầm rìu, cưỡi thú; v là các thế khác; u là lớp trang sức sau và trước của người đã thăng bậc.
+   */
   async loadEra(e) {
-    const key = `era${e}`;
-    if (!e || this.sheets[key]) return;
-    const img = await loadImage(`${this.root}assets/era/s${e}.png`), W = 208, H = 156, cv = document.createElement('canvas'), g = cv.getContext('2d');
-    cv.width = W * 9; cv.height = H * 10;
-    g.drawImage(img, 0, 0);
-    g.clearRect(0, H * 7, W * 9, H);   // địch vẽ sẵn quay trái: lật lại cho cùng hướng với mọi bộ hình khác
-    for (let i = 0; i < 9; i++) { g.save(); g.translate((i + 1) * W, 0); g.scale(-1, 1); g.drawImage(img, i * W, H * 7, W, H, 0, H * 7, W, H); g.restore(); }
+    e ||= 1;
+    const key = `era${e}`, W = 208, H = 156;
+    if (this.sheets[key]) return;
+    const [s, v, u] = await Promise.all((e > 1 ? ['s', 'v', 'u'] : ['', 'v', '']).map(n => n && loadImage(`${this.root}assets/era/${n}${e}.png`)));
+    const rows = eraRows(e), cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.width = W * 9; cv.height = H * rows.length;
     const names = { idle_0: 0, idle_1: 1, idle_2: 2, idle_3: 3, run_0: 4, atk_0: 5, atk_1: 5, atk_2: 4, atk_3: 6, atk_4: 7, raise_0: 8 };
     const foe = { idle_0: 0, idle_1: 1, idle_2: 2, idle_3: 3, atk_0: 5, atk_1: 5, atk_2: 8, atk_3: 8, atk_4: 8, raise_0: 8, hurt_0: 6, recover_0: 7 };
-    ['accor', 'silke', 'dean', 'sisa', 'lucas', 'rina', 'boren', 'foe', 'accor_axe', 'accor_horse'].forEach((who, row) => {
-      for (const [n, i] of Object.entries(who === 'foe' ? foe : names)) this.manifest.sprites[`battle_${key}_${who}_${n}`] = { sheet: key, x: i * W, y: row * H, w: W, h: H, fw: W, fh: who === 'accor_horse' ? 146 : 131, ox: who === 'foe' ? -5 : 5, oy: 0 };
+    rows.forEach(({ who, sheet, row, crest }, r) => {
+      const put = (img, from) => g.drawImage(img, 0, from * H, W * 9, H, 0, r * H, W * 9, H), img = sheet === 's' ? s : v;
+      if (who === 'foe') for (let i = 0; i < 9; i++) { g.save(); g.translate((i + 1) * W, 0); g.scale(-1, 1); g.drawImage(img, i * W, row * H, W, H, 0, r * H, W, H); g.restore(); }   // địch vẽ sẵn quay trái: lật lại cho cùng hướng với mọi bộ hình khác
+      else { if (crest >= 0) put(u, crest); put(img, row); if (crest >= 0) put(u, crest + 1); }
+      if (crest >= 0) {   // hào quang cao hơn khung hình: cho mờ dần ở mép trên thay vì cắt ngang
+        const f = g.createLinearGradient(0, r * H, 0, r * H + 16);
+        f.addColorStop(0, '#000'); f.addColorStop(1, 'rgba(0,0,0,0)');
+        g.globalCompositeOperation = 'destination-out'; g.fillStyle = f; g.fillRect(0, r * H, W * 9, 16); g.globalCompositeOperation = 'source-over';
+      }
+      for (const [n, i] of Object.entries(who === 'foe' ? foe : names)) this.manifest.sprites[`battle_${key}_${who}_${n}`] = { sheet: key, x: i * W, y: r * H, w: W, h: H, fw: W, fh: who.startsWith('accor_horse') ? 146 : 131, ox: who === 'foe' ? -5 : 5, oy: 0 };
     });
     this.sheets[key] = cv;
   }
@@ -142,7 +169,13 @@ export class Assets {
 
   /** Tên bộ hình của một nhân vật: quân địch dùng bản đỏ nếu có. kind: 'map' | 'battle'. */
   unitSet(u, kind) {
-    if (u.era) return `${kind}_era${u.era}_${u.look || u.defId}${{ AXE: '_axe', LANCE: '_horse' }[stanceOf(u)] || ''}`;
+    const key = u.defId === 'accor' ? null : styleKey(u)?.toLowerCase(), first = names => names.find(n => this.has(`${n}_idle_0`));
+    if (u.era) {
+      const base = `${kind}_era${u.era}_${u.look || u.defId}${{ AXE: '_axe', LANCE: '_horse' }[stanceOf(u)] || ''}`, up = isRisen(u) ? '_up' : '';
+      return first([`${base}_${key}${up}`, `${base}${up}`]) || base;
+    }
+    const own = key && first([`${kind}_era1_${u.defId}_${key}${isPromoted(u) ? '_up' : ''}`]);
+    if (own) return own;
     if (u.fury) return `${kind}_${BOSSES[u.defId].form}`;
     const base = `${kind}_${classOf(u).sprite}`;
     return u.team === 'enemy' && this.has(`${base}_red_idle_0`) ? `${base}_red` : base;

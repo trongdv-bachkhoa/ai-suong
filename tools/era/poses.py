@@ -31,7 +31,7 @@ OLD=[A('atk_1','atk_2','atk_3','atk_4','atk_2'),A('idle_1','atk_0','atk_3','atk_
 NM=[('lord','great_lord'),('mage','sage'),('archer','sniper'),('cleric','bishop'),('cavalier','paladin'),('samurai','swordmaster'),('halberd','sentinel')]
 def cell(s,ax): c=Image.new('RGBA',(CW,H)); c.paste(s,(AX-ax,133-s.height if s.height<156 else 0)); return c
 def oldf(n,l):
-    s=Image.open(f''+os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','assets')+'/sliced/battle_{n}_{l}.png').convert('RGBA'); return cell(s,93 if s.width==176 else s.width//2)
+    s=Image.open(f''+os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','assets')+f'/sliced/battle_{n}_{l}.png').convert('RGBA'); return cell(s,93 if s.width==176 else s.width//2)
 def go(a):
     e,r,f=a; fr=F[f]
     if r<7 and e<2: return oldf(NM[r][e],OLD[r][fr])

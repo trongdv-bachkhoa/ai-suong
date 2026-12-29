@@ -88,7 +88,7 @@ export const ITEMS = {
   // Vật phẩm: use mô tả tác dụng, InventoryState và Unit.useItem đọc trường này.
   vulnerary:    { name: 'THUỐC HỒI MÁU', type: 'ITEM', maxUses: 3, price: 300, icon: 'icon_potion_amber_0', use: { heal: 10 }, note: 'Hồi 10 máu' },
   elixir:       { name: 'TIÊN DƯỢC', type: 'ITEM', maxUses: 1, price: 900, icon: 'icon_potion_purple_0', use: { heal: 99 }, note: 'Hồi đầy máu' },
-  promo_seal:   { name: 'THUYẾT ẤN', type: 'ITEM', maxUses: 1, price: 2500, icon: 'icon_master_seal_0', use: { promote: true }, note: 'Dùng từ Lv10: thăng cấp, đổi hình dạng, thêm tuyệt chiêu mới' },
+  promo_seal:   { name: 'THUYẾT ẤN', type: 'ITEM', maxUses: 1, price: 2500, icon: 'icon_master_seal_0', use: { promote: true }, note: 'Đủ cấp thì thăng cấp, đổi hình dạng. Mỗi thời đại một lần' },
 
   // Bùa tăng chỉ số vĩnh viễn
   charm_hp:     { name: 'BÙA MÁU', type: 'ITEM', maxUses: 1, price: 2500, icon: 'icon_charm_6', use: { stat: { hp: 4 } }, note: 'Vĩnh viễn: MÁU +4' },

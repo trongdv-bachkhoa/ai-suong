@@ -15,7 +15,6 @@ import { planTurn, applyWeapon } from '../core/AI.js';
 import { TIP_COLS } from '../data/tips.js';
 import { Tips } from '../core/Tips.js';
 import { STAT } from '../data/text.js';
-import { UNITS } from '../data/units.js';
 import { Save } from '../core/Save.js';
 import { BattleState } from './BattleState.js';
 import { InventoryState } from './InventoryState.js';
@@ -52,7 +51,7 @@ export class MapState {
 
   async enter() {
     const { world } = this;
-    if (world.chapter.era) await this.engine.assets.loadEra(world.chapter.era);
+    await this.engine.assets.loadEra(world.chapter.era);
     if (world.state.forged) { await this.engine.open(new EraState(world)); delete world.state.forged; }
     this.paintGround();
     this.song = this.units.some(u => u.fury) ? 'fury' : world.chapter.music || 'map';
@@ -68,7 +67,7 @@ export class MapState {
     if (world.state.phase === 'enemy') return this.enemyPhase();
     this.afterAction();
   }
-  talk(id) { return this.engine.open(new Dialog(this.world.chapter.talk[id], UNITS)); }
+  talk(id) { return this.engine.open(new Dialog(this.world.chapter.talk[id], this.world.cast())); }
   notice(text, opt) { return this.engine.open(new Notice(text, opt)); }
   async showBanner(text, tone) {
     this.banner = { text, tone, k: 0 };
@@ -357,7 +356,7 @@ export class MapState {
       if (r.ok) {
         this.engine.audio.play('coin');
         this.paintGround();
-        if (r.event.text) await this.engine.open(new Dialog([[r.event.who || '', r.event.text]], UNITS));
+        if (r.event.text) await this.engine.open(new Dialog([[r.event.who || '', r.event.text]], this.world.cast()));
       }
       await this.notice(r.text);
       return r.ok ? this.afterAction() : this.openActions();
@@ -616,12 +615,12 @@ export class MapState {
     await this.showBanner(win ? 'CHIẾN THẮNG!' : 'THẤT BẠI', win ? 'blue' : 'red');
     await this.talk(win ? 'win' : 'lose');
     if (win && choice) {   // tha hay giết: nhớ cả đời, quyết định cái kết
-      const pick = await engine.open(new Choice(choice.text, choice.options.map(([value, label]) => ({ value, label })), UNITS[choice.who]));
+      const pick = await engine.open(new Choice(choice.text, choice.options.map(([value, label]) => ({ value, label })), this.world.cast()[choice.who]));
       world.state.story[choice.key] = pick;
-      await engine.open(new Dialog(choice.options.find(([v]) => v === pick)[2], UNITS));
+      await engine.open(new Dialog(choice.options.find(([v]) => v === pick)[2], this.world.cast()));
     }
     let ending = null;
-    if (last) ending = await engine.open(new Choice('Thuyết Ấn nằm giữa cây cầu, ấm như còn hơi người. Accor cúi xuống nhặt nó lên.', endingsOf(world.state.story).map(id => ({ value: id, label: ENDINGS[id].pick })), UNITS.accor));
+    if (last) ending = await engine.open(new Choice('Thuyết Ấn nằm giữa cây cầu, ấm như còn hơi người. Accor cúi xuống nhặt nó lên.', endingsOf(world.state.story).map(id => ({ value: id, label: ENDINGS[id].pick })), world.cast().accor));
     const next = win && !gate && !last ? world.next() : null;   // TIẾP TỤC sẽ về trại trước màn kế, hoặc trước màn vừa thua
     if (next) Save.write(next.state);
     if (last) { Save.clear(); Save.passEnding(ending); }

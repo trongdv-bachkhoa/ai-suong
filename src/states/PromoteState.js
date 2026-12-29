@@ -2,15 +2,24 @@
 import { panel, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { STAT, ARMS } from '../data/text.js';
 import { Fx } from '../core/Fx.js';
-import { classOf, skillOf } from '../core/Unit.js';
+import { classOf, skillOf, titleOf, gainOf, isRisen } from '../core/Unit.js';
 
 const X = 120, FLOOR = 178, CHEST = FLOOR - 42;
+
+// Màu của lần thăng bậc theo thời đại
+const LOOKS = {
+  2: { palette: 'fire', light: '255,176,96', colors: ['#ffffff', '#ffd08a', '#ff9a4a'] },
+  3: { palette: 'fire', light: '255,120,90', colors: ['#ffffff', '#ffb08a', '#ff5a3a'] },
+  4: { palette: 'thunder', light: '90,220,255', colors: ['#ffffff', '#8af0ff', '#ff6ac8'] },
+  5: { palette: 'dark', light: '200,150,255', colors: ['#ffffff', '#d8a8ff', '#8fe0ff'] },
+};
 
 export class PromoteState {
   /** before: bản chép của nhân vật trước khi thăng cấp; after: nhân vật đã thăng cấp. */
   constructor(before, after) {
     Object.assign(this, { before, after, fx: new Fx(), motes: [], white: 0, dim: 0, form: 'old', glow: 0, pose: 'idle_1', rows: 0, done: false });
     Object.assign(this, { palette: 'holy', light: '255,226,140', colors: ['#ffffff', '#ffe89a', '#ffc84a'], backdrop: 'scene_chapel_0', flip: false, music: null, roar: 'level' });
+    if (isRisen(after)) Object.assign(this, LOOKS[after.era], { backdrop: `scene_era${after.era}_0` });
     this.warm = [['circle', 'holy'], ['shafts', 'holy'], ['rays', 'holy'], ['star', 'gold']];
   }
   async enter() {
@@ -98,9 +107,9 @@ export class PromoteState {
     if (this.name) {
       const w = Math.round(224 * this.name);
       panel(ctx, 120 - w / 2, 208, w, 28);
-      if (this.name === 1) put(classOf(this.after).name, 120, 210, { align: 'center', scale: 2, color: tick % 30 < 15 ? YELLOW : '#fff6c8' });
-    } else put(classOf(this.before).name, 120, 210, { align: 'center', color: '#8fa2d8', bold: false });
-    const { gain } = classOf(this.after), keys = Object.keys(STAT).filter(k => gain[k]);
+      if (this.name === 1) put(titleOf(this.after), 120, 210, { align: 'center', scale: 2, color: tick % 30 < 15 ? YELLOW : '#fff6c8' });
+    } else put(titleOf(this.before), 120, 210, { align: 'center', color: '#8fa2d8', bold: false });
+    const gain = gainOf(this.after), keys = Object.keys(STAT).filter(k => gain[k]);
     keys.slice(0, this.rows * 2).forEach((k, i) => {
       const x = 14 + (i % 4) * 56, y = 242 + Math.floor(i / 4) * 14;
       put(STAT[k], x, y, { color: GOLD }); put(`+${gain[k]}`, x + 46, y, { align: 'right', color: '#a8f07a' });
@@ -109,7 +118,7 @@ export class PromoteState {
       const fresh = classOf(this.after).weapons.filter(w => !classOf(this.before).weapons.includes(w)).map(w => ARMS[w]);
       if (fresh.length) put(`Dùng thêm: ${fresh.join(', ')}`, 120, 272, { align: 'center' });
       const s = skillOf(this.after);
-      if (s) put(`Tuyệt chiêu mới: ${s.name}`, 120, 287, { align: 'center', color: '#ffb04a' });
+      if (s) put(`${isRisen(this.after) ? 'Mạnh thêm' : 'Tuyệt chiêu mới'}: ${s.name}`, 120, 287, { align: 'center', color: '#ffb04a' });
     }
   }
 }

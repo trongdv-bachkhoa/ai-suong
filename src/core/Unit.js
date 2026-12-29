@@ -3,7 +3,7 @@ import { CLASSES, MAX_LEVEL, PROMOTE_LEVEL, BAG_SIZE } from '../data/classes.js'
 import { UNITS } from '../data/units.js';
 import { STAT } from '../data/text.js';
 import { ITEMS } from '../data/weapons.js';
-import { ERA_TITLES, ERA_ARMS } from '../data/eras.js';
+import { ERA_TITLES, ERA_ARMS, RISE_LEVEL, RISE_POWER, RISE_TITLES, RISE_GAIN } from '../data/eras.js';
 import { SKILLS, ERA_SKILLS, RAGE_MAX } from '../data/skills.js';
 import { ELEMENTS, HOME_ELEMENT, EL, COMBO } from '../data/elements.js';
 import { STYLES } from '../data/styles.js';
@@ -21,11 +21,14 @@ export function stanceOf(u) {
 }
 /** Luật của thế đang cầm (data/styles.js), chỉ phe ta. Không có thì là đối tượng rỗng. */
 const PLAIN = {};
+/** Mã thế đang cầm ('SWORD', 'FIRE'...), dùng cho luật và cho hình dạng; null nếu không có. */
+export function styleKey(u) {
+  const own = u.team === 'player' && !u.guest && STYLES[u.defId], s = own && u.bag.find(s => canWield(u, ITEMS[s.id]));
+  return s ? own.key(ITEMS[s.id]) : null;
+}
 export function styleOf(u) {
-  const own = u.team === 'player' && !u.guest && STYLES[u.defId];
-  if (!own) return PLAIN;
-  const s = u.bag.find(s => canWield(u, ITEMS[s.id]));
-  return (s && own.set[own.key(ITEMS[s.id])]) || PLAIN;
+  const key = styleKey(u);
+  return (key && STYLES[u.defId].set[key]) || PLAIN;
 }
 /** Bậc trong phái `id`: 0 là không theo. Phái phụ luôn ở bậc 1. */
 export function rankIn(u, id) {
@@ -60,7 +63,14 @@ function shapeOf(u) {
 /** Số bước đi được lúc này: cưỡi ngựa thì thêm, bị sương làm chậm thì bớt. */
 export const movOf = u => (classOf(u).fixed ? 0 : Math.max(1, u.stats.mov + (classOf(u).mov || 0) + (u.leap || 0) + sectVal(u, 'longky', 'mov') - (u.chill ? EL.chill.mov : 0)));
 /** Tên lớp hiện trên màn hình: theo thời đại, theo thế ngựa. */
-export const titleOf = u => (u.team === 'player' && ERA_TITLES[stanceOf(u) === 'LANCE' ? 'mounted' : u.defId]?.[u.era - 2]) || classOf(u).name;
+export const titleOf = u => (u.team === 'player' && (isRisen(u) ? RISE_TITLES : ERA_TITLES)[stanceOf(u) === 'LANCE' ? 'mounted' : u.defId]?.[u.era - 2]) || classOf(u).name;
+/** Đã thăng bậc trong thời đại đang sống chưa. */
+export const isRisen = u => u.team === 'player' && u.era > 1 && u.rise === u.era;
+/** Chân dung: quân ta đổi theo thời đại và theo lần thăng cấp. */
+export function faceOf(u) {
+  if (u.team !== 'player' || !RISE_GAIN[u.defId]) return u.face;
+  return u.era > 1 ? `face_era${u.era}_${u.defId}${isRisen(u) ? '_up' : ''}_0` : isPromoted(u) ? `face_era1_${u.defId}_0` : UNITS[u.defId].face;
+}
 export const elementOf = u => ELEMENTS[u.element] || null;
 export const itemOf = slot => ITEMS[slot.id];
 export const newItem = id => ({ id, uses: ITEMS[id].maxUses });
@@ -97,7 +107,7 @@ export function skillOf(u) {
   if (u.guest) return null;
   const s = SKILLS[u.classId];
   if (!s) return null;
-  if (u.era) return { ...s, name: ERA_SKILLS[u.defId][u.era - 2] };
+  if (u.era) return { ...s, name: ERA_SKILLS[u.defId][u.era - 2], power: s.power + (isRisen(u) ? RISE_POWER : 0) };
   const stance = stanceOf(u), name = COMBO[stance]?.[u.element];   // Accor: vũ khí ghép với hệ
   if (!name) return s;
   const own = stance === 'SWORD' && u.element === 'frost';   // kiếm + Sương là chiêu gốc: Sương Trảm, thăng cấp thành Vạn Sương Trảm
@@ -106,7 +116,13 @@ export function skillOf(u) {
 export const skillReady = u => !!skillOf(u) && (u.rage || 0) >= RAGE_MAX;
 export function addRage(u, n) { if (skillOf(u)) u.rage = Math.min(RAGE_MAX, (u.rage || 0) + n); }
 export const isPromoted = u => !!classOf(u).gain;
-export const sealOf = u => (classOf(u).promotesTo && u.level >= PROMOTE_LEVEL ? u.bag.find(s => itemOf(s).use?.promote) : null) || null;
+/** Lần thăng kế tiếp của quân ta: { kind: 'class' | 'rise', level }; null nếu trong thời này không còn lần nào. */
+export function nextRise(u) {
+  if (classOf(u).promotesTo) return { kind: 'class', level: PROMOTE_LEVEL };
+  return u.team === 'player' && !u.guest && RISE_GAIN[u.defId] && u.era > 1 && !isRisen(u) ? { kind: 'rise', level: RISE_LEVEL[u.era - 2] } : null;
+}
+export const canRise = u => u.level >= (nextRise(u)?.level ?? Infinity);
+export const sealOf = u => (canRise(u) ? u.bag.find(s => itemOf(s).use?.promote) : null) || null;
 export const staffOf = u => u.bag.find(s => itemOf(s).type === 'STAFF' && canWield(u, itemOf(s))) || null;
 
 export function equip(u, index) {
@@ -133,8 +149,9 @@ export function whyNotUse(u, slot) {
   if (!use) return 'Không dùng trực tiếp được.';
   if (use.heal && u.hp >= u.stats.hp) return 'Máu đang đầy.';
   if (use.promote) {
-    if (!classOf(u).promotesTo) return 'Lớp này không thăng cấp nữa.';
-    if (u.level < PROMOTE_LEVEL) return `Cần đạt Lv${PROMOTE_LEVEL} trở lên.`;
+    const next = nextRise(u);
+    if (!next) return isRisen(u) ? 'Đã thăng bậc ở thời đại này.' : 'Đợi sang thời đại sau.';
+    if (u.level < next.level) return `Cần đạt Lv${next.level} trở lên.`;
   }
   return null;
 }
@@ -154,12 +171,31 @@ export function useItem(u, index) {
     text = `${u.name}: ${STAT[k]} +${use.stat[k]}!`;
   }
   if (use.promote) {
-    promote(u);
-    text = `${u.name} trở thành ${classOf(u).name}!`;
+    ascend(u);
+    text = `${u.name} trở thành ${titleOf(u)}!`;
   }
   wear(u, slot);
   return { ok: true, text, promoted: !!use.promote };
 }
+
+/** Những năm giữa hai thời đại: người tụt lại luyện tập đến cấp `level`, chỉ số tăng đúng theo mức trưởng thành. */
+export function catchUp(u, level) {
+  if (u.level >= level) return;
+  const { growth } = UNITS[u.defId];
+  for (const k of STAT_KEYS) u.stats[k] += Math.floor(growth[k] * (level - 1) / 100) - Math.floor(growth[k] * (u.level - 1) / 100);
+  u.level = level; u.exp = 0;
+}
+/** Dùng Thuyết Ấn: thời đầu là đổi lớp, các thời sau là thăng bậc. */
+export function ascend(u) {
+  if (nextRise(u).kind === 'class') return promote(u);
+  const gain = RISE_GAIN[u.defId];
+  for (const k in gain) u.stats[k] += gain[k];
+  u.hp += gain.hp;
+  u.rage = RAGE_MAX;
+  u.rise = u.era;
+}
+/** Chỉ số được cộng ở lần thăng vừa rồi. */
+export const gainOf = u => (isRisen(u) ? RISE_GAIN[u.defId] : classOf(u).gain);
 
 export function promote(u) {
   u.classId = classOf(u).promotesTo;
