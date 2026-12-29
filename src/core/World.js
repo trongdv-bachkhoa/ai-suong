@@ -13,6 +13,7 @@ import { FUSE_TURNS, FUSE_HEAL, fuseOf } from '../data/fusions.js';
 import { PETS, PET_IDS, GROW_PER_CHAPTER, FEED, stageOf } from '../data/pets.js';
 import { perk, artsOf, createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted, skillReady } from './Unit.js';
 import { strikeStats, inRange } from './Combat.js';
+import { RAGE_MAX } from '../data/skills.js';
 import { BAG_SIZE, CLASSES } from '../data/classes.js';
 import { Grid, distance, covers } from './Grid.js';
 
@@ -27,6 +28,7 @@ function recruitFoe(p, hard, c, extra = 0, mold = null) {
   if (hard) u.hard = true;
   return u;
 }
+const DUEL_WOUND = 0.2;   // phần máu tối đa bên thua mất, không ai ngã vì nó
 const WALKABLE = { W: 'i', '~': 'i', L: 'i' };   // ô Ngũ Hành đóng băng được
 const ORDER = Object.keys(STAGES);
 /** Bí truyền coi như đã học khi vào thẳng màn `id`. */
@@ -625,6 +627,13 @@ export class World {
     u.hp = Math.min(u.stats.hp, hp + Math.ceil(u.stats.hp * FUSE_HEAL));
     for (const k of ['chill', 'venom']) delete u[k];
     return u.hp - hp;
+  }
+  /** Kết quả đấu thần thú. Thắng: trùm choáng mất lượt kế, hết nộ, đau thêm; người thắng đầy nộ. Thua: thần thú kiệt sức, chủ bị thương. */
+  settleDuel(hero, boss, won) {
+    this.state.flags.duel = won ? 'win' : 'lose';
+    this.shots = [];
+    if (won) { boss.frozen = this.state.phase === 'enemy' ? 2 : 1; boss.rage = 0; hero.rage = RAGE_MAX; this.wound(boss, boss.stats.hp * DUEL_WOUND, 'art'); } else { (hero.used ||= {})[`divine:${hero.defId}`] = 1; this.wound(hero, hero.stats.hp * DUEL_WOUND, 'art'); }
+    return this.shots;
   }
   canSummon(u) { return u.element === 'summon' && !u.summoned && !!this.besideSpot(u); }
   besideSpot(u) { const s = this.freeSpot({ ...u, classId: 'spirit', sect: null, sect2: null }, u.x, u.y); return s && distance(s, u) <= 2 ? s : null; }

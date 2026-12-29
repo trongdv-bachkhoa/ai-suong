@@ -23,6 +23,9 @@ import { BattleState } from './BattleState.js';
 import { InventoryState } from './InventoryState.js';
 import { HelpState } from './HelpState.js';
 import { FuryState } from './FuryState.js';
+import { DuelState } from './DuelState.js';
+import { championOf } from '../core/Duel.js';
+import { FOE_BEASTS } from '../data/duels.js';
 import { DescendState } from './DescendState.js';
 import { beastOf } from '../data/divine.js';
 import { fuseOf } from '../data/fusions.js';
@@ -571,6 +574,7 @@ export class MapState {
     if (log.fury) {
       await this.engine.open(new FuryState(log.fury === 'a' ? a : d));
       this.song = 'fury';
+      await this.beastDuel(log.fury === 'a' ? a : d, log.fury === 'a' ? d : a);
     }
     if (log.grown) await this.engine.open(new EvolveState((log.grown === 'a' ? a : d).pet, { owner: log.grown === 'a' ? a : d }));
     if (log.mended?.length) await this.showHeals(log.mended);
@@ -582,6 +586,18 @@ export class MapState {
     world.sweep();
   }
 
+  /** Trùm thả thú khổng lồ ra thách đấu. Bỏ qua thì không ai được mất gì. */
+  async beastDuel(boss, near) {
+    const { world, engine } = this, hero = championOf(world, boss, near), foe = FOE_BEASTS[boss.defId];
+    if (!hero) return;
+    const beast = beastOf(hero), pick = await engine.open(new Choice(`${boss.name} thả ${foe.name} ra thách đấu. ${beast.forms[beast.form]} của ${hero.name} gầm lên đáp lại.`, [{ value: 'go', label: 'NGHÊNH CHIẾN' }, { value: 'no', label: 'KHÔNG ĐẤU' }], world.cast()[hero.defId]));
+    if (pick !== 'go') { world.state.flags.duel = 'skip'; return; }
+    const won = await engine.open(new DuelState(hero, boss, { era: world.chapter.era || 1, rng: world.rng, hard: !!world.state.hard }));
+    const shots = world.settleDuel(hero, boss, won);
+    this.persist();
+    this.pop(won ? boss : hero, won ? 'CHOÁNG!' : 'BỊ THƯƠNG', won ? '#ffe14a' : '#ff9a8a');
+    await this.showShots(shots);
+  }
   /** Diễn những gì vừa xảy ra với mặt đất: cháy, đóng băng, sập cầu, nổ thùng. */
   async showLand() {
     const list = (this.world.reacts || []).splice(0), { engine } = this;
@@ -664,7 +680,7 @@ export class MapState {
       if (!u) continue;
       if (u.frozen) {
         this.cursor = { x: u.x, y: u.y };
-        this.pop(u, 'ĐÓNG BĂNG', '#a8e4ff');
+        this.pop(u, u.boss && !u.iced ? 'CHOÁNG' : 'ĐÓNG BĂNG', '#a8e4ff');
         engine.audio.play('crackle');
         await engine.wait(520);
         u.acted = true;

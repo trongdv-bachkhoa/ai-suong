@@ -85,6 +85,8 @@ export const PAGES = [
     'Cổng tím: bước vào cổng này, ra ở cổng kia.', '# LỰA CHỌN', 'Tha hay giết một kẻ thua trận sẽ đổi đội hình và cái kết. Truyện có ba cái kết.'],
   ['# THẦN THÚ', 'Bảy thần thú quy phục bảy tướng, từ màn 1 tới màn 7. Rồng Thần theo Accor trước tiên.', 'Mỗi con chỉ theo một chủ, cộng sức cho chủ và tự tiến hóa khi sang thời đại mới.',
     'Chọn THẦN THÚ trong bảng lệnh để gọi nó giáng thế, mỗi màn một lần cho mỗi tướng.', 'Vào trại, chọn THẦN THÚ để xem đủ năm hình dạng.'],
+  ['# ĐẤU THẦN THÚ', 'Từ màn 2, trùm cuồng nộ sẽ thả thú khổng lồ ra thách đấu, mỗi màn một lần.', 'Hai con ra miếng cùng lúc: VỒ thắng GẦM, GẦM thắng THỦ, THỦ thắng VỒ.', 'Nhìn điệu bộ con thú để đoán miếng của nó. Thỉnh thoảng nó lừa.',
+    'Bấm đúng lúc hai vòng tròn khít nhau: đánh đau hơn, bị đánh nhẹ hơn. Ô có ▲ là miếng sở trường.', 'Thắng thì trùm choáng, mất lượt kế. Thua thì chủ bị thương, thần thú nghỉ hết màn.'],
   ['# PET', 'Thắng vài màn sẽ có một con pet xin theo. Tất cả có bảy con.', 'Pet cộng sức cho chủ. Nhiều con còn tự lao ra đánh thêm một đòn sau mỗi trận.',
     'Đánh trận cùng chủ thì thân hơn. Đủ thân thiết thì tiến hóa, tất cả ba bậc.', 'Vào trại, chọn PET: giao cho ai tùy ý, hoặc cho ăn tối đa ba bữa mỗi màn.', 'RÙA NÚI đỡ đòn, PHƯỢNG HOÀNG bậc 3 cứu chủ khỏi ngã.'],
 ];

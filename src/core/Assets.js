@@ -44,8 +44,9 @@ export class Assets {
     a.atlas = await loadImage(root + a.manifest.atlas);
     a.tinted = new Map();
     a.root = root;
-    const [pets, divine] = await Promise.all([loadImage(root + 'assets/pets.png'), loadImage(root + 'assets/divine.png')]);
-    a.sheets = { pets, divine };
+    const [pets, divine, foebeasts] = await Promise.all(['pets', 'divine', 'era/foebeasts'].map(n => loadImage(`${root}assets/${n}.png`)));
+    a.sheets = { pets, divine, foebeasts };
+    for (let i = 0; i < foebeasts.height / 146; i++) for (const f of [0, 1]) a.manifest.sprites[`foebeast_${i}_${f}`] = { sheet: 'foebeasts', x: f * 180, y: i * 146, w: 180, h: 146, fw: 180, fh: 142, ox: 0, oy: 0 };
     a.cutPets();
     a.cutDivine();
     return a;
