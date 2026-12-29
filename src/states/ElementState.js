@@ -1,11 +1,13 @@
 // Chọn hệ và môn phái cho từng người ở trại, hoặc trước khi bước qua Cổng Thời Đại. Hai trang, đổi bao nhiêu lần cũng được.
-import { panel, glyph, Menu, Notice, INK, GOLD, CREAM, YELLOW, DIM } from '../core/UI.js';
-import { titleOf, rankIn, duoOf } from '../core/Unit.js';
+import { panel, glyph, Notice, INK, GOLD, CREAM, YELLOW, DIM } from '../core/UI.js';
+import { titleOf, rankIn, duoOf, artCount } from '../core/Unit.js';
 import { wrap } from '../core/Assets.js';
 import { SECTS, SECT_IDS, SECRET_AT, RANKS, TASK_STEPS } from '../data/sects.js';
 import { ELEMENTS, ELEMENT_IDS, COMBO } from '../data/elements.js';
 import { CLASSES } from '../data/classes.js';
 import { SKILLS } from '../data/skills.js';
+import { ARTS, HEAD_START } from '../data/arts.js';
+import { ArtState } from './ArtState.js';
 
 const SLOT = 33, LIST_Y = 74, ROW = 21, COL = 118;
 const SROW = 14, SCOL = 79;   // lưới 18 phái: 3 cột x 6 hàng
@@ -13,7 +15,7 @@ const SROW = 14, SCOL = 79;   // lưới 18 phái: 3 cột x 6 hàng
 export class ElementState {
   /** onChange: gọi sau mỗi lần đổi. go: có thì hiện nút vào trận, gọi khi bấm. */
   constructor(world, { onChange, go, tab = 'element' } = {}) {
-    Object.assign(this, { world, onChange, go, tab, age: 0, flash: 0, menu: null });
+    Object.assign(this, { world, onChange, go, tab, age: 0, flash: 0 });
     this.party = world.team('player').filter(u => !u.guest);
     this.pick(this.party[0]);
   }
@@ -32,13 +34,6 @@ export class ElementState {
   get twin() { return (this.world.chapter.era || 1) > 1; }
   key(action) {
     const { audio } = this.engine, n = this.ids.length, step = { left: -1, right: 1, up: -this.cols, down: this.cols }[action];
-    if (this.menu) {
-      const r = this.menu.key(action);
-      if (r === 'move') audio.play('move');
-      if (r === 'cancel') { audio.play('cancel'); this.menu = null; }
-      if (r === 'ok') { const v = this.menu.value; this.menu = null; this.join(v); }
-      return;
-    }
     if (step) {   // đi quá mép trên hoặc dưới là lật trang
       const to = this.index + step;
       if (Math.abs(step) > 1 && (to < 0 || to >= n)) return this.show(this.tab === 'sect' ? 'element' : 'sect');
@@ -58,21 +53,19 @@ export class ElementState {
     this.onChange?.();
   }
   enroll() {
-    const { id, unit: u } = this, { audio, assets } = this.engine;
-    if (!this.open(id) || u.sect === id && !this.twin) return audio.play('cancel');
-    if (!this.twin) return this.join('sect');
+    const { audio } = this.engine;
+    if (!this.open(this.id)) return audio.play('cancel');
     audio.play('ok');
-    this.menu = new Menu(assets, [{ label: 'PHÁI CHÍNH', value: 'sect', off: u.sect === id }, { label: 'PHÁI PHỤ', value: 'sect2', off: u.sect === id || u.sect2 === id }], 118, 250, { width: 100 });
-    this.menu.index = u.sect === id ? 1 : 0;
+    this.engine.open(new ArtState(this, this.id));
   }
-  async join(slot) {
-    const { id, unit: u } = this, first = !u.lore || !(id in u.lore), other = slot === 'sect' ? 'sect2' : 'sect';
+  async join(slot, id = this.id) {
+    const { unit: u } = this, first = !u.lore || !(id in u.lore), other = slot === 'sect' ? 'sect2' : 'sect';
     if (u[slot] === id || u.sect === id) return this.engine.audio.play('cancel');
     if (u[other] === id) u[other] = other === 'sect2' ? null : u[other];
     u[slot] = id;
     this.flash = 1;
     this.engine.audio.play('charge');
-    if (slot === 'sect' && first) { (u.lore ||= {})[id] = 0; }
+    if (slot === 'sect' && first) { (u.lore ||= {})[id] = HEAD_START[id] || 0; }
     this.onChange?.();
     const duo = duoOf(u);
     if (duo) await this.engine.open(new Notice(`Mở hợp kích ${duo.name}! ${duo.note}.`, { life: 320 }));
@@ -89,11 +82,11 @@ export class ElementState {
     return x > 2 && x < 238 && y >= LIST_Y && y < LIST_Y + ROW * 3 ? i : -1;
   }
   click(x, y) {
-    if (this.menu) { const i = this.menu.hit(x, y); if (i < 0) { this.menu = null; return; } this.menu.index = i; return this.key('ok'); }
     if (y < 24) return this.show(x < 84 ? 'element' : 'sect');
     if (y < 60) { const u = this.party[Math.floor((x - 5) / SLOT)]; if (u) { this.pick(u); this.engine.audio.play('move'); } return; }
     const i = this.at(x, y);
     if (i >= 0) { const again = this.index === i; this.index = i; if (this.tab === 'sect' && !again) return this.engine.audio.play('move'); return this.learn(); }
+    if (this.tab === 'sect' && y > 158 && y <= 296) return this.learn();
     if (y > 296) { if (x < 120) this.go ? this.leave(true) : this.learn(); else this.leave(); }
   }
   move() {}
@@ -138,7 +131,7 @@ export class ElementState {
     ctx.restore();
     put(u.name, 10, top + 6, { color: YELLOW });
     put(titleOf(u), 10, top + 19, { bold: false });
-    if (sect) { this.drawLore(ctx, put); if (this.menu) this.menu.draw(ctx); return; }
+    if (sect) return this.drawLore(ctx, put);
     glyph(ctx, this.id, 106, 146, 2);
     put(el.name, 130, 151, { color: el.col[1] });
     const lines = this.wrapped(el);
@@ -155,7 +148,7 @@ export class ElementState {
   }
   footer(ctx, put, own) {
     panel(ctx, 2, 298, 236, 20, 'dark');
-    put(this.go ? '[VÀO TRẬN]' : own ? 'ĐANG THEO' : this.tab === 'sect' ? '[NHẬP MÔN]' : '[ĐỔI HỆ]', 10, 302, { color: this.go ? YELLOW : own ? DIM : CREAM });
+    put(this.go ? '[VÀO TRẬN]' : this.tab === 'sect' ? '[XEM CHIÊU]' : own ? 'ĐANG THEO' : '[ĐỔI HỆ]', 10, 302, { color: this.go ? YELLOW : own ? DIM : CREAM });
     put('Q: ĐỔI NGƯỜI', 120, 302, { align: 'center', bold: false, color: GOLD });
     put('[QUAY LẠI]', 230, 302, { align: 'right' });
   }
@@ -172,7 +165,7 @@ export class ElementState {
   drawLore(ctx, put) {
     const u = this.unit, { id } = this, s = SECTS[id], open = this.open(id), r = rankIn(u, id), done = u.lore?.[id] || 0;
     const era = this.world.chapter.era || 1, soft = { bold: false, color: CREAM };
-    this.footer(ctx, put, u.sect === id && !this.twin);
+    this.footer(ctx, put, !open);
     put(open ? s.name : 'BÍ TRUYỀN', 104, 164, { color: s.col });
     if (!open) { wrap(`Phải học được trong truyện, ở màn ${SECRET_AT[id].slice(7)}.`, 21).forEach((l, i) => put(l, 104, 182 + i * 13, soft)); return; }
     put(u.sect === id ? RANKS[r - 1] : u.sect2 === id ? 'PHÁI PHỤ' : `Khí: ${s.arms[era - 1]}`, 104, 177, { bold: false, color: GOLD });
@@ -181,6 +174,7 @@ export class ElementState {
     const y = 198 + lines.length * 13, next = TASK_STEPS.find(n => done < n);
     put('NHIỆM VỤ', 104, y, { color: GOLD });
     wrap(`${s.task}: ${next ? `${done}/${next}` : 'XONG'}`, 21).forEach((l, i) => put(l, 104, y + 13 + i * 13, soft));
+    put(`${artCount(u, id)}/${ARTS[id].length} CHIÊU`, 230, 283, { align: 'right', color: YELLOW });
   }
   /** Mô tả gọn cho cột hẹp (21 chữ). */
   wrapped(el) {

@@ -286,7 +286,7 @@ test('chữ trên giao diện: đủ ký tự trong phông và vừa khung', () 
 
 test('lời nhắc cho người mới: đúng lúc, vừa 3 dòng', () => {
   const w = World.create('chapter1', 3), [accor] = w.team('player');
-  const m = { world: w, mode: 'idle', selected: null, targetKind: 'attack', targets: [], targetIndex: 0, canSkill: () => false, foesInRange: () => [] };
+  const m = { world: w, mode: 'idle', selected: null, targetKind: 'attack', targets: [], targetIndex: 0, canSkill: () => false, moves: () => [], foesInRange: () => [] };
   const seen = [], now = () => TIPS.find(t => !seen.includes(t.id) && t.when(m));
   const see = id => {
     const t = now();
@@ -308,7 +308,7 @@ test('lời nhắc cho người mới: đúng lúc, vừa 3 dòng', () => {
   garm.fury = true; see('fury');
   Object.assign(m, { mode: 'target', selected: lucas, targets: [garm], canSkill: () => true });
   lucas.x = garm.x; lucas.y = garm.y + 1;
-  see('skill'); see('aim'); see('triangle');
+  see('skill'); m.moves = () => [{ id: 'thienkiem:1' }]; see('art'); m.moves = () => []; see('aim'); see('triangle');
   Object.assign(m, { mode: 'idle' });
   accor.level = 10; accor.bag.push(newItem('promo_seal')); see('seal');
   assert.equal(seen.length, TIPS.length);

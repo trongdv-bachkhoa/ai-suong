@@ -5,7 +5,8 @@ import { UNITS } from '../data/units.js';
 import { ITEMS } from '../data/weapons.js';
 import { HOME_ELEMENT, EL } from '../data/elements.js';
 import { SECTS, HOME_SECT, SECRET_AT, ACTS } from '../data/sects.js';
-import { createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted } from './Unit.js';
+import { artOf } from '../data/arts.js';
+import { perk, artsOf, createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted } from './Unit.js';
 import { strikeStats, inRange } from './Combat.js';
 import { BAG_SIZE, CLASSES } from '../data/classes.js';
 import { Grid, distance, covers } from './Grid.js';
@@ -25,6 +26,9 @@ const WALKABLE = { W: 'i', '~': 'i', L: 'i' };   // ô Ngũ Hành đóng băng �
 const ORDER = Object.keys(STAGES);
 /** Bí truyền coi như đã học khi vào thẳng màn `id`. */
 const learnedBy = id => Object.keys(SECRET_AT).filter(s => ORDER.indexOf(SECRET_AT[s]) < ORDER.indexOf(id) || STAGES[id].gate);
+
+/** Số lần nhiệm vụ môn phái được cộng cho mỗi người sau một màn thắng. */
+const FIELD_LORE = 1;
 
 export class World {
   constructor(state) {
@@ -94,6 +98,7 @@ export class World {
         if (!party && canRise(u)) ascend(u);   // vào thẳng giữa truyện thì coi như đã thăng bậc
         u.hp = u.stats.hp;
       }
+      if (!party && u.sect) u.lore = { [u.sect]: 2 * (c.gate ? 6 : +id.slice(7) - 1) };
       if (c.rules?.gravity) u.leap = 1;
       u.uid = `player:${p.unit}:${i}`;
       used.add(p.unit);
@@ -119,6 +124,7 @@ export class World {
   next() {
     const id = !this.chapter.gate && nextChapter(this.state.chapter);
     if (!id) return null;
+    for (const u of [...this.team('player'), ...(this.state.fallen || [])]) if (!u.guest && u.sect) train(u, u.sect, FIELD_LORE);   // thắng một màn cũng là học
     const party = JSON.parse(JSON.stringify([...this.team('player'), ...(this.state.fallen || []), ...(this.state.away || [])].filter(u => !u.guest)));
     return World.create(id, this.state.seed, { party, gold: this.state.gold, hard: !!this.state.hard, stash: this.state.stash, story: { ...this.state.story }, sects: [...new Set([...this.state.sects, ...(this.chapter.teach ? [this.chapter.teach] : [])])], loop: this.state.loop });
   }
@@ -169,8 +175,9 @@ export class World {
     if (u.team !== 'player') return g;
     const near = this.team('player').filter(o => o !== u && o.uid !== u.uid), wall = near.filter(o => rankIn(o, 'thietve') && distance(o, u) === 1).sort((a, b) => rankIn(b, 'thietve') - rankIn(a, 'thietve'))[0];
     const mist = Math.max(0, ...this.team('player').filter(o => rankIn(o, 'suongmon') && distance(o, u) <= 2).map(o => sectVal(o, 'suongmon', 'avo')));
-    if (!wall && !mist) return g;
-    return { ...g, def: g.def + (wall ? sectVal(wall, 'thietve', 'guard') : 0), avo: g.avo + mist, ...(wall ? { guard: wall.uid } : {}) };
+    const song = Math.max(0, ...near.filter(o => distance(o, u) <= 2).map(o => perk(o, 'aura')));
+    if (!wall && !mist && !song) return g;
+    return { ...g, def: g.def + (wall ? sectVal(wall, 'thietve', 'guard') : 0), avo: g.avo + mist + song, ...(wall ? { guard: wall.uid } : {}) };
   }
   sweep() {
     for (const u of this.units) if (u.hp <= 0 && u.team === 'enemy' && !u.boss) (this.state.graves ||= []).push({ defId: u.defId, level: u.level, x: u.x, y: u.y });
@@ -214,6 +221,7 @@ export class World {
     for (const u of this.units) { u.acted = !!u.still; delete u.mounted; delete u.dash; }
     if (s.phase === 'player') for (const u of this.units) delete u.fought;
     if (s.phase === 'player') for (const u of this.team('player')) if (u.frozen) u.acted = true;   // đóng băng: mất lượt
+    if (s.phase === 'player') for (const u of this.units) if (u.boon && --u.boon.t <= 0) delete u.boon;
     if (s.phase === 'player') { this.reinforce(); this.takeAim(); }
     for (const u of this.team(s.phase)) if (u.venom) this.wound(u, u.venom * 2, 'venom');
     const healed = [];
@@ -223,6 +231,12 @@ export class World {
       const n = Math.min(Math.ceil(u.stats.hp * pct / 100), u.stats.hp - u.hp);
       u.hp += n;
       healed.push({ unit: u, amount: n });
+    }
+    for (const u of this.team(s.phase)) {   // nội công hồi máu
+      const n = Math.min(perk(u, 'regen'), u.stats.hp - u.hp), row = healed.find(h => h.unit === u);
+      if (n <= 0) continue;
+      u.hp += n;
+      if (row) row.amount += n; else healed.push({ unit: u, amount: n });
     }
     for (const p of this.team(s.phase)) if (p.element === 'holy') for (const u of this.team(s.phase)) {   // Thánh Quang
       const n = distance(p, u) <= EL.holy.range ? Math.min(EL.holy.heal, u.stats.hp - u.hp) : 0;
@@ -325,6 +339,10 @@ export class World {
     const total = log.strikes.reduce((n, s) => n + (s.side === 'a' ? s.dmg : 0), 0), out = [];
     if (d.decoy) train(this.units.find(o => o.uid === d.owner) || {}, 'anhmon');
     if (a.classId === 'beast') train(this.units.find(o => o.uid === a.owner) || {}, 'nguthu');
+    const { art } = log, eff = art?.eff || {};
+    if (art) this.spend(a, art.id);
+    if (eff.boon) this.bless(a, eff.boon);
+    if (d.hp <= 0 && a.hp > 0 && a.hp < a.stats.hp && perk(a, 'feast')) { const hp = a.hp; a.hp = Math.min(a.stats.hp, hp + perk(a, 'feast')); log.feast = a.hp - hp; }
     if (!total) return out;
     const hurt = (u, amount, kind, from) => {
       const n = Math.min(u.hp - 1, Math.max(1, Math.floor(amount)));
@@ -346,6 +364,11 @@ export class World {
     const behind = n => foes.find(u => u.hp > 0 && covers(u, d.x + line[0] * n, d.y + line[1] * n));
     if (rankIn(a, 'longthuong')) { const u = behind(1); if (u && hurt(u, total * sectVal(a, 'longthuong', 'rate'), 'pierce', d)) train(a, 'longthuong'); }
     if (rankIn(a, 'longky')) for (const n of [1, 2]) { const u = behind(n); if (u && hurt(u, total * sectVal(a, 'longky', 'rate'), 'breath', d)) train(a, 'longky'); }
+    if (eff.venom && d.hp > 0) d.venom = Math.min(6, (d.venom || 0) + eff.venom);
+    if (eff.chill && d.hp > 0) d.chill = 1;
+    if (eff.splash) for (const u of next) hurt(u, total * eff.splash, 'art', d);
+    if (eff.line) for (let n = 1; n <= eff.line[0]; n++) { const u = behind(n); if (u) hurt(u, total * eff.line[1], 'art', d); }
+    if (eff.burn) this.ignite(d.x, d.y, eff.burn);
     if (d.venom && d.hp <= 0) for (const u of next) u.venom = Math.max(u.venom || 0, d.venom);
     if (this.chapter.rules?.support && a.team === 'player' && d.hp > 1) {   // từ thời Hiện Đại: đồng đội cầm súng bắn yểm trợ
       const pal = this.team('player').find(u => u !== a && !u.guest && weaponsOf(u).some(w => itemOf(w).type === 'BOW' && inRange(itemOf(w), distance(u, d))));
@@ -353,6 +376,7 @@ export class World {
     }
     const duo = duoOf(a)?.id, shove = (u, [dx, dy], power) => this.shove(u, dx, dy, power, hurt, duo === 'trapfist' && a);
     if (rankIn(a, 'quyenmon') && distance(a, d) <= 2 && d.hp > 0) { shove(d, line, sectVal(a, 'quyenmon', 'wall')); train(a, 'quyenmon'); }
+    if (eff.shove && d.hp > 0 && distance(a, d) <= 2) shove(d, line, eff.shove);
     if (duo === 'skyfall') for (const u of next) if (u.hp > 0) shove(u, [Math.sign(u.x - d.x), Math.sign(u.y - d.y)], 4);
     return out;
   }
@@ -369,14 +393,27 @@ export class World {
   // ------------------------------------------------------------ nút riêng của môn phái
   /** Số lần còn dùng được trong trận này. */
   left(u, id) {
+    const art = artOf(id);
+    if (art) return artsOf(u).includes(id) ? art.uses - (u.used?.[id] || 0) : 0;
     const max = { turret: ['coquan', 'turret'], trap: ['coquan', 'traps'], decoy: ['anhmon', 'decoy'], freeze: ['nguhanh', 'land'], blaze: ['nguhanh', 'land'], song: ['nhacphuong', 'song'], raise: ['vonghon', 'raise'], rewind: ['thienco', 'back'], hack: ['madao', 'hack'], swap: ['suongmon', 'swap'] }[id];
     const n = max ? sectVal(u, ...max) : id === 'revive' ? +!!rankIn(u, 'thanhy') : id === 'beast' ? +!!rankIn(u, 'nguthu') : 0;
     return n - (u.used?.[id === 'blaze' ? 'freeze' : id] || 0);
   }
+  /** Chiêu đánh của phái còn dùng được: bật khi ngắm mục tiêu. */
+  strikes(u) { return artsOf(u).map(artOf).filter(a => a.kind === 'hit' && this.left(u, a.id) > 0); }
+  spend(u, id) { (u.used ||= {})[id] = (u.used[id] || 0) + 1; train(u, artOf(id).sect); }
+  bless(u, boon, t = 1) { u.boon = { ...u.boon, ...boon, t: Math.max(t, u.boon?.t || 0) }; }
   /** Các nút môn phái bấm được khi đứng tại chỗ này. */
-  actsOf(u) { return Object.keys(ACTS).filter(id => this.left(u, id) > 0 && this.canAct(u, id)); }
+  actsOf(u) { return [...Object.keys(ACTS), ...artsOf(u).filter(id => artOf(id).kind === 'field')].filter(id => this.left(u, id) > 0 && this.canAct(u, id)); }
   canAct(u, id) {
-    const s = this.state;
+    const s = this.state, art = artOf(id);
+    if (art) {
+      if (art.aim) return this.actTargets(u, id).length > 0;
+      if (art.spawn) return !!this.besideSpot(u);
+      if (art.foe) return this.near(u, 'enemy', art.r).length > 0;
+      const mates = this.near(u, 'player', art.r), { ally } = art;
+      return ally.boon ? true : mates.some(o => (ally.heal && o.hp < o.stats.hp) || (ally.ready && this.tired(o, u)) || (ally.clean && (o.venom || o.chill)));
+    }
     if (ACTS[id].aim) return this.actTargets(u, id).length > 0;
     if (id === 'freeze') return this.icy(u).length > 0;
     if (id === 'trap') return this.around(u, 1).length > 0;
@@ -385,7 +422,11 @@ export class World {
     if (id === 'rewind') return !!s.past;
     return id === 'blaze' || !!this.freeSpot({ ...u, classId: 'spirit', sect: null, sect2: null }, u.x, u.y);
   }
+  near(at, team, r) { return this.team(team).filter(o => distance(at, o) <= r); }
+  tired(o, u) { return o !== u && o.acted && !o.still && !o.frozen; }
   actTargets(u, id) {
+    const art = artOf(id);
+    if (art) return this.near(u, art.aim === 'foe' ? 'enemy' : 'player', art.range).filter(o => art.aim === 'foe' || (art.ally.ready ? this.tired(o, u) : o !== u));
     if (id === 'song') return this.team('player').filter(o => o !== u && o.acted && !o.still && !o.frozen && distance(o, u) === 1);
     if (id === 'hack') return this.team('enemy').filter(o => !o.boss && classOf(o).kind === 'machine' && distance(o, u) <= 3);
     if (id === 'swap') return this.team('player').filter(o => o !== u && !o.still && distance(o, u) <= 8 && [[o, u], [u, o]].every(([a, b]) => Number.isFinite(this.grid.at(b.x, b.y).cost[classOf(a).move])));
@@ -404,16 +445,48 @@ export class World {
     return out;
   }
   guest(u, defId, x, y, level, extra) {
-    const spot = this.freeSpot({ ...createUnit(defId, 'enemy', x, y) }, x, y), g = createUnit(defId, 'player', spot.x, spot.y, level);
+    const spot = this.freeSpot({ ...createUnit(defId, 'enemy', x, y) }, x, y), g = createUnit(defId, 'player', spot.x, spot.y, level + perk(u, 'pet'));
     Object.assign(g, { uid: `player:${defId}:${u.defId}:${this.state.turn}:${this.units.length}`, guest: true, owner: u.uid, sect: null, ...extra });
     this.units.push(g);
     return g;
+  }
+  /** Chiêu trên bản đồ. Kết quả từng người nằm trong shots (mất máu) và healed (hồi máu). */
+  castArt(u, art, target) {
+    const at = target || u, { foe, ally, self, spawn } = art, healed = [];
+    let last = at, n = 0;
+    this.shots = [];
+    const heal = (o, amount) => { const k = Math.min(amount, o.stats.hp - o.hp); if (k > 0) { o.hp += k; healed.push({ unit: o, amount: k }); } };
+    if (foe) for (const o of this.near(at, 'enemy', art.r)) {
+      const arm = weaponsOf(u).map(itemOf)[0];
+      n++;
+      if (foe.hurt) this.wound(o, (u.stats.atk + (arm?.might || 4)) * foe.hurt, 'art', u);
+      if (foe.chill || (foe.ice && o.boss)) o.chill = 1;
+      if (foe.ice && !o.boss) o.frozen = 1;
+      if (foe.venom) o.venom = Math.min(6, (o.venom || 0) + foe.venom);
+      if (foe.boon) this.bless(o, foe.boon);
+      if (foe.shove) { const dx = o.x - u.x, dy = o.y - u.y, flat = Math.abs(dx) >= Math.abs(dy); this.shove(o, flat ? Math.sign(dx) : 0, flat ? 0 : Math.sign(dy), foe.shove, (v, k) => this.wound(v, k, 'art')); }
+    }
+    if (ally) for (const o of this.near(at, 'player', art.r)) {
+      if (ally.ready && !this.tired(o, u)) continue;
+      n++;
+      if (ally.heal) heal(o, ally.heal);
+      if (ally.clean) for (const k of ['venom', 'chill', 'frozen']) delete o[k];
+      if (ally.boon) this.bless(o, ally.boon, ally.turns);
+      if (ally.ready) o.acted = false;
+    }
+    if (self?.heal) heal(u, self.heal);
+    if (art.ghost) { u.ghost = 1; delete u.fought; }
+    if (art.burn) this.ignite(u.x, u.y, art.burn, true);
+    for (let i = 0; i < (spawn?.n || 0) && this.besideSpot(u); i++) last = this.guest(u, spawn.unit, u.x, u.y, u.level + spawn.level, { ...(spawn.still ? { still: true, acted: true } : {}), ...(spawn.life ? { life: spawn.life } : {}) });
+    train(u, art.sect);
+    return { text: art.name, unit: last, art, healed, n };
   }
   /** Làm phép của môn phái. Trả về { text, unit } để hiện trên bản đồ; world là ván mới nếu vừa quay ngược. */
   act(u, id, target = null) {
     const s = this.state, key = id === 'blaze' ? 'freeze' : id;
     (u.used ||= {})[key] = (u.used[key] || 0) + 1;
     u.acted = true;
+    if (artOf(id)) return this.castArt(u, artOf(id), target);
     if (id === 'turret') return { text: 'TRỤ BẮN', unit: this.guest(u, 'gunpost', u.x, u.y, u.level, { still: true, acted: true }) };
     if (id === 'trap') { for (const p of this.around(u, 1)) (s.traps ||= {})[`${p.x},${p.y}`] = { dmg: sectVal(u, 'coquan', 'trap'), owner: u.uid }; return { text: 'ĐÃ GÀI BẪY', unit: u }; }
     if (id === 'decoy') {

@@ -26,10 +26,11 @@ src/data/                  weapons, classes, units, skills (tuyệt chiêu), bos
 src/data/music.js          Nhạc nền viết bằng tên nốt (cách ghi ở đầu tệp)
 src/core/                  Engine, Input, Assets, UI, Audio, Save | Grid, Unit, Combat, AI, World (luật chơi, không đụng màn hình)
 src/core/Fx.js             hiệu ứng giao tranh vẽ bằng công thức: mỗi mục trong DEFS là một hàm (x, y, k) ra độ sáng
-src/states/                TitleState, MapState, WorldState, ElementState (Hệ & Phái), InventoryState, BattleState, EndState
+src/states/                TitleState, MapState, WorldState, ElementState (Hệ & Phái), ArtState (sáu chiêu), InventoryState, BattleState, EndState
 src/data/elements.js       sáu hệ và chiêu kết hợp vũ khí x hệ
 src/data/styles.js         thế đánh theo vũ khí của bảy tướng
 src/data/sects.js          18 môn phái, sáu bí truyền, nút riêng, hợp kích
+src/data/arts.js           108 chiêu: mỗi phái sáu chiêu (luật gốc, nội công, đòn đánh, phép), mốc học, màu hiệu ứng
 src/data/foes.js           quân địch và vũ khí của các chương sau
 src/data/endings.js        ba cái kết
 src/data/eras.js           danh hiệu, trang bị, lớp và quân địch của bốn thời đại sau
@@ -64,7 +65,8 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 - Thăng bậc: mỗi thời đại 2 đến 5 dùng Thuyết Ấn được một lần (`RISE_LEVEL`, `RISE_GAIN`, `RISE_TITLES` trong `data/eras.js`), ghi vào `u.rise`. Nút THĂNG BẬC ở trại lấy ấn có sẵn hoặc mua luôn (`World.rise`). Sang thời mới, người tụt cấp được kéo lên (`catchUp`).
 - Đổi vũ khí là đổi hình: `Assets.unitSet` tìm hình theo thế (`ERA_FORMS`), rồi hình đã thăng bậc (`_up`), cuối cùng mới tới hình gốc. Vẽ thêm thế thì sửa `tools/era/forms.py` rồi chạy `forms.py variants` và `forms.py crests`.
 - Chân dung theo thời đại do `faceOf` chọn, vẽ bằng `tools/era/faces.py`.
-- Môn phái: `u.sect` là phái chính, `u.sect2` là phái phụ (từ chương 6). `u.lore` đếm nhiệm vụ, `TASK_STEPS` là mốc lên bậc.
+- Môn phái: `u.sect` là phái chính, `u.sect2` là phái phụ (từ chương 6). `u.lore` đếm nhiệm vụ, `TASK_STEPS` là mốc lên bậc, `UNLOCK` trong `data/arts.js` là mốc học chiêu. Tung chiêu và thắng màn cũng được tính.
+- Ba loại chiêu: `pass` cộng qua `perk()` trong Unit.js; `hit` là đòn đưa vào `resolveBattle` thay cho tuyệt chiêu; `field` chạy trong `World.castArt`. Tăng giảm sức tạm thời nằm ở `u.boon`, hết hạn đầu lượt ta.
 - Luật thời đại: `towns` (thuế), `barrage` (pháo ngắm trước), `console` (bàn phím mở cửa, đổi phe trụ súng), cổng dịch chuyển, `rules.gravity`.
 
 - Thế của Accor (kiếm, rìu, kị binh) là loại của vũ khí đang đứng đầu túi (`stanceOf`). Lên ngựa chạy quá tầm đi bộ thì lượt đó chỉ đánh bằng thương. Cưỡi thú được thêm 2 bước và 2 giáp; mỗi thời một thú cưỡi, vẽ trong `tools/era/mount.py`.

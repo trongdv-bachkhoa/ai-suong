@@ -1,11 +1,13 @@
 // Giao tranh 1v1. Kết quả đã được Combat.js tính xong; state này chỉ diễn lại theo nhật ký.
 import { STAT } from '../data/text.js';
-import { panel, hpBar, glyph, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
-import { Fx } from '../core/Fx.js';
+import { panel, mix, hpBar, glyph, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
+import { Fx, PALETTES } from '../core/Fx.js';
 import { damageText } from '../core/Combat.js';
 import { ELEMENTS } from '../data/elements.js';
 import { Stage } from '../show/Stage.js';
 import { ULT } from '../show/skills.js';
+import { ART_FX } from '../data/arts.js';
+import { SECTS } from '../data/sects.js';
 import { faceOf, isPromoted, classOf, equippedItem, attackWeapon, STAT_KEYS } from '../core/Unit.js';
 
 const FLOOR = 192;                 // chân nhân vật
@@ -94,6 +96,7 @@ export class BattleState {
     const { u } = f, hero = u.defId;
     if (u.team !== 'player' || !ULT[hero] || this.kind === 'heal') return null;
     const era = u.era || (isPromoted(u) ? 1 : 0);
+    if (s.skill?.sect) return null;   // chiêu môn phái diễn bằng playSkill với màu của phái
     if (s.skill?.combo && !s.skill.combo.own) return { kind: 'combo', hero, era, ...s.skill.combo };
     if (s.skill) return { kind: 'ult', hero, era };
     if (hero === 'accor' && ['AXE', 'LANCE'].includes(f.weapon.type)) return { kind: 'act', hero, era, stance: f.weapon.type };
@@ -118,6 +121,8 @@ export class BattleState {
       for (const [name, pal] of ACCENT[f.u.element] || []) list.push([name, pal]);
     }
     if (this.log?.strikes[0]?.skill) list.push(['cross', 'gold'], ['blast', 'fire'], ['quake', 'dust'], ['rays', 'holy']);
+    const art = this.log?.art && ART_FX[this.log.art.sect];
+    if (art) list.push(['circle', art[0]], ...art[1].map(n => [n, art[0]]));
     if (this.log?.strikes.some(s => s.crit)) list.push(['cross', 'gold']);
     if (this.log?.strikes.some(s => s.hit && !s.dmg)) list.push(['guard', 'steel']);
     return list;
@@ -307,13 +312,15 @@ export class BattleState {
     const { seq, impact } = classOf(me.u).battle || DEFAULT_ANIM;
     this.pose(me, `atk_${seq[0]}`);
     engine.audio.play('charge');
-    await this.cutIn(me, name);
+    const { sect } = s.skill, [pal, marks] = ART_FX[sect] || [SPELLS[w.fx] ? w.fx : 'holy', []], tones = sect ? PALETTES[pal].slice(1, 4) : COLORS[w.fx];
+    const mark = (i, delay = 0) => { const n = marks[i % marks.length]; if (n) fx.play(n, pal, foe.x, ['quake', 'ground', 'spikes', 'shafts', 'halo', 'circle'].includes(n) ? FLOOR + 2 : CHEST, { dir: i % 2 ? -me.dir : me.dir, at: 1, delay }); };
+    await this.cutIn(me, name, sect ? SECTS[sect].col : null, s.skill.uses > 1 ? 480 : 720);
     this.dark = 0.6;
     this.focusSide = s.side;
     this.focus = 40;
-    me.glow = '#ffd84a';
-    this.fx.play('circle', SPELLS[w.fx] ? w.fx : 'holy', me.x, FLOOR, { back: true, life: 50 });
-    for (let i = 0; i < 5; i++) { this.gather(me, SPELLS[w.fx] ? w.fx : 'holy'); await engine.wait(70); }
+    me.glow = sect ? SECTS[sect].col : '#ffd84a';
+    this.fx.play('circle', pal, me.x, FLOOR, { back: true, life: 50 });
+    for (let i = 0; i < 5; i++) { this.gather(me, SPELLS[pal] ? pal : SPELLS[w.fx] ? w.fx : 'holy'); await engine.wait(70); }
     me.ghost = 'gold';
     this.combo = { n: 0, dmg: 0, born: 0, x: me.left ? 34 : 206 };
     for (let i = 0; i < chain; i++) {
@@ -325,7 +332,8 @@ export class BattleState {
       foe.flash = 1; foe.lean = -8 - (i % 2) * 5;
       foe.x = foe.home + me.dir * (3 + (i % 3) * 3);
       engine.audio.play(i % 2 ? 'hit' : 'slice');
-      this.sparks(foe.x, CHEST + (i % 3 - 1) * 12, 9, COLORS[w.fx], me.dir * (i % 2 ? -1 : 1), 1.1);
+      this.sparks(foe.x, CHEST + (i % 3 - 1) * 12, 9, tones, me.dir * (i % 2 ? -1 : 1), 1.1);
+      if (sect) mark(i);
       engine.punch(2, 6, 2);
       await engine.wait(34);
       foe.flash = 0;
@@ -334,6 +342,7 @@ export class BattleState {
     this.combo = { ...this.combo, n: hits, dmg: s.dmg, born: engine.tick, last: true };
     fx.play('cross', 'gold', foe.x, CHEST, { dir: me.dir, at: 2 });
     if (w.fx === 'slash') fx.play('rays', 'holy', foe.x, CHEST, { at: 1 });
+    if (sect) { marks.forEach((_, i) => mark(i, i * 5)); this.sparks(foe.x, CHEST, 30, tones, me.dir, 1.4); this.rings.push({ x: foe.x, y: CHEST, r: 8, life: 18, color: SECTS[sect].col, big: true }); }
     me.trail = false;
     me.turn = 1;
     await this.impact(me, foe, { ...s, crit: true, title: name }, w);
@@ -451,11 +460,11 @@ export class BattleState {
   }
 
   /** Chí mạng: nền tối lại, chân dung lướt ngang màn hình. */
-  async cutIn(me, title = 'BẠO KÍCH') {
+  async cutIn(me, title = 'BẠO KÍCH', col = null, ms = 720) {
     const { engine } = this;
     engine.audio.play('cutin');
-    this.cut = { f: me, k: 0, title };
-    await engine.tween(720, k => { this.cut.k = k; });
+    this.cut = { f: me, k: 0, title, col };
+    await engine.tween(ms, k => { this.cut.k = k; });
     this.cut = null;
     this.white = 4;
   }
@@ -811,7 +820,7 @@ export class BattleState {
     ctx.save();
     // Dải nghiêng
     ctx.beginPath(); ctx.moveTo(-8, mid - h + 8); ctx.lineTo(248, mid - h - 8); ctx.lineTo(248, mid + h - 8); ctx.lineTo(-8, mid + h + 8); ctx.closePath(); ctx.clip();
-    ctx.fillStyle = f.u.team === 'enemy' ? '#8c1420' : '#1a4ad0'; ctx.fillRect(-8, 60, 256, 110);
+    ctx.fillStyle = this.cut.col ? mix(this.cut.col, '#101a50', 0.45) : f.u.team === 'enemy' ? '#8c1420' : '#1a4ad0'; ctx.fillRect(-8, 60, 256, 110);
     for (let i = 0; i < 26; i++) {   // vệt tốc độ
       const y = 66 + (i * 37) % 96, len = 30 + (i * 53) % 70, x = ((i * 71 + tick * (9 + i % 5)) % 360) - 90;
       ctx.fillStyle = i % 3 ? 'rgba(255,255,255,.28)' : 'rgba(255,225,74,.6)';

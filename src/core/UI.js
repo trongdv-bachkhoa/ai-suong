@@ -24,7 +24,7 @@ export function panel(ctx, x, y, w, h, tone = 'blue') {
   for (const [cx, cy] of [[x + 2, y + 2], [x + w - 3, y + 2], [x + 2, y + h - 3], [x + w - 3, y + h - 3]]) ctx.fillRect(cx, cy, 1, 1);
 }
 const cache = new Map();
-function mix(a, b, k) {
+export function mix(a, b, k) {
   const key = a + b + k;
   if (!cache.has(key)) {
     const v = [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k));

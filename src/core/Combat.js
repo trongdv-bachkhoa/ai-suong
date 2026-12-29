@@ -2,7 +2,7 @@
 import { TRIANGLE, TRIANGLE_BONUS, SLAY_BONUS } from '../data/weapons.js';
 import { RAGE } from '../data/skills.js';
 import { EL } from '../data/elements.js';
-import { styleOf, sectVal, rankIn, train, isHidden, classOf, attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
+import { perk, styleOf, sectVal, rankIn, train, isHidden, classOf, attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
 
 export const DOUBLE_SPEED = 4;    // SPD hơn từ mức này thì đánh đúp
 export const CRIT_MULTIPLIER = 3;
@@ -16,7 +16,7 @@ export const slays = (w, u) => !!w.slay && [classOf(u).move, classOf(u).kind].in
 
 const DARK = ['undead', 'dark'];
 /** Sát lực cộng thêm nhờ hệ và thế đánh. */
-function edge(a, d, w) {
+function edge(a, d, w, opening) {
   const style = styleOf(a);
   let n = Math.min((style.dash || 0) + sectVal(a, 'longthuong', 'dash'), a.dash || 0) + (style.dmg || 0);
   n += Math.floor(sectVal(a, 'cuongphu', 'rage') * (1 - a.hp / a.stats.hp));
@@ -28,7 +28,7 @@ function edge(a, d, w) {
   if (a.demon) n += EL.demon.formDmg;
   if (a.element === 'holy' && (DARK.includes(classOf(d).kind) || ['shadow', 'demon'].includes(d.element))) n += EL.holy.slay;
   if (d.element === 'holy') n -= EL.holy.guard;
-  return n;
+  return n + perk(a, 'dmg', d, opening) - perk(d, 'wall', a);
 }
 /** Số liệu một chiều: a đánh d, d đứng trên địa hình `ground`. opening: a là bên ra đòn trước. */
 export function strikeStats(a, d, ground, opening = false) {
@@ -39,25 +39,27 @@ export function strikeStats(a, d, ground, opening = false) {
   const slay = slays(w, d), each = w.brave ? 2 : 1;
   const style = styleOf(a), cover = styleOf(d), luck = Math.floor(a.stats.lck / 2), wall = guard + ground.def + (cover.wall || 0);
   const armor = Math.floor(wall * (1 - (style.pierce || 0)));
-  const dodge = (d.element === 'shadow' ? EL.shadow.avo : 0) + (cover.dodge || 0) + sectVal(d, 'thienkiem', 'dodge');
+  const dodge = (d.element === 'shadow' ? EL.shadow.avo : 0) + (cover.dodge || 0) + sectVal(d, 'thienkiem', 'dodge') + perk(d, 'dodge', a);
   const sneak = opening ? (a.element === 'shadow' ? EL.shadow.crit : 0) + (style.crit || 0) + (isHidden(a) ? sectVal(a, 'anhmon', 'crit') : 0) : 0;
   return {
     weapon: w,
     tri,
     slay,
     each,   // số nhát mỗi lần ra đòn
-    dmg: Math.max(0, a.stats.atk + w.might * (slay ? 1 + SLAY_BONUS : 1) + tri * TRIANGLE_BONUS.dmg + edge(a, d, w) - armor),
-    hit: clamp(a.stats.skl * 2 + luck + w.hit + (style.hit || 0) + tri * TRIANGLE_BONUS.hit - (d.stats.spd * 2 + d.stats.lck + ground.avo + dodge), 0, 100),
-    crit: clamp(w.crit + Math.floor(a.stats.skl / 2) - d.stats.lck + sneak, 0, 100),
+    dmg: Math.max(0, a.stats.atk + w.might * (slay ? 1 + SLAY_BONUS : 1) + tri * TRIANGLE_BONUS.dmg + edge(a, d, w, opening) - armor),
+    hit: clamp(a.stats.skl * 2 + luck + w.hit + (style.hit || 0) + perk(a, 'hit', d, opening) + tri * TRIANGLE_BONUS.hit - (d.stats.spd * 2 + d.stats.lck + ground.avo + dodge), 0, 100),
+    crit: clamp(w.crit + Math.floor(a.stats.skl / 2) - d.stats.lck + sneak + perk(a, 'crit', d, opening), 0, 100),
     times: !a.chill && a.stats.spd - d.stats.spd >= (style.quick || DOUBLE_SPEED) ? each * 2 : each,
   };
 }
 
+/** skill: true là tuyệt chiêu, hoặc một chiêu `hit` của môn phái (data/arts.js). */
+const moveOf = (a, skill) => (skill === true ? skillOf(a) : skill || null);
 /** Dự đoán cả hai chiều; d là null nếu bên thủ không phản công được. */
 export function forecast(a, d, groundA, groundD, distance, skill = false) {
   const own = inRange(attackWeapon(a), distance) ? strikeStats(a, d, groundD, true) : null;
   return {
-    a: own && skill ? empower(own, skillOf(a)) : own,
+    a: own && skill ? empower(own, moveOf(a, skill)) : own,
     d: !d.frozen && inRange(attackWeapon(d), distance) ? strikeStats(d, a, groundA) : null,
   };
 }
@@ -115,7 +117,8 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
   const landed = new Set(), cold = { a: a.chill, d: d.chill };
   let riposte = false;
   a.fought = d.fought = true;
-  if (skill) a.rage = 0;
+  if (skill === true) a.rage = 0;
+  if (skill && skill !== true) log.art = skill;
   if (a.hp * 2 < a.stats.hp) train(a, 'cuongphu');
   const strike = (by, to, stats, side, move = null, sure = false) => {
     if (!stats || by.hp <= 0 || to.hp <= 0 || by.frozen) return;   // vừa đóng băng giữa trận thì thôi đánh
@@ -129,7 +132,7 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     const entry = { side, hit, crit, dmg, hp: to.hp, broke: null };
     if (move) entry.skill = move;
     if (sure) entry.riposte = true;
-    const drain = (move?.drain || stats.weapon.drain || 0) + (by.element === 'shadow' ? EL.shadow.drain : 0) + (styleOf(by).drain || 0);
+    const drain = (move?.drain || move?.eff?.drain || stats.weapon.drain || 0) + (by.element === 'shadow' ? EL.shadow.drain : 0) + (styleOf(by).drain || 0);
     if (drain && dmg) { by.hp = Math.min(by.stats.hp, by.hp + Math.round(dmg * drain / 100)); entry.drain = by.hp; }
     if (hit) {
       landed.add(by);
@@ -154,7 +157,7 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     for (let i = move ? 1 : 0; i < (stats?.each || 0); i++) strike(by, to, stats.base || stats, side);
   };
   const twice = s => !!s && s.times > s.each;
-  round(a, d, f.a, 'a', skill ? skillOf(a) : null);
+  round(a, d, f.a, 'a', moveOf(a, skill));
   round(d, a, f.d, 'd');
   if (twice(f.a)) round(a, d, f.a.base || f.a, 'a');
   else if (twice(f.d)) round(d, a, f.d, 'd');
@@ -164,7 +167,7 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     log.exp.push({ side, amount, fromExp, fromLevel, ups: gainExp(u, amount, rng) });
   }
   for (const [u, side] of [[a, 'a'], [d, 'd']]) if (furyDue(u)) { log.fury = side; enrage(u); }
-  if (skill && a.element === 'demon' && a.hp > 0) { a.demon = EL.demon.form; a.karma = (a.karma || 0) + 1; log.demon = true; }
+  if (skill === true && a.element === 'demon' && a.hp > 0) { a.demon = EL.demon.form; a.karma = (a.karma || 0) + 1; log.demon = true; }
   a.acted = true;
   return log;
 }

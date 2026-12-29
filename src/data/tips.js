@@ -34,6 +34,7 @@ export const TIPS = [
   { id: 'stance', when: m => m.mode === 'move' && m.selected && !m.selected.guest && m.arms?.length > 1 && m.world.state.turn > 1, text: () => 'Đổi vũ khí là đổi thế đánh, ai cũng có thế riêng. Bấm món khác ở trên (Q), luật của thế ghi ngay dưới.' },
   // Khi ngắm
   { id: 'skill', when: m => aiming(m) && m.canSkill() && !m.useSkill, text: () => 'Thanh nộ đã đầy! Bấm Q (TAB) hoặc bấm vào thanh đỏ để BẬT tuyệt chiêu, rồi Z để đánh.' },
+  { id: 'art', when: m => aiming(m) && m.moves().length && !m.useSkill, text: () => 'Ô màu có số là chiêu môn phái, số là lượt còn lại. Bấm vào ô (hoặc Q) để bật, rồi Z để đánh.' },
   { id: 'aim', when: aiming, text: () => 'SÁT LỰC là máu sẽ mất, TRÚNG là tỉ lệ đánh trúng. Bấm biểu tượng hoặc ◄ ► đổi vũ khí, Z để đánh.' },
   { id: 'triangle', when: m => aiming(m) && versus(m)?.tri, text: () => '▲ là lợi thế, ▼ là bất lợi: KIẾM thắng RÌU, RÌU thắng THƯƠNG, THƯƠNG thắng KIẾM.' },
   // Chuyện gấp
@@ -74,8 +75,8 @@ export const PAGES = [
     'SILKE: lửa lan, sét bạo kích, phép khác đỡ đòn.', 'SISA: sách phép hút máu, trượng thêm giáp.', 'RINA: kiếm sắc BẠT ĐAO, kiếm khác LIÊN ĐAO.', 'BOREN: RÌU xuyên giáp, THƯƠNG đỡ, KIẾM chắc tay.'],
   ['# SÁU HỆ', 'SƯƠNG: làm chậm rồi đóng băng.', 'LÔI: sét nhảy sang địch bên cạnh.', 'BÓNG TỐI: khó trúng, hút máu, tàng hình khi không giao tranh.', 'ÁC MA: rất đau nhưng tự mất máu, tung tuyệt chiêu thì hóa quỷ.', 'THÁNH QUANG: đỡ đau, hồi máu cho cả nhóm.', 'TRIỆU HỒI: gọi cận vệ hồn, mỗi trận một lần.',
     '# CỔNG THỜI ĐẠI', 'Bốn trận ở bốn thời đại sau, vào từ màn hình đầu. Không ảnh hưởng ván đang chơi.'],
-  ['# MƯỜI TÁM MÔN PHÁI', 'Vào trại, chọn HỆ & PHÁI, bấm trang MÔN PHÁI. Đổi tự do.', 'Mỗi phái một luật đánh hoặc một nút riêng trên menu.',
-    'Làm nhiệm vụ của phái trong trận để lên hạng, chiêu mạnh dần.', 'Sáu bí truyền phải học được trong truyện.', 'Từ phần Thống Nhất, mỗi người có thêm một phái phụ. Có cặp phái mở ra hợp kích.'],
+  ['# MƯỜI TÁM MÔN PHÁI', 'Vào trại, chọn HỆ & PHÁI, bấm trang MÔN PHÁI. Đổi tự do.',
+    'Mỗi phái có sáu chiêu: nội công tự có tác dụng, đòn đánh bật khi ngắm (Q), phép nằm trên menu.', 'Làm nhiệm vụ của phái, tung chiêu và thắng trận để học thêm chiêu. Bấm vào phái để xem cả sáu.', 'Sáu bí truyền phải học được trong truyện.', 'Từ phần Thống Nhất, mỗi người có thêm một phái phụ. Có cặp phái mở ra hợp kích.'],
   ['# CHIẾN TRƯỜNG MỚI', 'Thành: đứng lên để chiếm, mỗi lượt thu thuế.', 'Ô đỏ nhấp nháy: pháo sắp rơi, tránh ra trước khi hết lượt.', 'Bàn phím máy: đứng lên rồi CHIẾM QUYỀN MÁY để mở cửa hoặc đổi phe trụ bắn.',
     'Cổng tím: bước vào cổng này, ra ở cổng kia.', '# LỰA CHỌN', 'Tha hay giết một kẻ thua trận sẽ đổi đội hình và cái kết. Truyện có ba cái kết.'],
 ];

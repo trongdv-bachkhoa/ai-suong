@@ -5,6 +5,7 @@ import { CLASSES } from '../src/data/classes.js';
 import { distance } from '../src/core/Grid.js';
 import { planTurn, applyWeapon } from '../src/core/AI.js';
 import { skillReady, useItem, staffOf, itemOf, addItem, weaponsOf, canWield } from '../src/core/Unit.js';
+import { artOf } from '../src/data/arts.js';
 import { resolveBattle, resolveHeal } from '../src/core/Combat.js';
 
 const LEADER = { chapter2: 'morva' };
@@ -12,7 +13,7 @@ const LEADER = { chapter2: 'morva' };
 function tryAct(w, u) {
   const near = w.team('enemy').filter(o => distance(o, u) <= 5).length;
   for (const id of w.actsOf(u)) {
-    if (id === 'rewind' || id === 'freeze' || id === 'swap' || (!near && !['revive', 'song'].includes(id))) continue;
+    if (id === 'rewind' || id === 'freeze' || id === 'swap' || (!near && !['revive', 'song'].includes(id) && !artOf(id)?.ally?.heal)) continue;
     const [t] = w.actTargets(u, id).sort((a, b) => b.stats.atk - a.stats.atk);
     w.act(u, id, t);
     return true;
@@ -70,7 +71,7 @@ export function autoplay(w) {
       const go = w.approach(u, p), end = go.path[go.path.length - 1];
       u.x = end.x; u.y = end.y; p.target = go.target;
       if (!p.target && u.team === 'player' && tryAct(w, u)) continue;
-      if (p.target) { applyWeapon(u, p); w.aftermath(u, p.target, resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, skillReady(u))); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
+      if (p.target) { applyWeapon(u, p); w.aftermath(u, p.target, resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, skillReady(u) || w.strikes(u).pop() || false)); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
       w.sweep();
       const keys = w.units.map(o => w.grid.key(o.x, o.y));
       assert.equal(new Set(keys).size, keys.length);

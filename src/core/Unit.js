@@ -8,6 +8,7 @@ import { SKILLS, ERA_SKILLS, RAGE_MAX } from '../data/skills.js';
 import { ELEMENTS, HOME_ELEMENT, EL, COMBO } from '../data/elements.js';
 import { STYLES } from '../data/styles.js';
 import { SECTS, HOME_SECT, DUOS, TASK_STEPS } from '../data/sects.js';
+import { ARTS, UNLOCK, TWIN_ARTS, artOf } from '../data/arts.js';
 import { BOSSES, FURY_AT, FURY_HEAL } from '../data/bosses.js';
 
 export const STAT_KEYS = ['hp', 'atk', 'skl', 'spd', 'lck', 'def', 'res'];
@@ -41,9 +42,25 @@ export const duoOf = u => DUOS.find(d => d.pair.includes(u.sect) && d.pair.inclu
 /** Làm nhiệm vụ của phái; đủ số lần thì lên bậc và ghi vào u.news để màn hình báo. */
 export function train(u, id, n = 1) {
   if (u.guest || u.sect !== id) return;
-  const before = rankIn(u, id);
+  const before = artCount(u, id);
   (u.lore ||= {})[id] = (u.lore[id] || 0) + n;
-  if (rankIn(u, id) > before) (u.news ||= []).push(id);
+  for (let i = before; i < artCount(u, id); i++) (u.news ||= []).push(`${id}:${i}`);
+}
+/** Số chiêu đã học trong phái `id`. Phái phụ chỉ dùng được hai chiêu đầu. */
+export const artCount = (u, id) => (u.sect === id ? UNLOCK.filter(n => (u.lore?.[id] || 0) >= n).length : u.sect2 === id ? TWIN_ARTS : 0);
+/** Mã của mọi chiêu đang dùng được, trừ luật gốc của phái. */
+export const artsOf = u => (u.team !== 'player' || u.guest ? [] : [u.sect, u.sect2].filter(Boolean).flatMap(id => ARTS[id].slice(1, artCount(u, id)).map((_, i) => `${id}:${i + 1}`)));
+/** Lúc nào nội công có tác dụng: (mình, đối thủ, có phải đang ra đòn trước). */
+const CASES = {
+  full: u => u.hp >= u.stats.hp, low: u => u.hp * 2 < u.stats.hp, ran: (u, f, first) => first && (u.dash || 0) >= 3, first: (u, f, first) => first,
+  prey: (u, f) => !!f && f.hp * 2 < f.stats.hp, venom: (u, f) => !!f?.venom, cold: (u, f) => !!(f?.chill || f?.frozen), machine: (u, f) => !!f && classOf(f).kind === 'machine',
+};
+/** Tổng số cộng thêm từ nội công của phái và trợ lực tạm thời (u.boon). */
+export function perk(u, key, foe = null, first = false) {
+  let n = u.boon?.[key] || 0;
+  if (u.team !== 'player' || u.guest || !(u.sect || u.sect2)) return n;
+  for (const id of artsOf(u)) { const a = artOf(id); if (a.kind === 'pass' && a.p[key] && (!a.when || CASES[a.when](u, foe, first))) n += a.p[key]; }
+  return n;
 }
 /** Lớp của nhân vật, đã tính thế đánh và phép bay của Long Kỵ. */
 export function classOf(u) {
@@ -61,7 +78,7 @@ function shapeOf(u) {
   return forms.get(key);
 }
 /** Số bước đi được lúc này: cưỡi ngựa thì thêm, bị sương làm chậm thì bớt. */
-export const movOf = u => (classOf(u).fixed ? 0 : Math.max(1, u.stats.mov + (classOf(u).mov || 0) + (u.leap || 0) + sectVal(u, 'longky', 'mov') - (u.chill ? EL.chill.mov : 0)));
+export const movOf = u => (classOf(u).fixed ? 0 : Math.max(1, u.stats.mov + (classOf(u).mov || 0) + (u.leap || 0) + sectVal(u, 'longky', 'mov') + perk(u, 'mov') - (u.chill ? EL.chill.mov : 0)));
 /** Tên lớp hiện trên màn hình: theo thời đại, theo thế ngựa. */
 export const titleOf = u => (u.team === 'player' && (isRisen(u) ? RISE_TITLES : ERA_TITLES)[stanceOf(u) === 'LANCE' ? 'mounted' : u.defId]?.[u.era - 2]) || classOf(u).name;
 /** Đã thăng bậc trong thời đại đang sống chưa. */
@@ -238,7 +255,7 @@ export function gainExp(u, amount, rng) {
 }
 
 /** Xóa mọi trạng thái chỉ có trong một trận. */
-export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'summoned', 'used', 'venom', 'watch', 'leap', 'ghost']) delete u[k]; return u; }
+export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'summoned', 'used', 'venom', 'watch', 'leap', 'ghost', 'boon']) delete u[k]; return u; }
 /** Món đồ của thời đại `era` cho từng tướng; đồ cũ cùng loại được đem ra lò rèn đổi lấy. */
 export function reforge(u, era) {
   const kit = (ERA_ARMS[u.defId] || [])[era - 2] || [], old = new Set((ERA_ARMS[u.defId] || []).flat()), out = [], swaps = [];
