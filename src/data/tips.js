@@ -89,6 +89,8 @@ export const PAGES = [
     'Bấm đúng lúc hai vòng tròn khít nhau: đánh đau hơn, bị đánh nhẹ hơn. Ô có ▲ là miếng sở trường.', 'Thắng thì trùm choáng, mất lượt kế. Thua thì chủ bị thương, thần thú nghỉ hết màn.'],
   ['# TRỢ TƯỚNG', 'Hạ trùm xong, có người xin theo. Thu nhận hay để đi lấy vàng là tùy bạn. Tất cả có chín người.', 'Vào trại, chọn ĐỒNG HÀNH rồi TRỢ TƯỚNG để mang một người theo trận tới.',
     'Mỗi người có sức riêng và mang theo tuyệt chiêu của mình. Đánh xong một màn thì nghỉ một màn.', 'Cùng đánh và còn đứng vững thì thân thiết hơn: chiêu mạnh thêm, có chuyện để kể ở trại.'],
+  ['# KINH THÀNH', 'Từ màn 6, vào trại chọn KINH THÀNH để xây sáu công trình bằng vàng, mỗi cái ba tầng.', 'LÒ RÈN và TƯỜNG THÀNH: cả đội đánh đau hơn, chịu đòn tốt hơn. VÕ ĐÀI: vào trận có sẵn nộ.',
+    'VƯỜN THÚ: thần thú khỏe hơn khi đấu tay đôi. HỌC VIỆN: học chiêu nhanh hơn. CHỢ LỚN: thu thuế sau mỗi màn.', 'Tầng 3 mở từ thời Hiện Đại. Thành thay hình dạng theo từng thời đại.'],
   ['# PET', 'Thắng vài màn sẽ có một con pet xin theo. Tất cả có bảy con.', 'Pet cộng sức cho chủ. Nhiều con còn tự lao ra đánh thêm một đòn sau mỗi trận.',
     'Đánh trận cùng chủ thì thân hơn. Đủ thân thiết thì tiến hóa, tất cả ba bậc.', 'Vào trại, chọn ĐỒNG HÀNH, PET: giao cho ai tùy ý, hoặc cho ăn tối đa ba bữa mỗi màn.', 'RÙA NÚI đỡ đòn, PHƯỢNG HOÀNG bậc 3 cứu chủ khỏi ngã.'],
 ];

@@ -9,6 +9,7 @@ import { drillOf, DRILL_TURN } from '../data/drills.js';
 import { artOf } from '../data/arts.js';
 import { react, spread, season, tumble, stock } from './Nature.js';
 import { ALLIES, ALLY_IDS, BOND_MAX, allyEdge } from '../data/allies.js';
+import { TOWN_FROM, TOWN_COST, TOWN_CAP, townVal } from '../data/town.js';
 import { DIVINE, DIVINE_IDS, GROW_HURT, beastOf } from '../data/divine.js';
 import { FUSE_TURNS, FUSE_HEAL, fuseOf } from '../data/fusions.js';
 import { PETS, PET_IDS, GROW_PER_CHAPTER, FEED, stageOf } from '../data/pets.js';
@@ -152,7 +153,7 @@ export class World {
     if (u.bag.length < BAG_SIZE) u.bag.push(newItem('light')); else (state.stash ||= []).push(newItem('light'));
   }
   /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
-  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null, allies = null } = {}) {
+  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null, allies = null, town = null } = {}) {
     const c = STAGES[id], units = [], used = new Set(), box = [...stash], forged = [];
     let missing = 0;
     c.players.forEach((p, i) => {
@@ -195,7 +196,7 @@ export class World {
     });
     (c.guests || []).forEach(p => units.push({ ...createUnit(p.unit, 'player', p.x, p.y), uid: `guest:${p.unit}`, guest: true, still: true, acted: true, sect: null, element: null }));
     const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, beasts: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
-      story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(allies ? { allies } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
+      story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(allies ? { allies } : {}), ...(town ? { town } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
     state.land = stock(c, units);
     state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua
     return new World(state);
@@ -204,11 +205,14 @@ export class World {
   next() {
     const id = !this.chapter.gate && nextChapter(this.state.chapter);
     if (!id) return null;
-    for (const u of [...this.team('player'), ...(this.state.fallen || [])]) if (!u.guest && u.sect) train(u, u.sect, FIELD_LORE);   // thắng một màn cũng là học
+    const { town } = this.state;
+    this.state.gold += townVal(town, 'market');
+    for (const { pet } of this.pets()) pet.exp += town?.stable || 0;
+    for (const u of [...this.team('player'), ...(this.state.fallen || [])]) if (!u.guest && u.sect) train(u, u.sect, FIELD_LORE + townVal(town, 'school'));   // thắng một màn cũng là học
     const party = JSON.parse(JSON.stringify([...this.team('player'), ...(this.state.fallen || []), ...(this.state.away || [])].filter(u => !u.guest)));
     const born = PET_IDS.find(k => PETS[k].from === this.state.chapter && !this.pets().some(r => r.pet.id === k));
     const kennel = [...this.state.kennel, ...(born ? [{ id: born, exp: 0 }] : [])].map(p => ({ ...p }));
-    const w = World.create(id, this.state.seed, { kennel, party, gold: this.state.gold, hard: !!this.state.hard, stash: this.state.stash, story: { ...this.state.story }, sects: [...new Set([...this.state.sects, ...(this.chapter.teach ? [this.chapter.teach] : [])])], loop: this.state.loop, allies: this.restAllies() });
+    const w = World.create(id, this.state.seed, { kennel, party, gold: this.state.gold, hard: !!this.state.hard, stash: this.state.stash, story: { ...this.state.story }, sects: [...new Set([...this.state.sects, ...(this.chapter.teach ? [this.chapter.teach] : [])])], loop: this.state.loop, allies: this.restAllies(), town: this.state.town });
     w.homePets();
     if (this.chat) w.state.chat = this.chat;
     if (born) w.state.egg = born;
@@ -261,6 +265,27 @@ export class World {
     state.start = JSON.stringify(state);
     state.camp = null;
     if (this.callAlly()) state.called = true;
+    this.outfit();
+  }
+  /** Kinh thành tiễn quân: sát lực, giáp và nộ có sẵn lúc vào trận. */
+  outfit() {
+    const { town } = this.state, gift = { dmg: townVal(town, 'forge'), wall: townVal(town, 'wall') }, rage = townVal(town, 'arena');
+    for (const u of this.team('player')) if (!u.still) {
+      for (const k in gift) if (gift[k]) (u.edge ||= {})[k] = (u.edge[k] || 0) + gift[k];
+      if (rage) u.rage = Math.max(u.rage || 0, rage);
+    }
+  }
+  /** Kinh thành mở từ màn TOWN_FROM. */
+  hasTown() { return !this.chapter.gate && ORDER.indexOf(this.state.chapter) + 1 >= TOWN_FROM; }
+  /** Xây hoặc nâng tầng. 'ok' | 'poor' | 'max' | 'era'. */
+  build(id) {
+    const { state } = this, n = state.town?.[id] || 0, price = TOWN_COST[n];
+    if (n >= 3) return 'max';
+    if (n >= TOWN_CAP[(this.chapter.era || 1) - 1]) return 'era';
+    if (state.gold < price) return 'poor';
+    state.gold -= price;
+    (state.town ||= {})[id] = n + 1;
+    return 'ok';
   }
   /** Trạng thái đầu màn, để thử lại. */
   restart() { return this.state.start ? new World({ ...JSON.parse(this.state.start), start: this.state.start }) : null; }

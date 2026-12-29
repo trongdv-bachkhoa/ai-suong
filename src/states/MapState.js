@@ -25,6 +25,7 @@ import { HelpState } from './HelpState.js';
 import { FuryState } from './FuryState.js';
 import { DuelState } from './DuelState.js';
 import { championOf } from '../core/Duel.js';
+import { townVal } from '../data/town.js';
 import { ALLIES, ALLY_IDS } from '../data/allies.js';
 import { FOE_BEASTS } from '../data/duels.js';
 import { DescendState } from './DescendState.js';
@@ -594,7 +595,7 @@ export class MapState {
     if (!hero) return;
     const beast = beastOf(hero), pick = await engine.open(new Choice(`${boss.name} thả ${foe.name} ra thách đấu. ${beast.forms[beast.form]} của ${hero.name} gầm lên đáp lại.`, [{ value: 'go', label: 'NGHÊNH CHIẾN' }, { value: 'no', label: 'KHÔNG ĐẤU' }], world.cast()[hero.defId]));
     if (pick !== 'go') { world.state.flags.duel = 'skip'; return; }
-    const won = await engine.open(new DuelState(hero, boss, { era: world.chapter.era || 1, rng: world.rng, hard: !!world.state.hard }));
+    const won = await engine.open(new DuelState(hero, boss, { era: world.chapter.era || 1, rng: world.rng, hard: !!world.state.hard, bonus: townVal(world.state.town, 'stable') }));
     const shots = world.settleDuel(hero, boss, won);
     this.persist();
     this.pop(won ? boss : hero, won ? 'CHOÁNG!' : 'BỊ THƯƠNG', won ? '#ffe14a' : '#ff9a8a');

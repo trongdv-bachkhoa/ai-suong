@@ -14,6 +14,7 @@ import { PromoteState } from './PromoteState.js';
 import { PetState } from './PetState.js';
 import { EvolveState } from './EvolveState.js';
 import { VowState } from './VowState.js';
+import { TownState } from './TownState.js';
 import { AllyState } from './AllyState.js';
 import { ALLIES, ALLY_IDS } from '../data/allies.js';
 import { DivineState } from './DivineState.js';
@@ -71,7 +72,7 @@ export class WorldState {
       ...(ready ? [{ label: `THĂNG BẬC (${ready})`, value: 'rise' }] : []),
       { label: 'TIẾN QUÂN', value: 'march' }, { label: 'CỬA HÀNG', value: 'shop' }, { label: 'TÚI & KHO', value: 'bag' },
       ...(this.friends().length ? [{ label: 'ĐỒNG HÀNH', value: 'friends' }] : []),
-      { label: 'HỆ & PHÁI', value: 'element' },
+      { label: 'HỆ & PHÁI', value: 'element' }, ...(world.hasTown() ? [{ label: 'KINH THÀNH', value: 'town' }] : []),
       { label: 'CÁCH CHƠI', value: 'help' }, { label: 'MÀN HÌNH ĐẦU', value: 'title' },
     ], 136, ready ? 203 : 219, { width: 102 });
   }
@@ -125,6 +126,7 @@ export class WorldState {
     if (v === 'element') return engine.open(new ElementState(world, { onChange: () => this.save() }));
     if (v === 'friends') { this.menu = new Menu(engine.assets, [...this.friends(), { label: 'QUAY LẠI', value: 'back' }], 136, 233, { width: 102 }); this.menu.sub = true; return; }
     if (v === 'back') return this.openMenu();
+    if (v === 'town') return engine.open(new TownState(world, () => this.save()));
     if (v === 'ally') return engine.open(new AllyState(world, () => this.save()));
     if (v === 'divine') return engine.open(new DivineState(world));
     if (v === 'pet') return engine.open(new PetState(world, () => this.save()));
