@@ -6,12 +6,13 @@ import { CLASSES, MAX_LEVEL } from '../src/data/classes.js';
 import { UNITS } from '../src/data/units.js';
 import { TERRAIN } from '../src/data/terrain.js';
 import { CHAPTERS, nextChapter } from '../src/data/maps/index.js';
+import { SKILLS } from '../src/data/skills.js';
 import { MUSIC, parseLead, noteHz } from '../src/data/music.js';
 import { World } from '../src/core/World.js';
 import { Grid, distance } from '../src/core/Grid.js';
-import { createUnit, equip, useItem, gainExp, newItem, addItem } from '../src/core/Unit.js';
+import { promote, addRage, skillReady, createUnit, equip, useItem, gainExp, newItem, addItem } from '../src/core/Unit.js';
 import { autoplay } from './bot.js';
-import { strikeStats, forecast, resolveBattle } from '../src/core/Combat.js';
+import { bestWeapon, strikeStats, forecast, resolveBattle } from '../src/core/Combat.js';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('../assets/manifest.json', import.meta.url)));
 const flat = { def: 0, avo: 0 };
@@ -26,6 +27,7 @@ test('dữ liệu tham chiếu đúng nhau và đúng ảnh trong manifest', () 
   for (const c of Object.values(CLASSES)) {
     has(`map_${c.sprite}_idle_0`); has(`battle_${c.sprite}_idle_0`); has(`battle_${c.sprite}_atk_4`);
     if (c.promotesTo) assert.ok(CLASSES[c.promotesTo].gain);
+    for (let i = 0; i < 5; i++) has(`battle_${c.sprite}_atk_${i}`);
   }
   for (const u of Object.values(UNITS)) {
     assert.ok(CLASSES[u.class]); assert.ok(u.bag.length <= 5);
@@ -178,4 +180,40 @@ for (const id of Object.keys(CHAPTERS)) test(`${id}: 200 trận tự đánh, kh�
   t.diagnostic(`${id}: thắng ${win}/200, trung bình ${(turns / win).toFixed(1)} lượt, còn ${(left / win).toFixed(1)} quân, cấp cuối ${(level / win).toFixed(1)}, giằng co ${stuck}`);
   assert.ok(stuck <= 10, `giằng co ${stuck}`);
   assert.ok(win >= 60 && win <= 185, `thắng ${win}/200`);
+});
+
+test('phe ta thăng cấp thì đổi hình dạng và có tuyệt chiêu mới', () => {
+  for (const [id, d] of Object.entries(UNITS)) {
+    if (d.ai) continue;   // phe địch
+    const u = createUnit(id, 'player', 0, 0), old = CLASSES[u.classId];
+    assert.ok(SKILLS[u.classId], id);
+    promote(u);
+    assert.notEqual(CLASSES[u.classId].sprite, old.sprite);
+    assert.ok(SKILLS[u.classId].power > SKILLS[old === CLASSES.lord ? 'lord' : d.class].power);
+    assert.ok(skillReady(u));
+  }
+});
+
+test('tuyệt chiêu: cần đủ nộ, luôn trúng, nhân sát thương rồi về 0', () => {
+  const a = createUnit('accor', 'player', 0, 0), d = dummy('iron_axe', { spd: 99 });
+  d.hp = d.stats.hp = 200;
+  assert.ok(!skillReady(a));
+  addRage(a, 500);
+  assert.ok(skillReady(a));
+  const plain = forecast(a, d, flat, flat, 1).a.dmg, f = forecast(a, d, flat, flat, 1, true).a;
+  assert.equal(f.dmg, Math.max(5, plain * 2)); assert.equal(f.hit, 100);
+  const log = resolveBattle(a, d, flat, flat, 1, () => 0.999, true);
+  assert.equal(log.strikes[0].skill.name, SKILLS.lord.name);
+  assert.equal(d.hp, 200 - f.dmg);
+  assert.ok(a.rage < 100);
+  addRage(d, 500);
+  assert.ok(!d.rage);   // địch không tích nộ
+});
+
+test('tự chọn vũ khí với tới được mục tiêu và hợp tam giác', () => {
+  const lucas = createUnit('lucas', 'player', 0, 0), foe = createUnit('rokh', 'enemy', 0, 1);
+  assert.equal(bestWeapon(lucas, foe, flat, flat, 2).id, 'javelin');
+  assert.equal(bestWeapon(lucas, foe, flat, flat, 1).id, 'iron_sword');   // kiếm thắng rìu
+  assert.equal(bestWeapon(lucas, foe, flat, flat, 3), null);
+  assert.equal(lucas.bag[0].id, 'iron_lance');   // chỉ gợi ý, chưa đổi túi đồ
 });

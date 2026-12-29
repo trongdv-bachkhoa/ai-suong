@@ -18,6 +18,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 
+import ascend
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW, OUT = ROOT / "assets/raw", ROOT / "assets/sliced"
 WHITE = 240          # R, G, B đều lớn hơn mức này được coi là nền
@@ -518,7 +520,7 @@ def ink(images, colors=40):
     return out
 
 
-def battle_set(w, unit, frames, labels, scale, dark_shadow):
+def battle_set(w, unit, frames, labels, scale, dark_shadow, box=BATTLE_BOX, change=None):
     """Các khung của một nhân vật -> battle_<unit>_<nhãn>. Điểm neo tính khi còn bóng để cú nhảy giữ độ cao."""
     big, spots = [], []
     for f in frames:
@@ -527,18 +529,24 @@ def battle_set(w, unit, frames, labels, scale, dark_shadow):
         foot = np.where(f[int(len(f) * 0.72):, :, 3] > 0)[1]
         spots.append((np.percentile(foot, 8) + np.percentile(foot, 92)) / 2)
         big.append(enlarge(drop_shadow(f, dark_shadow), scale))
-    for img, cx, label in zip(ink(big), spots, labels):
-        out = np.zeros((BATTLE_BOX[1], BATTLE_BOX[0], 4))
-        x0, y0 = BATTLE_BOX[0] // 2 - round((cx + 2) * scale), BATTLE_BOX[1] - img.shape[0] + round(2 * scale)
+    for i, (img, cx, label) in enumerate(zip(ink(big), spots, labels)):
+        out = np.zeros((box[1], box[0], 4))
+        x0, y0 = box[0] // 2 - round((cx + 2) * scale), box[1] - img.shape[0] + round(2 * scale)
         ys, xs = np.where(img[..., 3] > 0)
         X, Y = xs + x0, ys + y0
-        ok = (X >= 0) & (X < BATTLE_BOX[0]) & (Y >= 0) & (Y < BATTLE_BOX[1])
+        ok = (X >= 0) & (X < box[0]) & (Y >= 0) & (Y < box[1])
         if (~ok).sum() > 4:
             print(f"  {unit}_{label}: {(~ok).sum()} điểm ảnh nằm ngoài khung")
         out[Y[ok], X[ok]] = img[ys[ok], xs[ok]]
+        if change:
+            out = change(out, i)
         w.save(f"battle_{unit}_{label}", out)
         if unit in ENEMY_RECOLOR:
             w.save(f"battle_{unit}_red_{label}", recolor_red(out))
+    for name, form in ascend.FORMS.items():   # hình dạng sau thăng cấp, cắt lại từ ảnh gốc ở cỡ lớn hơn
+        if form["base"] == unit:
+            battle_set(w, name, frames, labels, scale * form["grow"], dark_shadow, ascend.BOX,
+                       lambda img, i, name=name: ascend.ascend(name, img, ascend.LABELS[i], i))
 
 
 def do_battle(w):
@@ -558,6 +566,14 @@ def do_battle(w):
             if unit == "cleric":   # tóc và áo trắng: chỉ khoét khe thật rộng
                 keyed[y0:y1] = chroma_key(raw[y0:y1], hole=45)
             battle_set(w, unit, split_row(keyed[y0:y1], 8), labels, scale, dark)
+
+
+def do_promoted_maps(w):
+    for name, form in ascend.FORMS.items():
+        for f in sorted(OUT.glob(f"map_{form['base']}_*.png"), key=natural):
+            _, _, anim, i = f.stem.split("_") if f.stem.count("_") == 3 else (None,) * 4   # bỏ qua bản đỏ của địch
+            if anim:
+                w.save(f"map_{name}_{anim}", ascend.ascend_map(name, np.asarray(Image.open(f)) / 255.0), int(i))
 
 
 def do_effects(w):
@@ -643,6 +659,7 @@ def main():
         do_map_sprites(w)
         do_battle(w)
         do_monsters(w)
+        do_promoted_maps(w)
         do_dungeon(w)
         do_effects(w)
         do_portraits(w)

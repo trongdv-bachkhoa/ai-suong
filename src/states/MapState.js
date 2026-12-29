@@ -2,13 +2,14 @@
 import { WIDTH, HEIGHT } from '../core/Engine.js';
 import { panel, Menu, Dialog, Notice, banner, INK, YELLOW, CREAM, GOLD } from '../core/UI.js';
 import { Grid, distance } from '../core/Grid.js';
-import { classOf, attackWeapon, equippedItem, staffOf, itemOf } from '../core/Unit.js';
-import { forecast, inRange, resolveBattle, resolveHeal } from '../core/Combat.js';
+import { classOf, attackWeapon, equipped, equippedItem, staffOf, itemOf, weaponsOf, equip, sealOf, useItem, skillOf, skillReady } from '../core/Unit.js';
+import { forecast, inRange, bestWeapon, rateWeapon, resolveBattle, resolveHeal } from '../core/Combat.js';
 import { planTurn, applyWeapon } from '../core/AI.js';
 import { UNITS } from '../data/units.js';
 import { Save } from '../core/Save.js';
 import { BattleState } from './BattleState.js';
 import { InventoryState } from './InventoryState.js';
+import { PromoteState } from './PromoteState.js';
 import { TitleState } from './TitleState.js';
 import { EndState } from './EndState.js';
 
@@ -68,10 +69,12 @@ export class MapState {
       return;
     }
     if (this.mode === 'target') {
-      const step = { left: -1, up: -1, right: 1, down: 1, next: 1 }[action];
-      if (step) this.aim(this.targetIndex + step);
+      const step = { left: -1, up: -1, right: 1, down: 1 }[action];
+      if (step && (action === 'left' || action === 'right') && this.weapons.length > 1) this.cycleWeapon(step);
+      else if (step && this.targets.length > 1) this.aim(this.targetIndex + step);
+      if (action === 'next') this.toggleSkill();
       if (action === 'ok') this.confirmTarget();
-      if (action === 'cancel') { audio.play('cancel'); this.openActions(); }
+      if (action === 'cancel') { audio.play('cancel'); this.selected.bag = this.bagBefore; this.openActions(); }
       return;
     }
     const dir = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[action];
@@ -110,6 +113,15 @@ export class MapState {
       if (i < 0) return this.key('cancel');
       this.menu.index = i;
       return this.key('ok');
+    }
+    if (this.mode === 'target') {   // bấm vào bảng dự đoán: đổi vũ khí, bật tuyệt chiêu
+      const p = this.forecastBox();
+      if (x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) {
+        if (p.skill && y >= p.y + p.skill) return this.toggleSkill();
+        const i = Math.floor((x - p.x - 6) / 24);
+        if (p.icons && y >= p.y + p.icons && this.weapons[i]) return this.useWeapon(this.weapons[i]);
+        return this.confirmTarget();
+      }
     }
     const t = this.tileAt(x, y);
     if (!t) return;
@@ -165,22 +177,35 @@ export class MapState {
   }
   weaponRange(u, spots) {
     const out = new Set();
-    for (const slot of u.team === 'enemy' ? u.bag : [null]) {
-      const w = slot ? itemOf(slot) : equippedItem(u);
-      if (w && w.type !== 'ITEM') for (const k of this.world.grid.range(spots, w)) out.add(k);
+    const staff = staffOf(u);
+    for (const slot of [...weaponsOf(u), ...(staff ? [staff] : [])]) {
+      const w = itemOf(slot);
+      for (const k of this.world.grid.range(spots, w)) out.add(k);
     }
     return out;
   }
-  /** Bấm thẳng vào địch: tự chọn ô đứng tốt nhất trong tầm rồi mở bảng dự đoán. */
+  /** Ô đứng tốt nhất để đánh foe bằng một trong các vũ khí `slots`, hoặc null. */
+  bestSpot(foe, slots) {
+    const u = this.selected, { world } = this, { grid } = world, groundF = world.ground(foe);
+    let best = null, top = -Infinity;
+    for (const n of this.zone.values()) {
+      if (!n.stop) continue;
+      const g = grid.at(n.x, n.y), place = g.def * 0.5 + g.avo / 25 - n.cost * 0.05;
+      for (const slot of slots) {
+        const score = rateWeapon(u, slot, foe, g, groundF, distance(n, foe)) + place;
+        if (score > top) { top = score; best = n; }
+      }
+    }
+    return best;
+  }
+  /** Bấm thẳng vào địch: tự chọn ô đứng và vũ khí tốt nhất rồi mở bảng dự đoán. */
   async charge(foe) {
-    const u = this.selected, w = attackWeapon(u), { grid } = this.world;
-    const spots = [...this.zone.values()].filter(n => n.stop && inRange(w, distance(n, foe)));
-    if (!spots.length) return this.engine.audio.play('cancel');
-    const worth = n => (inRange(attackWeapon(foe), distance(n, foe)) ? 0 : 10) + grid.at(n.x, n.y).def * 2 + grid.at(n.x, n.y).avo / 10 - n.cost * 0.1;
+    const u = this.selected, spot = this.bestSpot(foe, weaponsOf(u));
+    if (!spot) return this.engine.audio.play('cancel');
     this.engine.audio.play('ok');
-    await this.walk(u, spots.sort((a, b) => worth(b) - worth(a))[0]);
+    await this.walk(u, spot);
     this.openActions();
-    this.startTarget('attack', foe);
+    this.startTarget('attack', foe, true);
   }
   async walkSelected(node) {
     await this.walk(this.selected, node);
@@ -203,8 +228,8 @@ export class MapState {
 
   // ------------------------------------------------------------ menu
   foesInRange(u) {
-    const w = attackWeapon(u);
-    return this.world.team('enemy').filter(o => inRange(w, distance(u, o)));
+    const arms = weaponsOf(u).map(itemOf);
+    return this.world.team('enemy').filter(o => arms.some(w => inRange(w, distance(u, o))));
   }
   healTargets(u) {
     const s = staffOf(u);
@@ -225,6 +250,7 @@ export class MapState {
     if (this.healTargets(u).length) items.push({ label: 'HEAL', value: 'heal' });
     if (event) items.push({ label: event.type === 'chest' ? 'OPEN' : 'VISIT', value: 'event' });
     if (world.canSeize(u)) items.unshift({ label: 'SEIZE', value: 'wait' });
+    if (sealOf(u)) items.push({ label: 'THĂNG CẤP', value: 'promote' });
     if (world.ground(u).id === 'shop') items.push({ label: 'SHOP', value: 'shop' });
     items.push({ label: 'ITEM', value: 'item' }, { label: 'WAIT', value: 'wait' });
     this.popup(items, v => this.act(v), () => {
@@ -239,6 +265,14 @@ export class MapState {
     if (v === 'attack' || v === 'heal') return this.startTarget(v);
     if (v === 'wait') { u.acted = true; return this.afterAction(); }
     this.mode = 'busy';
+    if (v === 'promote') {
+      const before = JSON.parse(JSON.stringify(u));
+      useItem(u, u.bag.indexOf(sealOf(u)));
+      u.acted = true;
+      this.persist();
+      await this.engine.open(new PromoteState(before, u));
+      return this.afterAction();
+    }
     if (v === 'event') {
       const r = this.world.claim(u);
       if (r.ok) {
@@ -289,8 +323,12 @@ export class MapState {
   }
 
   // ------------------------------------------------------------ chọn mục tiêu
-  startTarget(kind, foe) {
+  /** free: vào từ cú bấm thẳng vào địch, nên đổi vũ khí được phép đổi luôn ô đứng cho vừa tầm. */
+  startTarget(kind, foe, free = false) {
+    this.free = free;
     this.targetKind = kind;
+    this.bagBefore = [...this.selected.bag];   // hủy thì trả vũ khí về thứ tự cũ
+    this.useSkill = false;
     this.targets = kind === 'heal' ? this.healTargets(this.selected) : this.foesInRange(this.selected);
     this.mode = 'target';
     this.aim(Math.max(0, this.targets.indexOf(foe)));
@@ -300,23 +338,52 @@ export class MapState {
     const t = this.targets[this.targetIndex];
     this.cursor = { x: t.x, y: t.y };
     this.engine.audio.play('move');
+    if (this.targetKind !== 'attack') { this.weapons = []; return; }
+    const u = this.selected, d = distance(u, t);
+    this.weapons = this.bagBefore.filter(s => weaponsOf(u).includes(s) && (inRange(itemOf(s), d) || (this.free && this.bestSpot(t, [s]))));   // giữ thứ tự để biểu tượng không nhảy chỗ
+    this.best = bestWeapon(u, t, this.world.ground(u), this.world.ground(t), d);
+    if (this.best) equip(u, u.bag.indexOf(this.best));
+  }
+  useWeapon(slot) {
+    const u = this.selected, t = this.targets[this.targetIndex];
+    if (this.free) {   // bước sang ô hợp với tầm của vũ khí mới
+      const n = this.bestSpot(t, [slot]);
+      u.x = n.x; u.y = n.y;
+      this.targets = this.foesInRange(u);
+      this.targetIndex = this.targets.indexOf(t);
+    }
+    equip(u, u.bag.indexOf(slot));
+    this.engine.audio.play('ok');
+  }
+  cycleWeapon(step) {
+    const n = this.weapons.length;
+    this.useWeapon(this.weapons[(this.weapons.indexOf(equipped(this.selected)) + step + n) % n]);
+  }
+  /** Tuyệt chiêu của người cầm trượng chỉ có tác dụng với đồng đội đứng gần. */
+  canSkill() { return skillReady(this.selected) && (this.targetKind === 'attack' || !!skillOf(this.selected).party); }
+  toggleSkill() {
+    if (!this.canSkill()) return this.engine.audio.play('cancel');
+    this.useSkill = !this.useSkill;
+    this.engine.audio.play(this.useSkill ? 'charge' : 'cancel');
   }
   async confirmTarget() {
     const u = this.selected, t = this.targets[this.targetIndex];
     this.engine.audio.play('ok');
     this.mode = 'busy';
     if (this.targetKind === 'heal') {
-      const slot = staffOf(u), result = resolveHeal(u, t, slot, this.world.rng);
+      const slot = staffOf(u), near = this.useSkill ? this.partyNear(u) : null, result = resolveHeal(u, t, slot, this.world.rng, near);
       this.persist();
       await this.engine.open(new BattleState({ kind: 'heal', a: u, d: t, result, groundA: this.world.ground(u), groundD: this.world.ground(t) }));
-    } else await this.fight(u, t);
+      await this.showHeals(result.extra);
+    } else await this.fight(u, t, this.useSkill);
     this.afterAction();
   }
-  async fight(a, d) {
+  partyNear(u) { return this.world.team('player').filter(o => distance(u, o) <= skillOf(u).party); }
+  async fight(a, d, skill = false) {
     const { world } = this;
     if ((a.boss || d.boss) && !world.state.flags.boss) { world.state.flags.boss = true; await this.talk('boss'); }
     const groundA = world.ground(a), groundD = world.ground(d);
-    const log = resolveBattle(a, d, groundA, groundD, distance(a, d), world.rng);
+    const log = resolveBattle(a, d, groundA, groundD, distance(a, d), world.rng, skill);
     const dead = [a, d].find(u => u.hp <= 0);
     const gold = dead?.team === 'enemy' ? world.bounty(dead) : 0;
     this.persist();
@@ -588,6 +655,10 @@ export class MapState {
         ctx.fillStyle = u.hp / u.stats.hp > 0.5 ? '#8be04a' : u.hp / u.stats.hp > 0.25 ? '#ffd23a' : '#ff5a3a';
         ctx.fillRect(x - 6, y + 1, Math.max(1, Math.round(12 * u.hp / u.stats.hp)), 1);
       }
+      if (u.team === 'player' && !u.acted && skillReady(u) && tick % 24 < 16) {   // sẵn sàng tung tuyệt chiêu
+        ctx.fillStyle = INK; ctx.fillRect(x + 4, y - 23, 5, 7);
+        ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x + 5, y - 20, 3, 3); ctx.fillStyle = YELLOW; ctx.fillRect(x + 6, y - 22, 1, 4);
+      }
       if (u.boss) { ctx.fillStyle = INK; ctx.fillRect(x + 3, y - 25, 7, 6); ctx.fillStyle = YELLOW; ctx.fillRect(x + 4, y - 22, 5, 2); for (const i of [0, 2, 4]) ctx.fillRect(x + 4 + i, y - 24, 1, 2); }
     }
   }
@@ -643,6 +714,11 @@ export class MapState {
       put(`HP:${two(u.hp)}/${two(u.stats.hp)}`, 9, 300);
       const w = equippedItem(u);
       if (w) assets.draw(ctx, w.icon, 84, 299);
+      if (skillOf(u) && u.team === 'player') {
+        const k = Math.min(1, (u.rage || 0) / 100);
+        ctx.fillStyle = INK; ctx.fillRect(8, 312, 72, 3);
+        ctx.fillStyle = k < 1 ? '#e0602a' : this.engine.tick % 20 < 10 ? '#ffe14a' : '#ff9a2a'; ctx.fillRect(9, 313, Math.round(70 * k), 1);
+      }
     }
     const t = world.grid.at(cursor.x, cursor.y);
     panel(ctx, 172, 270, 66, 48);
@@ -651,30 +727,56 @@ export class MapState {
     put(blocked ? 'NO ENTRY' : `DEF +${t.def}`, 179, 287, { color: t.def ? '#a8f07a' : CREAM, bold: !blocked });
     if (!blocked) put(`AVO +${t.avo}`, 179, 300, { color: t.avo ? '#a8f07a' : CREAM });
   }
+  /** Chỗ đặt bảng dự đoán; icons, skill là độ cao của hàng vũ khí và hàng tuyệt chiêu trong bảng. */
+  forecastBox() {
+    const t = this.targets[this.targetIndex], heal = this.targetKind === 'heal', icons = heal ? 0 : 82;
+    const skill = skillOf(this.selected) && (!heal || skillOf(this.selected).party) ? (heal ? 40 : 122) : 0, h = (skill || icons + 40) + (skill ? 22 : 0);
+    return { x: 82, y: t.y * TILE - this.cam.y > 134 ? 2 : 266 - h, w: 156, h, icons, skill };
+  }
   drawForecast(ctx) {
-    const { assets } = this.engine, u = this.selected, t = this.targets[this.targetIndex], w = 156, x = 82, y = t.y * TILE - this.cam.y > 150 ? 2 : 178;
+    const { assets, tick } = this.engine, u = this.selected, t = this.targets[this.targetIndex], { x, y, w, h, icons, skill } = this.forecastBox();
     const put = (s, px, dy, opt) => assets.text(ctx, s, x + px, y + dy, { shadow: INK, ...opt });
+    panel(ctx, x, y, w, h);
+    if (skill) {   // thanh nộ, đầy thì bấm TAB / Q để bật tuyệt chiêu
+      const ready = this.canSkill(), on = this.useSkill, k = Math.min(1, (u.rage || 0) / 100), Y = y + skill;
+      ctx.fillStyle = INK; ctx.fillRect(x + 5, Y, w - 10, 17);
+      ctx.fillStyle = on ? (tick % 10 < 5 ? '#ff7a1a' : '#e8381a') : ready ? '#a8341a' : '#5a2a3a';
+      ctx.fillRect(x + 6, Y + 1, Math.round((w - 12) * k), 15);
+      if (ready && !on) { ctx.fillStyle = 'rgba(255,230,120,.35)'; ctx.fillRect(x + 6 + tick * 2 % (w - 30), Y + 1, 14, 15); }
+      put(skillOf(u).name, 10, skill + 2, { bold: true, color: on ? '#ffffff' : ready ? YELLOW : '#c8a0a8' });
+      put(on ? 'BẬT' : ready ? 'Q/TAB' : `${Math.floor(k * 100)}%`, w - 9, skill + 2, { align: 'right', color: ready ? '#ffffff' : '#c8a0a8' });
+    }
     if (this.targetKind === 'heal') {
       const staff = itemOf(staffOf(u));
-      panel(ctx, x, y, w, 46);
-      put('HEAL', w / 2, 5, { align: 'center', bold: true, color: YELLOW });
-      put(`${t.name}: ${t.hp} → ${Math.min(t.stats.hp, t.hp + staff.might + u.stats.atk)}`, w / 2, 23, { align: 'center' });
+      put(this.useSkill ? `HỒI ${this.partyNear(u).filter(o => o.hp < o.stats.hp).length} NGƯỜI` : 'HEAL', w / 2, 5, { align: 'center', bold: true, color: YELLOW });
+      put(`${t.name}: ${t.hp} → ${Math.min(t.stats.hp, t.hp + staff.might + u.stats.atk)}`, w / 2, 22, { align: 'center' });
       return;
     }
-    const f = forecast(u, t, this.world.ground(u), this.world.ground(t), distance(u, t));
-    panel(ctx, x, y, w, 88);
+    const f = forecast(u, t, this.world.ground(u), this.world.ground(t), distance(u, t), this.useSkill);
     put(u.name, 40, 5, { align: 'center', bold: true, color: '#a9ccff' });
     put(t.name, w - 40, 5, { align: 'center', bold: true, color: '#ffb2a4' });
-    const rows = [['HP', () => u.hp, () => t.hp], ['DMG', s => s.dmg + (s.times > 1 ? '×2' : ''), null], ['HIT', s => `${s.hit}%`, null], ['CRT', s => `${s.crit}%`, null]];
+    const rows = [['HP', () => u.hp, () => t.hp], ['DMG', s => s.dmg + (s.times < 2 ? '' : s.base ? `+${s.base.dmg}` : '×2'), null], ['HIT', s => `${s.hit}%`, null], ['CRT', s => `${s.crit}%`, null]];
     rows.forEach(([label, fa, fd], i) => {
       const dy = 21 + i * 15, show = (s, fn) => (label === 'HP' ? fn() : s ? fn(s) : '--');
       put(label, w / 2, dy, { align: 'center', color: GOLD, bold: true });
-      put(show(f.a, fa), 40, dy, { align: 'center' });
+      put(show(f.a, fa), 40, dy, { align: 'center', color: label === 'DMG' && f.a && f.a.dmg * (f.a.base ? 1 : f.a.times) >= t.hp ? YELLOW : CREAM });
       put(show(f.d, fd || fa), w - 40, dy, { align: 'center' });
     });
     const arrow = s => (s.tri > 0 ? ['▲', '#a8f07a'] : ['▼', '#ff8a7a']);
     if (f.a?.tri) put(arrow(f.a)[0], 8, 21, { color: arrow(f.a)[1] });
     if (f.d?.tri) put(arrow(f.d)[0], w - 14, 21, { color: arrow(f.d)[1] });
+    // Hàng vũ khí: món đang cầm viền vàng, món nên dùng có mũi tên xanh
+    const now = equipped(u), Y = y + icons;
+    this.weapons.forEach((s, i) => {
+      const X = x + 6 + i * 24, on = s === now;
+      ctx.fillStyle = on ? YELLOW : INK; ctx.fillRect(X, Y, 22, 22);
+      ctx.fillStyle = on ? '#3a7ae8' : '#16306e'; ctx.fillRect(X + 1, Y + 1, 20, 20);
+      assets.draw(ctx, itemOf(s).icon, X + 3, Y + 3);
+      if (s === this.best && this.weapons.length > 1) assets.text(ctx, '▲', X + 15, Y + 11, { color: '#a8f07a', shadow: 'outline' });
+    });
+    if (this.weapons.length > 1 && this.weapons.length < 5) put('◄ ►', w - 9, icons + 5, { align: 'right', color: tick % 40 < 26 ? YELLOW : GOLD });
+    put(itemOf(now).name, 8, icons + 24, { color: CREAM });
+    put(`${now.uses}/${itemOf(now).maxUses}`, w - 9, icons + 24, { align: 'right', color: now.uses < 6 ? '#ff8a7a' : GOLD });
   }
   draw(ctx) {
     const cx = Math.round(this.cam.x), cy = Math.round(this.cam.y);

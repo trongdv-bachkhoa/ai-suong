@@ -1,6 +1,7 @@
 // Công thức giao tranh. Hàm thuần: nhận số liệu, trả kết quả, không vẽ gì.
 import { TRIANGLE, TRIANGLE_BONUS } from '../data/weapons.js';
-import { attackWeapon, equipped, itemOf, wear, gainExp } from './Unit.js';
+import { RAGE } from '../data/skills.js';
+import { attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage } from './Unit.js';
 
 export const DOUBLE_SPEED = 4;    // SPD hơn từ mức này thì đánh đúp
 export const CRIT_MULTIPLIER = 3;
@@ -27,11 +28,35 @@ export function strikeStats(a, d, ground) {
 }
 
 /** Dự đoán cả hai chiều; d là null nếu bên thủ không phản công được. */
-export function forecast(a, d, groundA, groundD, distance) {
+export function forecast(a, d, groundA, groundD, distance, skill = false) {
+  const own = inRange(attackWeapon(a), distance) ? strikeStats(a, d, groundD) : null;
   return {
-    a: inRange(attackWeapon(a), distance) ? strikeStats(a, d, groundD) : null,
+    a: own && skill ? empower(own, skillOf(a)) : own,
     d: inRange(attackWeapon(d), distance) ? strikeStats(d, a, groundA) : null,
   };
+}
+
+/** Đòn mở màn bằng tuyệt chiêu: luôn trúng, không chí mạng. base là đòn thường, dùng cho nhát đánh đúp phía sau. */
+function empower(stats, skill) {
+  return { ...stats, dmg: Math.max(5, Math.round(stats.dmg * skill.power)), hit: 100, crit: 0, base: stats };
+}
+
+/** Điểm lợi hại khi dùng món `slot` đánh foe từ khoảng cách này; -Infinity nếu không với tới. */
+export function rateWeapon(u, slot, foe, groundU, groundF, distance) {
+  if (!inRange(itemOf(slot), distance)) return -Infinity;
+  const f = forecast({ ...u, bag: [slot] }, foe, groundU, groundF, distance), total = f.a.dmg * f.a.times;
+  let score = Math.min(foe.hp, total) * f.a.hit / 100 * (1 + f.a.crit / 50) + (total >= foe.hp ? 8 * f.a.hit / 100 : 0);
+  if (f.d) score -= f.d.dmg * f.d.times * f.d.hit / 100 * 0.4;
+  return slot === equipped(u) ? score * 1.1 + 0.5 : score;   // ngang ngửa thì giữ món đang cầm
+}
+/** Vũ khí nên dùng; null nếu không món nào với tới. */
+export function bestWeapon(u, foe, groundU, groundF, distance) {
+  let best = null, top = -Infinity;
+  for (const slot of weaponsOf(u)) {
+    const score = rateWeapon(u, slot, foe, groundU, groundF, distance);
+    if (score > top) { top = score; best = slot; }
+  }
+  return best;
 }
 
 /** Chỉ số tổng hợp để hiện ở bảng nhân vật. */
@@ -55,28 +80,32 @@ function expFor(u, foe, landed, killed) {
  * Đánh thật: thay đổi HP, độ bền, EXP và trả về nhật ký cho BattleState diễn lại.
  * Thứ tự: a đánh, d phản công, rồi bên nào nhanh hơn từ 4 SPD đánh thêm một đòn.
  */
-export function resolveBattle(a, d, groundA, groundD, distance, rng) {
-  const f = forecast(a, d, groundA, groundD, distance);
+export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = false) {
+  const f = forecast(a, d, groundA, groundD, distance, skill);
   const log = { forecast: f, strikes: [], broken: [], exp: [], start: { a: a.hp, d: d.hp } };
   const landed = new Set();
-  const strike = (by, to, stats, side) => {
+  if (skill) a.rage = 0;
+  const strike = (by, to, stats, side, move = null) => {
     if (!stats || by.hp <= 0 || to.hp <= 0) return;
     const slot = equipped(by);
     if (!slot || itemOf(slot) !== stats.weapon) return;   // vũ khí đã gãy giữa trận
-    const hit = rng() * 100 < stats.hit;
-    const crit = hit && rng() * 100 < stats.crit;
+    const hit = !!move || rng() * 100 < stats.hit;
+    const crit = hit && !move && rng() * 100 < stats.crit;
     const dmg = hit ? stats.dmg * (crit ? CRIT_MULTIPLIER : 1) : 0;
     to.hp = Math.max(0, to.hp - dmg);
     const entry = { side, hit, crit, dmg, hp: to.hp, broke: null };
+    if (move) entry.skill = move;
     if (hit) {
       landed.add(by);
+      if (!move) addRage(by, RAGE.hit + (to.hp <= 0 ? RAGE.kill : 0));
+      addRage(to, RAGE.hurt);
       if (wear(by, slot)) entry.broke = stats.weapon.name;
     }
     log.strikes.push(entry);
   };
-  strike(a, d, f.a, 'a');
+  strike(a, d, f.a, 'a', skill ? skillOf(a) : null);
   strike(d, a, f.d, 'd');
-  if (f.a?.times === 2) strike(a, d, f.a, 'a');
+  if (f.a?.times === 2) strike(a, d, f.a.base || f.a, 'a');
   else if (f.d?.times === 2) strike(d, a, f.d, 'd');
   for (const [u, foe, side] of [[a, d, 'a'], [d, a, 'd']]) {
     if (u.team !== 'player' || u.hp <= 0 || !log.strikes.some(s => s.side === side)) continue;
@@ -87,12 +116,21 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng) {
   return log;
 }
 
-export function resolveHeal(healer, target, slot, rng) {
+/** allies: đồng đội được hồi cùng khi tung tuyệt chiêu của người cầm trượng. */
+export function resolveHeal(healer, target, slot, rng, allies = null) {
   const staff = itemOf(slot), before = target.hp;
   target.hp = Math.min(target.stats.hp, target.hp + staff.might + healer.stats.atk);
+  const extra = [];
+  for (const u of allies || []) {
+    const n = Math.min(u.stats.hp - u.hp, staff.might + healer.stats.atk);
+    if (u === target || n <= 0) continue;
+    u.hp += n;
+    extra.push({ unit: u, amount: n });
+  }
+  if (allies) healer.rage = 0; else addRage(healer, RAGE.heal);
   const broke = wear(healer, slot) ? staff.name : null;
   const fromExp = healer.exp, fromLevel = healer.level, amount = 17;
   const ups = gainExp(healer, amount, rng);
   healer.acted = true;
-  return { amount: target.hp - before, before, staff, broke, exp: [{ side: 'a', amount, fromExp, fromLevel, ups }] };
+  return { amount: target.hp - before, before, staff, broke, extra, skill: allies ? skillOf(healer) : null, exp: [{ side: 'a', amount, fromExp, fromLevel, ups }] };
 }

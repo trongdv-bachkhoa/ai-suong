@@ -5,6 +5,7 @@ import { classOf, itemOf, canWield, equipped, equip, useItem, addItem, whyNotUse
 import { sheet } from '../core/Combat.js';
 import { ITEMS } from '../data/weapons.js';
 import { BAG_SIZE } from '../data/classes.js';
+import { PromoteState } from './PromoteState.js';
 
 const LIST_Y = 178, ROW = 22, ROWS = 5;
 
@@ -43,7 +44,12 @@ export class InventoryState {
       this.index = this.scroll = 0;
       audio.play('move');
     }
-    if (action === 'ok' && n) { audio.play('ok'); this.openMenu(); }
+    if (action === 'ok' && n) {
+      audio.play('ok');
+      const { slot } = this.rows[this.index];   // bấm vào vũ khí là trang bị luôn; bấm lần nữa mới mở menu
+      if (this.mode === 'bag' && slot && canWield(this.unit, itemOf(slot)) && equipped(this.unit) !== slot) return this.run('equip');
+      this.openMenu();
+    }
     if (action === 'cancel') { audio.play('cancel'); this.engine.close(this, this.result); }
   }
   follow() { this.scroll = Math.max(Math.min(this.scroll, this.index), this.index - ROWS + 1); }
@@ -100,10 +106,10 @@ export class InventoryState {
     if (v === 'equip') { equip(u, this.index); this.index = 0; }
     if (v === 'drop') { u.bag.splice(this.index, 1); this.result.committed = true; }
     if (v === 'use') {
-      const r = useItem(u, this.index);
+      const before = JSON.parse(JSON.stringify(u)), r = useItem(u, this.index);
       if (r.ok) {
-        audio.play(r.promoted ? 'level' : 'heal');
-        await this.say(r.text, item.icon);
+        if (r.promoted) await this.engine.open(new PromoteState(before, u));
+        else { audio.play('heal'); await this.say(r.text, item.icon); }
         this.result.used = true;
         return this.engine.close(this, this.result);
       }

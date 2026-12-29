@@ -2,6 +2,7 @@
 import { CLASSES, MAX_LEVEL, PROMOTE_LEVEL, BAG_SIZE } from '../data/classes.js';
 import { UNITS } from '../data/units.js';
 import { ITEMS } from '../data/weapons.js';
+import { SKILLS, RAGE_MAX } from '../data/skills.js';
 
 export const STAT_KEYS = ['hp', 'atk', 'skl', 'spd', 'lck', 'def', 'res'];
 export const classOf = u => CLASSES[u.classId];
@@ -16,7 +17,7 @@ export function createUnit(defId, team, x, y, minLevel = 1) {
   return {
     uid: defId, defId, name: d.name, classId: d.class, team, level, exp: 0,
     stats, hp: stats.hp, face: d.face, boss: !!d.boss, ai: d.ai || 'guard',
-    bag: d.bag.slice(0, BAG_SIZE).map(newItem), x, y, acted: false,
+    bag: d.bag.slice(0, BAG_SIZE).map(newItem), x, y, acted: false, rage: 0,
   };
 }
 
@@ -29,6 +30,13 @@ export function attackWeapon(u) {
   const w = equippedItem(u);
   return w && w.type !== 'STAFF' ? w : null;
 }
+/** Mọi vũ khí đánh được trong túi (không tính trượng). */
+export const weaponsOf = u => u.bag.filter(s => canWield(u, itemOf(s)) && itemOf(s).type !== 'STAFF');
+export const skillOf = u => SKILLS[u.classId] || null;
+export const skillReady = u => !!skillOf(u) && (u.rage || 0) >= RAGE_MAX;
+export function addRage(u, n) { if (skillOf(u) && u.team === 'player') u.rage = Math.min(RAGE_MAX, (u.rage || 0) + n); }
+export const isPromoted = u => !!classOf(u).gain;
+export const sealOf = u => (classOf(u).promotesTo && u.level >= PROMOTE_LEVEL ? u.bag.find(s => itemOf(s).use?.promote) : null) || null;
 export const staffOf = u => u.bag.find(s => itemOf(s).type === 'STAFF' && canWield(u, itemOf(s))) || null;
 
 export function equip(u, index) {
@@ -83,6 +91,7 @@ export function promote(u) {
   const { gain } = classOf(u);
   for (const k in gain) u.stats[k] += gain[k];
   u.hp += gain.hp;
+  u.rage = RAGE_MAX;   // thăng cấp xong tung được tuyệt chiêu ngay
 }
 
 /** Cộng EXP. Trả về danh sách lần lên cấp: [{ level, gains: { atk: 1, ... } }]. */

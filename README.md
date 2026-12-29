@@ -16,12 +16,13 @@ Mở `/#debug` để có biến `game` trong console.
 ```
 index.html, style.css
 tools/slice_assets.py      xóa nền, cắt, căn chân, đóng gói atlas + manifest
+tools/ascend.py            hình dạng sau thăng cấp: nhuộm màu và vẽ áo choàng, cánh, vương miện...
 tools/build_font.py        tạo phông bitmap có dấu tiếng Việt
 assets/raw/                sprite sheet gốc
 assets/sliced/             từng ảnh đã cắt: map_lord_idle_0.png, battle_lord_atk_1.png, tile_grass_0.png, icon_sword_iron_0.png
 assets/manifest.json       danh sách ảnh, đường dẫn và vị trí trong atlas.png
 src/main.js                khởi động
-src/data/                  weapons, classes, units, terrain, maps/chapter1..3
+src/data/                  weapons, classes, units, skills (tuyệt chiêu), terrain, maps/chapter1..3
 src/data/music.js          Nhạc nền viết bằng tên nốt (cách ghi ở đầu tệp)
 src/core/                  Engine, Input, Assets, UI, Audio, Save | Grid, Unit, Combat, AI, World (luật chơi, không đụng màn hình)
 src/core/Fx.js             hiệu ứng giao tranh vẽ bằng công thức: mỗi mục trong DEFS là một hàm (x, y, k) ra độ sáng
@@ -46,6 +47,8 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 ## Quy tắc đáng chú ý
 
 - Công thức DMG, HIT, tam giác vũ khí và đánh đúp nằm trong `src/core/Combat.js`. Chí mạng nhân 3.
+- Khi ngắm mục tiêu, game tự chọn vũ khí tốt nhất (`bestWeapon`); trái/phải để đổi, `Q` bật tuyệt chiêu.
+- Nộ tích khi đánh trúng, bị đánh, hạ địch và hồi máu; đủ 100 thì dùng tuyệt chiêu trong `src/data/skills.js`.
 - `weight` của vũ khí chỉ hiển thị, chưa trừ vào SPD.
 - Người ngã xuống trở lại ở màn sau; Accor ngã là thua và chơi lại từ đầu màn.
 - Núi và sông chặn mọi quân trừ quân bay. Tường chặn tất cả.
