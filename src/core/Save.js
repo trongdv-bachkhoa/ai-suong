@@ -2,7 +2,8 @@
 import { CHAPTERS } from '../data/maps/index.js';
 
 const KEY = 'ai-suong-j2me';
-let memory = null;
+const TIPS = 'ai-suong-tips';
+let memory = null, tips = null;
 
 export const Save = {
   write(state) {
@@ -20,6 +21,16 @@ export const Save = {
   clear() {
     memory = null;
     try { localStorage.removeItem(KEY); } catch { /* không có gì để xóa */ }
+  },
+  /** Lời nhắc cho người mới: { off, seen: [id] }. Lưu riêng vì dùng chung cho mọi ván. */
+  readTips() {
+    let raw = tips;
+    try { raw = localStorage.getItem(TIPS) ?? tips; } catch { /* dùng bản trong bộ nhớ */ }
+    try { const t = JSON.parse(raw); return { off: !!t.off, seen: Array.isArray(t.seen) ? t.seen : [] }; } catch { return { off: false, seen: [] }; }
+  },
+  writeTips(t) {
+    tips = JSON.stringify(t);
+    try { localStorage.setItem(TIPS, tips); } catch { /* chế độ riêng tư */ }
   },
   restore(raw) { if (raw) memory = raw; },
   raw: () => memory,

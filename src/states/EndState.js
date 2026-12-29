@@ -27,6 +27,6 @@ export class EndState {
       assets.text(ctx, classOf(u).name, 74, 200 + i * 14, { shadow: INK });
       assets.text(ctx, `Lv${u.level}`, 216, 200 + i * 14, { align: 'right', bold: true, color: GOLD, shadow: INK });
     });
-    if (this.age > 60 && tick % 60 < 42) assets.text(ctx, 'Z / CLICK', 236, 306, { align: 'right', color: YELLOW, shadow: INK });
+    if (this.age > 60 && tick % 60 < 42) assets.text(ctx, 'Z / BẤM', 236, 306, { align: 'right', color: YELLOW, shadow: INK });
   }
 }

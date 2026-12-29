@@ -1,11 +1,10 @@
 // Cảnh thăng cấp: người cũ hóa bóng sáng, chớp nhanh dần giữa hai hình dạng rồi hiện ra lớp mới.
 import { panel, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
+import { STAT, ARMS } from '../data/text.js';
 import { Fx } from '../core/Fx.js';
 import { classOf, skillOf } from '../core/Unit.js';
 
 const X = 120, FLOOR = 178, CHEST = FLOOR - 42;
-const LABELS = { hp: 'HP', atk: 'ATK', skl: 'SKL', spd: 'SPD', lck: 'LCK', def: 'DEF', res: 'RES', mov: 'MOV' };
-const ARMS = { SWORD: 'KIẾM', LANCE: 'THƯƠNG', AXE: 'RÌU', BOW: 'CUNG', MAGIC: 'PHÉP', STAFF: 'TRƯỢNG' };
 
 export class PromoteState {
   /** before: bản chép của nhân vật trước khi thăng cấp; after: nhân vật đã thăng cấp. */
@@ -101,10 +100,10 @@ export class PromoteState {
       panel(ctx, 120 - w / 2, 208, w, 28);
       if (this.name === 1) put(classOf(this.after).name, 120, 210, { align: 'center', scale: 2, color: tick % 30 < 15 ? YELLOW : '#fff6c8' });
     } else put(classOf(this.before).name, 120, 210, { align: 'center', color: '#8fa2d8', bold: false });
-    const { gain } = classOf(this.after), keys = Object.keys(LABELS).filter(k => gain[k]);
+    const { gain } = classOf(this.after), keys = Object.keys(STAT).filter(k => gain[k]);
     keys.slice(0, this.rows * 2).forEach((k, i) => {
       const x = 14 + (i % 4) * 56, y = 242 + Math.floor(i / 4) * 14;
-      put(LABELS[k], x, y, { color: GOLD }); put(`+${gain[k]}`, x + 46, y, { align: 'right', color: '#a8f07a' });
+      put(STAT[k], x, y, { color: GOLD }); put(`+${gain[k]}`, x + 46, y, { align: 'right', color: '#a8f07a' });
     });
     if (this.rows > 4) {
       const fresh = classOf(this.after).weapons.filter(w => !classOf(this.before).weapons.includes(w)).map(w => ARMS[w]);

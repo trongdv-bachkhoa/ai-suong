@@ -48,7 +48,7 @@ export default {
     { unit: 'watcher', x: 9, y: 11 },
   ],
 
-  // Rương và làng: đứng lên ô rồi chọn OPEN / VISIT. reward: { item } hoặc { gold }.
+  // Rương và làng: đứng lên ô rồi chọn MỞ RƯƠNG / GHÉ THĂM. reward: { item } hoặc { gold }.
   events: {
     '6,1': { type: 'chest', reward: { item: 'promo_seal' } },
     '8,1': { type: 'chest', reward: { item: 'silver_sword' } },

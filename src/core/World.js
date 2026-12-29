@@ -145,7 +145,7 @@ export class World {
       this.units.push({ ...ally, x: spot.x, y: spot.y, uid: `player:${recruit}:r` });
       return { ok: true, event: e, text: `${ally.name} gia nhập đội!` };
     }
-    return { ok: true, event: e, text: item ? `Nhận được ${ITEMS[item].name}!` : `Nhận được ${gold} G!` };
+    return { ok: true, event: e, text: item ? `Nhận được ${ITEMS[item].name}!` : `Nhận được ${gold} vàng!` };
   }
   bounty(foe) {
     const n = 60 + foe.level * 20 + (foe.boss ? 1000 : 0);

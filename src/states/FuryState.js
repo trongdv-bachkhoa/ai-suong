@@ -20,7 +20,7 @@ export class FuryState extends PromoteState {
     if (this.name < 1) return;
     put(this.info.title, 120, 215, { align: 'center', color: tick % 30 < 15 ? YELLOW : '#ffffff' });
     if (this.rows > 0) put(`“${this.info.line}”`.replace(/[“”]/g, '"'), 120, 242, { align: 'center', bold: false, color: '#ffd0c0' });
-    if (this.rows > 1) put(`Hồi máu: ${this.after.hp}/${this.after.stats.hp} HP`, 120, 258, { align: 'center' });
+    if (this.rows > 1) put(`Hồi máu: ${this.after.hp}/${this.after.stats.hp}`, 120, 258, { align: 'center' });
     if (this.rows > 2) put(`Tuyệt chiêu: ${this.info.skill.name}`, 120, 273, { align: 'center', color: '#ffb04a' });
     if (this.rows > 3) put('Sẽ tung ngay ở đòn tấn công kế tiếp!', 120, 288, { align: 'center', bold: false, color: '#ff8a7a' });
   }

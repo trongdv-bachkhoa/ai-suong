@@ -49,6 +49,8 @@ Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa ta
 - Công thức DMG, HIT, tam giác vũ khí và đánh đúp nằm trong `src/core/Combat.js`. Chí mạng nhân 3.
 - Khi ngắm mục tiêu, game tự chọn vũ khí tốt nhất (`bestWeapon`); trái/phải để đổi, `Q` bật tuyệt chiêu.
 - Trùm còn nửa máu thì cuồng nộ một lần (`enrage`): đổi hình, mạnh lên, hồi máu và tung tuyệt chiêu ở đòn kế tiếp. Trước đó không thể bị hạ.
+- Lời nhắc cho người mới nằm ở `src/data/tips.js`: mỗi lời có `when` (lúc nào hiện), `at` (ô cần chỉ) và `text`. Mỗi lời hiện một lần, tắt hoặc bật lại trong menu trên bản đồ.
+- Tên chỉ số và loại vũ khí trên giao diện nằm ở `src/data/text.js`. Bài kiểm tra báo lỗi khi tên quá dài hoặc phông thiếu ký tự.
 - Nộ tích khi đánh trúng, bị đánh, hạ địch và hồi máu; đủ 100 thì dùng tuyệt chiêu trong `src/data/skills.js`.
 - `weight` của vũ khí chỉ hiển thị, chưa trừ vào SPD.
 - Người ngã xuống trở lại ở màn sau; Accor ngã là thua và chơi lại từ đầu màn.

@@ -1,0 +1,68 @@
+// Lời nhắc cho người mới, hiện ngay trên bản đồ. Mỗi lời hiện một lần, xong một hành động là không nhắc lại.
+// Thứ tự là độ ưu tiên. when(m): m là MapState; at(m): ô cần chỉ mũi tên; text tối đa 3 dòng, 36 chữ mỗi dòng.
+import { distance } from '../core/Grid.js';
+import { forecast } from '../core/Combat.js';
+import { sealOf, staffOf } from '../core/Unit.js';
+
+export const TIP_COLS = 36;
+
+const idle = m => m.mode === 'idle' && m.world.state.phase === 'player';
+const ours = m => m.world.team('player');
+const hurt = m => ours(m).find(u => u.hp < u.stats.hp * 0.5);
+const rager = m => m.world.team('enemy').find(u => u.fury);
+const healer = m => ours(m).find(staffOf);
+const waiting = m => ours(m).find(u => !u.acted);
+const ready = m => ours(m).find(u => !u.acted && sealOf(u));
+const house = m => {
+  const e = Object.entries(m.world.chapter.events).find(([k, e]) => e.type === 'village' && !m.world.state.done[k]);
+  if (!e) return null;
+  const [x, y] = e[0].split(',').map(Number);
+  return { x, y };
+};
+const aiming = m => m.mode === 'target' && m.targetKind === 'attack';
+const versus = m => {
+  const u = m.selected, t = m.targets[m.targetIndex];
+  return forecast(u, t, m.world.ground(u), m.world.ground(t), distance(u, t)).a;
+};
+
+export const TIPS = [
+  // Ba bước đầu tiên
+  { id: 'pick', when: m => idle(m) && waiting(m), at: waiting, text: m => `Bấm vào ${waiting(m).name} để chọn. Dùng bàn phím thì phím mũi tên để tới, Z để chọn.` },
+  { id: 'step', when: m => m.mode === 'move', text: () => 'Ô XANH là chỗ đi được, ô ĐỎ là chỗ đánh tới. Chọn một ô xanh để đi. X: chọn người khác.' },
+  { id: 'act', when: m => m.mode === 'menu' && m.selected, text: m => (m.foesInRange(m.selected).length ? 'Có địch trong tầm! Chọn TẤN CÔNG. Muốn đi lại thì bấm X.' : 'Chưa có địch trong tầm thì chọn ĐỢI. Muốn đi lại thì bấm X.') },
+  // Khi ngắm
+  { id: 'skill', when: m => aiming(m) && m.canSkill() && !m.useSkill, text: () => 'Thanh nộ đã đầy! Bấm Q (TAB) hoặc bấm vào thanh đỏ để BẬT tuyệt chiêu, rồi Z để đánh.' },
+  { id: 'aim', when: aiming, text: () => 'SÁT LỰC là máu sẽ mất, TRÚNG là tỉ lệ đánh trúng. Bấm biểu tượng hoặc ◄ ► đổi vũ khí, Z để đánh.' },
+  { id: 'triangle', when: m => aiming(m) && versus(m)?.tri, text: () => '▲ là lợi thế, ▼ là bất lợi: KIẾM thắng RÌU, RÌU thắng THƯƠNG, THƯƠNG thắng KIẾM.' },
+  // Chuyện gấp
+  { id: 'fury', when: m => idle(m) && rager(m), at: rager, text: m => `${rager(m).name} sẽ tung tuyệt chiêu ở đòn kế tiếp. Lùi người yếu ra xa, ai đứng gần thì hồi đầy máu.` },
+  { id: 'hurt', when: m => idle(m) && hurt(m), at: hurt, text: m => {
+    const u = hurt(m), h = healer(m);
+    return h && h !== u ? `${u.name} sắp gục! Đưa ${h.name} tới cạnh rồi chọn CHỮA TRỊ, hoặc uống thuốc trong TÚI ĐỒ.` : `${u.name} sắp gục! Lùi ra xa địch, hoặc uống thuốc trong TÚI ĐỒ.`;
+  } },
+  { id: 'seal', when: m => idle(m) && ready(m), at: ready, text: m => `${ready(m).name} dùng được THUYẾT ẤN. Chọn người này rồi chọn THĂNG CẤP để đổi hình dạng.` },
+  // Nhịp của một lượt
+  { id: 'next', when: idle, at: waiting, text: () => 'Mỗi lượt ai cũng được đi một lần, đi rồi thì xám màu. Bấm Q (TAB) để tới người kế tiếp.' },
+  { id: 'end', when: idle, text: () => 'Bấm vào ô trống để mở menu: HẾT LƯỢT, xem vùng nguy hiểm, tua nhanh, tắt tiếng.' },
+  { id: 'goal', when: m => idle(m) && m.world.state.turn > 1, text: m => `Mục tiêu: ${m.world.chapter.win.text}. ACCOR ngã là thua, đừng để đi một mình!` },
+  { id: 'inspect', when: m => idle(m) && m.world.state.turn > 1, text: () => 'Bấm vào một tên địch để xem nó đi và đánh tới đâu. Bấm lần nữa để xem chỉ số.' },
+  { id: 'village', when: m => idle(m) && m.world.state.turn > 1 && house(m), at: house, text: () => 'Đưa một người vào đứng trên ô này rồi chọn GHÉ THĂM, sẽ có quà.' },
+];
+
+/** Các trang của màn CÁCH CHƠI. Dòng bắt đầu bằng # là tiêu đề. */
+export const PAGES = [
+  ['# ĐIỀU KHIỂN',
+    'Chuột hoặc ngón tay: bấm để chọn. Bấm thẳng vào địch để tự tới và ngắm.',
+    'Mũi tên: di chuyển con trỏ', 'Z / Enter: chọn', 'X / Esc: quay lại', 'Q / TAB: người kế tiếp, bật tuyệt chiêu khi ngắm',
+    '# MỘT LƯỢT', 'Mỗi người đi rồi làm một việc: đánh, chữa trị, dùng đồ hoặc đợi. Đi hết thì tới lượt địch.'],
+  ['# GIAO TRANH',
+    'KIẾM > RÌU > THƯƠNG > KIẾM. Bên thắng thế đánh đau và trúng hơn.',
+    'Bên bị đánh sẽ đánh trả nếu với tới. Cung và phép đánh được từ xa.',
+    'TỐC cao hơn nhiều thì đánh hai lần.',
+    '# TUYỆT CHIÊU', 'Đánh và bị đánh làm đầy thanh nộ. Đầy rồi thì bật khi ngắm.',
+    'Trùm còn nửa máu sẽ cuồng nộ và cũng có tuyệt chiêu.'],
+  ['# CHỈ SỐ',
+    'CÔNG: sức đánh. BẠO: tỉ lệ bạo kích', 'THỦ: đỡ vũ khí. KHÁNG: đỡ phép', 'KHÉO: dễ trúng. NÉ: dễ tránh đòn', 'TỐC: đánh hai lần. MAY: tránh bạo kích', 'BƯỚC: số ô đi được',
+    '# LỚN MẠNH', 'Đánh và chữa trị để lên cấp. Từ Lv10, dùng THUYẾT ẤN để thăng cấp, có hình dạng và tuyệt chiêu mới.',
+    'Đứng trên RỪNG, ĐỒN, CỔNG để đỡ đòn tốt hơn.'],
+];

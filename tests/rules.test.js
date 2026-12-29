@@ -7,6 +7,9 @@ import { UNITS } from '../src/data/units.js';
 import { TERRAIN } from '../src/data/terrain.js';
 import { CHAPTERS, nextChapter } from '../src/data/maps/index.js';
 import { BOSSES, HARD } from '../src/data/bosses.js';
+import { TIPS, TIP_COLS, PAGES } from '../src/data/tips.js';
+import { STAT } from '../src/data/text.js';
+import { wrap } from '../src/core/Assets.js';
 import { SKILLS } from '../src/data/skills.js';
 import { MUSIC, parseLead, noteHz } from '../src/data/music.js';
 import { World } from '../src/core/World.js';
@@ -96,7 +99,7 @@ test('độ bền chỉ trừ khi trúng; về 0 thì gãy và không đánh ti�
   a.bag[0].uses = 1;
   const log = resolveBattle(a, d, flat, flat, 1, () => 0.3);
   assert.equal(a.bag.length, 0);
-  assert.equal(log.strikes[0].broke, 'IRON SWORD');
+  assert.equal(log.strikes[0].broke, 'KIẾM SẮT');
   assert.equal(log.strikes.filter(s => s.side === 'a').length, 1);
 });
 
@@ -253,4 +256,44 @@ test('mức Khó: địch mạnh hơn, giữ nguyên khi qua màn, chơi lại v
   assert.ok(hard.next().state.hard && hard.restart().state.hard && !easy.next().state.hard);
   while (hard.state.turn < 4) hard.nextPhase();
   assert.ok(hard.units.filter(u => u.uid.includes(':t4:')).every(u => u.level === UNITS[u.defId].level + HARD.levels));
+});
+
+test('chữ trên giao diện: đủ ký tự trong phông và vừa khung', () => {
+  const { chars } = JSON.parse(fs.readFileSync(new URL('../assets/font/pixelviet.json', import.meta.url)));
+  const ok = (text, max) => {
+    for (const c of text) assert.ok(chars.includes(c), `thiếu "${c}" trong "${text}"`);
+    assert.ok([...text].length <= max, `"${text}" dài quá ${max} chữ`);
+  };
+  for (const c of Object.values(CLASSES)) ok(c.name, 13);
+  for (const i of Object.values(ITEMS)) ok(i.name, 13);
+  for (const t of Object.values(TERRAIN)) ok(t.name, 9);
+  for (const [k, s] of Object.entries(STAT)) ok(s, k === 'dmg' ? 7 : 6);
+  for (const l of PAGES.flat()) ok(l, 200);
+});
+
+test('lời nhắc cho người mới: đúng lúc, vừa 3 dòng', () => {
+  const w = World.create('chapter1', 3), [accor] = w.team('player');
+  const m = { world: w, mode: 'idle', selected: null, targetKind: 'attack', targets: [], targetIndex: 0, canSkill: () => false, foesInRange: () => [] };
+  const seen = [], now = () => TIPS.find(t => !seen.includes(t.id) && t.when(m));
+  const see = id => {
+    const t = now();
+    assert.equal(t?.id, id);
+    assert.ok(wrap(t.text(m), TIP_COLS).length <= 3, t.text(m));
+    seen.push(id);
+  };
+  see('pick');
+  Object.assign(m, { mode: 'move', selected: accor }); see('step');
+  m.mode = 'menu'; see('act');
+  Object.assign(m, { mode: 'idle', selected: null }); see('next'); see('end');
+  assert.equal(now(), undefined);
+  w.state.turn = 2; see('goal'); see('inspect'); see('village');
+  const lucas = w.find('lucas'), garm = w.find('garm');
+  lucas.hp = 3; see('hurt');
+  garm.fury = true; see('fury');
+  Object.assign(m, { mode: 'target', selected: lucas, targets: [garm], canSkill: () => true });
+  lucas.x = garm.x; lucas.y = garm.y + 1;
+  see('skill'); see('aim'); see('triangle');
+  Object.assign(m, { mode: 'idle' });
+  accor.level = 10; accor.bag.push(newItem('promo_seal')); see('seal');
+  assert.equal(seen.length, TIPS.length);
 });

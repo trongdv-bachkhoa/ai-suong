@@ -1,4 +1,5 @@
 // Giao tranh 1v1. Kết quả đã được Combat.js tính xong; state này chỉ diễn lại theo nhật ký.
+import { STAT } from '../data/text.js';
 import { panel, hpBar, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { Fx } from '../core/Fx.js';
 import { isPromoted, classOf, equippedItem, attackWeapon, STAT_KEYS } from '../core/Unit.js';
@@ -177,7 +178,7 @@ export class BattleState {
     if (s.hit) await this.impact(me, foe, s, w);
     else {
       engine.audio.play('miss');
-      this.pop(foe, 'MISS', CREAM, 1);
+      this.pop(foe, 'TRƯỢT', CREAM, 1);
       this.dark = 0;
       foe.leanTo = 0;
       foe.ghost = 'white';
@@ -352,7 +353,7 @@ export class BattleState {
   }
 
   /** Chí mạng: nền tối lại, chân dung lướt ngang màn hình. */
-  async cutIn(me, title = 'CRITICAL') {
+  async cutIn(me, title = 'BẠO KÍCH') {
     const { engine } = this;
     engine.audio.play('cutin');
     this.cut = { f: me, k: 0, title };
@@ -426,7 +427,7 @@ export class BattleState {
     this.burst(me, foe, s, w, heavy);
     this.sparks(foe.x, FLOOR - 40, s.crit ? 46 : heavy ? 28 : 16, COLORS[w.fx], me.dir, s.crit ? 1.6 : 1);
     this.pop(foe, `-${s.dmg}`, s.crit ? '#ff9a3a' : YELLOW, s.crit ? 3 : 2);
-    if (s.crit) { this.pop(foe, s.title || 'CRITICAL!', '#ffe14a', 1, -32); this.zoom = { x: foe.x, k: 1 }; }
+    if (s.crit) { this.pop(foe, s.title || 'BẠO KÍCH!', '#ffe14a', 1, -32); this.zoom = { x: foe.x, k: 1 }; }
     if (engine.assets.has(`${foe.set}_hurt_0`)) this.pose(foe, 'hurt_0');
     foe.hp = s.hp;
     if (magic) foe.glow = COLORS[w.fx][1];   // thân còn ánh màu phép
@@ -461,7 +462,7 @@ export class BattleState {
     this.fx.play('guard', 'steel', foe.x, CHEST, { dir: foe.dir });
     this.fx.play('star', 'gold', foe.x + foe.dir * 14, CHEST);
     this.sparks(foe.x + foe.dir * 12, CHEST, 14, COLORS.slash, foe.dir, 1);
-    this.pop(foe, 'NO DAMAGE', '#b8d4ff', 1);
+    this.pop(foe, 'KHÔNG HỀ HẤN', '#b8d4ff', 1);
     engine.punch(6, 8, 2);
     await engine.tween(240, k => { foe.x = foe.home + me.dir * 5 * Math.sin(k * Math.PI); });
     foe.x = foe.home;
@@ -709,7 +710,7 @@ export class BattleState {
   drawCombo(ctx, assets, tick) {
     const { n, dmg, born, x, last } = this.combo, t = tick - born, big = last || t < 4 ? 3 : 2;
     assets.text(ctx, String(n), x, 44 - (big - 2) * 6, { align: 'center', bold: true, scale: big, color: last ? '#ff9a3a' : YELLOW, shadow: 'outline' });
-    assets.text(ctx, 'HIT', x, 74, { align: 'center', bold: true, color: CREAM, shadow: 'outline' });
+    assets.text(ctx, 'ĐÒN', x, 74, { align: 'center', bold: true, color: CREAM, shadow: 'outline' });
     assets.text(ctx, String(dmg), x, 87, { align: 'center', bold: true, color: '#ffb04a', shadow: 'outline' });
   }
   drawBeam(ctx) {
@@ -787,12 +788,12 @@ export class BattleState {
       const x = f.left ? 2 : 128, s = this.log?.forecast[f.side], max = Math.max(f.u.stats.hp, f.hp);
       panel(ctx, x, 214, 110, 104, f.u.team === 'enemy' ? 'red' : 'blue');
       const put = (t, px, y, opt) => assets.text(ctx, t, x + px, y, { bold: true, shadow: INK, ...opt });
-      put('HP', 8, 219, { color: GOLD });
+      put(STAT.hp, 8, 219, { color: GOLD });
       put(`${two(f.hp)}/${two(max)}`, 102, 219, { align: 'right' });
       hpBar(ctx, x + 8, 233, 94, 8, f.hp, max, f.trailHp);
-      const rows = this.kind === 'heal' ? [['', ''], ['', ''], ['', '']] : [['HIT', s ? `${s.hit}%` : '--'], ['DMG', s ? `${s.dmg}${s.times < 2 ? '' : s.base ? `+${s.base.dmg}` : '×2'}` : '--'], ['CRT', s ? `${s.crit}%` : '--']];
+      const rows = this.kind === 'heal' ? [['', ''], ['', ''], ['', '']] : [[STAT.hit, s ? `${s.hit}%` : '--'], [STAT.dmg, s ? `${s.dmg}${s.times < 2 ? '' : s.base ? `+${s.base.dmg}` : '×2'}` : '--'], [STAT.crit, s ? `${s.crit}%` : '--']];
       rows.forEach(([k, v], i) => { put(k, 8, 246 + i * 14, { color: GOLD }); put(v, 102, 246 + i * 14, { align: 'right' }); });
-      if (s?.tri) put(s.tri > 0 ? '▲' : '▼', 36, 260, { color: s.tri > 0 ? '#a8f07a' : '#ffb0a0' });
+      if (s?.tri) put(s.tri > 0 ? '▲' : '▼', 53, 260, { color: s.tri > 0 ? '#a8f07a' : '#ffb0a0' });
       if (f.weapon) { assets.draw(ctx, f.weapon.icon, x + 6, 296); put(f.weapon.name, 26, 298, { bold: false }); }
       else put('--', 8, 298);
     }
@@ -808,16 +809,16 @@ export class BattleState {
     ctx.fillStyle = '#ffe89a'; ctx.fillRect(53, 100, Math.round(134 * p.exp / 100), 2);
   }
   drawLevel(ctx, assets) {
-    const l = this.levelPanel, names = { hp: 'HP', atk: 'ATK', skl: 'SKL', spd: 'SPD', lck: 'LCK', def: 'DEF', res: 'RES' };
-    panel(ctx, 22, 34, 196, 116);
-    assets.text(ctx, 'LEVEL UP!', 120, 38, { align: 'center', bold: true, scale: 2, color: this.engine.tick % 16 < 8 ? YELLOW : CREAM, shadow: INK });
-    if (l.u.face) { ctx.fillStyle = GOLD; ctx.fillRect(31, 71, 50, 50); assets.draw(ctx, l.u.face, 32, 72); }
-    assets.text(ctx, `Lv ${l.level}`, 56, 126, { align: 'center', bold: true, color: GOLD, shadow: INK });
+    const l = this.levelPanel;
+    panel(ctx, 10, 34, 220, 116);
+    assets.text(ctx, 'LÊN CẤP!', 120, 38, { align: 'center', bold: true, scale: 2, color: this.engine.tick % 16 < 8 ? YELLOW : CREAM, shadow: INK });
+    if (l.u.face) { ctx.fillStyle = GOLD; ctx.fillRect(18, 71, 50, 50); assets.draw(ctx, l.u.face, 19, 72); }
+    assets.text(ctx, `Lv ${l.level}`, 43, 126, { align: 'center', bold: true, color: GOLD, shadow: INK });
     STAT_KEYS.forEach((k, i) => {
-      const x = i % 2 ? 156 : 92, y = 70 + Math.floor(i / 2) * 17, up = l.shown.has(k);
-      assets.text(ctx, names[k], x, y, { color: GOLD, bold: true, shadow: INK });
-      assets.text(ctx, l.old[k] + (up ? l.gains[k] : 0), x + 34, y, { align: 'right', bold: true, color: up ? '#a8f07a' : CREAM, shadow: INK });
-      if (up) assets.text(ctx, '+1', x + 38, y, { bold: true, color: '#a8f07a', shadow: INK });
+      const x = i % 2 ? 154 : 80, y = 70 + Math.floor(i / 2) * 17, up = l.shown.has(k);
+      assets.text(ctx, STAT[k], x, y, { color: GOLD, bold: true, shadow: INK });
+      assets.text(ctx, l.old[k] + (up ? l.gains[k] : 0), x + 46, y, { align: 'right', bold: true, color: up ? '#a8f07a' : CREAM, shadow: INK });
+      if (up) assets.text(ctx, '+1', x + 50, y, { bold: true, color: '#a8f07a', shadow: INK });
     });
   }
 }

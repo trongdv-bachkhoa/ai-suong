@@ -113,7 +113,7 @@ export class Dialog {
   click(x, y) { if (y > 220 && y < 236 && x > 180) this.engine.close(this); else this.next(); }
   draw(ctx) {
     const { assets } = this.engine, [who, text] = this.lines[this.i], sp = this.speakers[who];
-    assets.text(ctx, 'X: SKIP', 234, 224, { align: 'right', shadow: 'outline', color: CREAM });
+    assets.text(ctx, 'X: BỎ QUA', 234, 224, { align: 'right', shadow: 'outline', color: CREAM });
     panel(ctx, 2, 238, 236, 80);
     let x = 12;
     if (sp) {

@@ -4,6 +4,7 @@ import { panel, hpBar, Menu, Notice, INK, GOLD, CREAM, DIM, YELLOW } from '../co
 import { classOf, itemOf, canWield, equipped, equip, useItem, addItem, whyNotUse } from '../core/Unit.js';
 import { sheet } from '../core/Combat.js';
 import { ITEMS } from '../data/weapons.js';
+import { STAT, ARMS } from '../data/text.js';
 import { BAG_SIZE } from '../data/classes.js';
 import { PromoteState } from './PromoteState.js';
 
@@ -79,23 +80,23 @@ export class InventoryState {
   openMenu() {
     const row = this.rows[this.index], item = ITEMS[row.id], u = this.unit;
     let items;
-    if (this.tab === 'BUY') items = [{ label: 'BUY', value: 'buy', off: this.world.state.gold < row.price }];
-    else if (this.tab === 'SELL') items = [{ label: 'SELL', value: 'sell' }];
+    if (this.tab === 'BUY') items = [{ label: 'MUA', value: 'buy', off: this.world.state.gold < row.price }];
+    else if (this.tab === 'SELL') items = [{ label: 'BÁN', value: 'sell' }];
     else if (this.mode === 'view') items = [];
     else items = [
-      { label: 'EQUIP', value: 'equip', off: !canWield(u, item) || equipped(u) === row.slot },
-      { label: 'USE', value: 'use', off: !!whyNotUse(u, row.slot) },
-      { label: 'DROP', value: 'drop' },
+      { label: 'TRANG BỊ', value: 'equip', off: !canWield(u, item) || equipped(u) === row.slot },
+      { label: 'DÙNG', value: 'use', off: !!whyNotUse(u, row.slot) },
+      { label: 'VỨT BỎ', value: 'drop' },
     ];
     if (!items.length) return this.describe(row);
-    items.push({ label: 'INFO', value: 'info' }, { label: 'CANCEL', value: 'cancel' });
+    items.push({ label: 'CHI TIẾT', value: 'info' }, { label: 'ĐÓNG', value: 'cancel' });
     this.menu = new Menu(this.engine.assets, items, 160, LIST_Y + (this.index - this.scroll) * ROW + 6, { width: 74 });
     this.menu.index = Math.max(0, items.findIndex(i => !i.off));
   }
   async describe(row) {
     const i = ITEMS[row.id], range = i.minRange === i.maxRange ? i.minRange : `${i.minRange}-${i.maxRange}`;
     this.busy = true;
-    await this.say(i.type === 'ITEM' ? i.note : `${i.type}  MT ${i.might}  HIT ${i.hit}  CRT ${i.crit}  WT ${i.weight}  RNG ${range}`, i.icon);
+    await this.say(i.type === 'ITEM' ? i.note : `${ARMS[i.type]}. Sức mạnh ${i.might}, trúng ${i.hit}, bạo ${i.crit}, nặng ${i.weight}, tầm ${range}.`, i.icon);
     this.busy = false;
   }
   async run(v) {
@@ -131,7 +132,7 @@ export class InventoryState {
     ctx.fillRect(0, 0, 240, 320);
 
     panel(ctx, 2, 2, 236, 22, 'dark');
-    put({ bag: 'INVENTORY', shop: 'SHOP', view: 'STATUS' }[this.mode], 10, 7);
+    put({ bag: 'TÚI ĐỒ', shop: 'CỬA HÀNG', view: 'THÔNG TIN' }[this.mode], 10, 7);
     put(`${this.world.state.gold} G`, 230, 7, { align: 'right', color: GOLD });
 
     // Nửa trên: chân dung và chỉ số
@@ -145,14 +146,14 @@ export class InventoryState {
     put(`Lv${u.level}`, 12, 110, { color: GOLD });
     put(classOf(u).name, 12, 124, { bold: false });
 
-    put('HP:', 94, 34, { color: GOLD });
-    put(`${two(u.hp)}/${two(u.stats.hp)}`, 118, 34);
+    put(`${STAT.hp}:`, 94, 34, { color: GOLD });
+    put(`${two(u.hp)}/${two(u.stats.hp)}`, 152, 34, { align: 'right' });
     hpBar(ctx, 156, 36, 74, 9, u.hp, u.stats.hp);
-    const cells = [['ATK', s.atk], ['HIT', s.hit], ['DEF', u.stats.def], ['CRT', s.crit], ['RES', u.stats.res], ['AVO', s.avo], ['SKL', u.stats.skl], ['SPD', u.stats.spd], ['MOV', u.stats.mov], ['LCK', u.stats.lck]];
+    const cells = [['atk', s.atk], ['hit', s.hit], ['def', u.stats.def], ['crit', s.crit], ['res', u.stats.res], ['avo', s.avo], ['skl', u.stats.skl], ['spd', u.stats.spd], ['mov', u.stats.mov], ['lck', u.stats.lck]];
     cells.forEach(([k, v], i) => {
       const x = i % 2 ? 168 : 94, y = 50 + Math.floor(i / 2) * 14;
-      put(`${k}:`, x, y, { color: GOLD });
-      put(two(v), x + 48, y, { align: 'right' });
+      put(`${STAT[k]}:`, x, y, { color: GOLD });
+      put(two(v), x + 58, y, { align: 'right' });
     });
     put('EXP:', 94, 122, { color: GOLD });
     put(two(u.exp), 142, 122, { align: 'right' });
@@ -163,9 +164,9 @@ export class InventoryState {
     panel(ctx, 2, 152, 236, 22, 'dark');
     if (this.mode === 'shop') {
       put('◄', 14, 157, { color: YELLOW }); put('►', 220, 157, { color: YELLOW });
-      put('BUY', 82, 157, { align: 'center', color: this.tab === 'BUY' ? YELLOW : DIM });
-      put('SELL', 158, 157, { align: 'center', color: this.tab === 'SELL' ? YELLOW : DIM });
-    } else put('EQUIPMENT & ITEMS', 120, 157, { align: 'center', color: GOLD });
+      put('MUA', 82, 157, { align: 'center', color: this.tab === 'BUY' ? YELLOW : DIM });
+      put('BÁN', 158, 157, { align: 'center', color: this.tab === 'SELL' ? YELLOW : DIM });
+    } else put('VŨ KHÍ VÀ ĐỒ DÙNG', 120, 157, { align: 'center', color: GOLD });
     panel(ctx, 2, 174, 236, 122);
     const rows = this.rows, eq = equipped(u);
     rows.slice(this.scroll, this.scroll + ROWS).forEach((r, i) => {
@@ -176,7 +177,7 @@ export class InventoryState {
       put(item.name, 46, y + 4, { bold: on, color: usable ? CREAM : DIM });
       put(`${two(r.uses)}/${two(item.maxUses)}`, 162, y + 4, { align: 'right', bold: false });
       if (this.mode === 'shop') put(`${r.price}G`, 230, y + 4, { align: 'right', color: this.tab === 'BUY' && this.world.state.gold < r.price ? '#ff8a7a' : GOLD });
-      if (this.tab !== 'BUY' && r.slot === eq) put('E', 172, y + 4, { color: '#a8f07a' });
+      if (this.tab !== 'BUY' && r.slot === eq) put('CẦM', 172, y + 4, { color: '#a8f07a' });
       if (on) this.drawHand(ctx, 7 + (tick % 40 < 20 ? 0 : 1), y + 5);
     });
     if (!rows.length) put('(trống)', 120, 220, { align: 'center', color: DIM });
@@ -184,8 +185,8 @@ export class InventoryState {
     if (this.scroll + ROWS < rows.length) put('▼', 226, 284, { color: YELLOW });
 
     panel(ctx, 2, 298, 236, 20, 'dark');
-    put('[SELECT]', 10, 302);
-    put('[BACK]', 230, 302, { align: 'right' });
+    put('[CHỌN]', 10, 302);
+    put('[QUAY LẠI]', 230, 302, { align: 'right' });
     this.menu?.draw(ctx);
   }
   /** Bàn tay vàng trỏ sang phải. */

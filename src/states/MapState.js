@@ -1,14 +1,19 @@
 // Màn hình bản đồ chiến thuật: con trỏ, di chuyển, menu hành động, lượt địch.
 import { WIDTH, HEIGHT } from '../core/Engine.js';
 import { panel, Menu, Dialog, Notice, banner, INK, YELLOW, CREAM, GOLD } from '../core/UI.js';
+import { wrap } from '../core/Assets.js';
 import { Grid, distance } from '../core/Grid.js';
 import { classOf, attackWeapon, equipped, equippedItem, staffOf, itemOf, weaponsOf, equip, sealOf, useItem, skillOf, skillReady } from '../core/Unit.js';
 import { forecast, inRange, bestWeapon, rateWeapon, resolveBattle, resolveHeal } from '../core/Combat.js';
 import { planTurn, applyWeapon } from '../core/AI.js';
+import { TIP_COLS } from '../data/tips.js';
+import { Tips } from '../core/Tips.js';
+import { STAT } from '../data/text.js';
 import { UNITS } from '../data/units.js';
 import { Save } from '../core/Save.js';
 import { BattleState } from './BattleState.js';
 import { InventoryState } from './InventoryState.js';
+import { HelpState } from './HelpState.js';
 import { FuryState } from './FuryState.js';
 import { PromoteState } from './PromoteState.js';
 import { TitleState } from './TitleState.js';
@@ -16,6 +21,7 @@ import { EndState } from './EndState.js';
 
 const TILE = 16;
 const MARGIN = 4;                     // số hàng ô vẽ thêm ngoài mép trên và dưới
+const TIP_Y = 268;                    // dải lời nhắc cho người mới, che HUD dưới
 const CRYPT = 'wdpobcALlrhm';        // ô thuộc bộ hầm ngục
 const PAD_TOP = 36, PAD_BOTTOM = 52;  // khoảng cuộn thêm để ô ở mép không bị HUD che
 
@@ -29,6 +35,7 @@ export class MapState {
     this.banner = null;
     this.walkers = new Map();    // uid -> { x, y, dir } khi đang đi
     this.pops = [];
+    this.tips = new Tips();
     const lead = world.team('player')[0];
     this.cursor = { x: lead.x, y: lead.y };
     this.cam = { x: 0, y: this.camTarget().y };
@@ -45,7 +52,7 @@ export class MapState {
       await this.talk('intro');
       world.state.fresh = false;
       await this.notice(`${world.chapter.name}. Mục tiêu: ${world.chapter.win.text}.`, { life: 200 });
-      await this.showBanner('PLAYER PHASE', 'blue');
+      await this.showBanner('LƯỢT CỦA BẠN', 'blue');
     }
     if (world.state.phase === 'enemy') return this.enemyPhase();
     this.afterAction();
@@ -109,6 +116,10 @@ export class MapState {
   }
   click(x, y) {
     if (this.mode === 'busy') return;
+    if (this.tips.now && !(this.mode === 'menu' && this.menu.hit(x, y) >= 0)) {   // dải lời nhắc và nút TẮT
+      if (y >= TIP_Y - 15 && y < TIP_Y && x < 46) { this.engine.audio.play('cancel'); return this.tips.toggle(); }
+      if (y >= TIP_Y) return;
+    }
     if (this.mode === 'menu') {
       const i = this.menu.hit(x, y);
       if (i < 0) return this.key('cancel');
@@ -247,13 +258,13 @@ export class MapState {
   }
   openActions() {
     const u = this.selected, { world } = this, event = world.eventAt(u.x, u.y), items = [];
-    if (this.foesInRange(u).length) items.push({ label: 'ATTACK', value: 'attack' });
-    if (this.healTargets(u).length) items.push({ label: 'HEAL', value: 'heal' });
-    if (event) items.push({ label: event.type === 'chest' ? 'OPEN' : 'VISIT', value: 'event' });
-    if (world.canSeize(u)) items.unshift({ label: 'SEIZE', value: 'wait' });
+    if (this.foesInRange(u).length) items.push({ label: 'TẤN CÔNG', value: 'attack' });
+    if (this.healTargets(u).length) items.push({ label: 'CHỮA TRỊ', value: 'heal' });
+    if (event) items.push({ label: event.type === 'chest' ? 'MỞ RƯƠNG' : 'GHÉ THĂM', value: 'event' });
+    if (world.canSeize(u)) items.unshift({ label: 'CHIẾM', value: 'wait' });
     if (sealOf(u)) items.push({ label: 'THĂNG CẤP', value: 'promote' });
-    if (world.ground(u).id === 'shop') items.push({ label: 'SHOP', value: 'shop' });
-    items.push({ label: 'ITEM', value: 'item' }, { label: 'WAIT', value: 'wait' });
+    if (world.ground(u).id === 'shop') items.push({ label: 'MUA BÁN', value: 'shop' });
+    items.push({ label: 'TÚI ĐỒ', value: 'item' }, { label: 'ĐỢI', value: 'wait' });
     this.popup(items, v => this.act(v), () => {
       const { x, y } = this.origin;
       u.x = x; u.y = y;
@@ -296,14 +307,16 @@ export class MapState {
     this.mode = 'idle';
   }
   openSystem() {
-    const { engine } = this, on = v => (v ? 'ON' : 'OFF');
+    const { engine } = this, on = v => (v ? 'BẬT' : 'TẮT');
     this.popup([
-      { label: 'END TURN', value: 'end' },
-      { label: `DANGER ${on(this.danger)}`, value: 'danger' },
-      { label: `FAST ${on(engine.speed > 1)}`, value: 'fast' },
-      { label: `SOUND ${on(engine.audio.on)}`, value: 'sound' },
-      { label: `MUSIC ${on(engine.audio.musicOn)}`, value: 'music' },
-      { label: 'TITLE', value: 'title' },
+      { label: 'HẾT LƯỢT', value: 'end' },
+      { label: `VÙNG NGUY HIỂM: ${on(this.danger)}`, value: 'danger' },
+      { label: `TUA NHANH: ${on(engine.speed > 1)}`, value: 'fast' },
+      { label: `ÂM THANH: ${on(engine.audio.on)}`, value: 'sound' },
+      { label: `NHẠC: ${on(engine.audio.musicOn)}`, value: 'music' },
+      { label: `HƯỚNG DẪN: ${on(this.tips.on)}`, value: 'tips' },
+      { label: 'CÁCH CHƠI', value: 'help' },
+      { label: 'MÀN HÌNH ĐẦU', value: 'title' },
     ], v => {
       this.mode = 'idle';
       if (v === 'end') return this.endTurn();
@@ -311,6 +324,8 @@ export class MapState {
       if (v === 'fast') engine.speed = engine.speed > 1 ? 1 : 2.5;
       if (v === 'sound') engine.audio.on = !engine.audio.on;
       if (v === 'music') { engine.audio.musicOn = !engine.audio.musicOn; engine.audio.schedule(); }
+      if (v === 'tips') this.tips.toggle();
+      if (v === 'help') engine.open(new HelpState());
       if (v === 'title') engine.reset(new TitleState());
     }, () => { this.mode = 'idle'; });
   }
@@ -402,6 +417,7 @@ export class MapState {
     Save.write(this.world.snapshot());
   }
   afterAction() {
+    this.tips.learn();
     this.selected = this.zone = this.hits = this.origin = this.menu = null;
     this.targets = [];
     if (this.world.outcome()) return this.finish();
@@ -411,6 +427,7 @@ export class MapState {
     this.mode = 'idle';
   }
   async endTurn() {
+    this.tips.learn();
     this.mode = 'busy';
     this.inspect = null;
     this.danger = null;
@@ -422,7 +439,7 @@ export class MapState {
     const { world, engine } = this;
     this.mode = 'busy';
     engine.audio.music('enemy');
-    await this.showBanner('ENEMY PHASE', 'red');
+    await this.showBanner('LƯỢT ĐỊCH', 'red');
     const near = u => Math.min(...world.team('player').map(p => distance(u, p)));
     const order = world.team('enemy').filter(u => !u.acted).sort((a, b) => near(a) - near(b)).map(u => u.uid);
     for (const uid of order) {
@@ -447,7 +464,7 @@ export class MapState {
     const healed = world.nextPhase();
     this.persist();
     engine.audio.music(this.song);
-    await this.showBanner('PLAYER PHASE', 'blue');
+    await this.showBanner('LƯỢT CỦA BẠN', 'blue');
     await this.showHeals(healed);
     if (world.arrived) {
       for (const p of world.arrived.units) { this.cursor = { x: p.x, y: p.y }; engine.audio.play('step'); await engine.wait(450); }
@@ -466,13 +483,13 @@ export class MapState {
   async finish() {
     const { engine, world } = this, win = world.outcome() === 'win', next = win ? world.next() : world.restart();
     this.mode = 'busy';
-    if (next) Save.write(next.state); else Save.clear();   // CONTINUE sẽ vào màn kế, hoặc chơi lại màn vừa thua
+    if (next) Save.write(next.state); else Save.clear();   // TIẾP TỤC sẽ vào màn kế, hoặc chơi lại màn vừa thua
     engine.audio.music(null);
     engine.audio.play(win ? 'win' : 'lose');
-    await this.showBanner(win ? 'VICTORY!' : 'GAME OVER', win ? 'blue' : 'red');
+    await this.showBanner(win ? 'CHIẾN THẮNG!' : 'THẤT BẠI', win ? 'blue' : 'red');
     await this.talk(win ? 'win' : 'lose');
     if (!win) {
-      await this.notice(`Thua ở lượt ${world.state.turn}. Giữ Accor ở hàng sau khi HP thấp, rồi chọn CONTINUE để thử lại màn này.`, { life: 400 });
+      await this.notice(`Thua ở lượt ${world.state.turn}. Giữ Accor ở hàng sau khi máu thấp, rồi chọn TIẾP TỤC để thử lại màn này.`, { life: 400 });
       return engine.reset(new TitleState());
     }
     const hurt = (world.state.fallen || []).map(u => u.name);
@@ -487,6 +504,7 @@ export class MapState {
     return { x: w <= WIDTH ? (w - WIDTH) / 2 : pick(at.x * TILE + 8, WIDTH, w, 0, 0), y: pick(at.y * TILE + 8, HEIGHT, h, -PAD_TOP, PAD_BOTTOM) };
   }
   update() {
+    this.tips.look(this);
     const t = this.camTarget();
     for (const k of ['x', 'y']) {
       this.cam[k] += (t[k] - this.cam[k]) * 0.1;
@@ -704,20 +722,33 @@ export class MapState {
       }
     }
   }
+  /** Mũi tên nhảy trên ô mà lời nhắc đang nói tới. */
+  drawPointer(ctx) {
+    const p = this.tips.now?.at?.(this);
+    if (p) this.engine.assets.text(ctx, '▼', p.x * TILE + 8, p.y * TILE - 26 + Math.round(Math.abs(Math.sin(this.engine.tick / 10)) * 5), { align: 'center', bold: true, color: YELLOW, shadow: 'outline' });
+  }
+  drawTip(ctx) {
+    const { now } = this.tips, { assets } = this.engine;
+    if (!now) return;
+    panel(ctx, 2, TIP_Y - 15, 44, 17, 'red');
+    assets.text(ctx, 'TẮT ×', 24, TIP_Y - 12, { align: 'center', bold: true, shadow: INK });
+    panel(ctx, 2, TIP_Y, 236, 50, 'dark');
+    wrap(now.text(this), TIP_COLS).forEach((row, i) => assets.text(ctx, row, 12, TIP_Y + 5 + i * 14, { shadow: INK, color: CREAM }));
+  }
   drawHud(ctx) {
     const { assets } = this.engine, { world, cursor } = this, two = n => String(n).padStart(2, '0');
     const put = (t, x, y, opt) => assets.text(ctx, t, x, y, { bold: true, shadow: INK, ...opt });
     panel(ctx, 2, 2, 76, 34);
-    put(`TURN ${two(world.state.turn)}`, 9, 6);
+    put(`LƯỢT ${two(world.state.turn)}`, 9, 6);
     if (world.state.hard) put('KHÓ', 72, 6, { align: 'right', color: '#ff8a7a' });
-    put(`ENEMY: ${two(world.team('enemy').length)}`, 9, 19);
+    put(`ĐỊCH: ${two(world.team('enemy').length)}`, 9, 19);
     const u = world.unitAt(cursor.x, cursor.y) || this.selected;
     if (u) {
       panel(ctx, 2, 270, 104, 48, u.team === 'enemy' ? 'red' : 'blue');
       put(u.name, 9, 274);
       put(`Lv${u.level}`, 99, 274, { align: 'right', color: GOLD });
       put(classOf(u).name, 9, 287, { bold: false });
-      put(`HP:${two(u.hp)}/${two(u.stats.hp)}`, 9, 300);
+      put(`${STAT.hp}:${two(u.hp)}/${two(u.stats.hp)}`, 9, 300);
       const w = equippedItem(u);
       if (w) assets.draw(ctx, w.icon, 84, 299);
       if (skillOf(u)) {
@@ -730,8 +761,8 @@ export class MapState {
     panel(ctx, 172, 270, 66, 48);
     put(t.name, 179, 274);
     const blocked = !Number.isFinite(t.cost.foot);
-    put(blocked ? 'NO ENTRY' : `DEF +${t.def}`, 179, 287, { color: t.def ? '#a8f07a' : CREAM, bold: !blocked });
-    if (!blocked) put(`AVO +${t.avo}`, 179, 300, { color: t.avo ? '#a8f07a' : CREAM });
+    put(blocked ? (Number.isFinite(t.cost.fly) ? 'CHỈ BAY' : 'CHẶN') : `${STAT.def} +${t.def}`, 179, 287, { color: t.def ? '#a8f07a' : CREAM, bold: !blocked });
+    if (!blocked) put(`${STAT.avo} +${t.avo}`, 179, 300, { color: t.avo ? '#a8f07a' : CREAM });
   }
   /** Chỗ đặt bảng dự đoán; icons, skill là độ cao của hàng vũ khí và hàng tuyệt chiêu trong bảng. */
   forecastBox() {
@@ -754,18 +785,18 @@ export class MapState {
     }
     if (this.targetKind === 'heal') {
       const staff = itemOf(staffOf(u));
-      put(this.useSkill ? `HỒI ${this.partyNear(u).filter(o => o.hp < o.stats.hp).length} NGƯỜI` : 'HEAL', w / 2, 5, { align: 'center', bold: true, color: YELLOW });
+      put(this.useSkill ? `HỒI ${this.partyNear(u).filter(o => o.hp < o.stats.hp).length} NGƯỜI` : 'CHỮA TRỊ', w / 2, 5, { align: 'center', bold: true, color: YELLOW });
       put(`${t.name}: ${t.hp} → ${Math.min(t.stats.hp, t.hp + staff.might + u.stats.atk)}`, w / 2, 22, { align: 'center' });
       return;
     }
     const f = forecast(u, t, this.world.ground(u), this.world.ground(t), distance(u, t), this.useSkill);
     put(u.name, 40, 5, { align: 'center', bold: true, color: '#a9ccff' });
     put(t.name, w - 40, 5, { align: 'center', bold: true, color: '#ffb2a4' });
-    const rows = [['HP', () => u.hp, () => t.hp], ['DMG', s => s.dmg + (s.times < 2 ? '' : s.base ? `+${s.base.dmg}` : '×2'), null], ['HIT', s => `${s.hit}%`, null], ['CRT', s => `${s.crit}%`, null]];
+    const rows = [[STAT.hp, () => u.hp, () => t.hp], [STAT.dmg, s => s.dmg + (s.times < 2 ? '' : s.base ? `+${s.base.dmg}` : '×2'), null], [STAT.hit, s => `${s.hit}%`, null], [STAT.crit, s => `${s.crit}%`, null]];
     rows.forEach(([label, fa, fd], i) => {
-      const dy = 21 + i * 15, show = (s, fn) => (label === 'HP' ? fn() : s ? fn(s) : '--');
+      const dy = 21 + i * 15, show = (s, fn) => (label === STAT.hp ? fn() : s ? fn(s) : '--');
       put(label, w / 2, dy, { align: 'center', color: GOLD, bold: true });
-      put(show(f.a, fa), 40, dy, { align: 'center', color: label === 'DMG' && f.a && f.a.dmg * (f.a.base ? 1 : f.a.times) >= t.hp ? YELLOW : CREAM });
+      put(show(f.a, fa), 40, dy, { align: 'center', color: label === STAT.dmg && f.a && f.a.dmg * (f.a.base ? 1 : f.a.times) >= t.hp ? YELLOW : CREAM });
       put(show(f.d, fd || fa), w - 40, dy, { align: 'center' });
     });
     const arrow = s => (s.tri > 0 ? ['▲', '#a8f07a'] : ['▼', '#ff8a7a']);
@@ -800,8 +831,10 @@ export class MapState {
     this.drawMood(ctx);
     if (this.mode !== 'busy' || this.world.state.phase === 'enemy') this.drawCursor(ctx);
     for (const p of this.pops) this.engine.assets.text(ctx, p.text, p.x, p.y - (60 - p.life) / 5, { align: 'center', color: '#a8f07a', shadow: 'outline', bold: true });
+    this.drawPointer(ctx);
     ctx.restore();
     this.drawHud(ctx);
+    this.drawTip(ctx);
     if (this.mode === 'target') this.drawForecast(ctx);
     if (this.mode === 'menu') this.menu.draw(ctx);
     if (this.banner) banner(ctx, this.engine.assets, this.banner.text, this.banner.tone, this.banner.k);

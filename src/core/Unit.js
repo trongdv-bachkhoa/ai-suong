@@ -63,7 +63,7 @@ export function wear(u, slot) {
 export function whyNotUse(u, slot) {
   const use = itemOf(slot).use;
   if (!use) return 'Không dùng trực tiếp được.';
-  if (use.heal && u.hp >= u.stats.hp) return 'HP đang đầy.';
+  if (use.heal && u.hp >= u.stats.hp) return 'Máu đang đầy.';
   if (use.promote) {
     if (!classOf(u).promotesTo) return 'Lớp này không thăng cấp nữa.';
     if (u.level < PROMOTE_LEVEL) return `Cần đạt Lv${PROMOTE_LEVEL} trở lên.`;
@@ -78,7 +78,7 @@ export function useItem(u, index) {
   if (use.heal) {
     const n = Math.min(use.heal, u.stats.hp - u.hp);
     u.hp += n;
-    text = `${u.name} hồi ${n} HP.`;
+    text = `${u.name} hồi ${n} máu.`;
   }
   if (use.promote) {
     promote(u);
