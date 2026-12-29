@@ -48,6 +48,11 @@ tests/balance.js           đo độ khó khi chơi nối tiếp cả truyện: 
 Game vẽ từ `assets/atlas.png` để chỉ phải tải một ảnh. Sửa tay ảnh trong `assets/sliced/` thì chạy
 `python3 tools/slice_assets.py --pack-only`; chạy không có cờ này sẽ cắt lại từ đầu và ghi đè.
 
+## Nguồn hình
+
+Bộ ảnh gốc (nhân vật thời đầu, chân dung, ô bản đồ, vật phẩm, cảnh nền) tạo bằng Gemini. Hình các thời sau, thú cưỡi và hiệu ứng vẽ bằng mã trong `tools/`. Phông chữ dựng từ Terminus (giấy phép OFL).
+Cảnh `scene_chapel`, `scene_ship` đã sửa tay sau khi cắt; chạy `slice_assets.py` không có `--pack-only` sẽ ghi đè.
+
 ## Mở rộng
 
 - **Tướng mới:** thêm một mục vào `src/data/units.js`, đặt vị trí trong `players` hoặc `enemies` của màn.
