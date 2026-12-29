@@ -6,11 +6,12 @@ import { CLASSES, MAX_LEVEL } from '../src/data/classes.js';
 import { UNITS } from '../src/data/units.js';
 import { TERRAIN } from '../src/data/terrain.js';
 import { CHAPTERS, nextChapter } from '../src/data/maps/index.js';
+import { BOSSES, HARD } from '../src/data/bosses.js';
 import { SKILLS } from '../src/data/skills.js';
 import { MUSIC, parseLead, noteHz } from '../src/data/music.js';
 import { World } from '../src/core/World.js';
 import { Grid, distance } from '../src/core/Grid.js';
-import { promote, addRage, skillReady, createUnit, equip, useItem, gainExp, newItem, addItem } from '../src/core/Unit.js';
+import { enrage, promote, addRage, skillReady, createUnit, equip, useItem, gainExp, newItem, addItem } from '../src/core/Unit.js';
 import { autoplay } from './bot.js';
 import { bestWeapon, strikeStats, forecast, resolveBattle } from '../src/core/Combat.js';
 
@@ -216,4 +217,40 @@ test('tự chọn vũ khí với tới được mục tiêu và hợp tam giác'
   assert.equal(bestWeapon(lucas, foe, flat, flat, 1).id, 'iron_sword');   // kiếm thắng rìu
   assert.equal(bestWeapon(lucas, foe, flat, flat, 3), null);
   assert.equal(lucas.bag[0].id, 'iron_lance');   // chỉ gợi ý, chưa đổi túi đồ
+});
+
+test('trùm: còn nửa máu thì cuồng nộ đúng một lần, tuyệt chiêu không hạ người đầy máu', () => {
+  for (const [id, b] of Object.entries(BOSSES)) {
+    assert.ok(UNITS[id].boss);
+    for (const n of ['idle_0', 'idle_1', 'atk_0', 'atk_1', 'atk_2', 'atk_3', 'atk_4', 'recover_0']) assert.ok(manifest.sprites[`battle_${b.form}_${n}`], b.form);
+    assert.ok(manifest.sprites[`map_${b.form}_idle_3`]);
+  }
+  const a = createUnit('accor', 'player', 0, 0), g = createUnit('garm', 'enemy', 0, 1);
+  assert.ok(!skillReady({ ...g, rage: 100 }));
+  a.stats.atk = 99; a.stats.skl = 99;
+  const log = resolveBattle(a, g, flat, flat, 1, () => 0.5);   // đòn đủ giết nhưng trùm trụ lại và biến hình
+  assert.equal(log.fury, 'd');
+  assert.ok(g.fury && g.hp >= g.stats.hp * 0.3 && skillReady(g));
+  a.hp = a.stats.hp; a.stats.def = 0; g.stats.atk = 99;
+  assert.equal(resolveBattle(g, a, flat, flat, 1, () => 0.999, true).strikes[0].hp, 1);
+  assert.ok(g.rage < 100);
+  g.hp = 1;
+  a.hp = 9;
+  resolveBattle(a, g, flat, flat, 1, () => 0.5);
+  assert.equal(g.hp, 0);
+  const m = createUnit('morva', 'enemy', 0, 1), foe = createUnit('boren', 'player', 0, 0);
+  enrage(m); m.hp = 5;
+  const hit = resolveBattle(m, foe, flat, flat, 2, () => 0.5, true).strikes[0];
+  assert.ok(m.hp > 5 && hit.drain === m.hp);
+});
+
+test('mức Khó: địch mạnh hơn, giữ nguyên khi qua màn, chơi lại và viện binh', () => {
+  const easy = World.create('chapter2', 1), hard = World.create('chapter2', 1, { hard: true });
+  const e = easy.find('morva'), h = hard.find('morva');
+  assert.equal(h.level, e.level + HARD.levels);
+  assert.ok(h.stats.skl > e.stats.skl && h.hp === h.stats.hp);
+  assert.equal(hard.find('accor').level, easy.find('accor').level);
+  assert.ok(hard.next().state.hard && hard.restart().state.hard && !easy.next().state.hard);
+  while (hard.state.turn < 4) hard.nextPhase();
+  assert.ok(hard.units.filter(u => u.uid.includes(':t4:')).every(u => u.level === UNITS[u.defId].level + HARD.levels));
 });

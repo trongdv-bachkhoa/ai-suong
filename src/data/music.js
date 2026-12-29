@@ -36,6 +36,12 @@ export const MUSIC = {
     lead: `C5 C5 - C5 D#5 . D5 C5 | G5 . . F5 D#5 . D5 . | C5 . G#4 . D#5 . C5 . | B4 . D5 . F5 . D5 B4
            C5 C5 - C5 D#5 . F5 G5 | A#5 . . G#5 F5 . D5 . | G#5 . G5 . D#5 . C5 . | B4 . . . G5 . F5 D5`,
   },
+  fury: {
+    bpm: 204, volume: 1.3, bass: 'drive', drums: 'kskskkss',
+    chords: [Dm, Dm, Bb, A, Dm, C, Bb, A],
+    lead: `D5 D5 F5 D5 A5 . G5 F5 | D5 D5 F5 D5 C6 . A5 . | A#5 A#5 A5 F5 D5 . F5 . | E5 . C#5 . A5 . G5 E5
+           D5 D5 F5 A5 D6 . C6 A5 | G5 G5 E5 G5 C6 . A#5 G5 | F5 . D5 F5 A#5 . A5 F5 | E5 . A5 . C#6 . A5 E5`,
+  },
   enemy: {
     bpm: 104, volume: 1.6, bass: 'march', drums: 'k--ks---',
     chords: [Cm, Ab, Bbl, Gd, Cm, Ab, Gd, Gd],

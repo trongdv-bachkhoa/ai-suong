@@ -1,8 +1,20 @@
 // Trạng thái một màn chơi (JSON thuần, lưu được) cùng các quy tắc theo lượt.
 import { CHAPTERS, nextChapter } from '../data/maps/index.js';
+import { HARD } from '../data/bosses.js';
 import { ITEMS } from '../data/weapons.js';
 import { createUnit, addItem, newItem } from './Unit.js';
 import { Grid } from './Grid.js';
+
+/** Quân địch của một màn; mức Khó thì cao cấp và khỏe hơn. */
+function recruitFoe(p, hard) {
+  const u = createUnit(p.unit, 'enemy', p.x, p.y);
+  if (!hard) return u;
+  const strong = createUnit(p.unit, 'enemy', p.x, p.y, u.level + HARD.levels);
+  for (const k in HARD.bonus) strong.stats[k] += HARD.bonus[k];
+  strong.hp = strong.stats.hp;
+  strong.hard = true;
+  return strong;
+}
 
 export class World {
   constructor(state) {
@@ -18,7 +30,7 @@ export class World {
     };
   }
   /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
-  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold } = {}) {
+  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false } = {}) {
     const c = CHAPTERS[id], units = [];
     c.players.forEach((p, i) => {
       let u = party?.find(o => o.defId === p.unit);
@@ -31,8 +43,8 @@ export class World {
       u.uid = `player:${p.unit}:${i}`;
       units.push(u);
     });
-    c.enemies.forEach((p, i) => units.push({ ...createUnit(p.unit, 'enemy', p.x, p.y), uid: `enemy:${p.unit}:${i}` }));
-    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, done: {}, flags: {}, fallen: [], fresh: true, units };
+    c.enemies.forEach((p, i) => units.push({ ...recruitFoe(p, hard), uid: `enemy:${p.unit}:${i}` }));
+    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], fresh: true, units };
     state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua
     return new World(state);
   }
@@ -41,7 +53,7 @@ export class World {
     const id = nextChapter(this.state.chapter);
     if (!id) return null;
     const party = JSON.parse(JSON.stringify([...this.team('player'), ...(this.state.fallen || [])]));
-    return World.create(id, this.state.seed, { party, gold: this.state.gold });
+    return World.create(id, this.state.seed, { party, gold: this.state.gold, hard: !!this.state.hard });
   }
   /** Trạng thái đầu màn, để thử lại. */
   restart() { return this.state.start ? new World({ ...JSON.parse(this.state.start), start: this.state.start }) : null; }
@@ -108,7 +120,7 @@ export class World {
     for (const r of this.chapter.reinforcements || []) {
       if (r.turn !== this.state.turn) continue;
       r.units.forEach((p, i) => {
-        const u = createUnit(p.unit, 'enemy', p.x, p.y), spot = this.freeSpot(u, p.x, p.y);
+        const u = recruitFoe(p, this.state.hard), spot = this.freeSpot(u, p.x, p.y);
         if (spot) this.units.push({ ...u, x: spot.x, y: spot.y, ai: 'advance', uid: `enemy:${p.unit}:t${r.turn}:${i}` });
       });
       this.arrived = r;

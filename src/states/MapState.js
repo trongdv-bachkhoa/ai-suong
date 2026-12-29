@@ -9,6 +9,7 @@ import { UNITS } from '../data/units.js';
 import { Save } from '../core/Save.js';
 import { BattleState } from './BattleState.js';
 import { InventoryState } from './InventoryState.js';
+import { FuryState } from './FuryState.js';
 import { PromoteState } from './PromoteState.js';
 import { TitleState } from './TitleState.js';
 import { EndState } from './EndState.js';
@@ -37,7 +38,7 @@ export class MapState {
   async enter() {
     this.paintGround();
     const { world } = this;
-    this.song = world.chapter.music || 'map';
+    this.song = this.units.some(u => u.fury) ? 'fury' : world.chapter.music || 'map';
     this.engine.audio.music(this.song);
     if (world.state.fresh) {
       await this.showBanner(world.chapter.title, 'blue');
@@ -388,6 +389,10 @@ export class MapState {
     const gold = dead?.team === 'enemy' ? world.bounty(dead) : 0;
     this.persist();
     await this.engine.open(new BattleState({ kind: 'attack', a, d, log, groundA, groundD, distance: distance(a, d), gold }));
+    if (log.fury) {
+      await this.engine.open(new FuryState(log.fury === 'a' ? a : d));
+      this.song = 'fury';
+    }
     world.sweep();
   }
 
@@ -432,7 +437,7 @@ export class MapState {
           applyWeapon(u, plan);
           this.cursor = { x: plan.target.x, y: plan.target.y };
           await engine.wait(200);
-          await this.fight(u, plan.target);
+          await this.fight(u, plan.target, skillReady(u));
         }
       }
       u.acted = true;
@@ -655,9 +660,9 @@ export class MapState {
         ctx.fillStyle = u.hp / u.stats.hp > 0.5 ? '#8be04a' : u.hp / u.stats.hp > 0.25 ? '#ffd23a' : '#ff5a3a';
         ctx.fillRect(x - 6, y + 1, Math.max(1, Math.round(12 * u.hp / u.stats.hp)), 1);
       }
-      if (u.team === 'player' && !u.acted && skillReady(u) && tick % 24 < 16) {   // sẵn sàng tung tuyệt chiêu
-        ctx.fillStyle = INK; ctx.fillRect(x + 4, y - 23, 5, 7);
-        ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x + 5, y - 20, 3, 3); ctx.fillStyle = YELLOW; ctx.fillRect(x + 6, y - 22, 1, 4);
+      if ((u.fury || !u.acted) && skillReady(u) && tick % 24 < 16) {   // sẵn sàng tung tuyệt chiêu
+        ctx.fillStyle = INK; ctx.fillRect(x - 9, y - 24, 5, 7);
+        ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x - 8, y - 21, 3, 3); ctx.fillStyle = YELLOW; ctx.fillRect(x - 7, y - 23, 1, 4);
       }
       if (u.boss) { ctx.fillStyle = INK; ctx.fillRect(x + 3, y - 25, 7, 6); ctx.fillStyle = YELLOW; ctx.fillRect(x + 4, y - 22, 5, 2); for (const i of [0, 2, 4]) ctx.fillRect(x + 4 + i, y - 24, 1, 2); }
     }
@@ -704,6 +709,7 @@ export class MapState {
     const put = (t, x, y, opt) => assets.text(ctx, t, x, y, { bold: true, shadow: INK, ...opt });
     panel(ctx, 2, 2, 76, 34);
     put(`TURN ${two(world.state.turn)}`, 9, 6);
+    if (world.state.hard) put('KHÓ', 72, 6, { align: 'right', color: '#ff8a7a' });
     put(`ENEMY: ${two(world.team('enemy').length)}`, 9, 19);
     const u = world.unitAt(cursor.x, cursor.y) || this.selected;
     if (u) {
@@ -714,7 +720,7 @@ export class MapState {
       put(`HP:${two(u.hp)}/${two(u.stats.hp)}`, 9, 300);
       const w = equippedItem(u);
       if (w) assets.draw(ctx, w.icon, 84, 299);
-      if (skillOf(u) && u.team === 'player') {
+      if (skillOf(u)) {
         const k = Math.min(1, (u.rage || 0) / 100);
         ctx.fillStyle = INK; ctx.fillRect(8, 312, 72, 3);
         ctx.fillStyle = k < 1 ? '#e0602a' : this.engine.tick % 20 < 10 ? '#ffe14a' : '#ff9a2a'; ctx.fillRect(9, 313, Math.round(70 * k), 1);

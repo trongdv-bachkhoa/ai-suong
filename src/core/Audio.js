@@ -26,6 +26,7 @@ const TUNES = {
   chime: [[1047, 0.25, 'triangle', 1047, 0.07], [1568, 0.4, 'triangle', 1568, 0.06, 0.08], [2093, 0.5, 'sine', 2093, 0.05, 0.16]],
   charge: [[220, 0.3, 'sawtooth', 880, 0.05], [330, 0.35, 'square', 1320, 0.03, 0.06]],
   rise: [[110, 1.4, 'sawtooth', 880, 0.05], [165, 1.4, 'triangle', 1320, 0.06, 0.1]],
+  roar: [[70, 0.9, 'sawtooth', 220, 0.14], [105, 1, 'square', 45, 0.08, 0.1], [180, 0.7, 'sawtooth', 50, 0.08, 0.35]],
   miss: [[800, 0.14, 'sine', 350, 0.06]],
   heal: [[523, 0.14, 'triangle', 523, 0.09], [659, 0.14, 'triangle', 659, 0.09, 0.09], [784, 0.2, 'triangle', 784, 0.09, 0.18]],
   fall: [[300, 0.5, 'sawtooth', 40, 0.08]],
@@ -40,7 +41,7 @@ const TUNES = {
 const HISS = {
   hit: [0.12, 0.16, 1800, 'lowpass'], heavy: [0.24, 0.2, 1200, 'lowpass'], crit: [0.24, 0.2, 1800, 'lowpass'], boom: [0.24, 0.24, 900, 'lowpass'],
   slice: [0.12, 0.12, 3500, 'highpass'], thrust: [0.08, 0.1, 2800, 'highpass'], cleave: [0.2, 0.14, 1400, 'highpass'], claw: [0.16, 0.12, 2600, 'highpass'],
-  breath: [0.24, 0.2, 700, 'lowpass'], crackle: [0.08, 0.14, 4000, 'highpass'], zap: [0.2, 0.14, 2500, 'highpass'],
+  roar: [0.24, 0.24, 500, 'lowpass'], breath: [0.24, 0.2, 700, 'lowpass'], crackle: [0.08, 0.14, 4000, 'highpass'], zap: [0.2, 0.14, 2500, 'highpass'],
 };
 
 const LOOKAHEAD = 0.3;   // giây nhạc được xếp lịch trước

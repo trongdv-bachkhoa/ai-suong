@@ -40,7 +40,7 @@ export function autoplay(w) {
       }
       const p = planTurn(w, u, u.team === 'player' ? LEADER[w.chapter.id] : 'accor');
       u.x = p.node.x; u.y = p.node.y;
-      if (p.target) { applyWeapon(u, p); resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, u.team === 'player' && skillReady(u)); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
+      if (p.target) { applyWeapon(u, p); resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, skillReady(u)); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
       w.sweep();
       const keys = w.units.map(o => w.grid.key(o.x, o.y));
       assert.equal(new Set(keys).size, keys.length);

@@ -13,13 +13,18 @@ export class TitleState {
   }
   showMain() {
     const saved = Save.read(), items = [{ label: 'NEW GAME', value: 'new' }, { label: 'CHỌN MÀN', value: 'pick' }];
-    if (saved) items.unshift({ label: `CONTINUE (${Object.keys(CHAPTERS).indexOf(saved.chapter) + 1})`, value: 'continue' });
-    this.picking = false;
+    if (saved) items.unshift({ label: `CONTINUE (${Object.keys(CHAPTERS).indexOf(saved.chapter) + 1}${saved.hard ? ' KHÓ' : ''})`, value: 'continue' });
+    this.picking = this.chapter = null;
     this.menu = new Menu(this.engine.assets, items, 62, 212, { width: 116 });
   }
   showChapters() {
-    this.picking = true;
+    this.picking = 'chapter';
     this.menu = new Menu(this.engine.assets, Object.values(CHAPTERS).map((c, i) => ({ label: `${i + 1}. ${c.name}`, value: c.id })), 34, 212, { width: 172 });
+  }
+  showModes(chapter) {
+    this.picking = 'mode';
+    this.chapter = chapter;
+    this.menu = new Menu(this.engine.assets, [{ label: 'THƯỜNG', value: 'normal' }, { label: 'KHÓ', value: 'hard' }], 62, 212, { width: 116 });
   }
   key(action) {
     const r = this.menu.key(action);
@@ -33,8 +38,9 @@ export class TitleState {
     const { value } = this.menu;
     this.engine.audio.play('ok');
     if (value === 'pick') return this.showChapters();
-    const saved = value === 'continue' && Save.read();
-    this.engine.reset(new MapState(saved ? new World(saved) : World.create(this.picking ? value : 'chapter1')));
+    if (value === 'new') return this.showModes('chapter1');
+    if (this.picking === 'chapter') return this.showModes(value);
+    this.engine.reset(new MapState(value === 'continue' ? new World(Save.read()) : World.create(this.chapter, undefined, { hard: value === 'hard' })));
   }
   draw(ctx) {
     const { assets, tick } = this.engine;
@@ -46,7 +52,8 @@ export class TitleState {
     assets.text(ctx, 'Chiến thuật theo lượt', 120, 102, { align: 'center', shadow: 'outline' });
     PARADE.forEach((c, i) => assets.stand(ctx, `battle_${c}_idle_0`, 24 + i * 48, 204, {}));
     this.menu.draw(ctx);
+    if (this.picking === 'mode') assets.text(ctx, this.menu.value === 'hard' ? 'Địch cao cấp và khỏe hơn' : 'Dành cho lần chơi đầu', 120, 256, { align: 'center', color: '#c8d4f4' });
     if (tick % 60 < 42) assets.text(ctx, 'Z / ENTER / CLICK', 120, 276, { align: 'center', color: YELLOW, shadow: INK });
-    assets.text(ctx, 'v0.7', 236, 304, { align: 'right', color: '#5f6f9c' });
+    assets.text(ctx, 'v0.8', 236, 304, { align: 'right', color: '#5f6f9c' });
   }
 }

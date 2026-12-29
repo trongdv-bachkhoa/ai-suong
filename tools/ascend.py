@@ -30,6 +30,13 @@ POINTS = {
                     atk_2=(98, 56, 90, 72), atk_3=(103, 60, 94, 74), atk_4=(103, 58, 94, 74), last=(85, 54, 80, 70)),
     "halberd": dict(idle_0=(94, 57, 86, 72), idle_1=(94, 58, 86, 72), atk_0=(94, 58, 86, 73), atk_1=(94, 57, 86, 72),
                     atk_2=(95, 57, 87, 72), atk_3=(93, 57, 85, 72), atk_4=(94, 58, 86, 72), last=(94, 57, 86, 72)),
+    # Ba trùm khi cuồng nộ
+    "general": dict(idle_0=(85, 47, 77, 66), idle_1=(85, 47, 77, 66), atk_0=(90, 53, 82, 72), atk_1=(86, 51, 78, 70),
+                    atk_2=(88, 50, 80, 68), atk_3=(80, 55, 72, 74), atk_4=(86, 57, 77, 76), last=(87, 54, 79, 73)),
+    "cultist": dict(idle_0=(89, 54, 86, 74), idle_1=(88, 54, 85, 74), atk_0=(89, 54, 86, 74), atk_1=(92, 56, 88, 75),
+                    atk_2=(89, 56, 88, 75), atk_3=(93, 56, 88, 75), atk_4=(94, 56, 89, 75), last=(83, 56, 82, 75)),
+    "lich": dict(idle_0=(87, 49, 83, 68), idle_1=(87, 49, 83, 68), atk_0=(93, 51, 87, 70), atk_1=(92, 50, 87, 69),
+                 atk_2=(90, 49, 85, 68), atk_3=(90, 51, 84, 70), atk_4=(80, 49, 78, 68), last=(95, 55, 88, 72)),
 }
 HORSE = dict(idle_0=(117, 65), idle_1=(119, 65), atk_0=(114, 67), atk_1=(117, 69), atk_2=(123, 73), atk_3=(120, 71), atk_4=(110, 60), last=(114, 69))
 
@@ -247,6 +254,88 @@ def titan(B, F, p):
         F.poly([(x - 3, y - 3), (x + (-5 if dx < 0 else 5), y - 12), (x + 3, y - 3)], "#e8dcc0")
 
 
+def flame(L, x, y, h, w, sway, colors):
+    """Lưỡi lửa nhọn, từ ngoài vào trong là các màu trong colors."""
+    for k, c in enumerate(colors):
+        f = 1 - k * 0.27
+        a, b = h * f, w * f
+        L.poly([(x - b, y), (x - b * 0.9 + sway * 0.2, y - a * 0.4), (x - b * 0.15 + sway * 0.6, y - a * 0.62), (x + sway, y - a),
+                (x + b * 0.55 + sway * 0.5, y - a * 0.55), (x + b, y - a * 0.25), (x + b * 0.8, y)], c)
+
+
+def inferno(B, F, p):
+    fire = ["#a81e10", "#ff7a1a", "#ffe35e"]
+    cloth(B, p.bx, p.by - 4, p.wind * 0.6 + 0.12, 56, 18, 42, ["#2a0406", "#7a120c", "#d8401a", "#ffb040"], "#ffe35e", wave=6, phase=p.i)
+    for i, (dx, h) in enumerate([(-22, 30), (-13, 42), (-3, 50), (8, 42), (17, 30)]):
+        flame(B, p.hx + dx, p.hy + 24, h + (p.i * 7 + i * 5) % 9, 7, -5 - p.wind * 12 + (i * 3 + p.i) % 5, fire)
+    at = turned(p.hx, p.hy, p.tilt)
+    for s in (-1, 1):
+        F.poly([at(5 * s, 7), at(14 * s, 5), at(20 * s, -5), at(16 * s, -19), at(14 * s, -7), at(8 * s, 0), at(4 * s, 1)], "#2a1a1a")
+        F.poly([at(15.5 * s, -1), at(20 * s, -5), at(16 * s, -19), at(16 * s, -8)], "#ff7a1a")
+    for dx, k in ((-15, -1), (13, 1)):
+        x, y = p.hx + dx, p.hy + 20
+        F.poly([(x - 6, y + 4), (x + 9 * k, y - 14), (x + 6, y + 4)], "#2a1a1a")
+        F.poly([(x + 5 * k, y - 6), (x + 9 * k, y - 14), (x + 6 * k, y - 2)], "#ff9c26")
+    F.poly([at(0, 9), at(8, 8), at(8, 10.5), at(0, 11.5)], "#ffe35e")
+
+
+def batwing(L, x, y, side, lift, size, ramp):
+    wrist = polar(x, y, 270 + side * (52 - lift * 18), size * 0.62)
+    tips = [polar(*wrist, 270 + side * a, size * r) for a, r in ((22 - lift * 10, 0.66), (66, 0.86), (104, 0.84), (140, 0.62))]
+    edge = [wrist]
+    for i, t in enumerate(tips):
+        edge.append(t)
+        n = tips[i + 1] if i + 1 < len(tips) else (x, y + size * 0.22)
+        mid = ((t[0] + n[0]) / 2, (t[1] + n[1]) / 2)
+        edge.append((mid[0] + (wrist[0] - mid[0]) * 0.3, mid[1] + (wrist[1] - mid[1]) * 0.3))
+    L.poly(edge + [(x, y + size * 0.22), (x, y)], ramp[1])
+    for a, b in zip(tips, tips[1:]):
+        L.poly([wrist, a, ((a[0] + b[0]) / 2 * 0.7 + wrist[0] * 0.3, (a[1] + b[1]) / 2 * 0.7 + wrist[1] * 0.3)], ramp[2])
+    for t in tips:
+        L.line([wrist, t], ramp[0], 1.6)
+    L.line([(x, y), wrist], ramp[3], 3)
+    L.poly([(wrist[0] - 2, wrist[1]), (wrist[0] + side * 2, wrist[1] - 8), (wrist[0] + 2, wrist[1])], "#f0dcc0")
+
+
+def vampire(B, F, p):
+    B.dot(p.hx - 2, p.hy + 10, 33, "#5a0814")      # trăng máu
+    B.dot(p.hx - 2, p.hy + 10, 30, "#b0182a")
+    B.dot(p.hx - 8, p.hy + 4, 20, "#d8343c")
+    ramp = ["#22040c", "#5a0a1c", "#96142c", "#3a0612"]
+    for side in (1, -1):
+        batwing(B, p.bx + side * 5, p.by - 2, side, p.wind, 50, ramp)
+    at = turned(p.hx, p.hy, p.tilt)
+    for s in (-1, 1):
+        F.poly([at(4 * s, 5), at(11 * s, 1), at(12 * s, -12), at(7.5 * s, -3), at(3 * s, 1)], "#1c0610")
+    F.poly([at(-7, 5), at(0, -3), at(7, 5), at(0, 3)], GOLD[2])
+    F.dot(*at(0, 2.5), 1.7, "#ff2a4a")
+    for dx in (-2.6, 2.6):
+        F.dot(*at(dx, 13), 1.3, "#ff2a3a")
+
+
+def doom(B, F, p):
+    glow = ["#0c4a3c", "#16a078", "#8affc0"]
+    cx, cy = p.hx - 3, p.hy + 4
+    for i in range(9):     # lửa hồn quanh đầu lâu khổng lồ
+        a = 180 + i * 22.5
+        x, y = polar(cx, cy + 2, a, 29)
+        flame(B, x, y + 8, 24 + (i * 5 + p.i * 7) % 10, 6, (i - 4) * 1.6 - p.wind * 8, glow)
+    B.dot(cx, cy - 1, 30, "#0e3a34")
+    B.dot(cx, cy - 1, 27.5, "#1f6e5c")
+    for s in (-1, 1):
+        B.dot(cx + s * 14, cy - 6, 7.5, "#04120f")
+        B.dot(cx + s * 14, cy - 6, 3, "#c8ffe4")
+    cloth(B, p.bx, p.by - 3, p.wind * 0.8 + 0.15, 54, 14, 40, ["#04120f", "#0c342c", "#1c6a56", "#4ac8a0"], "#8affc0", wave=6, phase=p.i)
+    at = turned(p.hx, p.hy, p.tilt)
+    F.poly([at(-10, 5), at(-13, -9), at(-7, -2), at(-5, -16), at(-1.5, -3), at(0, -21), at(1.5, -3), at(5, -16), at(7, -2), at(13, -9), at(10, 5)], "#e8dcc0")
+    F.poly([at(-10, 5), at(-10.6, 1.5), at(10.6, 1.5), at(10, 5)], "#a08a68")
+    F.dot(*at(0, 2.6), 2, "#4affb0")
+    for i in range(3):
+        x, y = polar(cx + 3, cy + 22, i * 120 + p.i * 23, 42)
+        F.dot(x, y, 4.2, "#16a078")
+        F.dot(x, y, 2.4, "#d8ffec")
+
+
 # sắc độ: xanh dương 190-250, tím 250-320, lục 80-170, vàng nâu 15-60, đỏ 340-15
 FORMS = {
     "great_lord": dict(base="lord", grow=1.1, make=king, hair=True, rules=[(190, 255, 0.25, 1, IVORY)]),
@@ -256,6 +345,9 @@ FORMS = {
     "paladin": dict(base="cavalier", grow=1.12, make=paladin, rules=[(20, 60, 0.32, 1, ["#0c1850", "#1c3aa0", "#3468e0", "#9cc4ff"]), (0, 360, 0, 0.16, ["#4a2c10", "#a8762c", "#f0d070", "#fffbe8"])], split="cavalier"),
     "swordmaster": dict(base="samurai", grow=1.16, make=blades, rules=[(335, 32, 0.2, 1, ["#101c40", "#24468c", "#4682d8", "#9cd4ff"])], face=(4, 15, 6, 6)),
     "sentinel": dict(base="halberd", grow=1.16, make=titan, rules=[(0, 360, 0, 0.3, ["#0c0c18", "#26283e", "#5a5e80", "#d8d4e8"])]),
+    "garm_fury": dict(base="general", grow=1.2, make=inferno, rules=[(0, 360, 0, 0.3, ["#120608", "#3c1014", "#a83416", "#ffb84a"])]),
+    "morva_fury": dict(base="cultist", grow=1.22, make=vampire, rules=[(230, 330, 0.12, 1, ["#1c040c", "#6a0c22", "#c82440", "#ff9aa0"])]),
+    "varkas_fury": dict(base="lich", grow=1.22, make=doom, rules=[(230, 330, 0.08, 1, ["#04100e", "#0c3c34", "#1f8a70", "#a8ffd8"])]),
 }
 
 
@@ -312,6 +404,9 @@ TINY = {   # điểm ảnh vẽ thêm quanh đỉnh đầu: (dx, dy, màu); sau 
     "paladin": ([(-1, -1), (-2, -1), (-3, 0), (0, 0), (-4, 1), (-1, 0), (-2, 0)], "#4a86ff", "#3468e0"),
     "swordmaster": ([(-2, -1), (2, -1), (-1, 0), (1, 0), (0, 0)], "#ffd84a", "#7fd8ff"),
     "sentinel": ([(-4, 1), (-4, 0), (-3, 1), (4, 1), (4, 0), (3, 1), (-4, -1), (4, -1)], "#fff0c8", "#b8242a"),
+    "garm_fury": ([(-4, 1), (-5, 0), (-5, -1), (4, 1), (5, 0), (5, -1), (-2, -1), (0, -2), (2, -1), (0, -1)], "#ffb040", "#d8401a"),
+    "morva_fury": ([(-3, 0), (-3, -1), (3, 0), (3, -1), (0, 0)], "#ff4a5a", "#96142c"),
+    "varkas_fury": ([(-3, 0), (-3, -1), (0, 0), (0, -1), (0, -2), (3, 0), (3, -1), (-1, 0), (1, 0), (-2, 0), (2, 0)], "#f0e8c8", "#1f8a70"),
 }
 
 
@@ -340,7 +435,14 @@ def ascend_map(name, img):
                     x, y = cx + s * (5 + k), top + 7 + j - k
                     if 0 <= x < 24 and 0 <= y < 24:
                         back[y, x] = (*rgb(aura if (j + k) % 3 else "#aab4dc"), 1)
-    elif name in ("great_lord", "sniper", "paladin", "sentinel"):
+    elif name == "morva_fury":   # cánh dơi
+        for s in (-1, 1):
+            for j, n in enumerate([3, 6, 7, 7, 5, 6, 3]):
+                for k in range(n):
+                    x, y = cx + s * (4 + k), top + 5 + j - (k // 3)
+                    if 0 <= x < 24 and 0 <= y < 24:
+                        back[y, x] = (*rgb(aura if k % 3 else "#5a0a1c"), 1)
+    elif name in ("great_lord", "sniper", "paladin", "sentinel", "garm_fury", "varkas_fury"):
         for y in range(top + 9, min(23, top + 19)):
             half = 5 + (y - top - 9) // 3
             for x in range(cx - half, cx + half + 1):

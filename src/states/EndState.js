@@ -4,7 +4,7 @@ import { classOf } from '../core/Unit.js';
 import { TitleState } from './TitleState.js';
 
 export class EndState {
-  constructor(world) { this.party = [...world.team('player'), ...(world.state.fallen || [])]; this.age = 0; }
+  constructor(world) { this.hard = world.state.hard; this.party = [...world.team('player'), ...(world.state.fallen || [])]; this.age = 0; }
   enter() { this.engine.audio.music('title'); }
   update() { this.age++; }
   key(action) { if (action === 'ok' && this.age > 60) this.leave(); }
@@ -16,7 +16,7 @@ export class EndState {
     ctx.fillStyle = '#0e1626';
     ctx.fillRect(0, 184, 240, 136);
     assets.text(ctx, 'SƯƠNG ĐÃ TAN', 120, 20, { align: 'center', bold: true, scale: 2, color: '#ffe9a8', shadow: 'outline' });
-    assets.text(ctx, 'Cảm ơn bạn đã chơi hết truyện!', 120, 50, { align: 'center', shadow: 'outline' });
+    assets.text(ctx, this.hard ? 'Bạn đã phá đảo mức KHÓ!' : 'Cảm ơn bạn đã chơi! Thử mức KHÓ nhé.', 120, 50, { align: 'center', shadow: 'outline' });
     const n = this.party.length, gap = Math.min(48, 220 / n);
     for (const row of [1, 0]) this.party.forEach((u, i) => {   // hàng sau vẽ trước
       if (i % 2 === row && this.age > i * 14) assets.stand(ctx, `${assets.unitSet(u, 'battle')}_idle_1`, 120 + (i - (n - 1) / 2) * gap, 180 - row * 20);

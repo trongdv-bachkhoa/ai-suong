@@ -95,8 +95,8 @@ export class BattleState {
   async enter() {
     const { engine } = this, both = Object.values(this.fighters);
     const { playing, want } = engine.audio, before = playing || want;
-    if (this.kind !== 'heal') engine.audio.music(this.a.boss || this.d.boss ? 'boss' : 'battle');
-    for (const f of both) f.set = engine.assets.unitSet(f.u, 'battle');
+    if (this.kind !== 'heal') engine.audio.music(both.some(f => f.u.fury && this.log.fury !== f.side) ? 'fury' : this.a.boss || this.d.boss ? 'boss' : 'battle');
+    for (const f of both) f.set = engine.assets.unitSet(this.log?.fury === f.side ? { ...f.u, fury: false } : f.u, 'battle');   // biến hình diễn sau trận
     await engine.tween(280, k => {   // hai bên trượt vào sân
       this.k = Math.min(1, k * 1.6);
       for (const f of both) f.x = f.home - f.dir * 110 * (1 - k) ** 2;
@@ -246,6 +246,14 @@ export class BattleState {
     await this.impact(me, foe, { ...s, crit: true, title: name }, w);
     me.glow = null;
     this.pose(me, READY);
+    if (s.drain) {   // hút máu
+      engine.audio.play('heal');
+      this.pop(me, `+${Math.max(0, s.drain - me.hp)}`, '#a8f07a', 2);
+      me.hp = s.drain;
+      fx.play('halo', 'heal', me.x, FLOOR, { back: true });
+      fx.play('halo2', 'heal', me.x, FLOOR);
+      await engine.wait(420);
+    }
     const x0 = me.x;
     if (x0 !== me.home) await engine.tween(190, k => { me.x = x0 + (me.home - x0) * (1 - (1 - k) ** 2); });
     me.leanTo = 0;

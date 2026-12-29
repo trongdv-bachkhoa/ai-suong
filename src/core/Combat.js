@@ -1,7 +1,7 @@
 // Công thức giao tranh. Hàm thuần: nhận số liệu, trả kết quả, không vẽ gì.
 import { TRIANGLE, TRIANGLE_BONUS } from '../data/weapons.js';
 import { RAGE } from '../data/skills.js';
-import { attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage } from './Unit.js';
+import { attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
 
 export const DOUBLE_SPEED = 4;    // SPD hơn từ mức này thì đánh đúp
 export const CRIT_MULTIPLIER = 3;
@@ -91,10 +91,12 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     if (!slot || itemOf(slot) !== stats.weapon) return;   // vũ khí đã gãy giữa trận
     const hit = !!move || rng() * 100 < stats.hit;
     const crit = hit && !move && rng() * 100 < stats.crit;
-    const dmg = hit ? stats.dmg * (crit ? CRIT_MULTIPLIER : 1) : 0;
-    to.hp = Math.max(0, to.hp - dmg);
+    let dmg = hit ? stats.dmg * (crit ? CRIT_MULTIPLIER : 1) : 0;
+    if (move && by.boss && to.hp === to.stats.hp) dmg = Math.min(dmg, to.hp - 1);   // tuyệt chiêu của trùm không hạ gục người đang đầy máu
+    to.hp = Math.max(canFury(to) ? 1 : 0, to.hp - dmg);
     const entry = { side, hit, crit, dmg, hp: to.hp, broke: null };
     if (move) entry.skill = move;
+    if (move?.drain) { by.hp = Math.min(by.stats.hp, by.hp + Math.round(dmg * move.drain / 100)); entry.drain = by.hp; }
     if (hit) {
       landed.add(by);
       if (!move) addRage(by, RAGE.hit + (to.hp <= 0 ? RAGE.kill : 0));
@@ -112,6 +114,7 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     const fromExp = u.exp, fromLevel = u.level, amount = expFor(u, foe, landed.has(u), foe.hp <= 0);
     log.exp.push({ side, amount, fromExp, fromLevel, ups: gainExp(u, amount, rng) });
   }
+  for (const [u, side] of [[a, 'a'], [d, 'd']]) if (furyDue(u)) { log.fury = side; enrage(u); }
   a.acted = true;
   return log;
 }

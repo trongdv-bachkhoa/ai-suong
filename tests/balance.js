@@ -1,11 +1,11 @@
-// Đo độ khó khi chơi nối tiếp cả truyện (giữ cấp và đồ), thua thì đánh lại màn đó: node tests/balance.js [số ván]
+// Đo độ khó khi chơi nối tiếp cả truyện (giữ cấp và đồ), thua thì đánh lại màn đó: node tests/balance.js [số ván] [hard]
 import { CHAPTERS } from '../src/data/maps/index.js';
 import { World } from '../src/core/World.js';
 import { autoplay, shopping } from './bot.js';
 
-const games = Number(process.argv[2]) || 100, rows = Object.fromEntries(Object.keys(CHAPTERS).map(k => [k, { tries: 0, wins: 0, level: 0, gold: 0, turns: 0 }]));
+const games = Number(process.argv[2]) || 100, hard = process.argv[3] === 'hard', rows = Object.fromEntries(Object.keys(CHAPTERS).map(k => [k, { tries: 0, wins: 0, level: 0, gold: 0, turns: 0 }]));
 for (let i = 0; i < games; i++) {
-  let w = World.create('chapter1', i * 104729);
+  let w = World.create('chapter1', i * 104729, { hard });
   while (w) {
     const row = rows[w.chapter.id], start = JSON.stringify(w.state);
     let done = null;

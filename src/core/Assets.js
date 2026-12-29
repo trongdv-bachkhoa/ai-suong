@@ -1,5 +1,6 @@
 // Nạp manifest + atlas, vẽ sprite theo tên. Tên giống hệt tên file trong assets/sliced/.
 import { classOf } from './Unit.js';
+import { BOSSES } from '../data/bosses.js';
 
 const loadImage = src => new Promise((ok, fail) => {
   const img = new Image();
@@ -119,6 +120,7 @@ export class Assets {
 
   /** Tên bộ hình của một nhân vật: quân địch dùng bản đỏ nếu có. kind: 'map' | 'battle'. */
   unitSet(u, kind) {
+    if (u.fury) return `${kind}_${BOSSES[u.defId].form}`;
     const base = `${kind}_${classOf(u).sprite}`;
     return u.team === 'enemy' && this.has(`${base}_red_idle_0`) ? `${base}_red` : base;
   }
