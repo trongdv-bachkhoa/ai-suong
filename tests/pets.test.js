@@ -59,3 +59,8 @@ test('pet: rùa đỡ một nửa, phượng hoàng cứu một lần mỗi màn
   assert.ok(log.strikes.some(s => s.reborn)); assert.ok(a.reborn);
   a.hp = 1; resolveBattle(d, a, flat, flat, 1, () => 0.01); assert.equal(a.hp, 0);
 });
+test('bản đưa lên web mang đủ mọi tệp hình mà game nạp', () => {
+  const read = f => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), dir = new URL('../.github/workflows/', import.meta.url);
+  const flow = fs.readdirSync(dir).map(f => read(`.github/workflows/${f}`)).join('\n'), copy = flow.split('\n').find(l => l.includes('_site/assets/'));
+  for (const [, f] of read('src/core/Assets.js').matchAll(/'(assets\/[\w./]+)'/g)) assert.ok(copy.includes(f) || copy.includes(f.split('/').slice(0, 2).join('/')), `${f} không được chép lên web`);
+});
