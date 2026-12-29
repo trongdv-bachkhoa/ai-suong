@@ -49,6 +49,15 @@ const READY = 'idle_1';            // thế thủ, vũ khí đã cầm trên tay
 const LIGHT = { forest: '#eff7e8', swamp: '#dce9e2', dungeon: '#f6e8d2', lava: '#ffe2cc', throne: '#f9ede2' };
 const DEFAULT_ANIM = { seq: [0, 1, 2, 3, 4], impact: 3 };
 
+const OWN = { accor: 'SWORD', dean: 'BOW', lucas: 'LANCE', rina: 'SWORD', boren: 'AXE' };
+/** Chiêu thường riêng của tướng ứng với món đang cầm: số thứ tự trong ACT, null thì diễn theo loại vũ khí. */
+export function actOf(hero, era, weapon, distance) {
+  if (hero === 'sisa') return era === 3 ? 3 : null;   // các thời khác chiêu thường của Sisa là phép chữa, xem playHeal
+  if (era > 1) return era;
+  if (hero === 'silke') return { fire: 0, thunder: 1 }[weapon.fx] ?? null;   // cầu lửa hay cầu sét tùy sách
+  return weapon.type !== OWN[hero] || weapon.fx !== 'slash' && weapon.type !== 'BOW' || (hero !== 'dean' && !era && distance > 1) ? null : era;
+}
+
 export class BattleState {
   constructor(data) {
     Object.assign(this, data);
@@ -87,7 +96,8 @@ export class BattleState {
     const era = u.era || (isPromoted(u) ? 1 : 0);
     if (s.skill?.combo && !s.skill.combo.own) return { kind: 'combo', hero, era, ...s.skill.combo };
     if (s.skill) return { kind: 'ult', hero, era };
-    return era > 1 && hero !== 'sisa' ? { kind: 'act', hero, era } : null;   // chiêu thường của Sisa là phép chữa trị
+    const act = actOf(hero, era, f.weapon, this.distance);
+    return act === null ? null : { kind: 'act', hero, era: act };
   }
   /** Vũ khí lúc bắt đầu trận (có thể đã gãy khi diễn lại). */
   weaponOf(u, side) {
@@ -649,12 +659,14 @@ export class BattleState {
     const { engine, result: r } = this, me = this.fighters.a, t = this.fighters.d;
     if (r.skill) { engine.audio.play('charge'); await this.cutIn(me, r.skill.name); this.fx.play('shafts', 'heal', t.x, FLOOR, { delay: 24 }); this.fx.play('rays', 'heal', t.x, CHEST, { delay: 30 }); }
     engine.audio.play('cast');
-    const circle = this.fx.play('circle', 'heal', me.x, FLOOR, { back: true });
-    for (let i = 0; i < 4; i++) { this.pose(me, `atk_${i}`); this.gather(me, 'heal'); me.glow = COLORS.heal[1]; await engine.wait(100); }
+    const { u } = me, era = u.era || (isPromoted(u) ? 1 : 0), show = u.team === 'player' && u.defId === 'sisa' && era !== 3;   // thời hiện đại Sisa ném kim tiêm, đó là đòn đánh
+    if (show) await this.stage.play({ kind: 'act', hero: 'sisa', era }, { heroSet: me.set, foeSet: t.set, total: 0, onHit() {} });
+    const circle = show ? null : this.fx.play('circle', 'heal', me.x, FLOOR, { back: true });
+    if (!show) for (let i = 0; i < 4; i++) { this.pose(me, `atk_${i}`); this.gather(me, 'heal'); me.glow = COLORS.heal[1]; await engine.wait(100); }
     me.glow = null;
     engine.audio.play('heal');
     this.beam = { x: t.x, life: 40, color: '168,240,122' };
-    this.fx.stop(circle, 20);
+    if (circle) this.fx.stop(circle, 20);
     this.fx.play('circle', 'heal', t.x, FLOOR, { back: true, life: 66 });
     this.fx.play('halo', 'heal', t.x, FLOOR, { back: true });
     this.fx.play('halo2', 'heal', t.x, FLOOR);

@@ -13,6 +13,7 @@ import { ELEMENTS, ELEMENT_IDS, HOME_ELEMENT, COMBO, EL } from '../src/data/elem
 import { ERA_TITLES } from '../src/data/eras.js';
 import { ULT, ACTING } from '../src/show/skills.js';
 import { ACT } from '../src/show/acts.js';
+import { actOf } from '../src/states/BattleState.js';
 import { planTurn } from '../src/core/AI.js';
 import { STAT } from '../src/data/text.js';
 import { wrap } from '../src/core/Assets.js';
@@ -481,6 +482,15 @@ test('Sisa: tu sĩ đánh được và có Thánh Quang; ván lưu cũ được 
   const n = new World(JSON.parse(JSON.stringify(old))); assert.equal(light(n.find('sisa')), 1);
   n.find('sisa').bag = []; assert.equal(light(new World(n.state).find('sisa')), 0);
   u.bag = Array.from({ length: 5 }, () => newItem('vulnerary')); assert.equal(new World(old).state.stash.at(-1).id, 'light');
+});
+
+test('chiêu thường riêng: cầm đúng món sở trường thì ra, món khác thì diễn theo vũ khí', () => {
+  const act = (hero, era, id, d = 1) => actOf(hero, era, ITEMS[id], d);
+  for (const [hero, id] of [['accor', 'rapier'], ['dean', 'iron_bow'], ['lucas', 'iron_lance'], ['rina', 'iron_sword'], ['boren', 'steel_axe']])
+    for (let e = 0; e < 6; e++) assert.equal(act(hero, e, id), e, hero);
+  assert.deepEqual(['fire', 'thunder', 'ice'].map(id => act('silke', 0, id)), [0, 1, null]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map(e => act('sisa', e, 'light')), [null, null, null, 3, null, null]);
+  assert.deepEqual([act('accor', 0, 'iron_axe'), act('accor', 0, 'fire_sword'), act('lucas', 0, 'javelin', 2)], [null, null, null]);
 });
 
 for (const [id, g] of Object.entries(GATES)) test(`${id}: Cổng Thời Đại đúng dữ liệu, độ khó vừa phải`, t => {
