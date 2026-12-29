@@ -16,6 +16,7 @@ import { EvolveState } from './EvolveState.js';
 import { VowState } from './VowState.js';
 import { ForgeState } from './ForgeState.js';
 import { TownState } from './TownState.js';
+import { BondState } from './BondState.js';
 import { AllyState } from './AllyState.js';
 import { ALLIES, ALLY_IDS } from '../data/allies.js';
 import { DivineState } from './DivineState.js';
@@ -65,6 +66,9 @@ export class WorldState {
     if (row) { await engine.open(new EvolveState(row.pet, { owner: row.owner, egg: true })); delete world.state.egg; this.save(); }
     const { chat } = world.state;
     if (chat) { delete world.state.chat; this.save(); await engine.open(new Dialog(ALLIES[chat[0]].talks[chat[1]], world.cast())); }
+    const { closer } = world.state, tale = closer && world.untold().filter(([id]) => id === closer).pop();
+    if (closer) { delete world.state.closer; this.save(); }
+    if (tale) { await engine.open(new BondState(world, () => this.save(), tale)); }
     this.openMenu();
   }
   openMenu() {
@@ -72,7 +76,7 @@ export class WorldState {
     this.menu = new Menu(engine.assets, [
       ...(ready ? [{ label: `THĂNG BẬC (${ready})`, value: 'rise' }] : []),
       { label: 'TIẾN QUÂN', value: 'march' }, { label: 'CỬA HÀNG', value: 'shop' }, { label: 'TÚI & KHO', value: 'bag' }, { label: 'LÒ RÈN', value: 'forge' },
-      ...(this.friends().length ? [{ label: 'ĐỒNG HÀNH', value: 'friends' }] : []),
+      ...(this.friends().length ? [{ label: `ĐỒNG HÀNH${world.untold().length ? ` (${world.untold().length})` : ''}`, value: 'friends' }] : []),
       { label: 'HỆ & PHÁI', value: 'element' }, ...(world.hasTown() ? [{ label: 'KINH THÀNH', value: 'town' }] : []),
       { label: 'CÁCH CHƠI', value: 'help' }, { label: 'MÀN HÌNH ĐẦU', value: 'title' },
     ], 136, ready ? 203 : 219, { width: 102 });
@@ -80,7 +84,7 @@ export class WorldState {
   /** Thần thú, pet, trợ tướng: gom chung một mục cho bảng lệnh gọn. */
   friends() {
     const { world } = this;
-    return [...(ALLY_IDS.some(id => world.state.allies?.[id]) ? [{ label: 'TRỢ TƯỚNG', value: 'ally' }] : []), ...(world.units.some(beastOf) ? [{ label: 'THẦN THÚ', value: 'divine' }] : []), ...(world.pets().length ? [{ label: 'PET', value: 'pet' }] : [])];
+    return [{ label: `ĐỒNG ĐỘI${world.untold().length ? ` (${world.untold().length})` : ''}`, value: 'bond' }, ...(ALLY_IDS.some(id => world.state.allies?.[id]) ? [{ label: 'TRỢ TƯỚNG', value: 'ally' }] : []), ...(world.units.some(beastOf) ? [{ label: 'THẦN THÚ', value: 'divine' }] : []), ...(world.pets().length ? [{ label: 'PET', value: 'pet' }] : [])];
   }
   key(action) {
     const { engine } = this;
@@ -129,6 +133,7 @@ export class WorldState {
     if (v === 'back') return this.openMenu();
     if (v === 'forge') return engine.open(new ForgeState(world, () => this.save()));
     if (v === 'town') return engine.open(new TownState(world, () => this.save()));
+    if (v === 'bond') return engine.open(new BondState(world, () => this.save())).then(() => this.openMenu());
     if (v === 'ally') return engine.open(new AllyState(world, () => this.save()));
     if (v === 'divine') return engine.open(new DivineState(world));
     if (v === 'pet') return engine.open(new PetState(world, () => this.save()));

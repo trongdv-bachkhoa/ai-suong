@@ -20,8 +20,8 @@ function outfit(w) {
   w.team('enemy').forEach((u, i) => { if (!u.boss && i % 2) u.ai = 'advance'; });   // một nửa xông tới, một nửa giữ chỗ
   return w;
 }
-function open(tower, party, gold) {
-  const w = World.create(`tower${tower.floor}`, (tower.seed + tower.floor * 131) >>> 0, { party, gold, sects: Object.keys(SECRET_AT), kennel: [], tower });
+function open(tower, party, gold, bonds = null) {
+  const w = World.create(`tower${tower.floor}`, (tower.seed + tower.floor * 131) >>> 0, { party, gold, sects: Object.keys(SECRET_AT), kennel: [], tower, bonds });
   delete w.state.start;
   return w;
 }
@@ -56,6 +56,6 @@ export function climb(w, id) {
   }
   if (b.now === 'loot') gold += 2000;
   const bless = b.now ? tower.bless : { ...tower.bless, [id]: (tower.bless[id] || 0) + 1 };
-  return outfit(open({ floor: tower.floor + 1, seed: tower.seed, bless }, grow, gold + 400));
+  return outfit(open({ floor: tower.floor + 1, seed: tower.seed, bless }, grow, gold + 400, { ...state.bonds }));
 }
 export { eraOf, isBossFloor, floorStage };

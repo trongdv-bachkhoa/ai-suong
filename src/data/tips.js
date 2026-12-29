@@ -89,6 +89,8 @@ export const PAGES = [
     'Bấm đúng lúc hai vòng tròn khít nhau: đánh đau hơn, bị đánh nhẹ hơn. Ô có ▲ là miếng sở trường.', 'Thắng thì trùm choáng, mất lượt kế. Thua thì chủ bị thương, thần thú nghỉ hết màn.'],
   ['# TRỢ TƯỚNG', 'Hạ trùm xong, có người xin theo. Thu nhận hay để đi lấy vàng là tùy bạn. Tất cả có chín người.', 'Vào trại, chọn ĐỒNG HÀNH rồi TRỢ TƯỚNG để mang một người theo trận tới.',
     'Mỗi người có sức riêng và mang theo tuyệt chiêu của mình. Đánh xong một màn thì nghỉ một màn.', 'Cùng đánh và còn đứng vững thì thân thiết hơn: chiêu mạnh thêm, có chuyện để kể ở trại.'],
+  ['# TÌNH ĐỒNG ĐỘI', 'Có mười hai cặp tướng. Đứng sát nhau lúc hết lượt, chữa cho nhau, hoặc đánh khi có nhau bên cạnh thì thân hơn.',
+    'Ba bậc: MỚI QUEN dễ trúng, dễ né. BẠN BÈ mở đòn đánh đôi. TRI KỶ thì xông ra thường hơn, đau hơn.', 'Trái tim trên đầu ai là người đó đang sát cánh với tướng bạn chọn.', 'Mỗi lần lên bậc có một chuyện riêng. Vào trại, chọn ĐỒNG HÀNH rồi ĐỒNG ĐỘI để nghe.'],
   ['# KINH THÀNH', 'Từ màn 6, vào trại chọn KINH THÀNH để xây sáu công trình bằng vàng, mỗi cái ba tầng.', 'LÒ RÈN và TƯỜNG THÀNH: cả đội đánh đau hơn, chịu đòn tốt hơn. VÕ ĐÀI: vào trận có sẵn nộ.',
     'VƯỜN THÚ: thần thú khỏe hơn khi đấu tay đôi. HỌC VIỆN: học chiêu nhanh hơn. CHỢ LỚN: thu thuế sau mỗi màn.', 'Tầng 3 mở từ thời Hiện Đại. Thành thay hình dạng theo từng thời đại.'],
   ['# LÒ RÈN', 'Thắng mỗi màn nhặt được thép sao. Vào trại chọn LÒ RÈN để rèn vũ khí lên ba bậc: mạnh hơn, trúng hơn, không hao mòn nữa.',

@@ -56,12 +56,14 @@ export function strikeStats(a, d, ground, opening = false) {
 
 /** skill: true là tuyệt chiêu, hoặc một chiêu `hit` của môn phái (data/arts.js). */
 const moveOf = (a, skill) => (skill === true ? skillOf(a) : skill || null);
+/** Có bạn thân đứng cạnh: đánh đau và trúng hơn. */
+const beside = (s, bond) => (s && bond ? { ...s, dmg: s.dmg + (s.dmg ? bond.dmg : 0), hit: Math.min(100, s.hit + bond.hit) } : s);
 /** Dự đoán cả hai chiều; d là null nếu bên thủ không phản công được. */
 export function forecast(a, d, groundA, groundD, distance, skill = false) {
-  const own = inRange(attackWeapon(a), distance) ? strikeStats(a, d, groundD, true) : null;
+  const own = inRange(attackWeapon(a), distance) ? beside(strikeStats(a, d, groundD, true), groundA.bond) : null;
   return {
     a: own && skill ? empower(own, moveOf(a, skill)) : own,
-    d: !d.frozen && inRange(attackWeapon(d), distance) ? strikeStats(d, a, groundA) : null,
+    d: !d.frozen && inRange(attackWeapon(d), distance) ? beside(strikeStats(d, a, groundA), groundD.bond) : null,
   };
 }
 
@@ -166,6 +168,7 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
   round(d, a, f.d, 'd');
   if (twice(f.a)) round(a, d, f.a.base || f.a, 'a');
   else if (twice(f.d)) round(d, a, f.d, 'd');
+  duoStrike(a, d, groundA.bond, groundD, log, rng);
   for (const [u, foe, side] of [[a, d, 'a'], [d, a, 'd']]) petFight(u, foe, side, log, rng);
   for (const [u, foe, side] of [[a, d, 'a'], [d, a, 'd']]) {
     if (u.team !== 'player' || u.guest || u.hp <= 0 || !log.strikes.some(s => s.side === side)) continue;
@@ -176,6 +179,15 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
   if (skill === true && a.element === 'demon' && a.hp > 0) { a.demon = EL.demon.form; a.karma = (a.karma || 0) + 1; log.demon = true; }
   a.acted = true;
   return log;
+}
+/** Sát lực của người bạn xông ra đánh cùng; đánh được dù vũ khí đang cầm với tới hay không. */
+export const duoPower = (bond, foe, ground) => Math.max(5 + (bond.mate.level >> 1), Math.round((strikeStats(bond.mate, foe, ground)?.dmg || 0) * bond.power));
+/** Đòn đánh đôi: bên ra đòn có bạn thân đứng cạnh, địch còn sống thì người bạn có thể xông ra. */
+function duoStrike(a, d, bond, ground, log, rng) {
+  if (!bond?.odds || a.hp <= 0 || d.hp <= 0 || a.team === d.team || bond.mate.frozen || rng() * 100 >= bond.odds) return;
+  const dmg = duoPower(bond, d, ground);
+  d.hp = Math.max(canFury(d) ? 1 : 0, d.hp - dmg);
+  log.duo = { id: bond.id, mate: bond.mate, dmg, hp: d.hp };
 }
 /** Pet đang theo u, kèm bậc; null nếu không có. */
 export const petOf = u => (u.pet && u.team === 'player' && !u.guest ? { ...PETS[u.pet.id], id: u.pet.id, stage: stageOf(u.pet) } : null);

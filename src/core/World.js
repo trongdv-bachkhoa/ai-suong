@@ -10,6 +10,7 @@ import { drillOf, DRILL_TURN } from '../data/drills.js';
 import { artOf } from '../data/arts.js';
 import { react, spread, season, tumble, stock } from './Nature.js';
 import { ALLIES, ALLY_IDS, BOND_MAX, allyEdge } from '../data/allies.js';
+import { BONDS, BOND_IDS, BOND_AT, BOND_CAP, BOND_EDGE, bondOf, bondLevel } from '../data/bonds.js';
 import { ORE_PER_WIN, nextForge, FORGE_MAX } from '../data/forge.js';
 import { TOWN_FROM, TOWN_COST, TOWN_CAP, townVal } from '../data/town.js';
 import { DIVINE, DIVINE_IDS, GROW_HURT, beastOf } from '../data/divine.js';
@@ -48,6 +49,7 @@ export class World {
     this.mapGrid();
     state.story ||= {};
     state.ore ??= this.chapter.gate ? 0 : ORE_PER_WIN * ORDER.indexOf(state.chapter);   // vào giữa truyện hoặc ván lưu cũ: coi như đã nhặt đủ
+    state.bonds ??= Object.fromEntries(BOND_IDS.map(id => [id, this.chapter.gate ? BOND_AT[state.tower ? 0 : 1] : 2 * ORDER.indexOf(state.chapter)]));
     if (!state.elements) this.adopt();
     if (!state.sects) this.enlist();
     if (!state.tome) this.giveTome();
@@ -100,6 +102,36 @@ export class World {
     const { state } = this, at = ORDER.indexOf(state.chapter);
     if (state.allies || this.chapter.gate) return;
     state.allies = Object.fromEntries(ALLY_IDS.filter(id => ORDER.indexOf(ALLIES[id].from) < at && (id !== 'chancellor' || state.story.chancellor !== 'kill')).map(id => [id, { bond: 0 }]));
+  }
+  /** Bậc thân của một cặp, 0 tới 3. */
+  bondLv(id) { return bondLevel(this.state.bonds[id]); }
+  /** Bạn thân đang đứng sát u: người thân nhất, kèm sức có thêm. null nếu không có ai. */
+  mateOf(u) {
+    if (u.team !== 'player' || u.guest) return null;
+    let best = null;
+    for (const mate of this.team('player')) {
+      const id = !mate.guest && mate.uid !== u.uid && distance(mate, u) === 1 ? bondOf(u.defId, mate.defId) : null, lv = id ? this.bondLv(id) : 0;
+      if (lv && (!best || lv > best.lv)) best = { id, lv, mate, ...BOND_EDGE[lv] };
+    }
+    return best;
+  }
+  /** Thêm điểm thân cho một cặp, có trần mỗi màn. Lên bậc thì ghi vào state.close để báo. */
+  warm(id, n = 1) {
+    const { state } = this, got = (state.warmed ||= {})[id] || 0, add = Math.min(n, BOND_CAP - got, BOND_AT[2] - state.bonds[id]);
+    if (add <= 0) return;
+    const was = this.bondLv(id);
+    state.warmed[id] = got + add; state.bonds[id] += add;
+    if (this.bondLv(id) > was) { (state.close ||= []).push(id); state.grown = id; }
+  }
+  /** Mọi cặp đang đứng sát nhau: [[a, b, mã]]. */
+  pairs() {
+    const us = this.team('player').filter(u => !u.guest);
+    return us.flatMap((a, i) => us.slice(i + 1).map(b => [a, b, distance(a, b) === 1 ? bondOf(a.defId, b.defId) : null]).filter(p => p[2]));
+  }
+  /** Chuyện riêng đã mở mà chưa nghe: [mã, bậc]. Chỉ kể khi cả hai đang ở trại. */
+  untold() {
+    const here = id => BONDS[id].pair.every(k => this.find(k));
+    return BOND_IDS.filter(here).flatMap(id => [0, 1, 2].filter(i => i < this.bondLv(id) && i >= (this.state.told?.[id] || 0)).map(i => [id, i]));
   }
   allyReady(id) { const a = this.state.allies?.[id]; return !!a && !a.rest; }
   /** Trợ tướng được gọi đứng cạnh Accor khi vào trận. */
@@ -156,7 +188,7 @@ export class World {
     if (u.bag.length < BAG_SIZE) u.bag.push(newItem('light')); else (state.stash ||= []).push(newItem('light'));
   }
   /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
-  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null, allies = null, town = null, tower = null, ore = null } = {}) {
+  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null, allies = null, town = null, tower = null, ore = null, bonds = null, told = null } = {}) {
     const c = tower ? floorStage(tower.floor, tower.seed) : STAGES[id], tale = !c.gate || !!tower, units = [], used = new Set(), box = [...stash], forged = [];
     let missing = 0;
     c.players.forEach((p, i) => {
@@ -199,7 +231,7 @@ export class World {
     });
     (c.guests || []).forEach(p => units.push({ ...createUnit(p.unit, 'player', p.x, p.y), uid: `guest:${p.unit}`, guest: true, still: true, acted: true, sect: null, element: null }));
     const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, beasts: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
-      story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(allies ? { allies } : {}), ...(town ? { town } : {}), ...(tower ? { tower } : {}), ...(ore === null ? {} : { ore }), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
+      story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(allies ? { allies } : {}), ...(town ? { town } : {}), ...(tower ? { tower } : {}), ...(ore === null ? {} : { ore }), ...(bonds ? { bonds, told: told || {} } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
     state.land = stock(c, units);
     state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua
     return new World(state);
@@ -215,9 +247,10 @@ export class World {
     const party = JSON.parse(JSON.stringify([...this.team('player'), ...(this.state.fallen || []), ...(this.state.away || [])].filter(u => !u.guest)));
     const born = PET_IDS.find(k => PETS[k].from === this.state.chapter && !this.pets().some(r => r.pet.id === k));
     const kennel = [...this.state.kennel, ...(born ? [{ id: born, exp: 0 }] : [])].map(p => ({ ...p }));
-    const w = World.create(id, this.state.seed, { kennel, party, gold: this.state.gold, hard: !!this.state.hard, stash: this.state.stash, story: { ...this.state.story }, sects: [...new Set([...this.state.sects, ...(this.chapter.teach ? [this.chapter.teach] : [])])], loop: this.state.loop, allies: this.restAllies(), town: this.state.town, ore: this.state.ore + this.oreGain() });
+    const w = World.create(id, this.state.seed, { kennel, party, gold: this.state.gold, hard: !!this.state.hard, stash: this.state.stash, story: { ...this.state.story }, sects: [...new Set([...this.state.sects, ...(this.chapter.teach ? [this.chapter.teach] : [])])], loop: this.state.loop, allies: this.restAllies(), town: this.state.town, ore: this.state.ore + this.oreGain(), bonds: { ...this.state.bonds }, told: { ...this.state.told } });
     w.homePets();
     if (this.chat) w.state.chat = this.chat;
+    if (this.state.grown) w.state.closer = this.state.grown;   // cặp vừa lên bậc ở màn này: tối ở trại có chuyện để kể
     if (born) w.state.egg = born;
     const vows = [...(this.state.vows || []), ...(this.state.loop ? [] : DIVINE_IDS.filter(k => DIVINE[k].from === this.state.chapter))].filter(k => w.find(k));
     if (vows.length) w.state.vows = vows;
@@ -319,8 +352,9 @@ export class World {
     const near = this.team('player').filter(o => o !== u && o.uid !== u.uid), wall = near.filter(o => rankIn(o, 'thietve') && distance(o, u) === 1).sort((a, b) => rankIn(b, 'thietve') - rankIn(a, 'thietve'))[0];
     const mist = Math.max(0, ...this.team('player').filter(o => rankIn(o, 'suongmon') && distance(o, u) <= 2).map(o => sectVal(o, 'suongmon', 'avo')));
     const song = Math.max(0, ...near.filter(o => distance(o, u) <= 2).map(o => perk(o, 'aura')));
-    if (!wall && !mist && !song) return g;
-    return { ...g, def: g.def + (wall ? sectVal(wall, 'thietve', 'guard') : 0), avo: g.avo + mist + song, ...(wall ? { guard: wall.uid } : {}) };
+    const bond = this.mateOf(u);
+    if (!wall && !mist && !song && !bond) return g;
+    return { ...g, ...(bond ? { bond } : {}), def: g.def + (wall ? sectVal(wall, 'thietve', 'guard') : 0) + (bond?.def || 0), avo: g.avo + mist + song + (bond?.avo || 0), ...(wall ? { guard: wall.uid } : {}) };
   }
   sweep() {
     for (const u of this.units) if (u.hp <= 0 && u.team === 'enemy' && !u.boss) (this.state.graves ||= []).push({ defId: u.defId, level: u.level, x: u.x, y: u.y });
@@ -406,6 +440,7 @@ export class World {
   /** Hết lượt ta: người Thần Tiễn canh sẵn, trụ bắn, thành trì đổi chủ, pháo địch rơi, lửa cháy, hồn hết hạn. */
   endOfTurn() {
     const s = this.state, foes = this.team('enemy');
+    for (const [, , id] of this.pairs()) this.warm(id);   // đứng cạnh nhau lúc hết lượt
     for (const u of this.team('player')) {
       u.watch = !!rankIn(u, 'thantien') && !u.fought && u.hp > 0;
       if (this.towns().includes(`${u.x},${u.y}`)) s.done[`${u.x},${u.y}`] = true;
@@ -486,6 +521,9 @@ export class World {
     return [...out, ...this.shots];
   }
   echo(a, d, log) {
+    const near = a.team === 'player' && this.mateOf(a);
+    if (near) this.warm(near.id, log.duo ? 2 : 1);
+    else if (a.team === 'player') for (const [x, y, id] of this.pairs()) if (x === a || y === a) this.warm(id);
     const total = log.strikes.reduce((n, s) => n + (s.side === 'a' ? s.dmg : 0), 0), out = [];
     if (d.decoy) train(this.units.find(o => o.uid === d.owner) || {}, 'anhmon');
     if (a.classId === 'beast') train(this.units.find(o => o.uid === a.owner) || {}, 'nguthu');

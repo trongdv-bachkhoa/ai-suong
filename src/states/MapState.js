@@ -1,6 +1,6 @@
 // Màn hình bản đồ chiến thuật: con trỏ, di chuyển, menu hành động, lượt địch.
 import { WIDTH, HEIGHT } from '../core/Engine.js';
-import { panel, glyph, Menu, Dialog, Notice, banner, INK, YELLOW, CREAM, GOLD } from '../core/UI.js';
+import { panel, glyph, heart, Menu, Dialog, Notice, banner, INK, YELLOW, CREAM, GOLD } from '../core/UI.js';
 import { wrap } from '../core/Assets.js';
 import { Grid, distance, covers } from '../core/Grid.js';
 import { nextChapter } from '../data/maps/index.js';
@@ -26,6 +26,7 @@ import { FuryState } from './FuryState.js';
 import { DuelState } from './DuelState.js';
 import { championOf } from '../core/Duel.js';
 import { townVal } from '../data/town.js';
+import { BONDS, BOND_NAMES, bondOf } from '../data/bonds.js';
 import { ALLIES, ALLY_IDS } from '../data/allies.js';
 import { FOE_BEASTS } from '../data/duels.js';
 import { DescendState } from './DescendState.js';
@@ -561,6 +562,7 @@ export class MapState {
     if (actInfo(this.targetKind)) return this.perform(this.targetKind, t);
     if (this.targetKind === 'heal') {
       const slot = staffOf(u), near = this.useSkill ? this.partyNear(u) : null, result = resolveHeal(u, t, slot, this.world.rng, near);
+      { const id = bondOf(u.defId, t.defId); if (id) this.world.warm(id); }
       this.persist();
       await this.engine.open(new BattleState({ kind: 'heal', a: u, d: t, result, groundA: this.world.ground(u), groundD: this.world.ground(t) }));
       await this.showHeals(result.extra);
@@ -651,6 +653,7 @@ export class MapState {
   }
   /** Lên bậc môn phái: chưởng môn khen một câu. */
   async showNews() {
+    await this.showBonds();
     for (const u of this.world.team('player')) for (const news of (u.news || []).splice(0)) {
       const [id, i] = news.split(':'), s = SECTS[id], r = rankIn(u, id), art = artOf(news), rose = TASK_STEPS.includes(UNLOCK[i]);
       if (!art) continue;
@@ -659,11 +662,25 @@ export class MapState {
       if (rose) await this.notice(`${u.name} lên bậc ${RANKS[r - 1]} phái ${s.name}. ${r === 3 ? `"${s.master}"` : 'Phép của phái mạnh thêm.'}`, { life: 220 });
     }
   }
+  /** Có cặp vừa lên bậc thân thiết: báo một câu. */
+  async showBonds() {
+    const { world, engine } = this;
+    for (const id of (world.state.close || []).splice(0)) {
+      const [a, b] = BONDS[id].pair.map(k => world.find(k)), lv = world.bondLv(id);
+      engine.audio.play('win');
+      for (const u of [a, b]) if (u) { this.fx.play('halo', 'holy', u.x * TILE + 8, u.y * TILE + 14, { scale: 0.4 }); this.heartUp(u); }
+      await this.notice(`${world.cast()[BONDS[id].pair[0]].name} và ${world.cast()[BONDS[id].pair[1]].name} đã thành ${BOND_NAMES[lv]}! ${lv === 1 ? 'Đứng cạnh nhau dễ trúng, dễ né hơn.' : lv === 2 ? `Mở đòn đánh đôi ${BONDS[id].name}.` : 'Đánh đôi thường hơn và đau hơn.'}`, { life: 220 });
+    }
+    delete world.state.close;
+  }
+  heartUp(u) { this.pops.push({ x: u.x * TILE + 8, y: u.y * TILE - 6, heart: true, life: 60 }); }
   async endTurn() {
     this.tips.learn();
     this.mode = 'busy';
     this.inspect = null;
     this.danger = null;
+    const pals = new Set(this.world.pairs().flatMap(([a, b]) => [a, b]));
+    for (const u of pals) this.heartUp(u);
     const aimed = this.world.state.aim, healed = this.world.nextPhase();
     if (aimed) this.boom = { at: aimed, tick: this.engine.tick };
     this.persist();
@@ -1013,6 +1030,7 @@ export class MapState {
   }
   drawUnits(ctx) {
     const { assets, tick } = this.engine;
+    this.pal = this.selected ? this.world.mateOf(this.selected)?.mate : null;
     const list = this.units.filter(u => u.hp > 0).map(u => ({ u, p: this.walkers.get(u.uid) || u })).sort((a, b) => a.p.y - b.p.y);
     for (const { u, p } of list) {
       const big = u.size || 1, x = Math.round(p.x * TILE + 8 * big), y = Math.round((p.y + big - 1) * TILE + 15);
@@ -1052,12 +1070,18 @@ export class MapState {
         ctx.fillStyle = '#ff7a1a'; ctx.fillRect(x - 8, y - 21, 3, 3); ctx.fillStyle = YELLOW; ctx.fillRect(x - 7, y - 23, 1, 4);
       }
       if (u.team === 'enemy' && u.boon?.wall > 0) { ctx.fillStyle = INK; ctx.fillRect(x - 10, y - 12, 7, 8); ctx.fillStyle = '#dfe6f4'; ctx.fillRect(x - 9, y - 11, 5, 4); ctx.fillRect(x - 8, y - 7, 3, 2); }
+      if (this.pal?.uid === u.uid && u !== this.selected) heart(ctx, x - 4, y - 32 + (tick % 40 < 20 ? 0 : 1), '#ff6a9a');
       if (u.boss) { ctx.fillStyle = INK; ctx.fillRect(x + 3, y - 25, 7, 6); ctx.fillStyle = YELLOW; ctx.fillRect(x + 4, y - 22, 5, 2); for (const i of [0, 2, 4]) ctx.fillRect(x + 4 + i, y - 24, 1, 2); }
     }
   }
   /** Chiêu bản đồ đang trỏ tới trong menu, hoặc đang ngắm. */
   get artShown() { return this.mode === 'menu' ? artOf(String(this.menu.value).slice(3)) : this.mode === 'target' ? artOf(this.targetKind) : null; }
-  get note() { return this.mode === 'menu' ? this.menu.items[this.menu.index].note : this.mode === 'target' ? artOf(this.targetKind)?.note || this.useSkill?.note || (this.targetKind === 'attack' ? foretell(this.world, this.selected, this.targets[this.targetIndex]) : null) : null; }
+  get note() { return this.mode === 'menu' ? this.menu.items[this.menu.index].note : this.mode === 'target' ? artOf(this.targetKind)?.note || this.useSkill?.note || (this.targetKind === 'attack' ? foretell(this.world, this.selected, this.targets[this.targetIndex]) || this.duoNote() : null) : null; }
+  /** Lúc ngắm: có bạn thân đứng cạnh thì cho biết khả năng đánh đôi. */
+  duoNote() {
+    const m = this.world.mateOf(this.selected);
+    return m ? m.odds ? `${m.mate.name} đứng cạnh: ${m.odds}% ra đòn ${BONDS[m.id].name}.` : `${m.mate.name} đứng cạnh: dễ trúng, dễ né hơn.` : null;
+  }
   drawNote(ctx) {
     const foe = this.mode === 'idle' && this.inspect?.unit, drill = foe && drillOf(foe);
     if (drill) {   // đang xem một tên địch: chiêu của nó
@@ -1300,7 +1324,7 @@ export class MapState {
     this.fx.draw(ctx, false);
     if (this.mode !== 'busy' || this.world.state.phase === 'enemy') this.drawCursor(ctx);
     this.drawArcs(ctx);
-    for (const p of this.pops) this.engine.assets.text(ctx, p.text, p.x, p.y - (60 - p.life) / 5, { align: 'center', color: p.color, shadow: 'outline', bold: true });
+    for (const p of this.pops) if (p.heart) heart(ctx, p.x - 4, p.y - (60 - p.life) / 5); else this.engine.assets.text(ctx, p.text, p.x, p.y - (60 - p.life) / 5, { align: 'center', color: p.color, shadow: 'outline', bold: true });
     this.drawPointer(ctx);
     ctx.restore();
     this.drawHud(ctx);

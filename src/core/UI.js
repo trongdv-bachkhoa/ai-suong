@@ -34,6 +34,14 @@ export function mix(a, b, k) {
 }
 
 /** Thanh máu chia vạch: xanh lá, vàng, đỏ theo lượng còn lại. trail: phần vừa mất, hiện màu trắng rồi rút dần. */
+/** Trái tim nhỏ 9×8, vẽ từng hàng. */
+export function heart(ctx, x, y, col = '#ff6a9a', rim = INK) {
+  const rows = [[1, 3, 5, 3], [0, 9], [0, 9], [0, 9], [1, 7], [2, 5], [3, 3], [4, 1]];
+  x = Math.round(x); y = Math.round(y);
+  if (rim) { ctx.fillStyle = rim; rows.forEach((r, j) => { for (let i = 0; i < r.length; i += 2) ctx.fillRect(x + r[i] - 1, y + j - 1, r[i + 1] + 2, 3); }); }
+  ctx.fillStyle = col; rows.forEach((r, j) => { for (let i = 0; i < r.length; i += 2) ctx.fillRect(x + r[i], y + j, r[i + 1], 1); });
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(x + 1, y + 1, 2, 2);
+}
 export function hpBar(ctx, x, y, w, h, value, max, trail = value) {
   ctx.fillStyle = INK;
   ctx.fillRect(x, y, w, h);
