@@ -68,9 +68,11 @@ export class Audio {
         this.noise = buffer;
         setInterval(() => this.schedule(), 80);
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
     } catch { this.ctx = null; }
   }
+
+  rest(hidden) { if (hidden) this.ctx?.suspend().catch(() => {}); else this.ctx?.resume().catch(() => {}); }
 
   tone(out, hz, start, length, type, volume, to = hz) {
     const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();

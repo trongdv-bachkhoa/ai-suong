@@ -2,27 +2,51 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ải Sương</title>
 <meta name="claude:search" content="Ải Sương là game chiến thuật nhập vai theo lượt phong cách game Java J2ME, màn hình dọc 240x320, đồ họa pixel. Người chơi điều khiển Accor và bốn đồng đội trên bản đồ ô vuông, di chuyển, đánh 1v1 có hoạt cảnh, hồi máu, mua sắm, quản lý hành trang và lên cấp. Turn-based tactical RPG, SRPG.">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="assets/icon/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon/apple-180.png">
+<meta name="theme-color" content="#0b0d14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ải Sương">
 </head>
 <body>
 <main>
   <canvas id="screen" width="240" height="320" tabindex="0" role="application" aria-label="Màn hình game Ải Sương. Phím mũi tên để di chuyển, Z hoặc Enter để chọn, X hoặc Esc để quay lại."></canvas>
   <div id="pad" aria-label="Bàn phím điện thoại">
-    <button data-key="cancel">X</button>
     <div class="cross">
       <button data-key="up" aria-label="Lên">▲</button>
       <button data-key="left" aria-label="Trái">◄</button>
-      <button data-key="ok">OK</button>
       <button data-key="right" aria-label="Phải">►</button>
       <button data-key="down" aria-label="Xuống">▼</button>
     </div>
-    <button data-key="next">TAB</button>
+    <div class="acts">
+      <button data-key="next">TAB</button>
+      <button data-key="cancel">X</button>
+      <button data-key="ok">OK</button>
+    </div>
   </div>
   <p id="keys">Mũi tên: di chuyển. Z / Enter: chọn. X / Esc: quay lại. Q: quân kế tiếp, bật tuyệt chiêu khi ngắm. Chuột: bấm trái chọn, bấm phải quay lại.</p>
 </main>
+<p id="net" role="status" hidden>Mất mạng, đang thử tải lại...</p>
+<dialog id="app" aria-labelledby="app-title">
+  <h2 id="app-title" tabindex="-1" autofocus>Cài Ải Sương</h2>
+  <button id="app-install" class="main" hidden>Cài vào máy</button>
+  <p id="app-steps"></p>
+  <p id="app-state">Đang xem trong máy đã có gì...</p>
+  <button id="app-full" hidden>Tải để chơi khi mất mạng</button>
+  <button id="app-screen" hidden>Mở toàn màn hình</button>
+  <p id="app-move"></p>
+  <textarea id="app-code" rows="3" aria-label="Mã ván" placeholder="Mã ván" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <div class="row"><button id="app-copy">Chép ván</button><button id="app-load">Nạp ván</button></div>
+  <p id="app-note" role="status"></p>
+  <button id="app-close">Quay lại game</button>
+</dialog>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

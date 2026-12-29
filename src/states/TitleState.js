@@ -21,6 +21,7 @@ export class TitleState {
     const saved = Save.read(), items = [{ label: 'CHƠI MỚI', value: 'new' }, { label: 'CHỌN MÀN', value: 'pick' }, { label: 'CỔNG THỜI ĐẠI', value: 'gate' }, { label: 'THÁP VÔ TẬN', value: 'tower' }, { label: 'CÁCH CHƠI', value: 'help' }];
     if (saved) items.unshift({ label: `TIẾP TỤC (${Object.keys(CHAPTERS).indexOf(saved.chapter) + 1}${saved.hard ? ' KHÓ' : ''})`, value: 'continue' });
     if (Save.readEndings().includes('keep')) items.splice(saved ? 2 : 1, 0, { label: 'VÒNG LẶP 2', value: 'loop' });
+    if (this.engine.app) items.push({ label: this.engine.app.label(), value: 'app' });
     this.picking = this.chapter = null;
     this.loop = 0;
     this.menu = new Menu(this.engine.assets, items, 62, 208, { width: 116 });
@@ -62,6 +63,7 @@ export class TitleState {
   choose() {
     const { value } = this.menu;
     this.engine.audio.play('ok');
+    if (value === 'app') return this.engine.app.open();
     if (value === 'pick') return this.showParts();
     if (value === 'films') return this.showFilms();
     if (this.picking === 'film') return this.engine.open(new FilmState(value)).then(() => this.engine.audio.music('title'));
@@ -91,7 +93,7 @@ export class TitleState {
     PARADE.forEach((c, i) => assets.stand(ctx, `battle_${c}_idle_0`, 24 + i * 48, 204, {}));
     this.menu.draw(ctx);
     if (this.picking === 'mode') assets.text(ctx, this.loop ? 'Vòng lặp 2: địch hơn 2 cấp, Accor nhớ mọi thứ' : this.menu.value === 'hard' ? 'Địch cao cấp và khỏe hơn' : 'Dành cho lần chơi đầu', 120, 254, { align: 'center', color: '#c8d4f4' });
-    if (tick % 60 < 42 && this.menu.y + this.menu.h < 300) assets.text(ctx, 'Z / ENTER / BẤM ĐỂ CHỌN', 120, 302, { align: 'center', color: YELLOW, shadow: INK });
-    assets.text(ctx, 'v2.7', 236, 304, { align: 'right', color: '#5f6f9c' });
+    if (tick % 60 < 42 && this.menu.y + this.menu.h < 300) assets.text(ctx, globalThis.matchMedia?.('(pointer:coarse)').matches ? 'CHẠM ĐỂ CHỌN' : 'Z / ENTER / BẤM ĐỂ CHỌN', 120, 302, { align: 'center', color: YELLOW, shadow: INK });
+    assets.text(ctx, 'v2.8', 236, 304, { align: 'right', color: '#5f6f9c' });
   }
 }

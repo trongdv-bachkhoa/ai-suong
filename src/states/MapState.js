@@ -813,6 +813,14 @@ export class MapState {
   }
 
   // ------------------------------------------------------------ vẽ
+  /** Ngón tay kéo bản đồ (dx, dy điểm ảnh); trả về false nếu lúc này không kéo được. Con trỏ hoặc chế độ đổi thì khung hình lại theo con trỏ. */
+  pan(dx, dy) {
+    if (!['idle', 'move', 'target'].includes(this.mode)) return false;
+    const { grid } = this.world, w = grid.w * TILE, h = grid.h * TILE, hold = (n, lo, hi) => Math.max(lo, Math.min(Math.max(lo, hi), n));
+    this.cam = { x: w <= WIDTH ? this.cam.x : hold(this.cam.x + dx, 0, w - WIDTH), y: hold(this.cam.y + dy, -PAD_TOP, h - HEIGHT + PAD_BOTTOM) };
+    this.free = { cam: { ...this.cam }, at: `${this.mode},${this.cursor.x},${this.cursor.y}` };
+    return true;
+  }
   camTarget(at = this.cursor) {
     const { grid } = this.world, w = grid.w * TILE, h = grid.h * TILE;
     const pick = (c, view, size, lo, hi) => Math.max(lo, Math.min(Math.max(lo, size - view + hi), c - view / 2));
@@ -820,7 +828,8 @@ export class MapState {
   }
   update() {
     this.tips.look(this);
-    const t = this.camTarget();
+    if (this.free && this.free.at !== `${this.mode},${this.cursor.x},${this.cursor.y}`) this.free = null;
+    const t = this.free?.cam || this.camTarget();
     for (const k of ['x', 'y']) {
       this.cam[k] += (t[k] - this.cam[k]) * 0.1;
       if (Math.abs(t[k] - this.cam[k]) < 0.5) this.cam[k] = t[k];

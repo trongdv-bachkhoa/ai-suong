@@ -4,10 +4,15 @@ import { classOf, stanceOf, styleKey, isRisen, isPromoted } from './Unit.js';
 import { BOSSES } from '../data/bosses.js';
 import { fuseOf } from '../data/fusions.js';
 
-const loadImage = src => new Promise((ok, fail) => {
-  const img = new Image();
-  img.onload = () => ok(img);
-  img.onerror = () => fail(new Error(`Không nạp được ${src}`));
+/** Đang chơi mà mất mạng thì cứ ba giây thử lại, không để game đứng hình; lúc mở game thì báo lỗi sau vài lần. */
+const loadImage = (src, tries = 3) => new Promise((ok, fail) => {
+  const net = globalThis.document?.getElementById?.('net'), img = new Image();
+  img.onload = () => { if (net) net.hidden = true; ok(img); };
+  img.onerror = () => {
+    if (--tries <= 0) return fail(new Error(`Không nạp được ${src}`));
+    if (net) net.hidden = false;
+    setTimeout(() => { img.src = ''; img.src = src; }, 3000);
+  };
   img.src = src;
 });
 const loadJson = async src => {
@@ -74,7 +79,7 @@ export class Assets {
     e ||= 1;
     const key = `era${e}`, W = 208, H = 156;
     if (this.sheets[key]) return;
-    const [s, v, u] = await Promise.all((e > 1 ? ['s', 'v', 'u'] : ['', 'v', '']).map(n => n && loadImage(`${this.root}assets/era/${n}${e}.png`)));
+    const [s, v, u] = await Promise.all((e > 1 ? ['s', 'v', 'u'] : ['', 'v', '']).map(n => n && loadImage(`${this.root}assets/era/${n}${e}.png`, Infinity)));
     const rows = eraRows(e), cv = document.createElement('canvas'), g = cv.getContext('2d');
     cv.width = W * 9; cv.height = H * rows.length;
     const names = { idle_0: 0, idle_1: 1, idle_2: 2, idle_3: 3, run_0: 4, atk_0: 5, atk_1: 5, atk_2: 4, atk_3: 6, atk_4: 7, raise_0: 8 };
@@ -97,7 +102,7 @@ export class Assets {
     e ||= 1;
     const key = `fuse${e}`, W = 208, H = 196, M = 40;
     if (this.sheets[key]) return;
-    const img = await loadImage(`${this.root}assets/era/f${e}.png`);
+    const img = await loadImage(`${this.root}assets/era/f${e}.png`, Infinity);
     const names = { idle_0: 0, idle_1: 1, idle_2: 0, idle_3: 1, run_0: 2, atk_0: 3, atk_1: 3, atk_2: 2, atk_3: 4, atk_4: 5, raise_0: 6 };
     DIVINE_ROWS.forEach((id, r) => {
       const put = (name, x, w, h, fh, ox = 0) => { this.manifest.sprites[name] = { sheet: key, x, y: r * H, w, h, fw: w, fh, ox, oy: 0 }; };
