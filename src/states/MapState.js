@@ -23,6 +23,8 @@ import { BattleState } from './BattleState.js';
 import { InventoryState } from './InventoryState.js';
 import { HelpState } from './HelpState.js';
 import { FuryState } from './FuryState.js';
+import { DescendState } from './DescendState.js';
+import { beastOf } from '../data/divine.js';
 import { PromoteState } from './PromoteState.js';
 import { resume } from './WorldState.js';
 import { reachText } from './ItemCard.js';
@@ -40,7 +42,7 @@ const CRYPT = 'wdpobcALlrhm';        // ô thuộc bộ hầm ngục
 const PAD_TOP = 36, PAD_BOTTOM = 52;  // khoảng cuộn thêm để ô ở mép không bị HUD che
 
 /** Nút của môn phái: nút gốc (ACTS) hoặc chiêu `field` trong data/arts.js. */
-const actInfo = id => { const a = artOf(id); return a ? { label: a.name, aim: a.aim, note: a.note, col: SECTS[a.sect].col } : ACTS[id]; };
+const actInfo = id => { const a = artOf(id); return a ? { label: a.name, aim: a.aim, note: a.note, col: a.col || SECTS[a.sect].col } : ACTS[id]; };
 const sectOfAct = id => artOf(id)?.sect || Object.keys(SECTS).find(s => SECTS[s].acts.includes(id));
 
 export class MapState {
@@ -329,6 +331,7 @@ export class MapState {
     if (event) items.push({ label: { chest: 'MỞ RƯƠNG', console: 'CHIẾM QUYỀN MÁY' }[event.type] || 'GHÉ THĂM', value: 'event' });
     if (world.canSeize(u)) items.unshift({ label: 'CHIẾM', value: 'wait' });
     const arts = world.actsOf(u).map(id => ({ label: id === 'revive' ? `HỒI SINH ${world.state.fallen[0].name}` : actInfo(id).label, note: actInfo(id).note, value: `do:${id}` }));
+    if (arts[0]?.value.startsWith('do:divine')) items.push({ ...arts.shift(), label: 'THẦN THÚ' });
     if (arts.length > 2) items.push({ label: 'MÔN PHÁI', value: 'arts' }); else items.push(...arts);
     if (world.canSummon(u)) items.push({ label: 'TRIỆU HỒI', value: 'summon' });
     if (sealOf(u)) items.push({ label: 'THĂNG CẤP', value: 'promote' });
@@ -344,7 +347,7 @@ export class MapState {
   async act(v) {
     const u = this.selected;
     if (v === 'attack' || v === 'heal') return this.startTarget(v);
-    if (v === 'arts') return this.popup(this.world.actsOf(u).map(id => ({ label: `${actInfo(id).label} ×${this.world.left(u, id)}`, note: actInfo(id).note, value: `do:${id}` })), w => this.act(w), () => this.openActions());
+    if (v === 'arts') return this.popup(this.world.actsOf(u).filter(id => !artOf(id)?.divine).map(id => ({ label: `${actInfo(id).label} ×${this.world.left(u, id)}`, note: actInfo(id).note, value: `do:${id}` })), w => this.act(w), () => this.openActions());
     if (v.startsWith('do:') && actInfo(v.slice(3)).aim) return this.startTarget(v.slice(3));
     if (v === 'wait') { u.acted = true; return this.afterAction(); }
     this.mode = 'busy';
@@ -397,7 +400,8 @@ export class MapState {
   }
   /** Diễn chiêu trên bản đồ: người ra chiêu gọi tên, hiệu ứng của phái nổ lên từng người trúng. */
   async showArt(u, { art, unit, healed }) {
-    const { world, engine } = this, [pal, [one, two]] = ART_FX[art.sect], { col } = SECTS[art.sect], at = o => [o.x * TILE + 8, o.y * TILE + 8];
+    if (art.divine) await this.engine.open(new DescendState(u));
+    const { world, engine } = this, [pal, [one, two]] = art.fx || ART_FX[art.sect], { col } = art.divine ? art : SECTS[art.sect], at = o => [o.x * TILE + 8, o.y * TILE + 8];
     const shots = world.shots, big = art.uses === 1;
     this.cursor = { x: u.x, y: u.y };
     this.wave = { at: at(this.selected === u && art.aim ? this.targets[this.targetIndex] : u), r: Math.min(art.r || 1, 7), col, tick: engine.tick };
@@ -900,6 +904,10 @@ export class MapState {
       const bob = this.selected === u && this.mode === 'move' ? Math.abs(Math.round(Math.sin(tick / 6) * 2)) : 0;
       const done = u.acted && u.team === this.world.state.phase, rise = this.born?.unit === u ? Math.min(1, (tick - this.born.tick) / 40) : 1;
       if (u.demon) { ctx.fillStyle = `rgba(255,30,40,${0.3 + 0.12 * Math.sin(tick / 6)})`; ctx.fillRect(x - 9, y - 1, 18, 3); ctx.fillRect(x - 7, y + 2, 14, 1); }
+      // Thần thú: hiện khi chủ đang được trỏ tới, đang đi, hoặc đứng riêng; đội đứng sát nhau thì ẩn bớt cho dễ nhìn
+      const near = this.selected === u || this.walkers.has(u.uid) || (this.cursor.x === u.x && this.cursor.y === u.y);
+      const beast = !u.decoy && (near || !list.some(o => o.u !== u && o.u.team === 'player' && Math.abs(o.p.x - p.x) + Math.abs(o.p.y - p.y) < 2)) && beastOf(u);
+      if (beast) assets.stand(ctx, `divinemap_${beast.id}_${beast.form}_${Math.floor((tick + x * 3) / 26) % 2}`, x + (flip ? 5 : -5), y - 7 + Math.round(Math.sin(tick / 24 + x) * 1.5), { flip, alpha: done ? 0.5 : 0.92, mode: done ? 'gray' : null });
       if (u.pet && u.team === 'player' && !u.guest && !u.decoy) assets.stand(ctx, `petmap_${u.pet.id}_${stageOf(u.pet)}_${Math.floor((tick + x) / 20) % 2}`, x + (flip ? 9 : -9), y - 2 + (this.walkers.has(u.uid) ? -Math.abs(Math.round(Math.sin(tick / 4) * 2)) : 0), { flip, mode: done ? 'gray' : null });
       if (big > 1) {   // trùm chiếm nhiều ô
         const s = assets.manifest.sprites[name], w = (s.fw || s.w) * 2, h = (s.fh || s.h) * 2;

@@ -1,5 +1,6 @@
 // Tạo và thay đổi nhân vật. Không đụng tới màn hình nên chạy được trong Node.
 import { PETS, stageOf } from '../data/pets.js';
+import { beastOf } from '../data/divine.js';
 import { CLASSES, MAX_LEVEL, PROMOTE_LEVEL, BAG_SIZE } from '../data/classes.js';
 import { UNITS } from '../data/units.js';
 import { STAT } from '../data/text.js';
@@ -58,9 +59,10 @@ const CASES = {
 };
 /** Pet của u đang cộng bao nhiêu cho `key`. */
 export const petVal = (u, key) => (u.pet && u.team === 'player' && !u.guest ? PETS[u.pet.id].p[key]?.[stageOf(u.pet) - 1] || 0 : 0);
-/** Tổng số cộng thêm từ nội công của phái, pet và trợ lực tạm thời (u.boon). */
+const divineVal = (u, key) => { const b = beastOf(u); return b?.p[key]?.[b.form] || 0; };
+/** Tổng số cộng thêm từ nội công của phái, thần thú, pet và trợ lực tạm thời (u.boon). */
 export function perk(u, key, foe = null, first = false) {
-  let n = (u.boon?.[key] || 0) + petVal(u, key);
+  let n = (u.boon?.[key] || 0) + petVal(u, key) + divineVal(u, key);
   if (u.team !== 'player' || u.guest || !(u.sect || u.sect2)) return n;
   for (const id of artsOf(u)) { const a = artOf(id); if (a.kind === 'pass' && a.p[key] && (!a.when || CASES[a.when](u, foe, first))) n += a.p[key]; }
   return n;

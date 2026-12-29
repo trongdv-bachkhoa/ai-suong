@@ -1,6 +1,7 @@
 // Sáu chiêu của mỗi môn phái. Chiêu đầu là luật gốc của phái (data/sects.js), năm chiêu sau mở dần theo số lần làm nhiệm vụ.
 // Ba loại: pass (tự có tác dụng), hit (đòn đánh, bật bằng Q khi ngắm), field (nút trên bản đồ).
 // note tối đa 70 chữ. Người theo phái phụ chỉ dùng được hai chiêu đầu.
+import { DIVINE } from './divine.js';
 export const UNLOCK = [0, 2, 6, 11, 18, 26];
 export const TWIN_ARTS = 2;
 /** Bí truyền học muộn thì vào thẳng bậc cao hơn cho kịp dùng. */
@@ -177,4 +178,4 @@ export const ARTS = {
   ],
 };
 /** Chiêu theo mã 'phái:số', hoặc null. */
-export const artOf = id => { const [sect, i] = String(id).split(':'), a = i && ARTS[sect]?.[i]; return a ? { ...a, id, sect, i: +i } : null; };
+export const artOf = id => { const [sect, i] = String(id).split(':'); if (sect === 'divine' && DIVINE[i]) return { kind: 'field', uses: 1, ...DIVINE[i].art, id, col: DIVINE[i].col, divine: i }; const a = i && ARTS[sect]?.[i]; return a ? { ...a, id, sect, i: +i } : null; };

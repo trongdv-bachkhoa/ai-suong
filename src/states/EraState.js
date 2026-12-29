@@ -4,6 +4,7 @@ import { wrap } from '../core/Assets.js';
 import { ERAS } from '../data/eras.js';
 import { ITEMS } from '../data/weapons.js';
 import { titleOf } from '../core/Unit.js';
+import { beastOf } from '../data/divine.js';
 
 const HOLD = 95;   // số nhịp dành cho mỗi người
 export class EraState {
@@ -40,11 +41,19 @@ export class EraState {
       const f = this.rows[this.page], u = f.unit, k = Math.min(1, age / 34), set = `${assets.unitSet(u, 'battle')}_idle_1`;
       ctx.drawImage(assets.source(assets.manifest.sprites[`scene_era${c.era}_0`]), ...['x', 'y', 'w', 'h'].map(q => assets.manifest.sprites[`scene_era${c.era}_0`][q]), 0, 26, 240, 184);
       ctx.fillStyle = `rgba(7,10,24,${0.75 - k * 0.45})`; ctx.fillRect(0, 26, 240, 184);
-      assets.stand(ctx, set, 120, 200, k < 1 ? { mode: '#ffe9a8', alpha: 0.3 + k * 0.7 } : {});
-      if (k >= 1 && age < 52) assets.stand(ctx, set, 120, 200, { mode: 'white', alpha: (52 - age) / 18 });
+      const b = beastOf(u), old = Math.max(0, (f.from || 1) - 1), grown = b && age > 62;
+      if (b) {   // thần thú tiến hóa theo chủ
+        const flick = age > 34 && Math.floor(age / 4) % 2, form = grown || flick ? b.form : old, name = `divine_${b.id}_${form}_${Math.floor(tick / 22) % 2}`;
+        assets.stand(ctx, name, 96, 196, { alpha: grown ? 1 : 0.75, mode: !grown && age > 34 ? 'white' : null });
+        if (grown && age < 78) assets.stand(ctx, name, 96, 196, { mode: 'white', alpha: (78 - age) / 16 });
+      }
+      const X = b ? 158 : 120;
+      assets.stand(ctx, set, X, 200, k < 1 ? { mode: '#ffe9a8', alpha: 0.3 + k * 0.7 } : {});
+      if (k >= 1 && age < 52) assets.stand(ctx, set, X, 200, { mode: 'white', alpha: (52 - age) / 18 });
       put(ERAS[c.era], 120, 8, { align: 'center', color: GOLD });
       panel(ctx, 14, 214, 212, 84, 'dark');
       put(u.name, 24, 220, { color: YELLOW }); put(titleOf(u), 216, 220, { align: 'right', bold: false });
+      if (grown) put(b.forms[b.form], 120, 30, { align: 'center', color: tick % 16 < 8 ? '#ffffff' : b.col, shadow: 'outline' });
       put('LÒ RÈN', 24, 236, { color: GOLD, bold: false });
       f.swaps.slice(0, 3).forEach(([a, b], i) => { if (age > 40 + i * 10) put(`${ITEMS[a].name} → ${ITEMS[b].name}`, 120, 250 + i * 14, { align: 'center', bold: false, color: CREAM }); });
       if (!f.swaps.length) put('Nhận vũ khí thời mới', 120, 254, { align: 'center', bold: false, color: CREAM });

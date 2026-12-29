@@ -3,6 +3,7 @@ import { STAT } from '../data/text.js';
 import { panel, mix, hpBar, glyph, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { Fx, PALETTES } from '../core/Fx.js';
 import { PETS, stageOf } from '../data/pets.js';
+import { beastOf } from '../data/divine.js';
 import { damageText } from '../core/Combat.js';
 import { ELEMENTS } from '../data/elements.js';
 import { Stage } from '../show/Stage.js';
@@ -139,6 +140,7 @@ export class BattleState {
     const { engine } = this, both = Object.values(this.fighters);
     const { playing, want } = engine.audio, before = playing || want;
     if (this.kind !== 'heal') engine.audio.music(both.some(f => f.u.fury && this.log.fury !== f.side) ? 'fury' : this.a.boss || this.d.boss ? 'boss' : 'battle');
+    for (const f of both) f.flare = 1;   // thần thú hiện ra cùng chủ
     for (const f of both) f.set = engine.assets.unitSet(this.log?.fury === f.side ? { ...f.u, fury: false } : f.u, 'battle');   // biến hình diễn sau trận
     await engine.tween(280, k => {   // hai bên trượt vào sân
       this.k = Math.min(1, k * 1.6);
@@ -306,6 +308,15 @@ export class BattleState {
     me.petAt = null;
     if (drain) await this.drink(me, drain);
     await engine.wait(80);
+  }
+  /** Thần thú như linh ảnh sau lưng chủ; bừng sáng khi chủ bạo kích hoặc tung chiêu (f.flare). */
+  drawBeast(ctx, assets, f, tick) {
+    const b = beastOf(f.u);
+    if (!b || f.gone || f.fade) return;
+    f.flare = Math.max(0, (f.flare || 0) - 0.012);
+    const name = `divine_${b.id}_${b.form}_${Math.floor(tick / 22) % 2}`, x = f.home - f.dir * 26 + (f.x - f.home) * 0.25, y = FLOOR - 32 + Math.round(Math.sin(tick / 26) * 2) - Math.round(f.flare * 8), opt = { flip: !f.left };
+    assets.stand(ctx, name, x, y, { ...opt, alpha: Math.min(1, 0.62 + f.flare * 0.7) });
+    if (f.flare > 0) assets.stand(ctx, name, x, y, { ...opt, mode: b.col, alpha: f.flare * 0.35 });
   }
   drawPet(ctx, assets, f, tick) {
     const { pet } = f.u;
@@ -513,6 +524,7 @@ export class BattleState {
 
   /** Chí mạng: nền tối lại, chân dung lướt ngang màn hình. */
   async cutIn(me, title = 'BẠO KÍCH', col = null, ms = 720) {
+    me.flare = 1;
     const { engine } = this;
     engine.audio.play('cutin');
     this.cut = { f: me, k: 0, title, col };
@@ -808,6 +820,7 @@ export class BattleState {
     for (const g of this.ghosts) assets.stand(ctx, g.name, g.x, FLOOR, { flip: g.flip, mode: g.mode, alpha: g.life / 12 * 0.45 });
     if (this.beam) this.drawBeam(ctx);
     this.fx.draw(ctx, true);
+    for (const f of [this.fighters.d, this.fighters.a]) this.drawBeast(ctx, assets, f, tick);
     for (const f of [this.fighters.d, this.fighters.a]) {
       if (f.gone) continue;
       const name = `${f.set}_${f.frame}`;

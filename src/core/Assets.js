@@ -15,6 +15,8 @@ const loadJson = async src => {
   return r.json();
 };
 
+/** Thứ tự hàng trong assets/divine.png (BEASTS của tools/divine.py). */
+const DIVINE_ROWS = ['accor', 'dean', 'lucas', 'rina', 'sisa', 'silke', 'boren'];
 /** Thế có hình riêng ở từng thời đại, đúng thứ tự hàng trong assets/era/v<e>.png (tools/era/forms.py). Thế không có ở đây dùng hình gốc của thời đó. */
 export const ERA_FORMS = {
   1: ['lucas_sword', 'lucas_axe', 'dean_far', 'dean_quick', 'dean_knife', 'silke_bolt', 'silke_calm', 'sisa_light', 'rina_draw', 'boren_lance', 'boren_sword'],
@@ -41,8 +43,10 @@ export class Assets {
     a.atlas = await loadImage(root + a.manifest.atlas);
     a.tinted = new Map();
     a.root = root;
-    a.sheets = { pets: await loadImage(root + 'assets/pets.png') };
+    const [pets, divine] = await Promise.all([loadImage(root + 'assets/pets.png'), loadImage(root + 'assets/divine.png')]);
+    a.sheets = { pets, divine };
     a.cutPets();
+    a.cutDivine();
     return a;
   }
   /** Tấm pet do tools/pets.py vẽ: mỗi hàng một con, 9 ô giao tranh rồi 6 ô bản đồ. */
@@ -52,6 +56,11 @@ export class Assets {
       ['idle_0', 'idle_1', 'atk_0'].forEach((n, f) => put(`pet_${id}_${stage}_${n}`, (s * 3 + f) * W, r * H, W, H, 4));
       for (const f of [0, 1]) put(`petmap_${id}_${stage}_${f}`, W * 9 + (s * 2 + f) * M, r * H, M, M, 2);
     }));
+  }
+  /** Tấm thần thú do tools/divine.py vẽ: mỗi hàng một con, năm thời đại x hai nhịp, hình lớn rồi hình bản đồ. */
+  cutDivine() {
+    const W = 180, H = 146, M = 40;
+    DIVINE_ROWS.forEach((id, r) => { for (let i = 0; i < 10; i++) for (const [kind, x, w, h] of [['divine', i * W, W, H], ['divinemap', W * 10 + i * M, M, M]]) this.manifest.sprites[`${kind}_${id}_${i >> 1}_${i % 2}`] = { sheet: 'divine', x, y: r * H, w, h, fw: w, fh: h - (kind === 'divine' ? 4 : 1), ox: 0, oy: 0 }; });
   }
   /** Ảnh chứa sprite: atlas chung, hoặc tấm riêng của một thời đại. */
   source(s) { return s.sheet ? this.sheets[s.sheet] : this.atlas; }

@@ -13,6 +13,9 @@ import { EraState } from './EraState.js';
 import { PromoteState } from './PromoteState.js';
 import { PetState } from './PetState.js';
 import { EvolveState } from './EvolveState.js';
+import { VowState } from './VowState.js';
+import { DivineState } from './DivineState.js';
+import { beastOf } from '../data/divine.js';
 import { Choice } from './Choice.js';
 import { ascend, faceOf, titleOf, nextRise } from '../core/Unit.js';
 import { TitleState } from './TitleState.js';
@@ -49,6 +52,11 @@ export class WorldState {
       this.save();
       engine.audio.play('ok');
     }
+    for (const id of world.state.vows || []) {   // thần thú quy phục
+      const u = world.find(id);
+      if (u && beastOf(u)) await engine.open(new VowState(u));
+    }
+    if (world.state.vows) { delete world.state.vows; engine.audio.music('title'); this.save(); }
     const { egg } = world.state, row = egg && world.pets().find(r => r.pet.id === egg);
     if (row) { await engine.open(new EvolveState(row.pet, { owner: row.owner, egg: true })); delete world.state.egg; this.save(); }
     this.openMenu();
@@ -58,6 +66,7 @@ export class WorldState {
     this.menu = new Menu(engine.assets, [
       ...(ready ? [{ label: `THĂNG BẬC (${ready})`, value: 'rise' }] : []),
       { label: 'TIẾN QUÂN', value: 'march' }, { label: 'CỬA HÀNG', value: 'shop' }, { label: 'TÚI & KHO', value: 'bag' },
+      ...(world.units.some(beastOf) ? [{ label: 'THẦN THÚ', value: 'divine' }] : []),
       ...(world.pets().length ? [{ label: 'PET', value: 'pet' }] : []),
       { label: 'HỆ & PHÁI', value: 'element' },
       { label: 'CÁCH CHƠI', value: 'help' }, { label: 'MÀN HÌNH ĐẦU', value: 'title' },
@@ -105,6 +114,7 @@ export class WorldState {
     }
     if (v === 'rise') return this.rise();
     if (v === 'element') return engine.open(new ElementState(world, { onChange: () => this.save() }));
+    if (v === 'divine') return engine.open(new DivineState(world));
     if (v === 'pet') return engine.open(new PetState(world, () => this.save()));
     if (v === 'help') return engine.open(new HelpState());
     if (v === 'title') return engine.reset(new TitleState());

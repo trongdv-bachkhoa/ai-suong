@@ -79,6 +79,8 @@ export const PAGES = [
     'Mỗi phái có sáu chiêu: nội công tự có tác dụng, đòn đánh bật khi ngắm (Q), phép nằm trên menu.', 'Làm nhiệm vụ của phái, tung chiêu và thắng trận để học thêm chiêu. Bấm vào phái để xem cả sáu.', 'Sáu bí truyền phải học được trong truyện.', 'Từ phần Thống Nhất, mỗi người có thêm một phái phụ. Có cặp phái mở ra hợp kích.'],
   ['# CHIẾN TRƯỜNG MỚI', 'Thành: đứng lên để chiếm, mỗi lượt thu thuế.', 'Ô đỏ nhấp nháy: pháo sắp rơi, tránh ra trước khi hết lượt.', 'Bàn phím máy: đứng lên rồi CHIẾM QUYỀN MÁY để mở cửa hoặc đổi phe trụ bắn.',
     'Cổng tím: bước vào cổng này, ra ở cổng kia.', '# LỰA CHỌN', 'Tha hay giết một kẻ thua trận sẽ đổi đội hình và cái kết. Truyện có ba cái kết.'],
+  ['# THẦN THÚ', 'Bảy thần thú quy phục bảy tướng, từ màn 1 tới màn 7. Rồng Thần theo Accor trước tiên.', 'Mỗi con chỉ theo một chủ, cộng sức cho chủ và tự tiến hóa khi sang thời đại mới.',
+    'Chọn THẦN THÚ trong bảng lệnh để gọi nó giáng thế, mỗi màn một lần cho mỗi tướng.', 'Vào trại, chọn THẦN THÚ để xem đủ năm hình dạng.'],
   ['# PET', 'Thắng vài màn sẽ có một con pet xin theo. Tất cả có bảy con.', 'Pet cộng sức cho chủ. Nhiều con còn tự lao ra đánh thêm một đòn sau mỗi trận.',
     'Đánh trận cùng chủ thì thân hơn. Đủ thân thiết thì tiến hóa, tất cả ba bậc.', 'Vào trại, chọn PET: giao cho ai tùy ý, hoặc cho ăn tối đa ba bữa mỗi màn.', 'RÙA NÚI đỡ đòn, PHƯỢNG HOÀNG bậc 3 cứu chủ khỏi ngã.'],
 ];

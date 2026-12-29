@@ -7,6 +7,7 @@ import { HOME_ELEMENT, EL } from '../data/elements.js';
 import { SECTS, HOME_SECT, SECRET_AT, ACTS } from '../data/sects.js';
 import { drillOf, DRILL_TURN } from '../data/drills.js';
 import { artOf } from '../data/arts.js';
+import { DIVINE, DIVINE_IDS, GROW_HURT, beastOf } from '../data/divine.js';
 import { PETS, PET_IDS, GROW_PER_CHAPTER, FEED, stageOf } from '../data/pets.js';
 import { perk, artsOf, createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted } from './Unit.js';
 import { strikeStats, inRange } from './Combat.js';
@@ -42,6 +43,7 @@ export class World {
     if (!state.sects) this.enlist();
     if (!state.tome) this.giveTome();
     if (!state.kennel) this.hatch();
+    this.bind();
     this.rng = () => {   // mulberry32, hạt giống nằm trong state nên nạp lại vẫn ra cùng kết quả
       state.seed = (state.seed + 0x6d2b79f5) >>> 0;
       let t = state.seed;
@@ -74,6 +76,14 @@ export class World {
     const { state } = this, at = ORDER.indexOf(state.chapter);
     state.kennel = PET_IDS.filter(id => ORDER.indexOf(PETS[id].from) < at).map(id => ({ id, exp: GROW_PER_CHAPTER * (at - ORDER.indexOf(PETS[id].from) - 1) }));
     this.homePets();
+  }
+  /** Thần thú theo tướng nào là do truyện đã qua màn nào. Ván lưu từ trước khi có thần thú thì được xem bù các cảnh quy phục. */
+  bind() {
+    const { state } = this, at = ORDER.indexOf(state.chapter), had = id => !!state.loop || ORDER.indexOf(DIVINE[id].from) < at;
+    for (const u of [...state.units, ...(state.fallen || []), ...(state.away || [])]) if (DIVINE[u.defId] && u.team !== 'enemy' && had(u.defId)) u.divine = true;
+    if (state.beasts) return;
+    state.beasts = true;
+    state.vows = DIVINE_IDS.filter(id => !this.chapter.gate && had(id) && this.find(id)?.divine);
   }
   /** Pet đang rảnh tìm chủ: người hợp nhất trước, không thì ai chưa có pet. */
   homePets() {
@@ -158,7 +168,7 @@ export class World {
       units.push(u);
     });
     (c.guests || []).forEach(p => units.push({ ...createUnit(p.unit, 'player', p.x, p.y), uid: `guest:${p.unit}`, guest: true, still: true, acted: true, sect: null, element: null }));
-    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
+    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, beasts: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
       story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
     state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua
     return new World(state);
@@ -174,6 +184,8 @@ export class World {
     const w = World.create(id, this.state.seed, { kennel, party, gold: this.state.gold, hard: !!this.state.hard, stash: this.state.stash, story: { ...this.state.story }, sects: [...new Set([...this.state.sects, ...(this.chapter.teach ? [this.chapter.teach] : [])])], loop: this.state.loop });
     w.homePets();
     if (born) w.state.egg = born;
+    const vows = [...(this.state.vows || []), ...(this.state.loop ? [] : DIVINE_IDS.filter(k => DIVINE[k].from === this.state.chapter))].filter(k => w.find(k));
+    if (vows.length) w.state.vows = vows;
     delete w.state.start;
     w.state.start = JSON.stringify(w.state);
     return w;
@@ -449,6 +461,7 @@ export class World {
   /** Số lần còn dùng được trong trận này. */
   left(u, id) {
     const art = artOf(id);
+    if (art?.divine) return +(beastOf(u)?.id === art.divine) - (u.used?.[id] || 0);
     if (art) return artsOf(u).includes(id) ? art.uses - (u.used?.[id] || 0) : 0;
     const max = { turret: ['coquan', 'turret'], trap: ['coquan', 'traps'], decoy: ['anhmon', 'decoy'], freeze: ['nguhanh', 'land'], blaze: ['nguhanh', 'land'], song: ['nhacphuong', 'song'], raise: ['vonghon', 'raise'], rewind: ['thienco', 'back'], hack: ['madao', 'hack'], swap: ['suongmon', 'swap'] }[id];
     const n = max ? sectVal(u, ...max) : id === 'revive' ? +!!rankIn(u, 'thanhy') : id === 'beast' ? +!!rankIn(u, 'nguthu') : 0;
@@ -473,7 +486,7 @@ export class World {
     return { drill: d, covered };
   }
   /** Các nút môn phái bấm được khi đứng tại chỗ này. */
-  actsOf(u) { return [...Object.keys(ACTS), ...artsOf(u).filter(id => artOf(id).kind === 'field')].filter(id => this.left(u, id) > 0 && this.canAct(u, id)); }
+  actsOf(u) { return [`divine:${u.defId}`, ...Object.keys(ACTS), ...artsOf(u).filter(id => artOf(id).kind === 'field')].filter(id => (artOf(id) || ACTS[id]) && this.left(u, id) > 0 && this.canAct(u, id)); }
   canAct(u, id) {
     const s = this.state, art = artOf(id);
     if (art) {
@@ -528,7 +541,7 @@ export class World {
     if (foe) for (const o of this.near(at, 'enemy', art.r)) {
       const arm = weaponsOf(u).map(itemOf)[0];
       n++;
-      if (foe.hurt) this.wound(o, (u.stats.atk + (arm?.might || 4)) * foe.hurt, 'art', u);
+      if (foe.hurt) this.wound(o, (u.stats.atk + (arm?.might || 4)) * (foe.hurt + (art.divine ? GROW_HURT * ((u.era || 1) - 1) : 0)), 'art', u);
       if (foe.chill || (foe.ice && o.boss)) o.chill = 1;
       if (foe.ice && !o.boss) o.frozen = 1;
       if (foe.venom) o.venom = Math.min(6, (o.venom || 0) + foe.venom);
@@ -547,7 +560,7 @@ export class World {
     if (art.ghost) { u.ghost = 1; delete u.fought; }
     if (art.burn) this.ignite(u.x, u.y, art.burn, true);
     for (let i = 0; i < (spawn?.n || 0) && this.besideSpot(u); i++) last = this.guest(u, spawn.unit, u.x, u.y, u.level + spawn.level, { ...(spawn.still ? { still: true, acted: true } : {}), ...(spawn.life ? { life: spawn.life } : {}) });
-    train(u, art.sect);
+    if (art.sect) train(u, art.sect);
     return { text: art.name, unit: last, art, healed, n };
   }
   /** Làm phép của môn phái. Trả về { text, unit } để hiện trên bản đồ; world là ván mới nếu vừa quay ngược. */

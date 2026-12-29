@@ -1,0 +1,59 @@
+// Thần thú: mỗi tướng chỉ có một con, không đổi chủ được. Quy phục sau khi thắng màn `from`, rồi tự tiến hóa mỗi khi chủ sang thời đại mới.
+// forms: tên theo năm thời đại, cùng thứ tự với năm hình trong assets/divine.png. p: sức cộng cho chủ theo thời đại (tên khóa như nội công, xem perk trong Unit.js).
+// art: chiêu giáng thế, mỗi màn một lần, cùng cách khai với chiêu phái trong arts.js; foe.hurt mạnh thêm GROW_HURT mỗi thời đại. fx: [bảng màu, [hai hiệu ứng]].
+// vow: lời dẫn lúc quy phục, mỗi câu tối đa 4 dòng 35 chữ. oath: câu tướng nói. note tối đa 3 dòng 36 chữ.
+export const DIVINE = {
+  accor: {
+    from: 'chapter1', name: 'RỒNG THẦN', forms: ['RỒNG SÔNG LAM', 'RỒNG ĐẠI HẢI', 'RỒNG THÉP', 'RỒNG ĐIỆN TỬ', 'RỒNG NGÂN HÀ'], col: '#6fe0e8', sfx: 'roar',
+    p: { dmg: [1, 1, 2, 2, 3] }, gain: 'Sát lực',
+    art: { name: 'LONG THẦN GIÁNG THẾ', r: 3, foe: { hurt: 0.5 }, ally: { boon: { dmg: 3 } }, fx: ['thunder', ['zap', 'blast']], note: 'Trong 3 ô: địch mất máu nặng, bạn thêm 3 sát lực lượt này.' },
+    vow: ['Nước sông Lam rẽ làm đôi. Con rồng đã ngủ dưới chân cầu từ đời vua đầu tiên mở mắt.', 'Nó từng thấy một vị vua ngã xuống giữa cầu mà không lùi. Hôm nay nó thấy con của người ấy.'],
+    oath: 'Ta không xin sức mạnh. Ta xin ngươi giữ cây cầu này cùng ta.', bow: 'Rồng cúi đầu. Từ nay vua đi đến đâu, rồng bay đến đó.',
+  },
+  dean: {
+    from: 'chapter2', name: 'ĐẠI BÀNG THẦN', forms: ['ĐẠI BÀNG NÚI', 'ĐẠI BÀNG BIỂN', 'ĐẠI BÀNG SẮT', 'ĐẠI BÀNG SỐ', 'ĐẠI BÀNG SAO'], col: '#ffc060', sfx: 'slice',
+    p: { hit: [4, 6, 8, 10, 12] }, gain: 'Trúng',
+    art: { name: 'CÁNH CUỒNG PHONG', r: 3, foe: { hurt: 0.35, shove: 4 }, ally: { boon: { hit: 20 } }, fx: ['wind', ['star', 'thrust']], note: 'Trong 3 ô: địch mất máu và bị thổi lùi, bạn thêm 20 trúng lượt này.' },
+    vow: ['Trên ngọn cây khô giữa đầm lầy có một bóng cánh che nửa bầu trời.', 'Dean giương cung. Đại bàng không bay. Hai bên nhìn nhau suốt một nén nhang.'],
+    oath: 'Mắt ngươi tinh hơn ta. Vậy ngươi nhìn, còn ta bắn.', bow: 'Đại bàng đáp xuống, đặt một chiếc lông vào ống tên của Dean.',
+  },
+  silke: {
+    from: 'chapter3', name: 'BẠCH XÀ', forms: ['RẮN TRẮNG', 'RẮN HẢI LƯU', 'RẮN THỦY NGÂN', 'RẮN DỮ LIỆU', 'RẮN HƯ KHÔNG'], col: '#d0a0ff', sfx: 'void',
+    p: { feast: [2, 3, 4, 5, 6] }, gain: 'Hạ địch hồi',
+    art: { name: 'BẠCH XÀ QUẤN TRỜI', r: 3, foe: { hurt: 0.25, venom: 3, chill: true }, fx: ['dark', ['vortex', 'spikes']], note: 'Địch trong 3 ô mất máu, trúng 3 lớp độc và bị chậm.' },
+    vow: ['Dưới nắp quan tài của Varkas không có hài cốt. Chỉ có một con rắn trắng cuộn quanh cuốn sách cũ.', 'Nó đã đọc hết sách trong lăng. Ba trăm năm nay không ai vào để nói chuyện cùng.'],
+    oath: 'Trang cuối ngươi đọc chưa? Đi với ta, ta kể cho nghe.', bow: 'Bạch xà cuộn mình dưới chân Silke, nhẹ như một dải lụa.',
+  },
+  lucas: {
+    from: 'chapter4', name: 'KỲ LÂN', forms: ['KỲ LÂN XANH', 'KỲ LÂN SÓNG', 'KỲ LÂN GIÁP', 'KỲ LÂN ĐIỆN', 'KỲ LÂN THIÊN HÀ'], col: '#90b0ff', sfx: 'chime',
+    p: { dodge: [3, 4, 6, 8, 10] }, gain: 'Né',
+    art: { name: 'KỲ LÂN HỘ GIÁ', r: 3, ally: { heal: 8, clean: true, boon: { dmg: 2, wall: 2 } }, fx: ['holy', ['halo', 'star']], note: 'Bạn trong 3 ô hồi 8 máu, hết độc, thêm 2 sát lực, bớt 2 đau.' },
+    vow: ['Người ta kể kỳ lân chỉ hiện ra khi trong thành còn một người trung nghĩa.', 'Đêm kinh thành làm phản, nó đứng ở cổng, nhìn từng kỵ sĩ bỏ chạy đi qua.'],
+    oath: 'Ta không chạy. Nhưng ta cũng sợ lắm, nói thật đấy.', bow: 'Kỳ lân quỳ hai chân trước. Nó chọn người biết sợ mà vẫn ở lại.',
+  },
+  rina: {
+    from: 'chapter5', name: 'BẠCH HỔ', forms: ['HỔ TRẮNG', 'HỔ HỔ PHÁCH', 'HỔ THÉP', 'HỔ BÓNG ĐÊM', 'HỔ SAO CHỔI'], col: '#ff9a9a', sfx: 'roar',
+    p: { crit: [3, 4, 5, 6, 8] }, gain: 'Bạo kích',
+    art: { name: 'BẠCH HỔ GẦM', r: 2, foe: { hurt: 0.6, boon: { wall: -3 } }, fx: ['blood', ['claw', 'cross']], note: 'Địch trong 2 ô mất máu nặng và chịu thêm 3 sát lực lượt này.' },
+    vow: ['Trong vườn thượng uyển có dấu chân to bằng cái mâm. Lính gác không ai dám vào.', 'Rina vào một mình. Bạch hổ ngồi chờ sẵn, như thể đã hẹn từ trước.'],
+    oath: 'Ngươi vồ trước hay ta chém trước? Hay là cùng lúc?', bow: 'Hổ ngáp một cái, rồi đi sau lưng Rina đúng một bước chân.',
+  },
+  boren: {
+    from: 'chapter6', name: 'VOI CHÍN NGÀ', forms: ['VOI BA NGÀ', 'VOI NĂM NGÀ', 'VOI BẢY NGÀ', 'VOI CHÍN NGÀ', 'VOI ĐỘI TRỜI'], col: '#ffb080', sfx: 'heavy',
+    p: { wall: [1, 1, 2, 2, 3] }, gain: 'Bớt đau',
+    art: { name: 'VOI THẦN DẬM ĐẤT', r: 2, foe: { hurt: 0.35, chill: true }, ally: { boon: { wall: 4 } }, fx: ['dust', ['quake', 'blast']], note: 'Trong 2 ô: địch mất máu và bị chậm, bạn bớt 4 đau lượt này.' },
+    vow: ['Cả ốc đảo rung lên. Từ sau bức tường lửa bước ra con voi mà sách cổ ghi là sính lễ của vua Hùng.', 'Nó húc đổ mọi cánh cổng nó gặp. Lần này nó gặp Boren.'],
+    oath: 'Đẩy nữa đi! Ta đứng đây từ sáng rồi, chưa mỏi đâu.', bow: 'Voi thôi đẩy. Nó dùng vòi nhấc Boren đặt lên lưng.',
+  },
+  sisa: {
+    from: 'chapter7', name: 'CHIM LẠC', forms: ['CHIM LẠC ĐỒNG', 'CHIM LẠC VÀNG', 'CHIM LẠC THÉP', 'CHIM LẠC QUANG', 'CHIM LẠC MẶT TRỜI'], col: '#ffb45a', sfx: 'rise',
+    p: { regen: [1, 1, 2, 3, 3] }, gain: 'Mỗi lượt hồi',
+    art: { name: 'TIẾNG TRỐNG ĐỒNG', r: 4, ally: { heal: 14, clean: true, boon: { wall: 2 } }, fx: ['heal', ['halo', 'shafts']], note: 'Bạn trong 4 ô hồi 14 máu, hết độc và chậm, bớt 2 đau.' },
+    vow: ['Trên đỉnh núi tuyết có một mặt trống đồng vùi trong băng. Sisa đặt tay lên, băng tan.', 'Hình con chim khắc trên mặt trống chớp mắt, rồi vỗ cánh bay ra.'],
+    oath: 'Bay lâu như vậy chắc mỏi lắm. Xuống đây nghỉ với bọn ta.', bow: 'Chim lạc đậu xuống vai Sisa. Trống đồng tự ngân lên một tiếng.',
+  },
+};
+export const DIVINE_IDS = Object.keys(DIVINE);
+export const GROW_HURT = 0.05;
+/** Thần thú đang theo u ({...DIVINE, id, form 0..4}), null nếu chưa có. u.divine do World.bind đặt theo màn. */
+export const beastOf = u => (u.divine && u.team === 'player' && !u.guest && DIVINE[u.defId] ? { ...DIVINE[u.defId], id: u.defId, form: Math.max(0, (u.era || 1) - 1) } : null);
