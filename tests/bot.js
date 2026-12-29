@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { ITEMS } from '../src/data/weapons.js';
 import { CLASSES } from '../src/data/classes.js';
 import { distance } from '../src/core/Grid.js';
-import { planTurn, applyWeapon } from '../src/core/AI.js';
+import { planTurn, applyWeapon, tempting } from '../src/core/AI.js';
 import { skillReady, useItem, staffOf, itemOf, addItem, weaponsOf, canWield } from '../src/core/Unit.js';
+import { blast } from '../src/core/Nature.js';
 import { artOf } from '../src/data/arts.js';
 import { resolveBattle, resolveHeal } from '../src/core/Combat.js';
 
@@ -68,6 +69,8 @@ export function autoplay(w) {
         }
       }
       const p = planTurn(w, u, u.team === 'player' ? leader : 'accor');
+      const bomb = tempting(w, u, p);
+      if (bomb) { blast(w, u, bomb); w.sweep(); continue; }
       const go = w.approach(u, p), end = go.path[go.path.length - 1];
       u.x = end.x; u.y = end.y; p.target = go.target;
       if (!p.target && u.team === 'player' && tryAct(w, u)) continue;

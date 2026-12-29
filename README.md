@@ -40,6 +40,7 @@ src/data/pets.js           bảy con pet, ba bậc tiến hóa; hình ở assets
 src/data/films.js          bảy đoạn phim kể chuyện, chiếu bằng states/FilmState.js: mở đầu, và sau màn 3, 5, 8, 15, 16, 19
 src/data/eras.js           danh hiệu, trang bị, lớp và quân địch của bốn thời đại sau
 src/data/maps/gates.js     bốn trận Cổng Thời Đại
+src/core/Nature.js         bản đồ biết phản ứng: lửa lan, cầu sập, băng tan, điện truyền, thùng nổ, xô xuống nước
 src/core/EraTiles.js       ô bản đồ của các thời đại sau
 src/show/                  màn diễn chiêu: skills, acts, combos, fx; Stage.js chạy chúng trong BattleState
 assets/era/                dáng chiến đấu theo thời đại: s là hình gốc, v là hình theo thế, u là lớp trang sức của người đã thăng bậc

@@ -62,7 +62,7 @@ export const GATES = {
     },
   }),
   gate5: gate('gate5', 5, {
-    boost: boost(4, 4, 2),
+    boost: boost(7, 13, 6),
     title: 'THỜI TINH TÚ', name: 'Mặt Trăng Vô Diện', partyLevel: 20, theme: { tint: 'rgba(40,10,80,.12)' },
     grid: map([
       'kkkskkkskkkskkk', 'kkssssszssssskk', 'ksssussssussssk', 'sskssssssssskss', 'ssssukssskussss', 'sssssssssssssss', 'kkssssukusssskk',

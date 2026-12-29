@@ -7,6 +7,7 @@ import { HOME_ELEMENT, EL } from '../data/elements.js';
 import { SECTS, HOME_SECT, SECRET_AT, ACTS } from '../data/sects.js';
 import { drillOf, DRILL_TURN } from '../data/drills.js';
 import { artOf } from '../data/arts.js';
+import { react, spread, season, tumble, stock } from './Nature.js';
 import { DIVINE, DIVINE_IDS, GROW_HURT, beastOf } from '../data/divine.js';
 import { FUSE_TURNS, FUSE_HEAL, fuseOf } from '../data/fusions.js';
 import { PETS, PET_IDS, GROW_PER_CHAPTER, FEED, stageOf } from '../data/pets.js';
@@ -171,6 +172,7 @@ export class World {
     (c.guests || []).forEach(p => units.push({ ...createUnit(p.unit, 'player', p.x, p.y), uid: `guest:${p.unit}`, guest: true, still: true, acted: true, sect: null, element: null }));
     const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, beasts: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
       story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
+    state.land = stock(c, units);
     state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua
     return new World(state);
   }
@@ -278,7 +280,7 @@ export class World {
     const s = this.state;
     for (const u of this.team(s.phase)) for (const k of ['chill', 'frozen', 'demon', 'fused']) if (u[k] && --u[k] <= 0) delete u[k];
     this.shots = [];   // trụ, độc, lửa, pháo kích: MapState diễn lại
-    if (s.phase === 'player') this.endOfTurn(); else for (const k in s.fires || {}) if (--s.fires[k] <= 0) delete s.fires[k];
+    if (s.phase === 'player') this.endOfTurn(); else season(this);
     s.phase = s.phase === 'player' ? 'enemy' : 'player';
     if (s.phase === 'player') s.turn++;
     for (const u of this.units) { u.acted = !!u.still; delete u.mounted; delete u.dash; }
@@ -338,6 +340,7 @@ export class World {
     for (const p of s.aim || []) for (const u of this.units) if (u.hp > 0 && Math.abs(u.x - p.x) + Math.abs(u.y - p.y) <= 1) this.wound(u, this.chapter.barrage.dmg, 'shell');
     delete s.aim;
     for (const u of foes) if (s.fires?.[`${u.x},${u.y}`]) this.burn(u);
+    spread(this);
     this.sweep();
   }
   burn(u) {
@@ -399,6 +402,12 @@ export class World {
 
   /** Dư chấn sau trận của bên ra đòn: rìu lan, sét nhảy, luật môn phái, bắn yểm trợ. Không hạ gục ai. */
   aftermath(a, d, log) {
+    this.shots = [];   // thùng nổ, điện truyền, rơi xuống nước: đất tự ghi vào đây
+    const out = this.echo(a, d, log);
+    react(this, a, d, log.strikes.reduce((n, s) => n + (s.side === 'a' ? s.dmg : 0), 0), log.art);
+    return [...out, ...this.shots];
+  }
+  echo(a, d, log) {
     const total = log.strikes.reduce((n, s) => n + (s.side === 'a' ? s.dmg : 0), 0), out = [];
     if (d.decoy) train(this.units.find(o => o.uid === d.owner) || {}, 'anhmon');
     if (a.classId === 'beast') train(this.units.find(o => o.uid === a.owner) || {}, 'nguthu');
@@ -453,7 +462,7 @@ export class World {
   shove(u, dx, dy, power, hurt, trapper) {
     const x = u.x + dx, y = u.y + dy, k = `${x},${y}`, { grid } = this;
     const open = !u.boss && !u.size && grid.inside(x, y) && Number.isFinite(grid.at(x, y).cost[classOf(u).move]) && !this.unitAt(x, y);
-    if (!open) { hurt(u, power, 'wall'); return; }
+    if (!open) { if (!tumble(this, u, x, y, power)) hurt(u, power, 'wall'); return; }
     u.x = x; u.y = y;
     if (trapper) hurt(u, sectVal(trapper, 'coquan', 'trap') || 7, 'trap');
     else if (this.state.traps?.[k] && u.team === 'enemy') { hurt(u, this.state.traps[k].dmg, 'trap'); delete this.state.traps[k]; }

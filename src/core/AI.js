@@ -2,6 +2,7 @@
 import { itemOf, weaponsOf, equip, stanceOf, isHidden, classOf } from './Unit.js';
 import { forecast } from './Combat.js';
 import { Grid, distance } from './Grid.js';
+import { blasts } from './Nature.js';
 
 const attackSlots = u => { const own = weaponsOf(u); return u.bag.map((s, i) => [itemOf(s), i]).filter(([, i]) => own.includes(u.bag[i])); };
 
@@ -30,7 +31,7 @@ export function planTurn(world, u, leadId = world.chapter.lose.unit) {
       if (total >= foe.hp) score += 60 * f.a.hit / 100;           // kết liễu được
       if (foe.defId === leadId) score += 8;
       if (f.d) score -= f.d.dmg * f.d.times * f.d.hit / 100 * 3;  // tránh ăn phản đòn
-      score += grid.at(node.x, node.y).def * 2 + grid.at(node.x, node.y).avo * 0.1 - node.cost * 0.05 - (run && world.aimedAt(node.x, node.y) ? 30 : 0);
+      score += grid.at(node.x, node.y).def * 2 + grid.at(node.x, node.y).avo * 0.1 - node.cost * 0.05 - (run && world.aimedAt(node.x, node.y) ? 30 : 0) - (world.state.fires?.[`${node.x},${node.y}`] ? 25 : 0);
       if (!best || score > best.score) best = { score, node, target: foe, slot };
     }
   }
@@ -47,6 +48,11 @@ export function planTurn(world, u, leadId = world.chapter.lose.unit) {
   return { node: step, target: null, slot: -1 };
 }
 
+/** Bắn nổ thùng có lợi hơn đánh tay đôi không: địch cần trúng ít nhất hai người ta, hoặc một người mà không với tới ai. */
+export function tempting(world, u, plan) {
+  const b = u.frozen ? null : blasts(world, u)[0];
+  return b && b.gain >= (plan.target ? 2 : 1) ? b : null;
+}
 export function applyWeapon(u, plan) {
   if (plan.slot > 0) equip(u, plan.slot);
   if (u.team === 'player') u.dash = Grid.path(plan.node).length - 1;

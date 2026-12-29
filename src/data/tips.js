@@ -33,6 +33,7 @@ export const TIPS = [
   { id: 'act', when: m => m.mode === 'menu' && m.selected, text: m => (m.foesInRange(m.selected).length ? 'Có địch trong tầm! Chọn TẤN CÔNG. Muốn đi lại thì bấm X.' : 'Chưa có địch trong tầm thì chọn ĐỢI. Muốn đi lại thì bấm X.') },
   { id: 'stance', when: m => m.mode === 'move' && m.selected && !m.selected.guest && m.arms?.length > 1 && m.world.state.turn > 1, text: () => 'Đổi vũ khí là đổi thế đánh, ai cũng có thế riêng. Bấm món khác ở trên (Q), luật của thế ghi ngay dưới.' },
   { id: 'fuse', when: m => m.mode === 'menu' && m.selected && m.world.canFuse(m.selected), text: m => `Nộ đã đầy! Chọn HỢP THỂ để ${m.selected.name} nhập với thần thú trong 3 lượt, mà vẫn được đánh tiếp.` },
+  { id: 'barrel', when: m => m.mode === 'menu' && m.selected && m.menu?.items.some(i => i.value === 'blast'), text: () => 'Thùng nổ trong tầm! Chọn BẮN NỔ THÙNG để hất cả đám đứng sát nó. Coi chừng người mình.' },
   // Khi ngắm
   { id: 'skill', when: m => aiming(m) && m.canSkill() && !m.useSkill, text: () => 'Thanh nộ đã đầy! Bấm Q (TAB) hoặc bấm vào thanh đỏ để BẬT tuyệt chiêu, rồi Z để đánh.' },
   { id: 'art', when: m => aiming(m) && m.moves().length && !m.useSkill, text: () => 'Ô màu có số là chiêu môn phái, số là lượt còn lại. Bấm vào ô (hoặc Q) để bật, rồi Z để đánh.' },
@@ -78,6 +79,8 @@ export const PAGES = [
     '# CỔNG THỜI ĐẠI', 'Bốn trận ở bốn thời đại sau, vào từ màn hình đầu. Không ảnh hưởng ván đang chơi.'],
   ['# MƯỜI TÁM MÔN PHÁI', 'Vào trại, chọn HỆ & PHÁI, bấm trang MÔN PHÁI. Đổi tự do.',
     'Mỗi phái có sáu chiêu: nội công tự có tác dụng, đòn đánh bật khi ngắm (Q), phép nằm trên menu.', 'Làm nhiệm vụ của phái, tung chiêu và thắng trận để học thêm chiêu. Bấm vào phái để xem cả sáu.', 'Sáu bí truyền phải học được trong truyện.', 'Từ phần Thống Nhất, mỗi người có thêm một phái phụ. Có cặp phái mở ra hợp kích.'],
+  ['# BẢN ĐỒ SỐNG', 'Thùng nổ: bắn từ xa hoặc đánh lửa, sét bên cạnh. Ai đứng sát đều đau, địch cũng biết bắn.', 'Lửa: đốt cây và cầu, lan sang ô bên cạnh mỗi lượt. Lửa rừng không chừa ai.',
+    'Cầu cháy hết thì sập, bốn lượt sau mới dựng lại. Ai đứng trên cầu sẽ rơi.', 'Băng: nước đóng băng ba lượt, đi qua được. Băng cũng dập lửa.', 'Sét: truyền sang mọi kẻ địch gần đó cùng đứng cạnh nước hoặc trên sàn neon.', 'Đẩy lùi địch xuống nước, dung nham hay vào thùng nổ thì đau hơn nhiều.'],
   ['# CHIẾN TRƯỜNG MỚI', 'Thành: đứng lên để chiếm, mỗi lượt thu thuế.', 'Ô đỏ nhấp nháy: pháo sắp rơi, tránh ra trước khi hết lượt.', 'Bàn phím máy: đứng lên rồi CHIẾM QUYỀN MÁY để mở cửa hoặc đổi phe trụ bắn.',
     'Cổng tím: bước vào cổng này, ra ở cổng kia.', '# LỰA CHỌN', 'Tha hay giết một kẻ thua trận sẽ đổi đội hình và cái kết. Truyện có ba cái kết.'],
   ['# THẦN THÚ', 'Bảy thần thú quy phục bảy tướng, từ màn 1 tới màn 7. Rồng Thần theo Accor trước tiên.', 'Mỗi con chỉ theo một chủ, cộng sức cho chủ và tự tiến hóa khi sang thời đại mới.',

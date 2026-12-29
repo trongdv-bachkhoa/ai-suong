@@ -19,7 +19,7 @@ const ARMS = {
 };
 const FIELD = { 1: ['silver_sword', 'silver_lance', 'silver_axe', 'silver_bow'], 2: ['pike', 'handcannon', 'musket', 'flask'], 3: ['bikelance', 'minigun', 'sniper', 'flamer'], 4: ['beamlance', 'rocketfist', 'railgun', 'chip'], 5: ['dragonlance', 'moonhammer', 'starbow', 'blackhole'] };
 /** Sức cộng thêm cho địch từng màn, chỉnh bằng máy tự chơi (tests/balance.js) để càng về sau càng khó. */
-export const FORCE = { 3: 1.4, 4: 0.4, 5: 3.0, 6: 9.4, 7: 9.2, 8: 11.5, 9: 10.6, 10: 9.5, 11: 8.6, 12: 11.2, 13: 12.6, 14: 11, 15: 12.4, 16: 10.6, 17: 12, 18: 11.2, 19: 9.4, 20: 10.6 };
+export const FORCE = { 3: 1.4, 4: 0.4, 5: 3.0, 6: 9.4, 7: 9.2, 8: 11.5, 9: 10.6, 10: 9.5, 11: 8.6, 12: 11.8, 13: 12.6, 14: 12.4, 15: 12.4, 16: 10.6, 17: 12, 18: 11.2, 19: 9.4, 20: 10.6 };
 export const force = s => ({ levels: Math.round(s * 0.4), bonus: { hp: Math.round(s * 1.6), atk: Math.round(s * 0.8), skl: Math.round(s * 0.8), spd: Math.round(s * 0.3), def: Math.round(s * 0.5), res: Math.round(s * 0.5) }, boss: { hp: Math.round(s * 1.5) } });
 /** Dựng một màn: n là số thứ tự, era là thời đại (1 thì không ghi vào màn). */
 export function chapter(n, era, o) {
