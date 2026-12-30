@@ -53,8 +53,8 @@ export class Assets {
     a.atlas = await loadImage(root + a.manifest.atlas);
     a.tinted = new Map();
     a.root = root;
-    const [pets, divine, divine2, foebeasts] = await Promise.all(['pets', 'divine', 'divine2', 'era/foebeasts'].map(n => loadImage(`${root}assets/${n}.png`)));
-    a.sheets = { pets, divine, divine2, foebeasts };
+    const [pets, divine, divine2, dragon, foebeasts] = await Promise.all(['pets', 'divine', 'divine2', 'dragon', 'era/foebeasts'].map(n => loadImage(`${root}assets/${n}.png`)));
+    a.sheets = { pets, divine, divine2, dragon, foebeasts };
     for (let i = 0; i < foebeasts.height / 146; i++) for (const f of [0, 1]) a.manifest.sprites[`foebeast_${i}_${f}`] = { sheet: 'foebeasts', x: f * 180, y: i * 146, w: 180, h: 146, fw: 180, fh: 142, ox: 0, oy: 0 };
     a.cutPets();
     a.cutDivine();
@@ -69,10 +69,10 @@ export class Assets {
       for (const f of [0, 1]) put(`petmap_${id}_${stage}_${f}`, W * 9 + (s * 2 + f) * M, r * H, M, M, 2);
     }));
   }
-  /** Hai tấm thần thú do tools/divine.py vẽ (tấm sau là ba con của Phần 2): mỗi hàng một con, năm thời đại x hai nhịp, hình lớn rồi hình bản đồ. */
+  /** Hai tấm thần thú do tools/divine.py vẽ (tấm sau là ba con của Phần 2), rồi rồng mới của Accor do tools/dragon.py vẽ, đè lên con cũ ở hàng đầu: mỗi hàng một con, năm thời đại x hai nhịp, hình lớn rồi hình bản đồ. */
   cutDivine() {
     const W = 180, H = 146, M = 40;
-    for (const [sheet, ids] of [['divine', DIVINE_ROWS], ['divine2', LATE_IDS]]) ids.forEach((id, r) => { for (let i = 0; i < 10; i++) for (const [kind, x, w, h] of [['divine', i * W, W, H], ['divinemap', W * 10 + i * M, M, M]]) this.manifest.sprites[`${kind}_${id}_${i >> 1}_${i % 2}`] = { sheet, x, y: r * H, w, h, fw: w, fh: h - (kind === 'divine' ? 4 : 1), ox: 0, oy: 0 }; });
+    for (const [sheet, ids] of [['divine', DIVINE_ROWS], ['divine2', LATE_IDS], ['dragon', ['accor']]]) ids.forEach((id, r) => { for (let i = 0; i < 10; i++) for (const [kind, x, w, h] of [['divine', i * W, W, H], ['divinemap', W * 10 + i * M, M, M]]) this.manifest.sprites[`${kind}_${id}_${i >> 1}_${i % 2}`] = { sheet, x, y: r * H, w, h, fw: w, fh: h - (kind === 'divine' ? 4 : 1), ox: 0, oy: 0 }; });
   }
   /** Bộ hình riêng cho `who`: chép mọi khung của bộ `from`, nhuộm sang màu `col`, sáng thêm bằng `glow`. */
   dress(who, from, col, glow) {
