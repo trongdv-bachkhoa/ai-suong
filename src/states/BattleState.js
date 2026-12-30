@@ -12,10 +12,11 @@ import { fuseOf } from '../data/fusions.js';
 import { damageText } from '../core/Combat.js';
 import { ELEMENTS } from '../data/elements.js';
 import { Stage } from '../show/Stage.js';
-import { ULT } from '../show/skills.js';
+import { ULT } from '../show/late.js';
+import { LATE_SKILLS } from '../data/skills.js';
 import { ART_FX } from '../data/arts.js';
 import { SECTS } from '../data/sects.js';
-import { faceOf, isPromoted, classOf, equippedItem, attackWeapon, STAT_KEYS } from '../core/Unit.js';
+import { faceOf, isPromoted, isRisen, classOf, equippedItem, attackWeapon, STAT_KEYS } from '../core/Unit.js';
 
 const FLOOR = 192;                 // chân nhân vật
 const HOME = { left: 60, right: 180 };
@@ -107,6 +108,7 @@ export class BattleState {
     if (u.team !== 'player' || !ULT[hero] || this.kind === 'heal') return null;
     const era = u.era || (isPromoted(u) ? 1 : 0);
     if (s.skill?.sect || s.skill?.fuse) return null;   // chiêu môn phái và chiêu hợp thể diễn bằng playSkill với màu riêng
+    if (LATE_SKILLS[hero]) return s.skill && isRisen(u) && !fuseOf(u) ? { kind: 'ult', hero, era } : null;   // ba tướng Phần 2: tuyệt chiêu riêng mở khi thăng bậc
     if (fuseOf(u) && !s.skill) { const act = actOf(hero, u.era, f.weapon, this.distance); return u.era > 1 && act !== null ? { kind: 'act', hero, era } : null; }   // không cưỡi ngựa, vung bằng dáng hợp thể
     if (s.skill?.combo && !s.skill.combo.own) return { kind: 'combo', hero, era, ...s.skill.combo };
     if (s.skill) return { kind: 'ult', hero, era };

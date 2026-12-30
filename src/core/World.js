@@ -16,7 +16,7 @@ import { ALLIES, ALLY_IDS, BOND_MAX, allyEdge } from '../data/allies.js';
 import { BONDS, BOND_IDS, BOND_AT, BOND_CAP, BOND_EDGE, bondOf, bondLevel } from '../data/bonds.js';
 import { ORE_PER_WIN, nextForge, FORGE_MAX } from '../data/forge.js';
 import { TOWN_FROM, TOWN_COST, TOWN_CAP, townVal } from '../data/town.js';
-import { DIVINE, DIVINE_IDS, GROW_HURT, beastOf } from '../data/divine.js';
+import { DIVINE, DIVINE_IDS, LATE_IDS, GROW_HURT, beastOf } from '../data/divine.js';
 import { FUSE_TURNS, FUSE_HEAL, fuseOf } from '../data/fusions.js';
 import { PETS, PET_IDS, GROW_PER_CHAPTER, FEED, stageOf } from '../data/pets.js';
 import { perk, artsOf, createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted, skillReady } from './Unit.js';
@@ -55,7 +55,8 @@ export class World {
     this.mapGrid();
     state.story = state.story || {};
     state.ore = state.ore ?? (this.chapter.gate ? 0 : ORE_PER_WIN * ORDER.indexOf(state.chapter));   // vào giữa truyện hoặc ván lưu cũ: coi như đã nhặt đủ
-    state.bonds = state.bonds ?? (Object.fromEntries(BOND_IDS.map(id => [id, this.chapter.gate ? BOND_AT[state.tower || state.realm ? 0 : 1] : 2 * ORDER.indexOf(state.chapter)])));
+    const met = id => (state.loop && BONDS[id].since ? 0 : 2 * Math.max(0, ORDER.indexOf(state.chapter) - ORDER.indexOf(BONDS[id].since || ORDER[0])));
+    state.bonds = { ...Object.fromEntries(BOND_IDS.map(id => [id, this.chapter.gate ? BOND_AT[state.tower || state.realm ? 0 : 1] : met(id)])), ...state.bonds };   // cặp mới thêm vào ván lưu cũ: tính theo số màn đã đi cùng
     if (!state.elements) this.adopt();
     if (!state.sects) this.enlist();
     if (!state.tome) this.giveTome();
@@ -100,11 +101,15 @@ export class World {
   /** Thần thú theo tướng nào là do truyện đã qua màn nào. Ván lưu từ trước khi có thần thú thì được xem bù các cảnh quy phục. */
   bind() {
     const { state } = this, at = ORDER.indexOf(state.chapter), had = id => !!state.loop || ORDER.indexOf(DIVINE[id].from) < at;
-    for (const u of [...state.units, ...(state.fallen || []), ...(state.away || [])]) if (DIVINE[u.defId] && u.team !== 'enemy' && had(u.defId)) u.divine = true;
+    for (const u of [...state.units, ...(state.fallen || []), ...(state.away || [])]) if (DIVINE[u.defId] && u.team !== 'enemy' && had(u.defId)) u.divine = DIVINE[u.defId].grow ? this.grownTo(u.defId) : true;
     if (state.beasts) return;
     state.beasts = true;
     state.vows = DIVINE_IDS.filter(id => !this.chapter.gate && had(id) && this.find(id)?.divine);
   }
+  /** Thần thú của ba tướng Phần 2 đang ở hình thứ mấy (1 tới 5): lớn theo màn đã qua. */
+  grownTo(id) { const at = ORDER.indexOf(this.state.chapter); return this.state.loop ? 5 : 1 + DIVINE[id].grow.filter(c => ORDER.indexOf(c) < at).length; }
+  /** Cặp này đã có đủ người trong đội chưa (kể cả người đang vắng); ba tướng Phần 2 thì phải gặp rồi. */
+  knows(id) { const { units, fallen = [], away = [] } = this.state; return !BONDS[id].since || BONDS[id].pair.every(k => [...units, ...fallen, ...away].some(u => u.defId === k && u.team === 'player' && !u.guest)); }
   /** Trợ tướng đã thu nhận: state.allies { mã: { bond, rest } }. Vào thẳng giữa truyện thì có sẵn những người của các màn trước. */
   muster() {
     const { state } = this, at = ORDER.indexOf(state.chapter);
@@ -278,6 +283,8 @@ export class World {
     if (born) w.state.egg = born;
     const vows = [...(this.state.vows || []), ...(this.state.loop ? [] : DIVINE_IDS.filter(k => DIVINE[k].from === this.state.chapter))].filter(k => w.find(k));
     if (vows.length) w.state.vows = vows;
+    const grew = LATE_IDS.filter(k => !vows.includes(k) && beastOf(this.find(k) || {}) && w.find(k)?.divine > this.find(k).divine).map(k => [k, this.find(k).divine]);
+    if (grew.length) w.state.grew = grew;
     for (const k of ['slain', 'hunted', 'vault']) if (this.state[k]) w.state[k] = this.state[k];
     delete w.state.start;
     w.state.start = JSON.stringify(w.state);
@@ -701,7 +708,7 @@ export class World {
     if (foe) for (const o of this.near(at, 'enemy', art.r)) {
       const arm = weaponsOf(u).map(itemOf)[0];
       n++;
-      if (foe.hurt) this.wound(o, (u.stats.atk + (arm?.might || 4)) * (foe.hurt + (art.divine ? GROW_HURT * ((u.era || 1) - 1) : 0)), 'art', u);
+      if (foe.hurt) this.wound(o, (u.stats.atk + (arm?.might || 4)) * (foe.hurt + (art.divine ? GROW_HURT * (beastOf(u)?.form || 0) : 0)), 'art', u);
       if (foe.chill || (foe.ice && o.boss)) o.chill = 1;
       if (foe.ice && !o.boss) o.frozen = 1;
       if (foe.venom) o.venom = Math.min(6, (o.venom || 0) + foe.venom);

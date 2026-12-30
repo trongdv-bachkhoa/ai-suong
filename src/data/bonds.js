@@ -1,4 +1,5 @@
-// Tình đồng đội: mười hai cặp tướng, mỗi cặp ba bậc thân.
+// Tình đồng đội: mười hai cặp của bảy tướng và tám cặp có người mới của Phần 2, mỗi cặp ba bậc thân.
+// since: màn mà người mới gia nhập, trước đó cặp này chưa hiện trong sổ.
 // Đứng cạnh nhau hoặc đánh cùng nhau thì được điểm thân; đủ điểm là lên bậc, mở một chuyện riêng ở trại.
 // name: tên đòn đánh đôi. fx: [bảng màu, các hiệu ứng]. talks: chuyện riêng của bậc 1, 2, 3 (mỗi câu tối đa 4 dòng 27 chữ).
 export const BOND_AT = [4, 12, 24];        // điểm cần cho từng bậc
@@ -10,7 +11,7 @@ export const BOND_EDGE = [null,
   { dmg: 1, def: 1, hit: 8, avo: 8, odds: 35, power: 0.6 },
   { dmg: 2, def: 2, hit: 12, avo: 12, odds: 60, power: 0.8 },
 ];
-const bond = (a, b, name, col, fx, note, talks) => ({ pair: [a, b], name, col, fx, note, talks });
+const bond = (a, b, name, col, fx, note, talks, since) => ({ pair: [a, b], name, col, fx, note, talks, ...(since ? { since } : {}) });
 
 export const BONDS = {
   sword: bond('accor', 'lucas', 'SONG KIẾM THỀ', '#7ab8ff', ['steel', ['cross', 'slash']], 'Lớn lên trong cùng một sân tập, chung một lời thề.', [
@@ -61,6 +62,38 @@ export const BONDS = {
     [['sisa', 'Bác Boren, há miệng ra ạ. Thuốc đắng một chút thôi.'], ['boren', 'Ta từng đánh nhau với gấu đấy, cô bé.'], ['sisa', 'Dạ, gấu có uống thuốc không ạ?'], ['boren', '... Đưa đây.']],
     [['boren', 'Trời lạnh, sao cháu đưa áo choàng cho tù binh?'], ['sisa', 'Họ run mà bác. Cháu chạy đi chạy lại là ấm.'], ['boren', 'Đứng yên. Áo ta trùm được ba đứa như cháu.']],
     [['sisa', 'Bác hay ngồi canh ngoài lều cháu, đúng không ạ?'], ['boren', 'Ai nói? Ta ra hóng gió.'], ['sisa', 'Gió đêm nào cũng ngáy to thế ạ?'], ['boren', 'Ngủ đi, chim sẻ. Có gấu ở đây rồi.']]]),
+  mirror: bond('accor', 'young', 'HAI THỜI MỘT KIẾM', '#a0e4ff', ['ice', ['cross', 'rays']], 'Cùng một người, cách nhau cả một cuộc chiến.', [
+    [['young', 'Anh vẫn hạ vai trái trước khi chém à?'], ['accor', 'Lucas nhắc mười năm rồi chưa sửa được.'], ['young', 'Vậy để tôi sửa trước. Anh học lại tôi nhé.']],
+    [['young', 'Cha... có đau không? Cái đêm trên cầu ấy.'], ['accor', 'Ta không biết. Ta chỉ nhớ cha không lùi.'], ['young', 'Tôi cũng định không lùi.'], ['accor', 'Lùi một bước cũng được. Ta tha cho cậu rồi.']],
+    [['young', 'Làm vua có vui không?'], ['accor', 'Mệt. Nhưng tối nào cũng có người để phần cơm.'], ['young', 'Thế thì đáng.'], ['accor', 'Ừ. Về bên ấy nhớ ăn cho hết.']]], 'chapter22'),
+  sunrise: bond('young', 'mai', 'HÔM NAY GỌI NGÀY MAI', '#ffc870', ['fire', ['burst', 'star']], 'Hai đứa trẻ nhất đội, đi lạc theo hai hướng ngược nhau.', [
+    [['mai', 'Anh ở quá khứ, em ở tương lai. Ai lớn hơn?'], ['young', 'Ta mười bảy.'], ['mai', 'Em mười sáu. Nhưng em sinh sau anh mấy trăm năm.'], ['young', 'Vậy em nhỏ hơn rất nhiều.']],
+    [['young', 'Ở chỗ em, người ta còn nhớ ta không?'], ['mai', 'Có. Tượng anh ở quảng trường. Chim hay đậu lên đầu.'], ['young', 'Chim gì?'], ['mai', 'Chim bồ câu. Chúng có vẻ quý anh lắm.']],
+    [['mai', 'Đánh xong thì mỗi người một ngả nhỉ.'], ['young', 'Ta khắc tên lên chân cầu. Em về thì ra đó tìm.'], ['mai', 'Mấy trăm năm mưa gió, còn gì mà tìm?'], ['young', 'Vậy ta khắc thật sâu.']]], 'chapter23'),
+  potato: bond('mai', 'boren', 'KHOAI NƯỚNG RỒNG LỬA', '#ff9a4a', ['fire', ['cleave', 'burst']], 'Bà của Mai kể về ông Boren nhiều hơn về vua.', [
+    [['mai', 'Bà cháu nói ông hay khóc lắm.'], ['boren', 'Bậy! Ta khóc bao giờ?'], ['mai', 'Khói đấy ạ. Bà nói ông luôn bảo là do khói.'], ['boren', '... Củi hôm nay ướt thật.']],
+    [['boren', 'Bà cháu là ai mà biết nhiều chuyện của ta thế?'], ['mai', 'Bà dặn không được nói. Bà bảo ông sẽ đoán ra.'], ['boren', 'Bà cháu có hay thêm củ khoai vào túi người khác không?'], ['mai', 'Sao ông biết?']],
+    [['mai', 'Ông ơi, củ này cháy rồi.'], ['boren', 'Cháy mới ngon. Bà cháu không dạy à?'], ['mai', 'Có. Bà bảo người dạy bà nướng khoai to như trái núi.'], ['boren', '... Củi lại ướt rồi.']]], 'chapter23'),
+  cradle: bond('mai', 'sisa', 'NẮNG SỚM', '#fff0a0', ['holy', ['shafts', 'halo']], 'Người lo cho mọi người, và người chưa kịp được ai lo.', [
+    [['sisa', 'Em ngủ trên lưng rồng thật à?'], ['mai', 'Ấm lắm chị. Nó ngáy hơi to thôi.'], ['sisa', 'Tối nay ngủ lều chị nhé. Chị không ngáy.'], ['mai', 'Bác Boren nói chị nói mơ!']],
+    [['mai', 'Chỗ em không ai còn nhớ cách băng vết thương.'], ['sisa', 'Đưa tay đây. Chị dạy em, em dạy lại họ.'], ['mai', 'Quấn mấy vòng hả chị?'], ['sisa', 'Đến khi người ta thôi sợ.']],
+    [['mai', 'Bài chị hay hát khi thay băng, bà em cũng hát.'], ['sisa', 'Chị tự bịa ra mà. Có ai biết đâu?'], ['mai', 'Vậy là chị còn hát nó rất lâu nữa đấy.'], ['sisa', '... Em hát chị nghe đoạn cuối đi. Chị chưa nghĩ ra.']]], 'chapter23'),
+  promise: bond('young', 'lucas', 'LỜI THỀ LẦN ĐẦU', '#7ab8ff', ['steel', ['thrust', 'cross']], 'Bạn của anh, từ trước khi anh kịp quen.', [
+    [['young', 'Lucas, sao anh già thế?'], ['lucas', 'Vì theo cậu mười năm.'], ['young', 'Ở bên kia, sáng nay cậu còn nợ tôi hai quả trứng.'], ['lucas', 'Khoan. Hôm đó tớ trả rồi mà!']],
+    [['lucas', 'Có một chuyện sau này tớ sẽ làm. Lúc đó cậu sẽ giận.'], ['young', 'Chuyện gì?'], ['lucas', 'Tớ không nói được. Chỉ mong cậu nghe tớ hết câu.'], ['young', 'Được. Tôi hứa trước luôn.']],
+    [['young', 'Về bên ấy tôi sẽ bắt cậu ta ăn thêm cơm.'], ['lucas', 'Cậu ta sẽ bảo không đói.'], ['young', 'Tôi biết. Lúc nào cũng nói thế.'], ['lucas', 'Cứ xới đầy vào. Cậu ta sẽ ăn hết đấy.']]], 'chapter22'),
+  amends: bond('accor', 'mistking', 'KẺ THÙ CÙNG BẾP', '#c0a0ff', ['dark', ['slash', 'vortex']], 'Người sẽ giết ông, và người sẽ bị giết, chung một nồi cháo.', [
+    [['mistking', 'Ngươi quay lưng về phía ta mà ngủ. Không sợ à?'], ['accor', 'Sợ thì cũng phải ngủ.'], ['mistking', 'Vua thời ta chết vì câu đó đấy.'], ['accor', 'Vua thời ông có ai canh cho đâu.']],
+    [['mistking', 'Kể ta nghe ta đã làm những gì.'], ['accor', 'Ông có chắc không?'], ['mistking', 'Không. Nhưng cứ kể từng chuyện một.'], ['accor', 'Vậy rót trà đi. Chuyện dài lắm.']],
+    [['mistking', 'Nếu ta lại chọn sai thì sao?'], ['accor', 'Thì ta lại tới đánh ông.'], ['mistking', 'Nghe yên tâm lạ.'], ['accor', 'Bạn bè để làm thế mà.']]], 'chapter28'),
+  footnote: bond('silke', 'mistking', 'TRANG SÁCH ĐỐT DỞ', '#b08aff', ['dark', ['spikes', 'vortex']], 'Người viết sách cấm và người đã đọc lén nó.', [
+    [['silke', 'Trang bốn mươi hai ông viết sai công thức.'], ['mistking', 'Ta cố ý. Để ai trộm sách thì nổ tay.'], ['silke', '... Hèn gì năm đó tôi mất cả lông mày.']],
+    [['mistking', 'Ngươi học thứ này từ đâu?'], ['silke', 'Từ sách của ông, trong lăng của ông.'], ['mistking', 'Lăng ta trông thế nào?'], ['silke', 'Bụi. Mà cũng yên tĩnh. Tôi có quét qua rồi.']],
+    [['mistking', 'Ta định đốt cuốn sách khi về.'], ['silke', 'Đừng! Bỏ chương cuối thôi, còn lại chữa bệnh được.'], ['mistking', 'Vậy ngươi viết giúp ta chương cuối mới.'], ['silke', 'Tôi viết rồi. Kẹp trong túi áo ông từ hôm qua.']]], 'chapter28'),
+  centuries: bond('mai', 'mistking', 'BA TRĂM NĂM MỘT BỮA', '#ffb0e0', ['holy', ['halo', 'vortex']], 'Người muốn giữ hôm qua và người đi tìm ngày mai.', [
+    [['mai', 'Ông ăn kẹo không? Kẹo bảy trăm năm sau đấy.'], ['mistking', 'Nó... nổ lách tách trong miệng ta.'], ['mai', 'Bình thường ạ!'], ['mistking', 'Tương lai đáng sợ hơn ta tưởng.']],
+    [['mistking', 'Con rồng của cháu tên gì?'], ['mai', 'Tên nó là Sương. Bà cháu đặt.'], ['mistking', '... Rồng của ta cũng tên thế.'], ['mai', 'Vậy ông nói chuyện với nó đi. Nó nhớ dai lắm.']],
+    [['mistking', 'Ta từng muốn buộc ngày hôm nay lại, không cho nó đi.'], ['mai', 'Rồi sao ạ?'], ['mistking', 'Rồi ta gặp cháu. Buộc lại thì cháu không có chỗ ra đời.'], ['mai', 'Vậy ông thả tay nhé. Cháu đỡ cho.']]], 'chapter28'),
 };
 export const BOND_IDS = Object.keys(BONDS);
 /** Mã của cặp hai tướng này, null nếu họ không phải một cặp. */

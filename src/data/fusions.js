@@ -43,6 +43,21 @@ export const FUSIONS = {
     cry: 'Trống đã điểm. Mọi người đứng gần ta nào.',
     art: art('LẠC HỒNG RỌI SÁNG', 'Sát lực ×1,8, bạn trong 3 ô hồi 12 máu.', 1.8, 'spell', ['heal', ['shafts', 'halo']], { mend: 12 }),
   },
+  young: {
+    forms: ['NGHÊ TƯỚNG', 'NGHÊ VƯƠNG', 'NGHÊ PHÁO', 'NGHÊ QUANG ĐẾ', 'NGHÊ THẦN'], p: { dmg: 3, wall: 4 },
+    cry: 'Ngươi giữ cổng. Ta giữ người. Ai qua nổi?',
+    art: art('NGHÊ THẦN ĐẠP CỔNG', 'Sát lực ×2,3, lan 40%, làm chậm kẻ trúng.', 2.3, 'flurry', ['ice', ['cross', 'quake']], { splash: 0.4, chill: true }),
+  },
+  mai: {
+    forms: ['PHỤNG NHI', 'PHỤNG NỮ', 'PHỤNG CƠ', 'PHỤNG NEON NỮ', 'MINH PHỤNG HẬU'], p: { dodge: 12, dmg: 3, crit: 8 },
+    cry: 'Cháu lên trước nhé! Ai mỏi thì bám đuôi!',
+    art: art('PHỤNG HOÀNG LAO NHẬT', 'Sát lực ×2,3, xuyên 60% qua ba ô phía sau.', 2.3, 'charge', ['fire', ['burst', 'thrust']], { line: [3, 0.6] }),
+  },
+  mistking: {
+    forms: ['RÙA NHÂN', 'QUY VƯƠNG', 'PHÁO ĐÀI SƯƠNG', 'QUY GIÁP SỐ', 'THIÊN THU VƯƠNG'], p: { wall: 5, regen: 4, dmg: 2 },
+    cry: 'Ba trăm năm. Giờ mới có người chờ ta.',
+    art: art('THIÊN THU VÙI LẤP', 'Sát lực ×2, ba tầng độc, chậm, hút lại 30%.', 2, 'spell', ['dark', ['vortex', 'spikes']], { venom: 3, chill: true, drain: 30 }),
+  },
 };
 /** Dạng hợp thể đang mang của u ({...FUSIONS, id, form 0..4, col}), null nếu không hợp thể. */
 export const fuseOf = u => { const b = u.fused > 0 ? beastOf(u) : null; return b && { ...FUSIONS[b.id], id: b.id, form: b.form, col: b.col }; };

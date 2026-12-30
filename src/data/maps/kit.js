@@ -19,7 +19,7 @@ const ARMS = {
 };
 const FIELD = { 1: ['silver_sword', 'silver_lance', 'silver_axe', 'silver_bow'], 2: ['pike', 'handcannon', 'musket', 'flask'], 3: ['bikelance', 'minigun', 'sniper', 'flamer'], 4: ['beamlance', 'rocketfist', 'railgun', 'chip'], 5: ['dragonlance', 'moonhammer', 'starbow', 'blackhole'] };
 /** Sức cộng thêm cho địch từng màn, chỉnh bằng máy tự chơi (tests/balance.js) để càng về sau càng khó. */
-export const FORCE = { 3: 1.9, 4: 0.4, 5: 3.0, 6: 9.4, 7: 9.6, 8: 11.5, 9: 11.2, 10: 9.5, 11: 9.1, 12: 11.8, 13: 12.6, 14: 13.6, 15: 12.4, 16: 10.6, 17: 12, 18: 11.2, 19: 9.4, 20: 10.6, 21: 13.5, 22: 18, 23: 19.5, 24: 18, 25: 17, 26: 19, 27: 20.5, 28: 17, 29: 15.5, 30: 12 };
+export const FORCE = { 3: 1.9, 4: 0.4, 5: 3.0, 6: 9.4, 7: 9.6, 8: 11.5, 9: 11.2, 10: 9.5, 11: 9.1, 12: 11.8, 13: 12.6, 14: 13.6, 15: 12.4, 16: 10.6, 17: 12, 18: 11.2, 19: 9.4, 20: 10.6, 21: 13.5, 22: 16, 23: 22, 24: 18, 25: 16, 26: 19, 27: 20.5, 28: 17, 29: 15, 30: 12 };
 export const force = (s, wall = 0.5) => ({ levels: Math.round(s * 0.4), bonus: { hp: Math.round(s * (wall < 0.5 ? 1.9 : 1.6)), atk: Math.round(s * 0.8), skl: Math.round(s * 0.8), spd: Math.round(s * 0.3), def: Math.round(s * wall), res: Math.round(s * wall) }, boss: { hp: Math.round(s * 1.5) } });
 /** Dựng một màn: n là số thứ tự, era là thời đại (1 thì không ghi vào màn). */
 export function chapter(n, era, o) {

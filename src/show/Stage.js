@@ -1,7 +1,7 @@
 // Cầu nối giữa hoạt cảnh tuyệt chiêu (fx.js, skills.js, acts.js, combos.js) và cảnh giao tranh của game.
 // Sân khấu gốc rộng 400; game nhìn khoảng x 80..320, nên hero đứng ở 140 (60 trên màn hình) và địch ở 260 (180).
 import * as F from './fx.js';
-import { ULT, ACTING } from './skills.js';
+import { ULT, ACTING } from './late.js';
 import { ACT, ROYAL } from './acts.js';
 import { combo } from './combos.js';
 
@@ -52,6 +52,8 @@ export class Stage {
     const s = assets.manifest.sprites[`${foeSet}_idle_0`];
     S.foe = { x: FX, y: GY, mid: clamp(floor(s.h * .5), 30, 60), rot: 0, scale: 1, vx: 0, vy: 0, white: 0, shake: 0, dis: 0, flip: false, until: 0, f: 0, tint: 0, hold: 0, heavy };
     S.heroImg = { frames: this.frames(heroSet), flip: false };
+    const king = hero === 'young' && ['battle_era5_accor_up', 'battle_era5_accor'].find(k => assets.has(`${k}_idle_0`));   // chính mình của mười năm sau
+    S.kingImg = king ? { frames: this.frames(king), flip: false } : null;
     S.foeImg = { frames: this.frames(foeSet, true), flip: true, tone: foeTone };
     this.words = [];
     const plan = show.kind === 'ult' ? ULT[hero][era].dmg : show.kind === 'combo' ? 100 : show.stance ? 30 : ACT_TOTAL[hero][era], share = show.kind === 'act' ? 1 : .62;

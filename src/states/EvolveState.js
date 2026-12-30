@@ -2,6 +2,8 @@
 import { panel, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { wrap } from '../core/Assets.js';
 import { PETS, stageOf } from '../data/pets.js';
+import { beastOf } from '../data/divine.js';
+import { FUSIONS } from '../data/fusions.js';
 
 const BURST = 110;
 export class EvolveState {
@@ -30,11 +32,16 @@ export class EvolveState {
     if (!done && egg) this.drawEgg(ctx, X + shake, Y);
     else if (!done) {
       const swap = age > 50 && Math.floor(age / Math.max(3, 14 - age / 10)) % 2;
-      assets.draw(ctx, name(swap ? stage : stage - 1), X - 104 + shake, Y - 144, { scale: 2, mode: age > 40 ? 'white' : null });
-    } else assets.draw(ctx, name(stage), X - 104, Y - 144, { scale: 2 });
+      this.body(ctx, name(swap ? stage : stage - 1), swap, X + shake, Y, age > 40 ? 'white' : null);
+    } else this.body(ctx, name(stage), true, X, Y, null);
     if (done && age < BURST + 18) { ctx.fillStyle = `rgba(255,255,255,${1 - (age - BURST) / 18})`; ctx.fillRect(0, 0, 240, 320); }
-    put(egg ? (done ? 'BẠN MỚI!' : 'CÓ GÌ ĐÓ CỰA QUẬY...') : done ? 'TIẾN HÓA!' : 'PET ĐANG BIẾN ĐỔI...', 120, 14, { align: 'center', bold: true, scale: done ? 2 : 1, color: '#ffe9a8', shadow: '#5a2412' });
-    if (!done) return;
+    put(egg ? (done ? 'BẠN MỚI!' : 'CÓ GÌ ĐÓ CỰA QUẬY...') : done ? 'TIẾN HÓA!' : `${this.kind} ĐANG BIẾN ĐỔI...`, 120, 14, { align: 'center', bold: true, scale: done ? 2 : 1, color: '#ffe9a8', shadow: '#5a2412' });
+    if (done) this.card(ctx, put, tick);
+  }
+  get kind() { return 'PET'; }
+  body(ctx, name, fresh, x, y, mode) { this.engine.assets.draw(ctx, name, x - 104, y - 144, { scale: 2, mode }); }
+  card(ctx, put, tick) {
+    const { info, stage, egg } = this;
     panel(ctx, 6, 196, 228, 102, 'dark');
     put(info.forms[stage - 1], 14, 202, { bold: true, color: YELLOW });
     put(`BẬC ${stage}/3`, 226, 202, { bold: true, align: 'right', color: GOLD });
@@ -56,5 +63,25 @@ export class EvolveState {
     }
     ctx.fillStyle = INK;
     if (age > 40) for (let i = 0; i < Math.min(12, (age - 40) / 5); i++) ctx.fillRect(x - 14 + i * 2, y - 26 + (i % 4 < 2 ? i % 4 * 3 : 6 - i % 4 * 2), 2, 2);   // vết nứt
+  }
+}
+/** Thần thú của ba tướng Phần 2 lớn lên sau một màn: cùng sân khấu, hình khác và lời khác. was: số thứ tự hình cũ. */
+export class BeastGrowState extends EvolveState {
+  constructor(unit, was) {
+    const beast = beastOf(unit);
+    super({ id: 'fox', exp: 0 }, { owner: unit });
+    Object.assign(this, { info: beast, beast, was: was - 1 });
+  }
+  get kind() { return 'THẦN THÚ'; }
+  body(ctx, _, fresh, x, y, mode) { this.engine.assets.stand(ctx, `divine_${this.beast.id}_${fresh ? this.beast.form : this.was}_${Math.floor(this.engine.tick / 22) % 2}`, x, y + 8, { mode }); }
+  card(ctx, put, tick) {
+    const { beast, owner } = this;
+    panel(ctx, 6, 196, 228, 102, 'dark');
+    put(beast.forms[beast.form], 14, 202, { bold: true, color: YELLOW });
+    put(`HÌNH ${beast.form + 1}/5`, 226, 202, { bold: true, align: 'right', color: GOLD });
+    put(`${beast.gain} +${Object.values(beast.p)[0][beast.form]}`, 14, 218, { bold: true, color: beast.col });
+    put(beast.art.name, 14, 234, { bold: true, color: '#ffb04a' }); put('mạnh thêm', 226, 234, { align: 'right', color: CREAM });
+    wrap(`Hợp thể với ${owner.name} giờ thành ${FUSIONS[beast.id].forms[beast.form]}.`, 35).forEach((l, i) => put(l, 14, 252 + i * 14, { color: CREAM }));
+    if (tick % 60 < 42) put('Z / BẤM', 232, 304, { align: 'right', color: YELLOW });
   }
 }

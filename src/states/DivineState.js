@@ -43,12 +43,12 @@ export class DivineState {
       wrap(this.unitOf(id) ? `Thắng màn ${info.from.slice(7)} "${STAGES[info.from].name}" thì gặp.` : `${UNITS[id].name} chưa ở trong đội.`, 36).forEach((l, i) => put(l, 10, 240 + i * 13, { color: CREAM }));
     } else {
       put(open ? info.forms[form] : '? ? ?', 10, 223, { bold: true, color: open ? YELLOW : DIM });
-      put(ERAS[form + 1] || 'BUỔI ĐẦU', 230, 223, { align: 'right', color: beast.form === form ? GOLD : DIM });
+      put(info.grow ? `HÌNH ${form + 1}/5` : ERAS[form + 1] || 'BUỔI ĐẦU', 230, 223, { align: 'right', color: beast.form === form ? GOLD : DIM });
       if (open) {
         put(`${info.gain} +${Object.values(info.p)[0][form]}${info.art.foe ? `   Uy lực ×${(info.art.foe.hurt + GROW_HURT * form).toFixed(2).replace('.', ',')}` : ''}`, 10, 237, { color: info.col });
         put(info.art.name, 10, 251, { bold: true, color: '#ffb04a' });
         wrap(info.art.note, 37).slice(0, 2).forEach((l, i) => put(l, 10, 264 + i * 13, { color: CREAM }));
-      } else wrap(`Khi ${UNITS[id].name} bước sang ${ERAS[form + 1]}, thần thú tự tiến hóa thành hình này.`, 36).forEach((l, i) => put(l, 10, 240 + i * 13, { color: CREAM }));
+      } else wrap(info.grow ? `Thắng xong màn ${info.grow[form - 1].slice(7)}, thần thú tự lớn thành hình này.` : `Khi ${UNITS[id].name} bước sang ${ERAS[form + 1]}, thần thú tự tiến hóa thành hình này.`, 36).forEach((l, i) => put(l, 10, 240 + i * 13, { color: CREAM }));
     }
     ['◄ TRƯỚC', 'QUAY LẠI', 'SAU ►'].forEach((t, i) => { panel(ctx, 2 + i * 79, 296, 78, 22, 'dark'); put(t, 41 + i * 79, 301, { align: 'center', bold: true, color: CREAM }); });
   }

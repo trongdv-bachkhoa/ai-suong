@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { DIVINE_IDS, beastOf } from '../src/data/divine.js';
+import { DIVINE_IDS, LATE_IDS, beastOf } from '../src/data/divine.js';
 import { FUSIONS, FUSE_TURNS, fuseOf } from '../src/data/fusions.js';
 import { World } from '../src/core/World.js';
 import { perk, titleOf, weaponsOf, itemOf, equip } from '../src/core/Unit.js';
@@ -10,9 +10,9 @@ import { resolveBattle, mendOf } from '../src/core/Combat.js';
 import { wrap } from '../src/core/Assets.js';
 
 const { chars } = JSON.parse(fs.readFileSync(new URL('../assets/font/pixelviet.json', import.meta.url)));
-const ready = (id, chapter = 'chapter17') => { const w = World.create(chapter, 5), u = w.find(id); u.rage = 100; return { w, u }; };
+const ready = (id, chapter = LATE_IDS.includes(id) ? 'chapter30' : 'chapter17') => { const w = World.create(chapter, 5), u = w.find(id); u.rage = 100; return { w, u }; };
 
-test('hợp thể: đủ bảy tướng, năm dáng, chữ có trong phông và vừa khung', () => {
+test('hợp thể: đủ mười tướng, năm dáng, chữ có trong phông và vừa khung', () => {
   assert.deepEqual(Object.keys(FUSIONS).sort(), [...DIVINE_IDS].sort());
   for (const [id, f] of Object.entries(FUSIONS)) {
     assert.equal(new Set(f.forms).size, 5, id);
@@ -23,6 +23,10 @@ test('hợp thể: đủ bảy tướng, năm dáng, chữ có trong phông và 
   for (let e = 1; e <= 5; e++) {   // 7 khung 208x196 và 2 khung bản đồ 40x40, 7 hàng
     const b = fs.readFileSync(new URL(`../assets/era/f${e}.png`, import.meta.url));
     assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [208 * 7 + 80, 196 * 7]);
+  }
+  for (const id of LATE_IDS) {   // áo thăng bậc và năm dáng của từng người Phần 2
+    const b = fs.readFileSync(new URL(`../assets/era/late_${id}.png`, import.meta.url));
+    assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [208 * 7 + 80, 196 * 6]);
   }
 });
 test('hợp thể: cần thần thú và đầy nộ, không mất lượt, mỗi màn một lần', () => {

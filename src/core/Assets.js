@@ -3,6 +3,7 @@ import { PET_IDS } from '../data/pets.js';
 import { classOf, stanceOf, styleKey, isRisen, isPromoted } from './Unit.js';
 import { BOSSES } from '../data/bosses.js';
 import { fuseOf } from '../data/fusions.js';
+import { LATE_IDS } from '../data/divine.js';
 
 /** Đang chơi mà mất mạng thì cứ ba giây thử lại, không để game đứng hình; lúc mở game thì báo lỗi sau vài lần. */
 const loadImage = (src, tries = 3) => new Promise((ok, fail) => {
@@ -52,8 +53,8 @@ export class Assets {
     a.atlas = await loadImage(root + a.manifest.atlas);
     a.tinted = new Map();
     a.root = root;
-    const [pets, divine, foebeasts] = await Promise.all(['pets', 'divine', 'era/foebeasts'].map(n => loadImage(`${root}assets/${n}.png`)));
-    a.sheets = { pets, divine, foebeasts };
+    const [pets, divine, divine2, foebeasts] = await Promise.all(['pets', 'divine', 'divine2', 'era/foebeasts'].map(n => loadImage(`${root}assets/${n}.png`)));
+    a.sheets = { pets, divine, divine2, foebeasts };
     for (let i = 0; i < foebeasts.height / 146; i++) for (const f of [0, 1]) a.manifest.sprites[`foebeast_${i}_${f}`] = { sheet: 'foebeasts', x: f * 180, y: i * 146, w: 180, h: 146, fw: 180, fh: 142, ox: 0, oy: 0 };
     a.cutPets();
     a.cutDivine();
@@ -68,10 +69,10 @@ export class Assets {
       for (const f of [0, 1]) put(`petmap_${id}_${stage}_${f}`, W * 9 + (s * 2 + f) * M, r * H, M, M, 2);
     }));
   }
-  /** Tấm thần thú do tools/divine.py vẽ: mỗi hàng một con, năm thời đại x hai nhịp, hình lớn rồi hình bản đồ. */
+  /** Hai tấm thần thú do tools/divine.py vẽ (tấm sau là ba con của Phần 2): mỗi hàng một con, năm thời đại x hai nhịp, hình lớn rồi hình bản đồ. */
   cutDivine() {
     const W = 180, H = 146, M = 40;
-    DIVINE_ROWS.forEach((id, r) => { for (let i = 0; i < 10; i++) for (const [kind, x, w, h] of [['divine', i * W, W, H], ['divinemap', W * 10 + i * M, M, M]]) this.manifest.sprites[`${kind}_${id}_${i >> 1}_${i % 2}`] = { sheet: 'divine', x, y: r * H, w, h, fw: w, fh: h - (kind === 'divine' ? 4 : 1), ox: 0, oy: 0 }; });
+    for (const [sheet, ids] of [['divine', DIVINE_ROWS], ['divine2', LATE_IDS]]) ids.forEach((id, r) => { for (let i = 0; i < 10; i++) for (const [kind, x, w, h] of [['divine', i * W, W, H], ['divinemap', W * 10 + i * M, M, M]]) this.manifest.sprites[`${kind}_${id}_${i >> 1}_${i % 2}`] = { sheet, x, y: r * H, w, h, fw: w, fh: h - (kind === 'divine' ? 4 : 1), ox: 0, oy: 0 }; });
   }
   /** Bộ hình riêng cho `who`: chép mọi khung của bộ `from`, nhuộm sang màu `col`, sáng thêm bằng `glow`. */
   dress(who, from, col, glow) {
@@ -126,6 +127,22 @@ export class Assets {
       for (const kind of ['idle', 'side']) for (let i = 0; i < 4; i++) put(`map_${key}_${id}_${kind}_${i}`, W * 7 + (i % 2) * M, M, M, M);
     });
     this.sheets[key] = img;
+  }
+  /**
+   * Hình của ba tướng Phần 2 có trong `units` (tools/era/late.py): hàng đầu là áo thăng bậc, năm hàng sau là năm dáng hợp thể.
+   * Mỗi hàng 7 khung 208x196 rồi 2 khung bản đồ 40x40, giống tấm hợp thể của bảy tướng.
+   */
+  async loadLate(units) {
+    const W = 208, H = 196, M = 40, names = { idle_0: 0, idle_1: 1, idle_2: 0, idle_3: 1, run_0: 2, atk_0: 3, atk_1: 3, atk_2: 2, atk_3: 4, atk_4: 5, raise_0: 6 };
+    await Promise.all(LATE_IDS.filter(id => units.some(u => u.defId === id && u.team === 'player') && !this.sheets[`late_${id}`]).map(async id => {
+      const sheet = `late_${id}`, img = await loadImage(`${this.root}assets/era/${sheet}.png`, Infinity);
+      for (let r = 0; r < 6; r++) {
+        const set = r ? `fuse${r}_${id}` : sheet, cutTop = r ? 0 : 40, put = (name, x, y, w, h, fh, ox = 0) => { this.manifest.sprites[name] = { sheet, x, y, w, h, fw: w, fh, ox, oy: 0 }; };
+        for (const [n, i] of Object.entries(names)) put(`battle_${set}_${n}`, i * W, r * H + cutTop, W, H - cutTop, 171 - cutTop, 5);
+        for (const kind of ['idle', 'side']) for (let i = 0; i < 4; i++) put(`map_${set}_${kind}_${i}`, W * 7 + (i % 2) * M, r * H, M, M, M);
+      }
+      this.sheets[sheet] = img;
+    }));
   }
   /** Trùm khổng lồ của thời đại e (tools/titans.py): hàng trên 8 ô bản đồ 240x160, hàng dưới 6 ô giao tranh 240x196. */
   async loadTitan(id) {
@@ -237,6 +254,7 @@ export class Assets {
   unitSet(u, kind) {
     const fused = fuseOf(u), fuse = fused && `${kind}_fuse${fused.form + 1}_${fused.id}`;
     if (fuse && this.has(`${fuse}_idle_0`)) return fuse;
+    if (isRisen(u) && ['AXE', 'LANCE'].indexOf(stanceOf(u)) < 0 && this.has(`${kind}_late_${u.defId}_idle_0`)) return `${kind}_late_${u.defId}`;
     if (!u.fury && this.has(`${kind}_own_${u.defId}_idle_0`)) return `${kind}_own_${u.defId}`;
     const key = u.defId === 'accor' ? null : styleKey(u)?.toLowerCase(), first = names => names.find(n => this.has(`${n}_idle_0`));
     if (u.era) {

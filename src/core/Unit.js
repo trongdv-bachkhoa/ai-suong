@@ -8,7 +8,7 @@ import { STAT } from '../data/text.js';
 import { ITEMS, ANYWHERE } from '../data/weapons.js';
 import { forged } from '../data/forge.js';
 import { ERA_TITLES, ERA_ARMS, RISE_LEVEL, RISE_POWER, RISE_TITLES, RISE_GAIN } from '../data/eras.js';
-import { SKILLS, ERA_SKILLS, RAGE_MAX } from '../data/skills.js';
+import { SKILLS, ERA_SKILLS, LATE_SKILLS, RAGE_MAX } from '../data/skills.js';
 import { gearVal } from '../data/gear.js';
 import { ELEMENTS, HOME_ELEMENT, EL, COMBO } from '../data/elements.js';
 import { STYLES } from '../data/styles.js';
@@ -89,12 +89,12 @@ function shapeOf(u) {
 /** Số bước đi được lúc này: cưỡi ngựa thì thêm, bị sương làm chậm thì bớt. */
 export const movOf = u => (classOf(u).fixed ? 0 : Math.max(1, u.stats.mov + (classOf(u).mov || 0) + (u.leap || 0) + sectVal(u, 'longky', 'mov') + perk(u, 'mov') - (u.chill ? EL.chill.mov : 0)));
 /** Tên lớp hiện trên màn hình: theo thời đại, theo thế ngựa. */
-export const titleOf = u => fuseOf(u)?.forms[fuseOf(u).form] || (u.team === 'player' && (isRisen(u) ? RISE_TITLES : ERA_TITLES)[stanceOf(u) === 'LANCE' ? 'mounted' : u.defId]?.[u.era - 2]) || classOf(u).name;
+export const titleOf = u => fuseOf(u)?.forms[fuseOf(u).form] || (u.team === 'player' && (isRisen(u) ? RISE_TITLES : ERA_TITLES)[stanceOf(u) === 'LANCE' && u.defId === 'accor' ? 'mounted' : u.defId]?.[u.era - 2]) || classOf(u).name;
 /** Đã thăng bậc trong thời đại đang sống chưa. */
 export const isRisen = u => u.team === 'player' && u.era > 1 && u.rise === u.era;
 /** Chân dung: quân ta đổi theo thời đại và theo lần thăng cấp. */
 export function faceOf(u) {
-  if (u.team !== 'player' || !RISE_GAIN[u.defId]) return u.face;
+  if (u.team !== 'player' || !RISE_GAIN[u.defId] || (LATE_SKILLS[u.defId] && !isRisen(u))) return u.face || UNITS[u.defId].face;
   return u.era > 1 ? `face_era${u.era}_${u.defId}${isRisen(u) ? '_up' : ''}_0` : isPromoted(u) ? `face_era1_${u.defId}_0` : UNITS[u.defId].face;
 }
 export const elementOf = u => ELEMENTS[u.element] || null;
@@ -134,7 +134,7 @@ export function skillOf(u) {
   if (u.guest) return u.ally ? { ...BOSSES[u.defId].skill, power: ALLY_POWER + ALLY_GROW * (u.bond || 0) } : null;
   const s = SKILLS[u.classId];
   if (!s) return null;
-  if (u.era) return { ...s, name: ERA_SKILLS[u.defId]?.[u.era - 2] || s.name, power: s.power + (isRisen(u) ? RISE_POWER : 0) };
+  if (u.era) return { ...s, name: ERA_SKILLS[u.defId]?.[u.era - 2] || (isRisen(u) && LATE_SKILLS[u.defId]) || s.name, power: s.power + (isRisen(u) ? RISE_POWER : 0) };
   const stance = stanceOf(u), name = COMBO[stance]?.[u.element];   // Accor: vũ khí ghép với hệ
   if (!name) return s;
   const own = stance === 'SWORD' && u.element === 'frost';   // kiếm + Sương là chiêu gốc: Sương Trảm, thăng cấp thành Vạn Sương Trảm

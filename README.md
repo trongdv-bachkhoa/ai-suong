@@ -34,13 +34,13 @@ src/data/arts.js           108 chiêu: mỗi phái sáu chiêu (luật gốc, n�
 src/data/drills.js         chiêu của từng loại lính
 src/data/foes.js           quân địch và vũ khí của các chương sau
 src/data/endings.js        năm cái kết: ba của Phần 1, hai của Phần 2
-src/data/divine.js         bảy thần thú, năm hình dạng theo thời đại; hình ở assets/divine.png do tools/divine.py vẽ; cảnh ở states/VowState.js, DescendState.js, DivineState.js
-src/data/fusions.js        hợp thể tướng với thần thú trong ba lượt, chiêu riêng; hình ở assets/era/f1..f5.png do tools/era/fusesheet.py vẽ; cảnh ở states/FuseState.js
+src/data/divine.js         mười thần thú, năm hình dạng theo thời đại (ba tướng Phần 2 lớn theo màn, xem `grow`); hình ở assets/divine.png và divine2.png do tools/divine.py vẽ; cảnh ở states/VowState.js, DescendState.js, DivineState.js
+src/data/fusions.js        hợp thể tướng với thần thú trong ba lượt, chiêu riêng; hình ở assets/era/f1..f5.png do tools/era/fusesheet.py vẽ, của ba tướng Phần 2 ở late_*.png do tools/era/late.py vẽ (gồm cả áo thăng bậc); cảnh ở states/FuseState.js
 src/data/duels.js          thú khổng lồ của trùm (hình ở assets/era/foebeasts.png do tools/foebeasts.py vẽ); luật đấu ở core/Duel.js, cảnh ở states/DuelState.js
 src/data/allies.js         trợ tướng: chín trùm thu nhận được, sức riêng, chuyện trò; trại dùng states/AllyState.js
 src/data/forge.js          rèn vũ khí: bậc, linh, giá; itemOf() trong core/Unit.js trả về món đã rèn; màn hình ở states/ForgeState.js
 src/data/town.js           kinh thành: sáu công trình ba tầng; tranh vẽ ở core/TownArt.js, màn hình ở states/TownState.js
-src/data/bonds.js          tình đồng đội: 12 cặp, bậc thân, đòn đánh đôi, chuyện riêng; luật ở World (mateOf, warm), Combat (duoStrike); màn hình ở states/BondState.js
+src/data/bonds.js          tình đồng đội: 20 cặp, bậc thân, đòn đánh đôi, chuyện riêng; luật ở World (mateOf, warm), Combat (duoStrike); màn hình ở states/BondState.js
 src/data/blessings.js      Tháp vô tận: phúc lành; tầng sinh ở data/maps/tower.js, luật ở core/Tower.js, màn hình ở states/TowerState.js
 src/data/realm.js          Chinh Phạt Thiên Hạ: các nước, tên đất, giá, việc trong mùa; luật ở core/Realm.js, vẽ ở core/RealmArt.js, trận ở data/maps/realm.js, màn hình ở states/RealmState.js
 src/data/pets.js           bảy con pet, ba bậc tiến hóa; hình ở assets/pets.png do tools/pets.py vẽ; trại dùng states/PetState.js

@@ -12,7 +12,7 @@ import { MapState } from './MapState.js';
 import { EraState } from './EraState.js';
 import { PromoteState } from './PromoteState.js';
 import { PetState } from './PetState.js';
-import { EvolveState } from './EvolveState.js';
+import { EvolveState, BeastGrowState } from './EvolveState.js';
 import { VowState } from './VowState.js';
 import { ForgeState } from './ForgeState.js';
 import { TownState } from './TownState.js';
@@ -56,6 +56,7 @@ export class WorldState {
   save() { Save.write(this.world.snapshot()); }
   async enter() {
     await this.engine.assets.loadEra(this.world.chapter.era);
+    await this.engine.assets.loadLate(this.world.units);
     const { engine, world } = this;
     engine.audio.music('title');
     this.land = paintWorld(engine.assets, this.page);
@@ -75,6 +76,8 @@ export class WorldState {
       if (u && beastOf(u)) await engine.open(new VowState(u));
     }
     if (world.state.vows) { delete world.state.vows; engine.audio.music('title'); this.save(); }
+    for (const [id, was] of world.state.grew || []) { const u = world.find(id); if (u && beastOf(u)) await engine.open(new BeastGrowState(u, was)); }
+    if (world.state.grew) { delete world.state.grew; this.save(); }
     const { egg } = world.state, row = egg && world.pets().find(r => r.pet.id === egg);
     if (row) { await engine.open(new EvolveState(row.pet, { owner: row.owner, egg: true })); delete world.state.egg; this.save(); }
     const { chat } = world.state;

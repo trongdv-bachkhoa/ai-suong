@@ -1,6 +1,7 @@
 // Thần thú: mỗi tướng chỉ có một con, không đổi chủ được. Quy phục sau khi thắng màn `from`, rồi tự tiến hóa mỗi khi chủ sang thời đại mới.
 // forms: tên theo năm thời đại, cùng thứ tự với năm hình trong assets/divine.png. p: sức cộng cho chủ theo thời đại (tên khóa như nội công, xem perk trong Unit.js).
 // art: chiêu giáng thế, mỗi màn một lần, cùng cách khai với chiêu phái trong arts.js; foe.hurt mạnh thêm GROW_HURT mỗi thời đại. fx: [bảng màu, [hai hiệu ứng]].
+// grow: ba tướng của Phần 2 sống trọn trong một thời, nên con của họ lớn theo màn đã qua: thắng xong màn thứ i trong danh sách thì sang hình i + 2.
 // vow: lời dẫn lúc quy phục, mỗi câu tối đa 4 dòng 35 chữ. oath: câu tướng nói. note tối đa 3 dòng 36 chữ.
 export const DIVINE = {
   accor: {
@@ -52,8 +53,31 @@ export const DIVINE = {
     vow: ['Trên đỉnh núi tuyết có một mặt trống đồng vùi trong băng. Sisa đặt tay lên, băng tan.', 'Hình con chim khắc trên mặt trống chớp mắt, rồi vỗ cánh bay ra.'],
     oath: 'Bay lâu như vậy chắc mỏi lắm. Xuống đây nghỉ với bọn ta.', bow: 'Chim lạc đậu xuống vai Sisa. Trống đồng tự ngân lên một tiếng.',
   },
+  young: {
+    from: 'chapter22', grow: ['chapter23', 'chapter25', 'chapter27', 'chapter29'], name: 'NGHÊ ĐÁ', forms: ['NGHÊ GIỮ CỔNG', 'NGHÊ VÀNG', 'NGHÊ THÉP', 'NGHÊ QUANG', 'NGHÊ TINH TÚ'], col: '#8fd0ff', sfx: 'roar',
+    p: { wall: [1, 1, 2, 2, 3] }, gain: 'Bớt đau',
+    art: { name: 'NGHÊ GẦM GIỮ CỔNG', r: 3, foe: { hurt: 0.4, chill: true }, ally: { boon: { dmg: 2, wall: 3 } }, fx: ['ice', ['quake', 'halo']], note: 'Trong 3 ô: địch mất máu, bị chậm. Bạn thêm 2 sát lực, bớt 3 đau.' },
+    vow: ['Trước cổng thành cũ có con nghê đá. Hồi nhỏ, ngày nào cậu cũng xoa đầu nó rồi mới đi học.', 'Đêm nước mất, cổng sập. Con nghê bị vùi dưới gạch, mắt vẫn mở, chờ tiếng chân quen.'],
+    oath: 'Ta về trễ quá phải không? Đi thôi. Lần này ta không bỏ ngươi lại.', bow: 'Đá nứt ra từng mảng. Nghê hắt hơi một cái, rồi đặt quả cầu dưới chân cậu.',
+  },
+  mai: {
+    from: 'chapter23', grow: ['chapter24', 'chapter26', 'chapter28', 'chapter29'], name: 'PHỤNG HOÀNG', forms: ['PHỤNG LỬA', 'PHỤNG VÀNG', 'PHỤNG BẠC', 'PHỤNG NEON', 'PHỤNG BÌNH MINH'], col: '#ffb45a', sfx: 'rise',
+    p: { dodge: [3, 4, 6, 8, 10] }, gain: 'Né',
+    art: { name: 'PHỤNG VŨ BÌNH MINH', r: 3, foe: { hurt: 0.4 }, ally: { heal: 8, boon: { hit: 15 } }, fx: ['fire', ['burst', 'shafts']], note: 'Trong 3 ô: địch mất máu nặng, bạn hồi 8 máu và thêm 15 trúng.' },
+    vow: ['Bà của Mai để lại một quả trứng nguội ngắt, dặn: nó chỉ nở vào buổi sáng đầu tiên của ngày mai.', 'Ngày mai bị lấy mất rồi. Vậy mà đêm nay, trong túi áo cháu, vỏ trứng ấm dần lên.'],
+    oath: 'Suỵt, đừng khóc. Chưa có sáng thì mình tự làm ra một buổi.', bow: 'Phụng hoàng xòe cánh. Con rồng vàng nhích sang một bên, nhường nó nửa chỗ nằm.',
+  },
+  mistking: {
+    from: 'chapter28', grow: ['chapter28', 'chapter28', 'chapter29', 'chapter29'], name: 'RÙA SƯƠNG', forms: ['RÙA CÕNG BIA', 'RÙA CÕNG CHÙA', 'RÙA PHÁO ĐÀI', 'RÙA QUANG', 'RÙA THIÊN THU'], col: '#b8a0ff', sfx: 'heavy',
+    p: { regen: [1, 1, 2, 3, 3] }, gain: 'Mỗi lượt hồi',
+    art: { name: 'NGÀN NĂM SƯƠNG PHỦ', r: 3, foe: { hurt: 0.3, venom: 2, chill: true }, ally: { boon: { wall: 4 } }, fx: ['dark', ['vortex', 'quake']], note: 'Trong 3 ô: địch mất máu, 2 lớp độc, bị chậm. Bạn bớt 4 đau.' },
+    vow: ['Rồng của Varkas ở lại giữ dân. Ông xuống hồ một mình, và mặt hồ tự nhô lên thành cái mai.', 'Con rùa đã sống lâu hơn mọi triều vua. Trên lưng nó khắc tên những người bị quên.'],
+    oath: 'Khắc tên ta sau cùng thôi nhé. Ta còn vài việc phải sửa.', bow: 'Rùa gật đầu, chậm đến mức sương tan rồi nó mới gật xong.',
+  },
 };
+/** Ba tướng của Phần 2. */
+export const LATE_IDS = Object.keys(DIVINE).filter(id => DIVINE[id].grow);
 export const DIVINE_IDS = Object.keys(DIVINE);
 export const GROW_HURT = 0.05;
-/** Thần thú đang theo u ({...DIVINE, id, form 0..4}), null nếu chưa có. u.divine do World.bind đặt theo màn. */
-export const beastOf = u => (u.divine && u.team === 'player' && !u.guest && DIVINE[u.defId] ? { ...DIVINE[u.defId], id: u.defId, form: Math.max(0, (u.era || 1) - 1) } : null);
+/** Thần thú đang theo u ({...DIVINE, id, form 0..4}), null nếu chưa có. u.divine do World.bind đặt theo màn: true, hoặc số thứ tự của hình với ba tướng Phần 2. */
+export const beastOf = u => (u.divine && u.team === 'player' && !u.guest && DIVINE[u.defId] ? { ...DIVINE[u.defId], id: u.defId, form: DIVINE[u.defId].grow ? (+u.divine || 1) - 1 : Math.max(0, (u.era || 1) - 1) } : null);

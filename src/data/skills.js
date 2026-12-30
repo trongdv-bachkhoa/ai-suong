@@ -39,3 +39,5 @@ export const ERA_SKILLS = {
   rina: ['HOA RƠI MỘT KIẾM', 'SÁT NA', 'PHÂN THÂN NEON', 'BÁT KIẾM QUỶ'],
   boren: ['GẤU THẦN GIẬN', 'BÃO ĐẠN', 'NẮM ĐẤM TÊN LỬA', 'KÉO MẶT TRĂNG'],
 };
+/** Tuyệt chiêu của ba tướng Phần 2 sau khi thăng bậc. */
+export const LATE_SKILLS = { young: 'KIẾM CỦA NGÀY ĐẦU', mai: 'KÉO MẶT TRỜI LÊN', mistking: 'NGHÌN THU TRONG CHỚP' };

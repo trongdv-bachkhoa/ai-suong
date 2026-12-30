@@ -1,18 +1,22 @@
-// Tình đồng đội ở trại: xem mười hai cặp, nghe chuyện riêng bên bếp lửa.
+// Tình đồng đội ở trại: xem các cặp (mỗi trang mười hai), nghe chuyện riêng bên bếp lửa.
 import { panel, heart, Dialog, INK, GOLD, CREAM, YELLOW, DIM } from '../core/UI.js';
 import { wrap } from '../core/Assets.js';
 import { BONDS, BOND_IDS, BOND_AT, BOND_NAMES, BOND_EDGE } from '../data/bonds.js';
 import { UNITS } from '../data/units.js';
 
-const LIST = 172, ROW = 20, PINK = '#ff6a9a';
+const LIST = 172, ROW = 20, PAGE = 12, PINK = '#ff6a9a';
 export class BondState {
   /** tale: [mã, bậc], vào là kể luôn chuyện đó rồi đóng. */
   constructor(world, save, tale = null) {
     Object.assign(this, { world, save, tale, scene: null, born: 0 });
-    this.at = Math.max(0, BOND_IDS.indexOf(tale?.[0] || world.untold()[0]?.[0] || BOND_IDS.reduce((a, b) => (world.state.bonds[b] > world.state.bonds[a] ? b : a))));
+    this.ids = BOND_IDS.filter(id => world.knows(id));   // cặp có người chưa gặp thì chưa hiện
+    this.at = Math.max(0, this.ids.indexOf(tale?.[0] || world.untold()[0]?.[0] || this.ids.reduce((a, b) => (world.state.bonds[b] > world.state.bonds[a] ? b : a))));
   }
   async enter() { if (this.tale) { await this.tell(...this.tale); this.engine.close(this); } }
-  get id() { return BOND_IDS[this.at]; }
+  get id() { return this.ids[this.at]; }
+  get page() { return Math.floor(this.at / PAGE); }
+  get pages() { return Math.ceil(this.ids.length / PAGE); }
+  turn() { this.at = (this.page + 1) % this.pages * PAGE; this.engine.audio.play('move'); }
   here(id) { return BONDS[id].pair.every(k => this.world.find(k)); }
   /** Chuyện sẽ kể khi bấm: chuyện mới trước, hết rồi thì nghe lại lần lượt. */
   nextTale() {
@@ -35,14 +39,14 @@ export class BondState {
     const { audio } = this.engine;
     if (this.scene) return;
     if (a === 'cancel') { audio.play('cancel'); return this.engine.close(this); }
-    const d = { left: -1, right: 1, up: -2, down: 2 }[a], n = BOND_IDS.length;
+    const d = { left: -1, right: 1, up: -2, down: 2 }[a], n = this.ids.length;
     if (d) { this.at = (this.at + d + n) % n; audio.play('move'); }
     if (a === 'ok') { const i = this.nextTale(); if (i === null) audio.play('miss'); else { audio.play('ok'); this.tell(this.id, i); } }
   }
   click(x, y) {
-    if (y >= 296) return this.key(x < 120 ? 'ok' : 'cancel');
-    const i = Math.floor((y - LIST) / ROW) * 2 + (x < 120 ? 0 : 1);
-    if (y >= LIST && BOND_IDS[i]) { if (i === this.at) this.key('ok'); else { this.at = i; this.engine.audio.play('move'); } }
+    if (y >= 296) { if (this.pages < 2) return this.key(x < 120 ? 'ok' : 'cancel'); return x < 80 ? this.key('ok') : x < 160 ? this.turn() : this.key('cancel'); }
+    const i = this.page * PAGE + Math.floor((y - LIST) / ROW) * 2 + (x < 120 ? 0 : 1);
+    if (y >= LIST && this.ids[i]) { if (i === this.at) this.key('ok'); else { this.at = i; this.engine.audio.play('move'); } }
   }
   update() {}
   draw(ctx) { if (this.scene) this.drawFire(ctx); else this.drawBook(ctx); }
@@ -79,7 +83,7 @@ export class BondState {
     const put = (t, x, y, opt) => assets.text(ctx, t, x, y, { shadow: INK, ...opt });
     ctx.fillStyle = '#0a1230'; ctx.fillRect(0, 0, 240, 320);
     panel(ctx, 2, 2, 236, 20, 'dark');
-    put('TÌNH ĐỒNG ĐỘI', 10, 6, { bold: true }); put(`${BOND_IDS.filter(k => world.bondLv(k)).length}/${BOND_IDS.length}`, 230, 6, { align: 'right', bold: true, color: GOLD });
+    put('TÌNH ĐỒNG ĐỘI', 10, 6, { bold: true }); put(`${this.ids.filter(k => world.bondLv(k)).length}/${this.ids.length}`, 230, 6, { align: 'right', bold: true, color: GOLD });
     panel(ctx, 2, 24, 236, 146);
     b.pair.forEach((k, i) => {
       const x = i ? 180 : 10;
@@ -98,14 +102,15 @@ export class BondState {
     put(duo ? `ĐÁNH ĐÔI ${e.odds}%` : 'mở ở BẠN BÈ', 231, 126, { align: 'right', color: duo ? YELLOW : DIM });
     put(`${lv ? 'Đứng cạnh nhau' : 'Khi MỚI QUEN'}:`, 9, 140, { color: CREAM });
     put([e.dmg ? `CÔNG +${e.dmg}  THỦ +${e.def}  ` : '', `TRÚNG +${e.hit}  NÉ +${e.avo}`].join(''), 9, 153, { color: lv ? '#a8f07a' : DIM });
-    BOND_IDS.forEach((k, i) => {
-      const x = 2 + (i % 2) * 119, y = LIST + (i >> 1) * ROW, on = i === this.at, n = world.bondLv(k), live = this.here(k);
+    this.ids.slice(this.page * PAGE, (this.page + 1) * PAGE).forEach((k, i) => {
+      const x = 2 + (i % 2) * 119, y = LIST + (i >> 1) * ROW, on = k === id, n = world.bondLv(k), live = this.here(k);
       panel(ctx, x, y, 117, ROW - 1, on ? 'blue' : 'dark');
-      put(BONDS[k].pair.map(p => UNITS[p].name).join('-'), x + 6, y + 4, { bold: on, color: !live ? DIM : on ? YELLOW : CREAM });
+      put(BONDS[k].pair.map(p => p === 'young' ? 'A.TRẺ' : UNITS[p].name).join('-'), x + 6, y + 4, { bold: on, color: !live ? DIM : on ? YELLOW : CREAM });
       if (news.some(([t]) => t === k)) put('MỚI', x + 111, y + 4, { align: 'right', bold: true, color: tick % 40 < 26 ? '#ffb04a' : YELLOW });
       else for (let j = 0; j < n; j++) heart(ctx, x + 102 - j * 10, y + 6, live ? PINK : '#6a4a5e', null);
     });
     const label = !ok ? 'ĐANG VẮNG' : tale === null ? 'CHƯA THÂN' : news.some(([t]) => t === id) ? 'NGHE CHUYỆN' : 'NGHE LẠI';
-    [[label, tale !== null], ['QUAY LẠI', true]].forEach(([t, live], i) => { panel(ctx, 2 + i * 119, 296, 117, 22, i ? 'dark' : 'blue'); put(t, 60 + i * 119, 301, { align: 'center', bold: true, color: live ? i ? CREAM : YELLOW : DIM }); });
+    const more = this.pages > 1, bar = [[label, tale !== null], ...(more ? [[`TRANG ${this.page + 1}/${this.pages}`, true]] : []), ['QUAY LẠI', true]], w = more ? 79 : 119;
+    bar.forEach(([t, live], i) => { panel(ctx, 2 + i * w, 296, w - 2, 22, i ? 'dark' : 'blue'); put(t, w / 2 + i * w, 301, { align: 'center', bold: true, color: live ? i ? CREAM : YELLOW : DIM }); });
   }
 }

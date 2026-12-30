@@ -39,8 +39,8 @@ export const FOE_BEASTS = {
   faceless: foe('RỒNG QUÊN TÊN', '#c0a0ff', 'dark', 'blast', 'roar', 'Nó cũng từng có tên.', borrow('accor', 4, 'light#a070b0')),
 };
 /** Sở trường của thần thú phe ta: miếng đó mạnh thêm GIFT lần. */
-export const GIFTS = { accor: 'blast', dean: 'pounce', silke: 'blast', lucas: 'pounce', rina: 'pounce', boren: 'guard', sisa: 'guard' };
-export const PALS = { accor: 'thunder', dean: 'wind', silke: 'dark', lucas: 'holy', rina: 'blood', boren: 'dust', sisa: 'gold' };
+export const GIFTS = { accor: 'blast', dean: 'pounce', silke: 'blast', lucas: 'pounce', rina: 'pounce', boren: 'guard', sisa: 'guard', young: 'guard', mai: 'blast', mistking: 'guard' };
+export const PALS = { accor: 'thunder', dean: 'wind', silke: 'dark', lucas: 'holy', rina: 'blood', boren: 'dust', sisa: 'gold', young: 'ice', mai: 'fire', mistking: 'dark' };
 export const GIFT = 1.25;
 /** VỒ chặn được GẦM, GẦM xuyên THỦ, THỦ đỡ rồi phản VỒ. */
 export const DUEL_MOVES = { pounce: { name: 'VỒ', beats: 'blast', hint: 'Thắng GẦM' }, guard: { name: 'THỦ', beats: 'pounce', hint: 'Thắng VỒ' }, blast: { name: 'GẦM', beats: 'guard', hint: 'Thắng THỦ' }, ult: { name: 'TUYỆT KỸ', hint: 'Không đỡ được' } };

@@ -1,4 +1,4 @@
-"""Bảy thần thú của bảy tướng, mỗi con năm hình dạng theo năm thời đại, vẽ hoàn toàn bằng mã. Ra assets/divine.png.
+"""Mười thần thú của mười tướng, mỗi con năm hình dạng theo năm thời đại, vẽ hoàn toàn bằng mã. Ra assets/divine.png (bảy con đầu) và divine2.png (ba con của Phần 2).
 
     python3 tools/divine.py [tên con]
 
@@ -14,7 +14,8 @@ from PIL import Image, ImageDraw, ImageFilter
 import pets
 from pets import INK, mix
 
-OUT = Path(__file__).resolve().parent.parent / "assets/divine.png"
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+FIRST = 7   # số hàng của divine.png; các hàng sau nằm ở divine2.png để không phải ép lại bảng màu cũ
 SS, W, H, M = 4, 180, 146, 40
 pets.SS = SS   # oval và curve mượn của pet dùng chung độ mịn này
 WHITE, GOLD, STEEL = (255, 255, 255), (250, 204, 84), (150, 164, 186)
@@ -459,6 +460,218 @@ def elephant(p, k, b):
         p.flame(hx + 1, hy + 17, hx + 1 + np.cos(a) * (13 + e * 2), hy + 17 + np.sin(a) * (13 + e * 2), 5, k.hot, k.trim)
 
 
+def curl(p, x, y, r, col, tip):
+    """Lọn bờm xoáy của tượng nghê."""
+    p.oval(x, y, r, r, col)
+    p.oval(x + r * .12, y - r * .08, r * .56, r * .56, tip, line=False)
+    p.oval(x + r * .2, y - r * .12, r * .24, r * .24, mix(col, INK, .3), line=False, flat=True)
+
+
+def nghe(p, k, b):
+    """Nghê đá canh cổng: ngồi chồm, bờm xoáy, chân đặt trên quả cầu."""
+    e = k.e
+    k.halo(p, 16, 84, 38)
+    n = 3 + e
+    for i in range(n):   # đuôi như ngọn đuốc
+        a = np.radians(96 + i * (76 / max(1, n - 1)))
+        L = 36 + e * 4 - abs(i - n / 2) * 4
+        p.flame(-30, 20, -30 + np.cos(a) * L, 20 + np.sin(a) * L + b * 3, 10, [k.hot, k.trim][i % 2], k.pale)
+    if e > 2:   # lửa trời ở vai
+        for a, L in ((118, 44), (138, 50), (158, 44)):
+            a = np.radians(a)
+            p.flame(-8, 58, -8 + np.cos(a) * L, 58 + np.sin(a) * L + b * 3, 11, k.hot, WHITE)
+    p.oval(-19, 20, 21, 19, k.body)
+    p.oval(-13, 7, 20, 6.4, k.body)
+    for x in (-1, 4, 9):
+        p.spike(x, 5, x + 4, 0, 1.8, k.trim)
+    curl(p, -23, 22, 8, mix(k.body, k.hot, .4), k.pale)
+    p.curve([(-16, 28), (-2, 42 - b), (10, 58)], 34, 29, k.body)
+    p.curve([(14, 52), (22, 34), (20, 12)], 15, 10, mix(k.body, INK, .22))
+    p.oval(21, 6, 9, 6, mix(k.body, INK, .22))
+    p.curve([(9, 30), (15, 44), (18, 56)], 12, 14, k.pale, line=False)
+    for y in (32, 39, 46):
+        p.curve([(9 + (y - 32) * .3, y), (20 + (y - 32) * .3, y - 1)], 1, 1, mix(k.pale, INK, .4), line=False, flat=True)
+    # quả cầu dưới chân trước
+    ox, oy = 45, 13
+    p.oval(ox, oy, 13, 13, [(210, 224, 236), GOLD, STEEL, (36, 40, 92), (120, 70, 200)][e])
+    for q in (-6, 0, 6):
+        p.curve([(ox + q - 5, oy - 10 + abs(q)), (ox + q * 1.4, oy), (ox + q - 5 + 6, oy + 10 - abs(q))], 1.3, 1.3, k.trim if e != 1 else (170, 40, 40), line=False, flat=True)
+    p.curve([(18, 56), (34, 44 + b), (42, 30)], 15, 10, k.body)
+    p.oval(44, 28, 8.6, 5.6, k.body)
+    for j in (-4, 1, 6):
+        p.spike(44 + j, 26, 48 + j, 20, 1.8, k.trim)
+    if e:
+        k.plate(p, [(0, 60), (14, 66), (20, 50), (6, 44)])
+        k.plate(p, [(-28, 34), (-13, 37), (-11, 25), (-28, 23)])
+    hx, hy = 24, 82 + b
+    for a in range(96, 300, 26):   # bờm xoáy quanh đầu
+        a = np.radians(a)
+        curl(p, hx + np.cos(a) * 21, hy + np.sin(a) * 20, 8 + e * .3, k.hot, k.trim)
+    for a in range(80, 250, 28):
+        a = np.radians(a)
+        curl(p, hx + np.cos(a) * 14, hy + np.sin(a) * 14, 6.4, mix(k.hot, INK, .15), k.trim)
+    p.oval(hx, hy, 17, 15, k.body)
+    p.poly([(hx + 2, hy - 6), (hx + 25, hy - 6), (hx + 22, hy - 17), (hx + 4, hy - 16)], (150, 32, 52))
+    p.oval(hx + 13, hy - 14, 8, 3, (240, 110, 130), line=False)
+    p.curve([(hx + 3, hy - 16), (hx + 14, hy - 19), (hx + 23, hy - 16)], 6, 5, k.body)
+    for x in (5, 21):
+        p.spike(hx + x, hy - 6, hx + x + .6, hy - 13.6, 2.2, WHITE)
+        p.spike(hx + x + (2 if x < 9 else -2), hy - 17, hx + x + (2 if x < 9 else -2), hy - 11, 1.8, WHITE)
+    p.poly([(hx + 1, hy + 4), (hx + 14, hy + 6), (hx + 27, hy + 2), (hx + 28, hy - 5), (hx + 14, hy - 7), (hx + 2, hy - 6)], k.pale)
+    p.oval(hx + 23, hy + 2, 6, 4.6, k.trim)
+    for x in (20.6, 25.4):
+        p.oval(hx + x, hy + 1, 1.2, 1, INK, line=False, flat=True)
+    k.look(p, hx + 4, hy + 5, 3.4)
+    k.look(p, hx + 17, hy + 6, 2.7)
+    p.curve([(hx - 3, hy + 9), (hx + 6, hy + 12), (hx + 12, hy + 9)], 3.6, 2.4, k.hot)   # mày rậm
+    p.curve([(hx + 15, hy + 10), (hx + 20, hy + 12), (hx + 25, hy + 10)], 3, 2, k.hot)
+    p.poly([(hx - 10, hy + 8), (hx - 18, hy + 20), (hx - 3, hy + 14)], k.body)
+    for i in range(1 + (e > 0) + (e > 2)):   # sừng
+        p.curve([(hx + 6 - i * 7, hy + 12), (hx + 3 - i * 9, hy + 24 + e * 2), (hx + 9 - i * 9, hy + 31 + e * 3)], 5, 1.2, k.trim)
+    if e:
+        k.gem(p, hx + 11, hy + 12, 3.4)
+        for i in range(5):   # chuỗi chuông trước ngực
+            p.oval(8 + i * 5.2, 62 - abs(i - 2) * -1.6 - 6, 2.7, 2.9, GOLD if e != 3 else NEON)
+
+
+def phoenix(p, k, b):
+    """Phụng hoàng: hai cánh dựng, đuôi lửa dài cuộn dưới chân, mỗi thời thêm một dải đuôi."""
+    e = k.e
+    k.halo(p, 8, 78, 40)
+    lift = b * 5
+    for i in range(3 + e):   # đuôi cuộn
+        s = i / (2 + e)
+        x, y = -52 - 16 * np.sin(s * 3.1), 6 + s * 52
+        c = [k.hot, k.trim, k.body][i % 3]
+        p.curve([(-6, 38), (-26, 20 + s * 16), (x + 6, y - 2 + b * 2), (x - 10, y + 13 + b * 3)], 8, 5, c)
+        for q in (150, 195, 100):
+            a = np.radians(q)
+            p.flame(x - 9, y + 11 + b * 3, x - 9 + np.cos(a) * 12, y + 11 + b * 3 + np.sin(a) * 12, 4.6, c, k.pale)
+        p.oval(x - 9, y + 11 + b * 3, 4.6, 5, k.pale)
+        p.oval(x - 9, y + 11 + b * 3, 2.2, 2.6, [(60, 150, 200), (200, 50, 70), (60, 80, 110), (255, 90, 190), (110, 60, 210)][e], line=False, flat=True)
+
+    def wing(x, y, s, col, top, tips, cov):
+        g = 1 + e * .035
+        for i, (dx, h) in enumerate(tips[::-1]):
+            tx, ty = x + s * dx * g, y + h * g * top - lift
+            p.flame(x + s * 5, y + 4, tx, ty, 12, [col, k.hot][i % 2], k.trim)
+        for i, (dx, h) in enumerate(cov):
+            p.curve([(x + s * 3, y + 2), (x + s * dx, y + h * top - lift * .6)], 11, 6, [k.pale, col][i % 2])
+        p.curve([(x, y - 2), (x + s * 10, y + 20), (x + s * 26, y + 26 - lift * .4)], 13, 6, k.body)
+        k.plate(p, [(x + s * 3, y + 6), (x + s * 10, y + 24), (x + s * 19, y + 25), (x + s * 11, y + 6)])
+    wing(6, 48, 1, mix(k.body, INK, .16), 1, [(50, 44), (62, 34), (68, 21), (66, 8), (56, -3)], [(34, 27), (41, 17), (38, 6)])
+    wing(-4, 48, -1, k.body, 1, [(0, 76), (15, 82), (30, 79), (44, 70), (55, 57), (60, 42)], [(6, 47), (18, 49), (30, 43), (38, 32)])
+    for x in (-4, 6):
+        p.curve([(x, 28), (x + 3, 16), (x + 1, 4)], 4, 3, k.trim)
+        for j in (-5, 1, 7):
+            p.curve([(x + 1, 4), (x + 2 + j, 1.4)], 2.2, 1.4, k.trim)
+    p.curve([(-8, 34), (2, 42), (10, 54)], 24, 19, k.body)
+    p.curve([(2, 34), (9, 44), (14, 54)], 10, 9, k.pale, line=False)
+    p.curve([(9, 54), (22, 64), (13, 78 + b), (22, 92 + b)], 15, 9, k.body)
+    for i in range(4):   # lông cổ
+        y = 62 + i * 7
+        p.flame(17 - i * 1.2, y + b, 3 - i, y - 7 + b, 5, k.hot, k.trim)
+    if e:
+        k.plate(p, [(2, 58), (18, 61), (20, 50), (4, 45)])
+        k.gem(p, 13, 52, 4)
+    hx, hy = 25, 95 + b
+    for i, a in enumerate((172, 152, 132, 112)[:2 + min(2, e)]):   # mào ngọc
+        a = np.radians(a)
+        L = 21 + e * 2 + (i % 2) * 5
+        x, y = hx - 3 + np.cos(a) * L, hy + 3 + np.sin(a) * L + b * 2
+        p.curve([(hx - 3, hy + 3), ((hx + x) / 2 - 3, (hy + y) / 2 + 5), (x, y)], 4, 2, k.hot)
+        p.oval(x, y, 3.6, 3.6, k.trim)
+        p.oval(x, y, 1.5, 1.5, WHITE, line=False, flat=True)
+    p.oval(hx, hy, 10.4, 9.4, k.body)
+    p.oval(hx + 2, hy - 3, 6.4, 5, k.pale, line=False)
+    p.poly([(hx + 7, hy + 4), (hx + 18, hy + 2.4), (hx + 24, hy - 5), (hx + 15, hy - 3.4), (hx + 7, hy - 5)], k.trim if e != 1 else (220, 90, 50))
+    p.curve([(hx + 8, hy - .8), (hx + 17, hy - 1.4)], 1, .8, INK, line=False, flat=True)
+    p.curve([(hx + 5, hy - 7), (hx + 8, hy - 14), (hx + 5, hy - 19 + b)], 4, 1.4, k.hot)
+    k.look(p, hx + 3.4, hy + 2.2, 2.7)
+    p.poly([(hx - 1, hy + 8), (hx + 3, hy + 17 + e), (hx + 7, hy + 7)], k.trim)
+
+
+def turtle(p, k, b):
+    """Rùa sương: mai cao như ngọn núi, chở bia đá rồi chở cả đồng hồ, đuôi là một con rắn."""
+    e = k.e
+    k.halo(p, -8, 78, 42)
+    # đuôi rắn
+    p.curve([(-44, 26), (-62, 22), (-72, 38), (-60, 52), (-66, 68 + b * 2)], 10, 6.6, mix(k.body, k.hot, .5))
+    p.poly([(-73, 70 + b * 2), (-65, 78 + b * 2), (-54, 74 + b * 2), (-50, 69 + b * 2), (-64, 64 + b * 2)], mix(k.body, k.hot, .5))
+    p.oval(-61, 72.6 + b * 2, 1.5, 1.5, k.eye, line=False, flat=True)
+    p.curve([(-51, 69 + b * 2), (-44, 70 + b), (-41, 73 + b)], 1.4, .8, (240, 70, 110), flat=True)
+    for x, c in ((-30, .3), (18, .3), (-40, 0), (29, 0)):
+        q = mix(k.body, INK, c)
+        p.curve([(x, 30), (x - 3, 16), (x + 1, 8)], 21, 17, q)
+        for j in (-6, 0, 6):
+            p.spike(x + 1 + j, 6, x + 5 + j, 0, 2.4, k.pale)
+        if e and not c:
+            k.plate(p, [(x - 9, 19), (x + 9, 19), (x + 9, 12), (x - 8, 12)])
+    p.oval(-6, 27, 46, 11, k.pale)
+    # mai: vòm cao, ô lục giác
+    dome = [(-54, 28), (-51, 47), (-38, 64), (-18, 74 - b), (2, 74 - b), (24, 64), (38, 47), (41, 28), (18, 23), (-32, 23)]
+    p.poly(dome, mix(k.body, INK, .2))
+    sh = [mix(k.body, k.hot, .3), mix(k.hot, (120, 40, 30), .4), STEEL, (32, 36, 80), (92, 62, 180)][e]
+    for cx, cy, r in ((-8, 58, 13), (-31, 47, 12), (15, 48, 12), (-19, 36, 11), (4, 36, 11), (-42, 33, 9), (28, 34, 9)):
+        p.poly([(cx + np.cos(np.radians(a)) * r * 1.08, cy - b * .5 + np.sin(np.radians(a)) * r * .9) for a in range(0, 360, 60)], sh)
+        p.oval(cx, cy - b * .5, r * .42, r * .34, NEON if e == 3 else k.trim, line=False, flat=e == 3)
+    for i, x in enumerate((-46, -34, -18, 0, 18, 32)):   # gai sống lưng
+        y = [47, 62, 72, 73, 64, 50][i]
+        p.spike(x, y - b, x - 5 + i * 1.4, y + 9 + e * 2 - b, 4.4, k.trim if i % 2 else k.pale)
+    # thứ cưỡi trên mai: bia đá, buồm, pháo đài, cột sáng, đồng hồ sao
+    y0 = 72 - b
+    if e == 0:
+        p.poly([(-17, y0), (1, y0), (1, y0 + 27), (-8, y0 + 34), (-17, y0 + 27)], (168, 172, 186))
+        for j in range(4):
+            p.curve([(-13, y0 + 23 - j * 5), (-3, y0 + 23 - j * 5)], 1.4, 1.4, (90, 94, 110), line=False, flat=True)
+    if e == 1:
+        for y, w in ((y0, 21), (y0 + 16, 15)):
+            p.poly([(-8 - w * .7, y), (-8 + w * .7, y), (-8 + w * .7, y + 9), (-8 - w * .7, y + 9)], (170, 48, 52))
+            p.poly([(-8 - w * 1.25, y + 8), (-8 - w * .5, y + 16), (-8 + w * .5, y + 16), (-8 + w * 1.25, y + 8)], GOLD)
+        p.spike(-8, y0 + 31, -8, y0 + 42, 2.4, GOLD)
+    if e == 2:
+        p.poly([(-26, y0 - 2), (10, y0 - 2), (6, y0 + 13), (-22, y0 + 13)], STEEL)
+        for y in (y0 + 3, y0 + 9):
+            p.curve([(4, y), (32, y + 6)], 5, 4, (70, 78, 98))
+        p.poly([(-19, y0 + 13), (0, y0 + 13), (-3, y0 + 22), (-16, y0 + 22)], (96, 106, 130))
+        p.curve([(-10, y0 + 22), (-10, y0 + 36)], 1.6, 1.2, INK)
+        p.poly([(-10, y0 + 36), (6 + b * 2, y0 + 32), (-10, y0 + 27)], (220, 60, 60))
+    if e == 3:
+        for x, h in ((-22, 22), (-8, 36), (6, 26)):
+            p.poly([(x - 5, y0 - 3), (x + 5, y0 - 3), (x + 3.4, y0 + h), (x - 3.4, y0 + h)], (34, 40, 84))
+            p.curve([(x, y0), (x, y0 + h - 3)], 2.2, 2.2, NEON if x != -8 else (255, 90, 190), line=False, flat=True)
+    if e == 4:
+        p.oval(-8, y0 + 22, 21, 21, GOLD)
+        p.oval(-8, y0 + 22, 17, 17, (40, 26, 90))
+        for i in range(12):
+            a = np.radians(i * 30)
+            p.oval(-8 + np.cos(a) * 14, y0 + 22 + np.sin(a) * 14, 1.3, 1.3, WHITE, line=False, flat=True)
+        p.curve([(-8, y0 + 22), (-8, y0 + 33)], 2.2, 1.4, GOLD, line=False, flat=True)
+        p.curve([(-8, y0 + 22), (0, y0 + 17)], 2.2, 1.4, GOLD, line=False, flat=True)
+    # cổ dài và đầu
+    p.curve([(30, 34), (48, 40), (52, 56 + b)], 20, 14, k.body)
+    p.curve([(37, 30), (54, 38), (57, 52 + b)], 7, 6, k.pale, line=False)
+    hx, hy = 56, 64 + b
+    for a, L in ((165, 21), (145, 23), (185, 17)):   # râu tóc của rùa già
+        a = np.radians(a)
+        p.flame(hx - 5, hy + 2, hx - 5 + np.cos(a) * (L + e), hy + 2 + np.sin(a) * (L + e) + b, 6, k.hot, k.pale)
+    p.oval(hx, hy, 12.6, 10.4, k.body)
+    p.poly([(hx + 3, hy + 7), (hx + 18, hy + 3), (hx + 21, hy - 4), (hx + 13, hy - 5), (hx + 3, hy - 6)], k.body)
+    p.poly([(hx + 4, hy - 5), (hx + 17, hy - 5), (hx + 13, hy - 10), (hx + 4, hy - 10)], mix(k.body, INK, .22))
+    p.curve([(hx + 6, hy - 5), (hx + 19, hy - 4)], 1.2, 1, INK, line=False, flat=True)
+    p.oval(hx + 17, hy + .6, .9, .9, INK, line=False, flat=True)
+    k.look(p, hx + 7, hy + 2.6, 2.9)
+    p.curve([(hx + 2, hy + 6.6), (hx + 8, hy + 8.4), (hx + 14, hy + 5.8)], 2.8, 1.8, k.pale)
+    p.flame(hx + 8, hy - 9, hx + 5, hy - 25 + b, 6, k.pale, WHITE)
+    if e:
+        for i in range(2):
+            p.curve([(hx - 3 + i * 6, hy + 8), (hx - 7 + i * 6, hy + 18 + e), (hx - 1 + i * 6, hy + 25 + e * 2)], 4, 1, k.trim)
+        k.gem(p, hx + 3, hy + 9, 3)
+    for i in range(5):   # sương dưới chân
+        x = -66 + i * 32 + b * 4
+        p.oval(x, 2.4, 14, 3.4, mix(k.pale, WHITE, .5), line=False)
+
+
 #        vẽ, thân, lông, bụng
 BEASTS = [
     ("accor", dragon, (52, 150, 160), (250, 170, 60), (244, 232, 180)),
@@ -468,6 +681,9 @@ BEASTS = [
     ("sisa", lac, (214, 142, 64), (250, 96, 70), (255, 232, 176)),
     ("silke", snake, (226, 222, 242), (170, 96, 226), (255, 250, 236)),
     ("boren", elephant, (146, 144, 158), (240, 120, 60), (226, 214, 214)),
+    ("young", nghe, (150, 190, 216), (56, 116, 214), (240, 248, 255)),
+    ("mai", phoenix, (255, 178, 84), (244, 82, 104), (255, 244, 206)),
+    ("mistking", turtle, (96, 124, 112), (150, 112, 236), (206, 226, 206)),
 ]
 
 
@@ -483,14 +699,18 @@ def frame(job):
 
 
 if __name__ == "__main__":
-    only = [i for i, q in enumerate(BEASTS) if len(sys.argv) < 2 or q[0] in sys.argv[1:]]
-    sheet = Image.new("RGBA", (W * 10 + M * 10, H * len(BEASTS)))
-    if len(only) < len(BEASTS) and OUT.exists():
-        sheet = Image.open(OUT).convert("RGBA")
-    with Pool(4) as pool:
-        for r, e, b, big, small in pool.imap(frame, [(r, e, b) for r in only for e in range(5) for b in (0, 1)]):
-            sheet.paste(big, ((e * 2 + b) * W, r * H))
-            cut = Image.new("RGBA", (M, M))
-            cut.paste(small, ((M - small.width) // 2, M - small.height))
-            sheet.paste(cut, (W * 10 + (e * 2 + b) * M, r * H))
-    sheet.quantize(255, method=Image.FASTOCTREE, dither=0).save(OUT, optimize=True)
+    for name, rows in (("divine.png", range(FIRST)), ("divine2.png", range(FIRST, len(BEASTS)))):
+        only = [i for i in rows if len(sys.argv) < 2 or BEASTS[i][0] in sys.argv[1:]]
+        if not only:
+            continue
+        sheet = Image.new("RGBA", (W * 10 + M * 10, H * len(rows)))
+        if len(only) < len(rows) and (ASSETS / name).exists():
+            sheet = Image.open(ASSETS / name).convert("RGBA")
+        with Pool(4) as pool:
+            for r, e, b, big, small in pool.imap(frame, [(r, e, b) for r in only for e in range(5) for b in (0, 1)]):
+                y = (r - rows[0]) * H
+                sheet.paste(big, ((e * 2 + b) * W, y))
+                cut = Image.new("RGBA", (M, M))
+                cut.paste(small, ((M - small.width) // 2, M - small.height))
+                sheet.paste(cut, (W * 10 + (e * 2 + b) * M, y))
+        sheet.quantize(255, method=Image.FASTOCTREE, dither=0).save(ASSETS / name, optimize=True)

@@ -15,6 +15,8 @@ test('ứng dụng: bản dựng có đủ tệp, sw.js kê đúng từng tệp'
   const sw = fs.readFileSync(path.join(out, 'sw.js'), 'utf8'), files = JSON.parse(sw.match(/const FILES = (\{.*\});/)[1]);
   for (const p of fs.readdirSync(path.join(root, 'src'), { recursive: true })) if (p.endsWith('.js')) assert.ok(files[`src/${p}`] && !files[`src/${p}`][1], p);
   for (const p of ['index.html', 'style.css', 'app.webmanifest', 'assets/atlas.png', 'assets/era/v1.png']) assert.equal(files[p]?.[1], 0, p);
+  const boot = [...fs.readFileSync(path.join(root, 'src/core/Assets.js'), 'utf8').matchAll(/Promise\.all\(\[([^\]]+)\]\.map\(n => loadImage\(`\$\{root\}assets\/\$\{n\}/g)].flatMap(m => m[1].match(/[\w/]+/g));
+  assert.ok(boot.length >= 4); for (const n of boot) assert.equal(files[`assets/${n}.png`]?.[1], 0, `game cần ${n}.png ngay lúc mở`);
   assert.equal(files['assets/era/s5.png'][1], 1); assert.ok(!files['sw.js']);
   assert.match(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), /data-offline="sw.js"/); assert.ok(!/data-offline/.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')));
   const page = JSON.parse(fs.readFileSync(path.join(out, 'app.webmanifest'), 'utf8'));

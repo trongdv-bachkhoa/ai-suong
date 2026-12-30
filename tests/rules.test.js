@@ -11,8 +11,9 @@ import { START, NODES, DECOR, PAGES as PAGES_OF_WORLD } from '../src/data/worldm
 import { isBuilt } from '../src/core/WorldMap.js';
 import { TIPS, TIP_COLS, PAGES } from '../src/data/tips.js';
 import { ELEMENTS, ELEMENT_IDS, HOME_ELEMENT, COMBO, EL } from '../src/data/elements.js';
+import { DIVINE } from '../src/data/divine.js';
 import { ERA_TITLES } from '../src/data/eras.js';
-import { ULT, ACTING } from '../src/show/skills.js';
+import { ULT, ACTING } from '../src/show/late.js';
 import { ACT } from '../src/show/acts.js';
 import { actOf } from '../src/states/BattleState.js';
 import { planTurn } from '../src/core/AI.js';
@@ -553,9 +554,9 @@ test('thăng bậc ở trại: dùng ấn có sẵn trước, hết ấn thì tr
 });
 test('đủ ảnh: chân dung theo thời đại, hình bản đồ theo thế và theo bậc', () => {
   const has = n => assert.ok(manifest.sprites[n], `thiếu ảnh ${n}`);
-  for (const id in RISE_GAIN) for (const era of [0, 2, 3, 4, 5]) for (const rise of [0, era]) has(faceOf({ defId: id, team: 'player', bag: [], era, rise, classId: era ? CLASSES[UNITS[id].class].promotesTo : UNITS[id].class }));
+  for (const id in RISE_GAIN) for (const era of DIVINE[id].grow ? [5] : [0, 2, 3, 4, 5]) for (const rise of [0, era]) has(faceOf({ defId: id, team: 'player', bag: [], era, rise, classId: era ? CLASSES[UNITS[id].class].promotesTo : UNITS[id].class }));
   for (const e of [1, 2, 3, 4, 5]) for (const { who } of eraRows(e)) if (who !== 'foe') for (let i = 0; i < 4; i++) { has(`map_era${e}_${who}_idle_${i}`); has(`map_era${e}_${who}_side_${i}`); }
-  for (const list of [RISE_TITLES, ERA_TITLES]) for (const t of Object.values(list).flat()) assert.ok(t.length <= 14, t);
+  for (const list of [RISE_TITLES, ERA_TITLES]) for (const t of Object.values(list).flat().filter(Boolean)) assert.ok(t.length <= 14, t);
 });
 
 test('chữa trị: túi nhiều trượng thì tự lấy cây với tới, cây yếu đủ dùng thì để dành cây mạnh', async () => {

@@ -13,6 +13,8 @@ export const ERA_TITLES = {
   boren: ['GẤU SẮT', 'SÚNG MÁY', 'GIÁP MÁY', 'NGƯU VƯƠNG'],
 };
 
+/** Ba tướng của Phần 2 chỉ sống ở thời Tinh Tú: chỉ có mục thứ tư. */
+function lateOnly(names) { return Object.fromEntries(Object.entries(names).map(([k, v]) => [k, [null, null, null, v]])); }
 /** Thăng bậc: mỗi thời đại sau thời trung cổ, đủ cấp thì dùng Thuyết Ấn được một lần nữa. Bậc chỉ có giá trị trong thời đó, chỉ số thì giữ mãi. */
 export const RISE_LEVEL = [14, 18, 21, 24];
 export const RISE_POWER = 0.3;   // tuyệt chiêu mạnh thêm chừng này lần sát lực
@@ -25,11 +27,13 @@ export const RISE_TITLES = {
   lucas: ['KỴ VƯƠNG', 'THẦN XA', 'PHI KỴ VƯƠNG', 'LONG KỴ THẦN'],
   rina: ['KIẾM THÁNH', 'BÓNG ĐÊM', 'NINJA VƯƠNG', 'THIÊN KIẾM'],
   boren: ['GẤU THẦN', 'PHÁO THẦN', 'CỰ GIÁP VƯƠNG', 'NGƯU THẦN'],
+  ...lateOnly({ young: 'THIẾU NIÊN ĐẾ', mai: 'MINH NHẬT NỮ', mistking: 'SƯƠNG HOÀNG' }),
 };
 const up = (hp, atk, skl, spd, lck, def, res) => ({ hp, atk, skl, spd, lck, def, res });
 export const RISE_GAIN = {
   accor: up(3, 2, 1, 1, 1, 1, 1), silke: up(2, 2, 1, 1, 0, 1, 2), dean: up(2, 2, 2, 1, 1, 1, 0), sisa: up(3, 1, 1, 1, 1, 1, 2),
   lucas: up(3, 2, 1, 1, 0, 2, 1), rina: up(2, 2, 2, 2, 0, 1, 0), boren: up(4, 2, 1, 0, 0, 2, 1),
+  young: up(3, 2, 1, 2, 1, 1, 1), mai: up(3, 2, 1, 1, 1, 2, 1), mistking: up(3, 2, 1, 1, 0, 1, 2),
 };
 
 /** Vũ khí sở trường của từng tướng ở thời đại 2, 3, 4, 5. Sang thời mới, lò rèn đổi đồ cũ lấy bộ này. */

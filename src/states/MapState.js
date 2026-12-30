@@ -86,6 +86,7 @@ export class MapState {
   async enter() {
     const { world } = this;
     await this.engine.assets.loadEra(world.chapter.era);
+    await this.engine.assets.loadLate(world.units);
     for (const u of world.units) if (u.era && !u.titan && u.era !== world.chapter.era) await this.engine.assets.loadEra(u.era);   // trợ tướng giữ dáng thời của mình
     if (world.units.some(beastOf)) await this.engine.assets.loadFusions(world.chapter.era);
     if (world.state.tower || world.state.realm) await this.engine.assets.loadFusions(Math.max(...world.team('player').map(u => u.era || 1)));

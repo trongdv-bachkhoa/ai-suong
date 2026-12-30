@@ -14,15 +14,15 @@ import { wrap } from '../src/core/Assets.js';
 const { chars } = JSON.parse(fs.readFileSync(new URL('../assets/font/pixelviet.json', import.meta.url)));
 /** Đặt hai người sát nhau và sát một tên địch trâu, kéo mọi người khác ra xa. */
 const trio = (a, b, pts, seed = 3) => {
-  const w = World.create('chapter6', seed), [p, q] = [w.find(a), w.find(b)], foe = createUnit('garm', 'enemy', 1, 0, 14);
+  const w = World.create(['young', 'mai', 'mistking'].some(k => [a, b].includes(k)) ? 'chapter29' : 'chapter6', seed), [p, q] = [w.find(a), w.find(b)], foe = createUnit('garm', 'enemy', 1, 0, 14);
   w.state.units.forEach((u, i) => Object.assign(u, { x: 40 + i * 5, y: 40 }));
   Object.assign(p, { x: 1, y: 1, element: null, sect: null, pet: null }); Object.assign(q, { x: 2, y: 1, element: null, sect: null, pet: null });
   Object.assign(foe, { boss: false, element: null }); foe.stats.hp = foe.hp = 300; w.state.units.push(foe); w.state.bonds[bondOf(a, b)] = pts;
   w.grid.at = () => ({ id: 'plain', def: 0, avo: 0, scene: 'x' });
   return { w, p, q, foe };
 };
-test('đồng đội: 12 cặp, chữ có trong bộ chữ và vừa khung thoại', () => {
-  assert.equal(BOND_IDS.length, 12); assert.equal(new Set(BOND_IDS.map(id => [...BONDS[id].pair].sort().join())).size, 12);
+test('đồng đội: 20 cặp, chữ có trong bộ chữ và vừa khung thoại', () => {
+  assert.equal(BOND_IDS.length, 20); assert.equal(new Set(BOND_IDS.map(id => [...BONDS[id].pair].sort().join())).size, 20);
   for (const n of BOND_NAMES) for (const c of n) assert.ok(chars.includes(c), c);
   for (const [id, b] of Object.entries(BONDS)) {
     assert.ok(b.pair.every(k => UNITS[k]) && b.talks.length === 3 && b.name.length <= 20 && wrap(b.note, 37).length <= 2, id);
@@ -63,4 +63,11 @@ test('đồng đội: điểm thân theo sang màn sau, tháp và ván lưu cũ'
   assert.equal(n.restart().state.bonds.sword, 13); assert.deepEqual(n.untold()[0], n.find('lucas') ? ['sword', 1] : n.untold()[0]);
   const old = JSON.parse(JSON.stringify(World.create('chapter8', 1).snapshot())); delete old.bonds; w = new World(old); assert.equal(w.state.bonds.star, 14); assert.equal(w.bondLv('star'), 2);
   const t = newClimb(4); assert.equal(t.state.bonds.star, BOND_AT[0]); t.state.bonds.star = 20; assert.equal(climb(t, 'blade').state.bonds.star, 20);
+});
+test('đồng đội: cặp có người Phần 2 chỉ hiện khi đã gặp, ván lưu cũ được tính đủ màn đã đi cùng', () => {
+  const early = World.create('chapter21', 1), late = World.create('chapter25', 1), known = w => BOND_IDS.filter(id => w.knows(id)).length;
+  assert.equal(known(early), 12); assert.equal(known(late), 17); assert.equal(known(World.create('chapter30', 1)), 20);
+  assert.equal(known(World.create('chapter30', 1, { story: { varkas: 'banish' } })), 17);
+  const s = JSON.parse(JSON.stringify(late.snapshot())); for (const id of BOND_IDS) if (BONDS[id].since) delete s.bonds[id];
+  s.bonds.sword = 7; const w = new World(s); assert.equal(w.state.bonds.sword, 7); assert.equal(w.state.bonds.mirror, 6); assert.equal(w.state.bonds.sunrise, 4); assert.equal(w.state.bonds.amends, 0);
 });

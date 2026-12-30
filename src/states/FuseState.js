@@ -6,7 +6,7 @@ import { beastOf } from '../data/divine.js';
 import { fuseOf } from '../data/fusions.js';
 
 const X = 120, FLOOR = 212, CHEST = FLOOR - 46, MEET = 96, BORN = 132, SHOW = 156, END = 290;
-const LIGHTS = { accor: 'thunder', dean: 'wind', silke: 'dark', lucas: 'holy', rina: 'blood', boren: 'fire', sisa: 'gold' };
+const LIGHTS = { accor: 'thunder', dean: 'wind', silke: 'dark', lucas: 'holy', rina: 'blood', boren: 'fire', sisa: 'gold', young: 'ice', mai: 'fire', mistking: 'dark' };
 export class FuseState {
   constructor(unit) { Object.assign(this, { unit, beast: beastOf(unit), form: fuseOf(unit), age: 0, fx: new Fx(), motes: [] }); }
   enter() {
