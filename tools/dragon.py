@@ -52,6 +52,8 @@ def normals(P):
 class Art:
     """Gốc tọa độ giữa đáy khung, y hướng lên, như divine.Pen."""
 
+    dx = 0   # dời ngang cả hình, theo điểm ảnh
+
     def __init__(self, k, lift=0):
         self.a, self.k = np.zeros((H * SS, W * SS, 4), np.uint8), k
         self.base = H - 4 - lift
@@ -140,7 +142,7 @@ class Art:
         N = normals(P)
         ins, near = np.full(shape, -1), np.full(shape, -1)
         for i in range(n):
-            (cx, cy), q = P[i] * self.k, (R[i] + 2) * self.k
+            (cx, cy), q = P[i] * self.k + (self.dx, 0), (R[i] + 2) * self.k
             x0, x1 = int((cx - q + W / 2) * SS), int((cx + q + W / 2) * SS) + 1
             y0, y1 = int((self.base - cy - q) * SS), int((self.base - cy + q) * SS) + 1
             s = np.s_[max(0, y0):max(0, y1), max(0, x0):max(0, x1)]
