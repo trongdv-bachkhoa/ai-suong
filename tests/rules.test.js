@@ -564,5 +564,15 @@ test('chữa trị: túi nhiều trượng thì tự lấy cây với tới, câ
   const id = (dx, hp) => { a.x = sisa.x + dx; a.hp = hp; return staffFor(sisa, a)?.id; };
   a.stats.hp = 60;
   assert.equal(id(4, 10), 'far_staff'); assert.equal(id(5, 10), undefined);
-  assert.equal(id(1, 1), 'great_staff'); assert.equal(id(1, 59), 'far_staff');
+  assert.equal(id(1, 1), 'great_staff'); assert.equal(id(1, 59), 'heal_staff');
+  sisa.bag.push(newItem('sky_staff')); assert.equal(id(12, 10), 'sky_staff'); assert.equal(id(3, 59), 'far_staff'); assert.equal(id(1, 59), 'heal_staff');
+});
+
+test('Thiên Trượng: Sisa có sẵn, ván cũ được trao một lần, sang thời đại mới không bị lò rèn đổi mất', async () => {
+  const { reforge } = await import('../src/core/Unit.js'), count = w => [...w.state.units, ...(w.state.away || [])].flatMap(u => u.bag || []).concat(w.state.stash || []).filter(s => s.id === 'sky_staff').length;
+  for (const id of ['chapter1', 'chapter4', 'chapter5', 'chapter12', 'chapter20']) { const w = World.create(id, 1); assert.equal(count(w), 1, id); assert.equal(count(new World(JSON.parse(JSON.stringify(w.state)))), 1); }
+  const old = JSON.parse(JSON.stringify(World.create('chapter2', 1).state)); delete old.sky; for (const u of old.units) u.bag = u.bag.filter(s => s.id !== 'sky_staff');
+  const w = new World(old); assert.equal(count(w), 1);
+  w.find('sisa').bag = w.find('sisa').bag.filter(s => s.id !== 'sky_staff'); assert.equal(count(new World(w.state)), 0); assert.equal(count(w.next()), 0);
+  const u = World.create('chapter1', 1).find('sisa'); reforge(u, 2); assert.ok(u.bag.some(s => s.id === 'sky_staff')); assert.ok(!u.bag.some(s => s.id === 'heal_staff'));
 });

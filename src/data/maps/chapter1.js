@@ -54,7 +54,7 @@ export default {
     '8,1': { type: 'chest', reward: { item: 'silver_sword' } },
     '2,9': { type: 'village', reward: { item: 'elixir' }, text: 'Cảm ơn các vị đã tới! Tướng Garm sợ phép thuật, giáp hắn chỉ chặn được gươm giáo. Hãy cầm lấy thứ này.' },
   },
-  market: ['dagger', 'iron_sword', 'steel_sword', 'iron_lance', 'steel_lance', 'javelin', 'iron_bow', 'steel_bow', 'fire', 'thunder', 'wind', 'heal_staff', 'vulnerary', 'elixir'],   // cửa hàng ở trại trước khi vào màn
+  market: ['dagger', 'iron_sword', 'steel_sword', 'iron_lance', 'steel_lance', 'javelin', 'iron_bow', 'steel_bow', 'fire', 'thunder', 'wind', 'heal_staff', 'sky_staff', 'vulnerary', 'elixir'],   // cửa hàng ở trại trước khi vào màn
   shop: ['iron_sword', 'steel_sword', 'iron_lance', 'iron_bow', 'fire', 'heal_staff', 'vulnerary', 'promo_seal'],
 
   // reward còn có { recruit } để tướng gia nhập.

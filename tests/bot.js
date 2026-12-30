@@ -7,7 +7,7 @@ import { planTurn, applyWeapon, tempting } from '../src/core/AI.js';
 import { skillReady, useItem, staffOf, itemOf, addItem, weaponsOf, canWield } from '../src/core/Unit.js';
 import { blast } from '../src/core/Nature.js';
 import { artOf } from '../src/data/arts.js';
-import { resolveBattle, resolveHeal } from '../src/core/Combat.js';
+import { resolveBattle, resolveHeal, staffFor } from '../src/core/Combat.js';
 
 const LEADER = { chapter2: 'morva' };
 /** Bấm nút của môn phái khi có ích: đủ để thử hết luật, không cố chơi hay. */
@@ -40,6 +40,8 @@ export function autoplay(w) {
           const hurt = w.team('player').filter(o => o !== u && o.hp < o.stats.hp * 0.7).sort((a, b) => a.hp - b.hp);
           let done = false;
           for (const o of hurt) { const n = reach.find(n => distance(n, o) === 1); if (n) { u.x = n.x; u.y = n.y; resolveHeal(u, o, staff, w.rng); done = true; break; } }
+          const far = !done && hurt.find(o => o.hp < o.stats.hp * 0.5 && staffFor(u, o));
+          if (far) { resolveHeal(u, far, staffFor(u, far), w.rng); done = true; }
           if (done) continue;
           if (!weaponsOf(u).length) {   // chỉ có trượng: theo sau Accor, không chắn cổng
             const lord = w.find('accor'), near = n => distance(n, lord) + (w.grid.at(n.x, n.y).id === 'gate' ? 50 : 0);

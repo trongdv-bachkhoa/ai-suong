@@ -5,7 +5,7 @@ import { fuseOf, fuseVal } from '../data/fusions.js';
 import { CLASSES, MAX_LEVEL, PROMOTE_LEVEL, BAG_SIZE } from '../data/classes.js';
 import { UNITS } from '../data/units.js';
 import { STAT } from '../data/text.js';
-import { ITEMS } from '../data/weapons.js';
+import { ITEMS, ANYWHERE } from '../data/weapons.js';
 import { forged } from '../data/forge.js';
 import { ERA_TITLES, ERA_ARMS, RISE_LEVEL, RISE_POWER, RISE_TITLES, RISE_GAIN } from '../data/eras.js';
 import { SKILLS, ERA_SKILLS, RAGE_MAX } from '../data/skills.js';
@@ -273,7 +273,7 @@ export function reforge(u, era) {
   for (const id of kit) {
     const own = u.bag.find(s => s.id === id && s.lv);
     if (own) { out.push(own); continue; }
-    const same = bag.filter(s => ITEMS[s.id].type === ITEMS[id].type), i = bag.indexOf(same.find(s => old.has(s.id)) || same.sort((a, b) => ITEMS[a.id].might - ITEMS[b.id].might)[0]);
+    const same = bag.filter(s => ITEMS[s.id].type === ITEMS[id].type && ITEMS[s.id].maxRange < ANYWHERE), i = bag.indexOf(same.find(s => old.has(s.id)) || same.sort((a, b) => ITEMS[a.id].might - ITEMS[b.id].might)[0]);
     const [from] = i >= 0 ? bag.splice(i, 1) : [];
     if (from) swaps.push([from.id, id]);
     out.push({ ...newItem(id), ...(from?.lv ? { lv: from.lv, ...(from.rune ? { rune: from.rune } : {}) } : {}) });   // bậc rèn và linh truyền sang vũ khí mới

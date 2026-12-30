@@ -10,6 +10,8 @@
 import { ERA_ITEMS } from './eras.js';
 import { FOE_ITEMS } from './foes.js';
 
+/** Tầm phủ kín mọi bản đồ. */
+export const ANYWHERE = 99;
 const weapon = (name, type, might, hit, crit, weight, minRange, maxRange, maxUses, price, icon, extra = {}) =>
   ({ name, type, might, hit, crit, weight, minRange, maxRange, maxUses, price, icon, fx: 'slash', ...extra });
 // Vũ khí của các thời đại sau nằm ở eras.js
@@ -84,6 +86,7 @@ export const ITEMS = {
   heal_staff:   weapon('TRƯỢNG CHỮA',  'STAFF', 8, 100, 0, 2, 1, 1, 30, 600, 'icon_staff_heal_1', { fx: 'heal' }),
   great_staff:  weapon('ĐẠI TRƯỢNG',   'STAFF', 18, 100, 0, 4, 1, 1, 20, 1500, 'icon_staff_20', { fx: 'heal', note: 'Hồi rất nhiều máu' }),
   far_staff:    weapon('VIỄN TRƯỢNG',  'STAFF', 6, 100, 0, 4, 1, 4, 15, 1800, 'icon_staff_21', { fx: 'heal', note: 'Chữa được người cách bốn ô' }),
+  sky_staff:    weapon('THIÊN TRƯỢNG', 'STAFF', 0, 100, 0, 3, 1, ANYWHERE, 12, 2400, 'icon_staff_22', { fx: 'heal', note: 'Chữa được người ở khắp bản đồ' }),
 
   // Vật phẩm: use mô tả tác dụng, InventoryState và Unit.useItem đọc trường này.
   vulnerary:    { name: 'THUỐC HỒI MÁU', type: 'ITEM', maxUses: 3, price: 300, icon: 'icon_potion_amber_0', use: { heal: 10 }, note: 'Hồi 10 máu' },

@@ -59,7 +59,7 @@ export default {
     '12,13': { type: 'village', reward: { sect: 'nguthu' }, text: 'Người thợ săn kẹt chân dưới gốc cây đổ, một con sói xám nằm canh bên cạnh. Được kéo ra, ông huýt sáo, và con sói bước tới ngửi tay bạn.' },
     '6,2': { type: 'chest', reward: { item: 'silver_lance' }, text: 'Dưới lớp rêu trong đồn canh là một cây thương bạc còn nguyên.' },
   },
-  market: ['dagger', 'steel_sword', 'silver_sword', 'killing_edge', 'armor_sword', 'dragon_sword', 'fire_sword', 'steel_lance', 'javelin', 'trident', 'heavy_lance', 'spear', 'steel_axe', 'hand_axe', 'hammer', 'steel_bow', 'crossbow', 'long_bow', 'killer_bow', 'thunder', 'ice', 'wind', 'light', 'leech', 'heal_staff', 'great_staff', 'vulnerary', 'elixir', 'promo_seal', 'charm_hp'],   // cửa hàng ở trại trước khi vào màn
+  market: ['dagger', 'steel_sword', 'silver_sword', 'killing_edge', 'armor_sword', 'dragon_sword', 'fire_sword', 'steel_lance', 'javelin', 'trident', 'heavy_lance', 'spear', 'steel_axe', 'hand_axe', 'hammer', 'steel_bow', 'crossbow', 'long_bow', 'killer_bow', 'thunder', 'ice', 'wind', 'light', 'leech', 'heal_staff', 'great_staff', 'sky_staff', 'vulnerary', 'elixir', 'promo_seal', 'charm_hp'],   // cửa hàng ở trại trước khi vào màn
   shop: ['steel_sword', 'steel_lance', 'steel_bow', 'fire', 'thunder', 'heal_staff', 'vulnerary', 'elixir', 'promo_seal'],
 
   win: { type: 'seize', x: 7, y: 0, text: 'Đưa Accor vào cửa hang phía bắc' },

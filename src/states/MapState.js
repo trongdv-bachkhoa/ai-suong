@@ -37,6 +37,7 @@ import { FuseState } from './FuseState.js';
 import { PromoteState } from './PromoteState.js';
 import { resume } from './WorldState.js';
 import { reachText, drawArm } from './ItemCard.js';
+import { ANYWHERE } from '../data/weapons.js';
 import { TitleState } from './TitleState.js';
 import { EndState } from './EndState.js';
 import { TowerState } from './TowerState.js';
@@ -250,7 +251,7 @@ export class MapState {
     this.measure(slot ? [slot] : undefined);
     this.engine.audio.play(slot ? 'ok' : 'move');
   }
-  weaponRange(u, spots, arms = this.armsOf(u)) {
+  weaponRange(u, spots, arms = this.armsOf(u).filter(s => itemOf(s).maxRange < ANYWHERE)) {   // trượng khắp bản đồ mà tô chung thì xanh kín màn
     const out = new Set();
     for (const slot of arms) {
       const w = itemOf(slot);
@@ -1141,7 +1142,7 @@ export class MapState {
     }
     if (this.mode === 'target') {   // tầm của món đang cầm, đổi món là đổi theo
       const arm = actInfo(this.targetKind) ? null : this.targetKind === 'heal' ? staffFor(this.selected, this.targets[this.targetIndex]) : equipped(this.selected);
-      if (arm) for (const k of this.world.grid.range([this.selected], itemOf(arm))) this.tint(ctx, k, this.targetKind === 'heal' ? 'rgba(80,220,120,.3)' : 'rgba(255,170,40,.42)', 'rgba(255,240,170,.9)');
+      if (arm) for (const k of itemOf(arm).maxRange < ANYWHERE ? this.world.grid.range([this.selected], itemOf(arm)) : this.targets.map(o => this.world.grid.key(o.x, o.y))) this.tint(ctx, k, this.targetKind === 'heal' ? 'rgba(80,220,120,.3)' : 'rgba(255,170,40,.42)', 'rgba(255,240,170,.9)');
     }
     if (this.mode === 'target') for (const t of this.targets) for (let i = 0; i < (t.size || 1) ** 2; i++) this.tint(ctx, this.world.grid.key(t.x + i % (t.size || 1), t.y + Math.floor(i / (t.size || 1))), t.team === 'player' ? 'rgba(50,200,90,.45)' : RED[0], CREAM);
   }

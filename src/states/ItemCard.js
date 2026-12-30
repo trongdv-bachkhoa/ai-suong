@@ -1,11 +1,12 @@
 // Thẻ món đồ: chỉ số so với món đang cầm, tầm đánh vẽ thành ô. Dùng ở cửa hàng, trại quân và nút CHI TIẾT.
+import { ANYWHERE } from '../data/weapons.js';
 import { panel, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { canWield, newItem, itemOf } from '../core/Unit.js';
 import { sheet } from '../core/Combat.js';
 import { STAT, ARMS } from '../data/text.js';
 
 export const CARD_H = 94;
-export const reachText = i => (i.type === 'ITEM' ? '' : i.minRange === i.maxRange ? `${i.minRange}` : `${i.minRange}-${i.maxRange}`);
+export const reachText = i => (i.type === 'ITEM' ? '' : i.maxRange >= ANYWHERE ? 'MỌI Ô' : i.minRange === i.maxRange ? `${i.minRange}` : `${i.minRange}-${i.maxRange}`);
 
 /** Lưới 9x9: ô vàng là người cầm, ô đỏ là chỗ đánh tới (xanh lá nếu là trượng). */
 export function drawReach(ctx, item, x, y, cell = 5) {

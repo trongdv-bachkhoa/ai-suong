@@ -53,6 +53,7 @@ export class World {
     if (!state.elements) this.adopt();
     if (!state.sects) this.enlist();
     if (!state.tome) this.giveTome();
+    if (!state.sky) this.giveStaff();
     if (!state.kennel) this.hatch();
     this.bind();
     this.muster();
@@ -187,6 +188,13 @@ export class World {
     if (!u || weaponsOf(u).length) return;
     if (u.bag.length < BAG_SIZE) u.bag.push(newItem('light')); else (state.stash = state.stash || []).push(newItem('light'));
   }
+  /** Thiên Trượng chữa được khắp bản đồ: Sisa có sẵn, ván lưu cũ được trao đúng một lần, túi đầy thì để vào kho. */
+  giveStaff() {
+    const { state } = this, all = [...state.units, ...(state.fallen || []), ...(state.away || [])], u = all.find(o => o.defId === 'sisa' && o.team === 'player');
+    state.sky = true;
+    if (!u || [...all.flatMap(o => o.bag || []), ...(state.stash || [])].some(s => s.id === 'sky_staff')) return;
+    if (u.bag.length < BAG_SIZE && !(state.away || []).includes(u)) u.bag.push(newItem('sky_staff')); else (state.stash = state.stash || []).push(newItem('sky_staff'));
+  }
   /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
   static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null, allies = null, town = null, tower = null, ore = null, bonds = null, told = null } = {}) {
     const c = tower ? floorStage(tower.floor, tower.seed) : STAGES[id], tale = !c.gate || !!tower, units = [], used = new Set(), box = [...stash], forged = [];
@@ -230,7 +238,7 @@ export class World {
       units.push(u);
     });
     (c.guests || []).forEach(p => units.push({ ...createUnit(p.unit, 'player', p.x, p.y), uid: `guest:${p.unit}`, guest: true, still: true, acted: true, sect: null, element: null }));
-    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, beasts: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
+    const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, ...(party ? { sky: true } : {}), beasts: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
       story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(allies ? { allies } : {}), ...(town ? { town } : {}), ...(tower ? { tower } : {}), ...(ore === null ? {} : { ore }), ...(bonds ? { bonds, told: told || {} } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
     state.land = stock(c, units);
     state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua

@@ -11,15 +11,15 @@ export const spared = who => s => s[who] !== 'kill';
 const DEATH = { type: 'death', unit: 'accor' };
 const POTIONS = ['vulnerary', 'elixir', 'promo_seal', 'charm_hp', 'charm_atk', 'charm_spd', 'charm_def', 'charm_res'];
 const ARMS = {
-  1: ['silver_sword', 'killing_edge', 'brave_sword', 'fire_sword', 'ice_sword', 'blood_sword', 'armor_sword', 'silver_lance', 'spear', 'trident', 'brave_lance', 'bolt_lance', 'gold_lance', 'silver_axe', 'hammer', 'killer_axe', 'brave_axe', 'gold_axe', 'silver_bow', 'crossbow', 'long_bow', 'killer_bow', 'brave_bow', 'jade_bow', 'ice', 'light', 'leech', 'long_bolt', 'inferno', 'great_staff', 'far_staff'],
-  2: ['saber', 'tachi', 'pike', 'handcannon', 'musket', 'flask', 'lamplight', 'brave_sword', 'gold_lance', 'gold_axe', 'jade_bow', 'inferno', 'long_bolt', 'great_staff', 'far_staff'],
-  3: ['tacblade', 'monoblade', 'bikelance', 'minigun', 'sniper', 'flamer', 'syringe', 'brave_sword', 'gold_lance', 'gold_axe', 'jade_bow', 'inferno', 'long_bolt', 'great_staff', 'far_staff'],
-  4: ['beamsword', 'neonblade', 'beamlance', 'rocketfist', 'railgun', 'chip', 'nanolight', 'brave_bow', 'gold_axe', 'inferno', 'long_bolt', 'great_staff', 'far_staff'],
-  5: ['starsword', 'oniblade', 'dragonlance', 'moonhammer', 'starbow', 'blackhole', 'sunlight', 'inferno', 'long_bolt', 'great_staff', 'far_staff'],
+  1: ['silver_sword', 'killing_edge', 'brave_sword', 'fire_sword', 'ice_sword', 'blood_sword', 'armor_sword', 'silver_lance', 'spear', 'trident', 'brave_lance', 'bolt_lance', 'gold_lance', 'silver_axe', 'hammer', 'killer_axe', 'brave_axe', 'gold_axe', 'silver_bow', 'crossbow', 'long_bow', 'killer_bow', 'brave_bow', 'jade_bow', 'ice', 'light', 'leech', 'long_bolt', 'inferno', 'great_staff', 'far_staff', 'sky_staff'],
+  2: ['saber', 'tachi', 'pike', 'handcannon', 'musket', 'flask', 'lamplight', 'brave_sword', 'gold_lance', 'gold_axe', 'jade_bow', 'inferno', 'long_bolt', 'great_staff', 'far_staff', 'sky_staff'],
+  3: ['tacblade', 'monoblade', 'bikelance', 'minigun', 'sniper', 'flamer', 'syringe', 'brave_sword', 'gold_lance', 'gold_axe', 'jade_bow', 'inferno', 'long_bolt', 'great_staff', 'far_staff', 'sky_staff'],
+  4: ['beamsword', 'neonblade', 'beamlance', 'rocketfist', 'railgun', 'chip', 'nanolight', 'brave_bow', 'gold_axe', 'inferno', 'long_bolt', 'great_staff', 'far_staff', 'sky_staff'],
+  5: ['starsword', 'oniblade', 'dragonlance', 'moonhammer', 'starbow', 'blackhole', 'sunlight', 'inferno', 'long_bolt', 'great_staff', 'far_staff', 'sky_staff'],
 };
 const FIELD = { 1: ['silver_sword', 'silver_lance', 'silver_axe', 'silver_bow'], 2: ['pike', 'handcannon', 'musket', 'flask'], 3: ['bikelance', 'minigun', 'sniper', 'flamer'], 4: ['beamlance', 'rocketfist', 'railgun', 'chip'], 5: ['dragonlance', 'moonhammer', 'starbow', 'blackhole'] };
 /** Sức cộng thêm cho địch từng màn, chỉnh bằng máy tự chơi (tests/balance.js) để càng về sau càng khó. */
-export const FORCE = { 3: 1.4, 4: 0.4, 5: 3.0, 6: 9.4, 7: 9.6, 8: 11.5, 9: 11.2, 10: 9.5, 11: 8.6, 12: 11.8, 13: 12.6, 14: 12.8, 15: 12.4, 16: 10.6, 17: 12, 18: 11.2, 19: 9.4, 20: 10.6 };
+export const FORCE = { 3: 1.4, 4: 0.4, 5: 3.0, 6: 9.4, 7: 9.6, 8: 11.5, 9: 11.2, 10: 9.5, 11: 8.6, 12: 11.8, 13: 12.6, 14: 13.6, 15: 12.4, 16: 10.6, 17: 12, 18: 11.2, 19: 9.4, 20: 10.6 };
 export const force = s => ({ levels: Math.round(s * 0.4), bonus: { hp: Math.round(s * 1.6), atk: Math.round(s * 0.8), skl: Math.round(s * 0.8), spd: Math.round(s * 0.3), def: Math.round(s * 0.5), res: Math.round(s * 0.5) }, boss: { hp: Math.round(s * 1.5) } });
 /** Dựng một màn: n là số thứ tự, era là thời đại (1 thì không ghi vào màn). */
 export function chapter(n, era, o) {
