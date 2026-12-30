@@ -3,11 +3,13 @@
 set -uo pipefail
 SDK=$ANDROID_HOME; PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
 APP=io.github.trongdv_bachkhoa.aisuong; IMG="system-images;android-$API;google_apis;x86_64"
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 yes | sdkmanager --install "$IMG" emulator platform-tools >/dev/null
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_5 --force
 emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >emu.log 2>&1 &
-timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -20 emu.log; exit 1; }
+sleep 8; pgrep -f 'qemu|emulator' >/dev/null || { tail -20 emu.log; exit 1; }
+timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -20 emu.log; exit 1; }
 sleep 15
 adb shell svc wifi disable; adb shell svc data disable   # không có mạng vẫn phải chơi được
 adb shell settings put secure immersive_mode_confirmations confirmed
