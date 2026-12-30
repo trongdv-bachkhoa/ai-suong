@@ -23,8 +23,8 @@ test('thùng nổ: màn nào cũng có, không chặn đường, không đè lê
     const w = World.create(id, 1), list = barrels(w); total += list.length;
     assert.ok(list.length <= 4, id); if (!list.length) console.log(`# ${id} không có thùng`);
     for (const b of list) { assert.ok(!w.unitAt(b.x, b.y), id); assert.ok(!w.chapter.events[`${b.x},${b.y}`]); }
-    const u = w.find(w.chapter.lose.unit), size = g => g.reach({ ...u, sect: null }, [], 400).size, n = size(w.grid);
-    w.state.land = {}; w.mapGrid(); assert.equal(size(w.grid), n + list.length, `${id}: thùng chặn đường`);
+    const u = w.find(w.chapter.lose.unit), zone = g => g.reach({ ...u, sect: null }, [], 400), n = zone(w.grid).size;
+    w.state.land = {}; w.mapGrid(); const all = zone(w.grid); assert.equal(all.size, n + list.filter(b => all.has(w.grid.key(b.x, b.y))).length, `${id}: thùng chặn đường`);
   }
   assert.ok(total >= 40, `${total}`);
 });

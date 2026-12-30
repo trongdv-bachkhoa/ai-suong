@@ -40,6 +40,9 @@ export function eraRows(e) {
   return [...base, ...base.filter(b => b.who !== 'foe').map((b, i) => ({ ...b, who: `${b.who}_up`, crest: i * 2 }))];
 }
 
+/** Người Phần 2 mang màu riêng để không lẫn với lính cùng hình: [ai, bộ hình gốc, màu nhuộm, ánh sáng thêm]. */
+export const OWN_LOOKS = [['mai', 'dragon', '#ffb830'], ['mistking', 'mage_red', '#9a78ff', '#14102c'], ['thread', 'spirit', '#ff70b8'], ['page', 'watcher', '#f0d8a0', '#302a18'], ['moondragon', 'wyrm', '#a8c8ff', '#283858']];
+
 export class Assets {
   static async load(root = '') {
     const a = new Assets();
@@ -54,6 +57,7 @@ export class Assets {
     for (let i = 0; i < foebeasts.height / 146; i++) for (const f of [0, 1]) a.manifest.sprites[`foebeast_${i}_${f}`] = { sheet: 'foebeasts', x: f * 180, y: i * 146, w: 180, h: 146, fw: 180, fh: 142, ox: 0, oy: 0 };
     a.cutPets();
     a.cutDivine();
+    for (const [who, from, col, glow] of OWN_LOOKS) a.dress(who, from, col, glow);
     return a;
   }
   /** Tấm pet do tools/pets.py vẽ: mỗi hàng một con, 9 ô giao tranh rồi 6 ô bản đồ. */
@@ -68,6 +72,18 @@ export class Assets {
   cutDivine() {
     const W = 180, H = 146, M = 40;
     DIVINE_ROWS.forEach((id, r) => { for (let i = 0; i < 10; i++) for (const [kind, x, w, h] of [['divine', i * W, W, H], ['divinemap', W * 10 + i * M, M, M]]) this.manifest.sprites[`${kind}_${id}_${i >> 1}_${i % 2}`] = { sheet: 'divine', x, y: r * H, w, h, fw: w, fh: h - (kind === 'divine' ? 4 : 1), ox: 0, oy: 0 }; });
+  }
+  /** Bộ hình riêng cho `who`: chép mọi khung của bộ `from`, nhuộm sang màu `col`, sáng thêm bằng `glow`. */
+  dress(who, from, col, glow) {
+    const key = `own_${who}`, list = Object.entries(this.manifest.sprites).filter(([n]) => ['battle', 'map'].some(k => n.startsWith(`${k}_${from}_`)) && (from.endsWith('_red') || !n.includes('_red_')));
+    const c = this.sheets[key] = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = Math.max(...list.map(([, s]) => s.w)); c.height = list.reduce((n, [, s]) => n + s.h, 0);
+    let y = 0;
+    const cells = list.map(([n, s]) => { g.drawImage(this.source(s), s.x, s.y, s.w, s.h, 0, y, s.w, s.h); const cell = [n.replace(`_${from}_`, `_${key}_`), { ...s, sheet: key, x: 0, y }]; y += s.h; return cell; });
+    const shape = document.createElement('canvas'); shape.width = c.width; shape.height = c.height; shape.getContext('2d').drawImage(c, 0, 0);
+    for (const [op, fill] of [['color', col], ['screen', glow]]) if (fill) { g.globalCompositeOperation = op; g.fillStyle = fill; g.fillRect(0, 0, c.width, c.height); }
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(shape, 0, 0);
+    Object.assign(this.manifest.sprites, Object.fromEntries(cells));
   }
   /** Ảnh chứa sprite: atlas chung, hoặc tấm riêng của một thời đại. */
   source(s) { return s.sheet ? this.sheets[s.sheet] : this.atlas; }
@@ -221,10 +237,12 @@ export class Assets {
   unitSet(u, kind) {
     const fused = fuseOf(u), fuse = fused && `${kind}_fuse${fused.form + 1}_${fused.id}`;
     if (fuse && this.has(`${fuse}_idle_0`)) return fuse;
+    if (!u.fury && this.has(`${kind}_own_${u.defId}_idle_0`)) return `${kind}_own_${u.defId}`;
     const key = u.defId === 'accor' ? null : styleKey(u)?.toLowerCase(), first = names => names.find(n => this.has(`${n}_idle_0`));
     if (u.era) {
       const base = `${kind}_era${u.era}_${u.look || u.defId}${{ AXE: '_axe', LANCE: '_horse' }[stanceOf(u)] || ''}`, up = isRisen(u) ? '_up' : '';
-      return first([`${base}_${key}${up}`, `${base}${up}`]) || base;
+      const own = first([`${base}_${key}${up}`, `${base}${up}`]);
+      if (own || !u.defId || u.look) return own || base;   // Accor trẻ, Mai, Varkas không có áo thời sau: dùng hình của lớp
     }
     const own = key && first([`${kind}_era1_${u.defId}_${key}${isPromoted(u) ? '_up' : ''}`]);
     if (own) return own;

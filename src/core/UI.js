@@ -174,3 +174,5 @@ export function glyph(ctx, id, x, y, scale = 1) {
   ctx.fillStyle = INK; ctx.fillRect(x - scale, y - scale, 11 * scale, 11 * scale);
   GLYPHS[id].forEach((row, j) => { for (let i = 0; i < 9; i++) if (row[i] === 'a' || row[i] === 'b') { ctx.fillStyle = row[i] === 'a' ? a : b; ctx.fillRect(x + i * scale, y + j * scale, scale, scale); } });
 }
+/** Hàng đội quân: bề ngang mỗi người, đội đông quá bảy thì đứng sát lại. */
+export const slotOf = (n, wide = 32) => (n > 7 ? Math.floor(226 / n) : wide);

@@ -23,6 +23,10 @@ export const SKILLS = {
   swordmaster: skill('BÁCH KIẾM', 'flurry', 2.5, 12),
   halberdier: skill('ĐỊA CHẤN', 'smash', 2, 3),
   sentinel: skill('KHAI SƠN PHÁ', 'smash', 2.5, 5),
+  dragon_knight: skill('LONG LAO', 'charge', 2, 3),
+  dragon_lord: skill('RỒNG XÉ MÂY', 'charge', 2.5, 6),
+  mistlord: skill('SƯƠNG PHỦ', 'spell', 2, 5),
+  mistsage: skill('BA TRĂM NĂM SƯƠNG', 'spell', 2.5, 8, { party: 4 }),
 };
 
 // Tuyệt chiêu ở các thời đại sau (Cổng Thời Đại); hoạt cảnh nằm trong show/skills.js

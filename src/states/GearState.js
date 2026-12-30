@@ -1,5 +1,5 @@
 // Trang bị ở trại: chọn người, chọn ô mũ, giáp, nhẫn rồi mặc. Kèm màn khoe món vừa rơi từ khổng lồ (LootState).
-import { panel, INK, GOLD, CREAM, YELLOW, DIM } from '../core/UI.js';
+import { slotOf, panel, INK, GOLD, CREAM, YELLOW, DIM } from '../core/UI.js';
 import { wrap } from '../core/Assets.js';
 import { GEARS, GEAR_SLOTS, SLOT_NAMES, SETS, SHOP_GEAR, PLAIN_PAL, GEAR_TEXT, GEAR_IDS, gearSum, setOf, fullSet } from '../data/gear.js';
 import { putOn, buyGear, dressUp, stockOf } from '../core/Gear.js';
@@ -68,7 +68,7 @@ export class GearState {
   }
   click(x, y) {
     if (y >= 296) return x < 80 ? this.auto() : this.key(x < 160 ? 'ok' : 'cancel');
-    if (y > 23 && y < 57) { const i = Math.floor((x - 8) / 32); if (this.party[i] && i !== this.who) { this.who = i; this.reset(); } return; }
+    if (y > 23 && y < 57) { const i = Math.floor((x - 8) / slotOf(this.party.length)); if (this.party[i] && i !== this.who) { this.who = i; this.reset(); } return; }
     if (y >= 58 && y < 152 && x >= 100) { const i = Math.min(2, Math.floor((y - 58) / 31)); if (i !== this.slot) { this.slot = i; this.reset(); } return; }
     const i = Math.floor((y - LIST) / ROW) + this.scroll;
     if (y >= LIST && i < this.rows.length) { if (i === this.at) this.press(); else { this.at = i; this.word = ''; this.engine.audio.play('move'); } }
@@ -79,7 +79,7 @@ export class GearState {
     ctx.fillStyle = '#0a1a48'; ctx.fillRect(0, 0, 240, 320);
     panel(ctx, 2, 2, 236, 20, 'dark'); put('TRANG BỊ', 10, 6, { bold: true }); put(`${world.state.gold} G`, 230, 6, { align: 'right', bold: true, color: GOLD });
     panel(ctx, 2, 24, 236, 33);
-    this.party.forEach((o, i) => { const x = 8 + i * 32, on = i === this.who, s = fullSet(o); if (on) { ctx.fillStyle = YELLOW; ctx.fillRect(x, 27, 30, 27); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(x + 1, 28, 28, 25); } assets.stand(ctx, `${assets.unitSet(o, 'map')}_idle_${on ? Math.floor(tick / 7) % 4 : 0}`, x + 15, 53, {}); if (s) { ctx.fillStyle = INK; ctx.fillRect(x + 22, 28, 7, 7); ctx.fillStyle = s.col; ctx.fillRect(x + 23, 29, 5, 5); } });
+    this.party.forEach((o, i) => { const x = 8 + i * slotOf(this.party.length), w = slotOf(this.party.length) - 2, on = i === this.who, s = fullSet(o); if (on) { ctx.fillStyle = YELLOW; ctx.fillRect(x, 27, w, 27); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(x + 1, 28, w - 2, 25); } assets.stand(ctx, `${assets.unitSet(o, 'map')}_idle_${on ? Math.floor(tick / 7) % 4 : 0}`, x + w / 2, 53, {}); if (s) { ctx.fillStyle = INK; ctx.fillRect(x + w - 8, 28, 7, 7); ctx.fillStyle = s.col; ctx.fillRect(x + w - 7, 29, 5, 5); } });
     panel(ctx, 2, 58, 97, 93, 'dark');
     ctx.save(); ctx.beginPath(); ctx.rect(4, 60, 93, 89); ctx.clip();
     if (full) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + tick / 90; ctx.globalAlpha = 0.16; ctx.fillStyle = full.col; ctx.beginPath(); ctx.moveTo(50, 104); ctx.lineTo(50 + Math.cos(a - 0.1) * 90, 104 + Math.sin(a - 0.1) * 90); ctx.lineTo(50 + Math.cos(a + 0.1) * 90, 104 + Math.sin(a + 0.1) * 90); ctx.fill(); }

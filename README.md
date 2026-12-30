@@ -33,7 +33,7 @@ src/data/sects.js          18 môn phái, sáu bí truyền, nút riêng, hợp 
 src/data/arts.js           108 chiêu: mỗi phái sáu chiêu (luật gốc, nội công, đòn đánh, phép), mốc học, màu hiệu ứng
 src/data/drills.js         chiêu của từng loại lính
 src/data/foes.js           quân địch và vũ khí của các chương sau
-src/data/endings.js        ba cái kết
+src/data/endings.js        năm cái kết: ba của Phần 1, hai của Phần 2
 src/data/divine.js         bảy thần thú, năm hình dạng theo thời đại; hình ở assets/divine.png do tools/divine.py vẽ; cảnh ở states/VowState.js, DescendState.js, DivineState.js
 src/data/fusions.js        hợp thể tướng với thần thú trong ba lượt, chiêu riêng; hình ở assets/era/f1..f5.png do tools/era/fusesheet.py vẽ; cảnh ở states/FuseState.js
 src/data/duels.js          thú khổng lồ của trùm (hình ở assets/era/foebeasts.png do tools/foebeasts.py vẽ); luật đấu ở core/Duel.js, cảnh ở states/DuelState.js
@@ -44,7 +44,7 @@ src/data/bonds.js          tình đồng đội: 12 cặp, bậc thân, đòn đ
 src/data/blessings.js      Tháp vô tận: phúc lành; tầng sinh ở data/maps/tower.js, luật ở core/Tower.js, màn hình ở states/TowerState.js
 src/data/realm.js          Chinh Phạt Thiên Hạ: các nước, tên đất, giá, việc trong mùa; luật ở core/Realm.js, vẽ ở core/RealmArt.js, trận ở data/maps/realm.js, màn hình ở states/RealmState.js
 src/data/pets.js           bảy con pet, ba bậc tiến hóa; hình ở assets/pets.png do tools/pets.py vẽ; trại dùng states/PetState.js
-src/data/films.js          bảy đoạn phim kể chuyện, chiếu bằng states/FilmState.js: mở đầu, và sau màn 3, 5, 8, 15, 16, 19
+src/data/films.js          mười một đoạn phim kể chuyện, chiếu bằng states/FilmState.js: mở đầu, và sau màn 3, 5, 8, 15, 16, 19, 20, 22, 26, 29
 src/data/eras.js           danh hiệu, trang bị, lớp và quân địch của bốn thời đại sau
 src/data/maps/gates.js     bốn trận Cổng Thời Đại
 src/core/Nature.js         bản đồ biết phản ứng: lửa lan, cầu sập, băng tan, điện truyền, thùng nổ, xô xuống nước
@@ -80,7 +80,7 @@ Cảnh `scene_chapel`, `scene_ship` đã sửa tay sau khi cắt; chạy `slice_
 
 ## Quy tắc đáng chú ý
 
-- Truyện 20 chương, 5 phần. Đầu các chương 6, 10, 13, 17 là thời đại mới: cả đội đổi hình, lò rèn tự đổi vũ khí (`reforge`), chiếu bằng `EraState`.
+- Truyện 30 chương, 7 phần; chương 21 tới 30 là Phần 2 (`maps/part6.js`, `part7.js`): năm thời đại trộn vào nhau, thêm Accor trẻ, Mai, Varkas trẻ, trận cuối đánh khổng lồ `titan6`. Xong chương 20 thì chọn kết rồi đi tiếp luôn. Đầu các chương 6, 10, 13, 17 là thời đại mới: cả đội đổi hình, lò rèn tự đổi vũ khí (`reforge`), chiếu bằng `EraState`.
 - Sức địch từng chương nằm ở `FORCE` trong `maps/kit.js`, chỉnh theo máy tự chơi; địch còn tự nhích theo cấp trung bình của đội.
 - `choice` sau trận ghi vào `state.story`; `when` của người chơi và `endingsOf` đọc từ đó. Tha cả ba người thì mở kết ẩn; kết GIỮ ẤN mở vòng lặp 2.
 - Thăng bậc: mỗi thời đại 2 đến 5 dùng Thuyết Ấn được một lần (`RISE_LEVEL`, `RISE_GAIN`, `RISE_TITLES` trong `data/eras.js`), ghi vào `u.rise`. Nút THĂNG BẬC ở trại lấy ấn có sẵn hoặc mua luôn (`World.rise`). Sang thời mới, người tụt cấp được kéo lên (`catchUp`).

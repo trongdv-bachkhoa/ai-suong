@@ -18,6 +18,7 @@ const flat = { def: 0, avo: 0 };
 test('mọi loại lính trong truyện đều có chiêu, chữ vừa khung', () => {
   for (const [id, c] of Object.entries(CHAPTERS)) for (const p of [...c.enemies, ...(c.reinforcements || []).flatMap(r => r.units)]) {
     const u = createUnit(p.unit, 'enemy', 0, 0);
+    if (u.titan) continue;   // tay khổng lồ có chiêu riêng
     if (!u.boss) assert.ok(drillOf(u), `${id}: ${UNITS[p.unit].name} (${u.classId}) chưa có chiêu`);
     else assert.equal(drillOf(u), null);
   }

@@ -134,7 +134,7 @@ export function skillOf(u) {
   if (u.guest) return u.ally ? { ...BOSSES[u.defId].skill, power: ALLY_POWER + ALLY_GROW * (u.bond || 0) } : null;
   const s = SKILLS[u.classId];
   if (!s) return null;
-  if (u.era) return { ...s, name: ERA_SKILLS[u.defId][u.era - 2], power: s.power + (isRisen(u) ? RISE_POWER : 0) };
+  if (u.era) return { ...s, name: ERA_SKILLS[u.defId]?.[u.era - 2] || s.name, power: s.power + (isRisen(u) ? RISE_POWER : 0) };
   const stance = stanceOf(u), name = COMBO[stance]?.[u.element];   // Accor: vũ khí ghép với hệ
   if (!name) return s;
   const own = stance === 'SWORD' && u.element === 'frost';   // kiếm + Sương là chiêu gốc: Sương Trảm, thăng cấp thành Vạn Sương Trảm

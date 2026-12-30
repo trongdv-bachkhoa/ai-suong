@@ -1,5 +1,5 @@
 // Chọn hệ và môn phái cho từng người ở trại, hoặc trước khi bước qua Cổng Thời Đại. Hai trang, đổi bao nhiêu lần cũng được.
-import { panel, glyph, Notice, INK, GOLD, CREAM, YELLOW, DIM } from '../core/UI.js';
+import { slotOf, panel, glyph, Notice, INK, GOLD, CREAM, YELLOW, DIM } from '../core/UI.js';
 import { titleOf, rankIn, duoOf, artCount } from '../core/Unit.js';
 import { wrap } from '../core/Assets.js';
 import { SECTS, SECT_IDS, SECRET_AT, RANKS, TASK_STEPS } from '../data/sects.js';
@@ -83,7 +83,7 @@ export class ElementState {
   }
   click(x, y) {
     if (y < 24) return this.show(x < 84 ? 'element' : 'sect');
-    if (y < 60) { const u = this.party[Math.floor((x - 5) / SLOT)]; if (u) { this.pick(u); this.engine.audio.play('move'); } return; }
+    if (y < 60) { const u = this.party[Math.floor((x - 5) / slotOf(this.party.length, SLOT))]; if (u) { this.pick(u); this.engine.audio.play('move'); } return; }
     const i = this.at(x, y);
     if (i >= 0) { const again = this.index === i; this.index = i; if (this.tab === 'sect' && !again) return this.engine.audio.play('move'); return this.learn(); }
     if (this.tab === 'sect' && y > 158 && y <= 296) return this.learn();
@@ -101,10 +101,10 @@ export class ElementState {
     put(this.go ? 'CỔNG' : 'TỰ DO', 230, 7, { align: 'right', color: GOLD, bold: false });
     panel(ctx, 2, 24, 236, 48);
     this.party.forEach((o, i) => {
-      const x = 5 + i * SLOT, on = o === u;
-      if (on) { ctx.fillStyle = YELLOW; ctx.fillRect(x, 27, 31, 42); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(x + 1, 28, 29, 40); }
-      assets.stand(ctx, `${assets.unitSet(o, 'map')}_idle_${on ? Math.floor(tick / 7) % 4 : 0}`, x + 15, 54, {});
-      glyph(ctx, o.element, x + 11, 57);
+      const w = slotOf(this.party.length, SLOT) - 2, x = 5 + i * (w + 2), on = o === u;
+      if (on) { ctx.fillStyle = YELLOW; ctx.fillRect(x, 27, w, 42); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(x + 1, 28, w - 2, 40); }
+      assets.stand(ctx, `${assets.unitSet(o, 'map')}_idle_${on ? Math.floor(tick / 7) % 4 : 0}`, x + w / 2, 54, {});
+      glyph(ctx, o.element, x + Math.floor(w / 2) - 4, 57);
     });
     if (sect) this.drawSects(ctx, put); else ELEMENT_IDS.forEach((id, i) => {
       const x = 3 + i % 2 * COL, y = LIST_Y + Math.floor(i / 2) * ROW, on = i === this.index;

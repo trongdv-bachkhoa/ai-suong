@@ -5,12 +5,12 @@ import fs from 'node:fs';
 import { STYLES } from '../src/data/styles.js';
 import { SECTS, SECT_IDS, SECRET_AT, HOME_SECT, DUOS, ACTS, TASK_STEPS, RANKS } from '../src/data/sects.js';
 import { CHAPTERS, PARTS, partOf } from '../src/data/maps/index.js';
-import { ENDINGS, endingsOf } from '../src/data/endings.js';
+import { ENDINGS, endingsOf, endings2 } from '../src/data/endings.js';
 import { ITEMS } from '../src/data/weapons.js';
 import { World } from '../src/core/World.js';
 import { Grid, distance } from '../src/core/Grid.js';
 import { resolveBattle, strikeStats } from '../src/core/Combat.js';
-import { createUnit, styleOf, newItem, rankIn, duoOf, train, movOf, classOf } from '../src/core/Unit.js';
+import { createUnit, styleOf, newItem, rankIn, duoOf, train, movOf, classOf, attackWeapon, isPromoted, skillOf, titleOf } from '../src/core/Unit.js';
 
 const flat = { def: 0, avo: 0 };
 const { chars } = JSON.parse(fs.readFileSync(new URL('../assets/font/pixelviet.json', import.meta.url)));
@@ -115,16 +115,19 @@ test('chiến trường mới: thành nộp thuế, pháo ngắm trước, cổn
   Object.assign(lord, { x: 9, y: 9 }); m.claim(lord); assert.ok(!m.team('enemy').some(o => o.classId === 'turret'));
 });
 
-test('truyện: 20 màn, 5 phần, lựa chọn đổi đội hình, ba cái kết', () => {
-  assert.equal(Object.keys(CHAPTERS).length, 20); assert.equal(PARTS.length, 5); assert.deepEqual(['chapter1', 'chapter5', 'chapter6', 'chapter20'].map(partOf), [0, 0, 1, 4]);
+test('truyện: 30 màn, 7 phần, lựa chọn đổi đội hình, năm cái kết', () => {
+  assert.equal(Object.keys(CHAPTERS).length, 30); assert.equal(PARTS.length, 7); assert.deepEqual(['chapter1', 'chapter5', 'chapter6', 'chapter20', 'chapter21', 'chapter30'].map(partOf), [0, 0, 1, 4, 5, 6]);
   for (const c of Object.values(CHAPTERS)) for (const [, text] of [...Object.values(c.talk || {}).flat(), ...Object.values(c.events).map(e => [0, e.text]), ...Object.values(c.events).filter(e => e.done).map(e => [0, e.done]), [0, c.win.text], [0, c.name], ...(c.reinforcements || []).map(r => [0, r.text]), ...(c.choice ? [[0, c.choice.text], ...c.choice.options.map(o => [0, o[1]])] : []), ...(c.choice ? c.choice.options.flatMap(o => o[2]) : [])]) ok(text, 220);
-  const keys = Object.values(CHAPTERS).filter(c => c.choice).map(c => c.choice.key).sort(); assert.deepEqual(keys, ['chancellor', 'lucas', 'silke']);
+  const keys = Object.values(CHAPTERS).filter(c => c.choice).map(c => c.choice.key).sort(); assert.deepEqual(keys, ['chancellor', 'lucas', 'silke', 'varkas']);
   const kind = { chancellor: 'spare', lucas: 'spare', silke: 'spare' };
   assert.deepEqual(endingsOf(kind), ['break', 'keep', 'mist']); assert.deepEqual(endingsOf({ ...kind, lucas: 'kill' }), ['break', 'keep']);
+  assert.deepEqual(endings2({ varkas: 'trust' }), ['cut', 'weave']); assert.deepEqual(endings2({ varkas: 'banish' }), ['cut']);
+  assert.deepEqual(Object.values(CHAPTERS).filter(c => c.ending).map(c => c.id), ['chapter20', 'chapter30']);
   for (const e of Object.values(ENDINGS)) { ok(e.pick, 20); ok(e.title, 28); e.lines.forEach(l => ok(l, 220)); }
   const has = (id, story, who) => !!World.create(id, 1, { story }).find(who);
   assert.ok(has('chapter10', { lucas: 'spare' }, 'lucas') && !has('chapter10', { lucas: 'kill' }, 'lucas'));
   assert.ok(has('chapter17', { ...kind }, 'silke') && !has('chapter17', { silke: 'kill' }, 'silke') && !has('chapter12', {}, 'silke'));
+  assert.ok(has('chapter28', { varkas: 'trust' }, 'mistking') && !has('chapter28', { varkas: 'banish' }, 'mistking') && !has('chapter27', {}, 'mistking'));
 });
 
 test('sang thời đại mới: đổi hình, rèn lại vũ khí, đồ thừa vào kho, người vắng giữ cấp', () => {
@@ -140,4 +143,14 @@ test('sang thời đại mới: đổi hình, rèn lại vũ khí, đồ thừa 
 test('ván lưu trước khi có môn phái vẫn chơi tiếp được', () => {
   const s = JSON.parse(JSON.stringify(World.create('chapter3', 1).state)); delete s.sects; delete s.story; s.units.forEach(u => delete u.sect);
   const w = new World(s); assert.deepEqual(w.state.sects, ['nguthu']); assert.equal(w.find('accor').sect, 'longthuong'); assert.equal(w.next().state.chapter, 'chapter4');
+});
+
+test('Phần 2: qua màn 20 thì đi tiếp, tướng mới có đủ hình, chiêu, vũ khí; trận cuối là khổng lồ', () => {
+  let w = World.create('chapter20', 4); w.state.story.ending = 'break'; w = w.next();
+  assert.equal(w.state.chapter, 'chapter21'); assert.equal(w.state.story.ending, 'break');
+  for (let n = 22; n <= 30; n++) { w = w.next(); assert.equal(w.state.chapter, `chapter${n}`); assert.equal(new World(JSON.parse(JSON.stringify(w.state))).units.length, w.units.length); }
+  assert.equal(w.next(), null);
+  assert.equal(w.team('player').length, 10);
+  for (const id of ['young', 'mai', 'mistking']) { const u = w.find(id); assert.ok(u && !u.guest && attackWeapon(u) && isPromoted(u) && u.bag.length <= 5, id); ok(skillOf(u).name, 20); ok(titleOf(u), 16); }
+  assert.equal(w.find('titan6').titan, 'core'); assert.equal(w.outcome(), null); w.find('titan6').hp = 0; assert.equal(w.outcome(), 'win');
 });

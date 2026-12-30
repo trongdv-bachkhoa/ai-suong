@@ -1,4 +1,4 @@
-"""Năm trùm khổng lồ của năm thời đại, vẽ bằng mã, cùng bút với tools/divine.py. Ra assets/era/titan1.png tới titan5.png.
+"""Năm trùm khổng lồ của năm thời đại và Kẻ Dệt Giờ (6), vẽ bằng mã, cùng bút với tools/divine.py. Ra assets/era/titan1.png tới titan6.png.
 
     python3 tools/titans.py [số thời đại]
 
@@ -350,7 +350,84 @@ def star_arm(p, b, up):
     p.curve([(-74, 50 + y), (-62, 44 + y + 6 * f), (-60, 30 + y + 24 * (f < 0))], 9, 5, VOID)
 
 
-TITANS = [(golem, golem_arm, 1), (kraken, kraken_arm, 1), (fort, fort_arm, 1), (grid, grid_arm, 1), (star, star_arm, 1)]
+
+IVORY, THREAD = (246, 232, 204), [(232, 176, 72), (86, 150, 210), (150, 160, 130), (70, 226, 220), (196, 120, 246)]
+ROBE = (92, 34, 72)
+
+
+def weaver(p, b, opened):
+    lift = b * 2
+    # tà áo chắp từ năm thời đại, mép là chỉ rối
+    for i, x in enumerate((-60, -44, -28, -12, 4, 20, 36, 52, 64)):
+        p.curve([(x * .7, 40), (x * .95, 20), (x * 1.15 + (4 if i % 2 else -4), 3 + b * (i % 2) * 2)], 5, 2, THREAD[i % 5])
+    p.poly([(-40, 118 + lift), (40, 118 + lift), (56, 70 + lift), (68, 14), (44, 20), (24, 10), (0, 18), (-24, 10), (-44, 20), (-68, 14), (-56, 70 + lift)], ROBE)
+    for i, (x0, x1) in enumerate(((-58, -37), (-35, -13), (-11, 11), (13, 35), (37, 58))):
+        c = mix(THREAD[i], ROBE, .3)
+        p.poly([(x0 * .72, 74 + lift), (x1 * .72, 74 + lift), (x1 * .98, 30), ((x0 + x1) / 2, 23), (x0 * .98, 30)], c)
+        for j in range(3):   # đường khâu
+            y = 64 - j * 13
+            p.line([(x0 * (.76 + j * .06) + 3, y + lift * .5), (x1 * (.76 + j * .06) - 3, y + lift * .5)], 1.8, mix(c, WHITE, .55 if j % 2 else .25))
+    # suốt chỉ trên vai
+    def spool(s):
+        p.box(-72, 96 + lift, -38, 128 + lift, THREAD[1 if s > 0 else 4], 3)
+        for j in range(4):
+            p.line([(-71, 102 + j * 7 + lift), (-39, 104 + j * 7 + lift)], 1.6, mix(THREAD[1 if s > 0 else 4], INK, .35))
+        p.box(-78, 126 + lift, -34, 134 + lift, GOLD, 2)
+        p.box(-76, 91 + lift, -36, 98 + lift, GOLD, 2)
+        p.spike(-56, 134 + lift, -62, 158 + lift, 4, STEEL)
+    both(p, spool)
+    if opened:   # ngực mở: Ngày Mai bị giấu bên trong
+        p.poly([(-30, 112 + lift), (30, 112 + lift), (36, 72 + lift), (0, 44 + lift), (-36, 72 + lift)], (40, 12, 40))
+        p.glow(0, 80 + lift, 15 + b * 1.5, (255, 200, 90))
+        for a in range(0, 360, 30):
+            t = np.radians(a)
+            p.line([(np.cos(t) * 20, 80 + lift + np.sin(t) * 18), (np.cos(t) * 32, 80 + lift + np.sin(t) * 27)], 1.6, THREAD[a // 30 % 5])
+    else:
+        p.poly([(-30, 114 + lift), (30, 114 + lift), (22, 76 + lift), (0, 62 + lift), (-22, 76 + lift)], mix(ROBE, INK, .35))
+        for j in range(5):   # chỉ khâu kín ngực
+            y = 108 - j * 9 + lift
+            p.line([(-15 + j * 1.6, y), (15 - j * 1.6, y - 7)], 2.6, IVORY)
+            p.line([(15 - j * 1.6, y), (-15 + j * 1.6, y - 7)], 2.6, (232, 150, 190))
+    # tóc chỉ
+    for i, x in enumerate((-50, -40, -30, 30, 40, 50)):
+        s = 1 if x > 0 else -1
+        p.curve([(x * .5, 158 + lift), (x, 150 + lift), (x * 1.12 + s * 4, 124 + lift), (x + s * (8 + b * 2), 104 + lift)], 8, 3, THREAD[i % 5])
+    # mũ trùm và mặt đồng hồ
+    y = 138 + lift
+    p.poly([(-38, y - 24), (-42, y + 8), (-24, y + 34), (0, y + 46), (24, y + 34), (42, y + 8), (38, y - 24), (0, y - 34)], mix(ROBE, INK, .25))
+    p.oval(0, y, 32, 31, GOLD)
+    p.oval(0, y, 27, 26, IVORY)
+    for i in range(12):
+        t = np.radians(i * 30)
+        r0 = 19 if i % 3 == 0 else 22
+        p.line([(np.sin(t) * r0, y + np.cos(t) * r0), (np.sin(t) * 25, y + np.cos(t) * 25)], 3 if i % 3 == 0 else 1.8, INK)
+    both(p, lambda s: (p.oval(-11, y + 4, 5.4, 6.6 if not opened else 7.6, INK, line=False, flat=True), p.oval(-11, y + 5, 2.4, 3, (255, 70, 110) if not opened else (255, 200, 90), line=False, flat=True), p.line([(-11, y - 4), (-13, y - 16)], 2.2, (110, 170, 230))))
+    a = np.radians(-14 if not b else -8)   # hai kim kẹt ở phút cuối
+    p.line([(0, y), (np.sin(a) * 21, y + np.cos(a) * 21)], 3.2, (170, 30, 60))
+    p.line([(0, y), (np.sin(a * 3) * 14, y + np.cos(a * 3) * 14)], 4.2, INK)
+    p.oval(0, y, 3.6, 3.6, GOLD)
+    p.curve([(-9, y - 15), (0, y - 11), (9, y - 15)], 2.6, 2.6, INK, line=False)
+    for i, x in enumerate((-22, -11, 0, 11, 22)):   # vương miện kim khâu
+        p.spike(x, y + 32 - abs(x) * .3, x * 1.25, y + 54 - abs(x) * .5, 3, STEEL)
+
+
+def weaver_arm(p, b, up):
+    t = 40 if up else 0
+    p.poly([(-48, 118), (-66, 116), (-106, 70 + t), (-96, 44 + t), (-70, 54 + t), (-44, 90)], ROBE)
+    p.poly([(-106, 72 + t), (-96, 43 + t), (-88, 46 + t), (-98, 76 + t)], GOLD)
+    p.line([(-62, 104), (-88, 64 + t)], 2.4, THREAD[3])
+    p.line([(-54, 98), (-80, 58 + t)], 2.4, THREAD[0])
+    p.oval(-101, 50 + t, 11, 10, IVORY)
+    for i in range(4):
+        p.curve([(-108 + i * 5, 48 + t), (-112 + i * 7, 36 + t), (-106 + i * 5, 27 + t)], 5, 2.4, mix(IVORY, INK, .06 * i))
+    y0, y1 = (6, 100) if not up else (60, 152)   # cây kim khổng lồ
+    p.poly([(-105, y1 - 4), (-98, y1 - 4), (-97, y0 + 22), (-101.5, y0), (-106, y0 + 22)], STEEL)
+    p.oval(-101.5, y1 - 2, 6.5, 9, STEEL)
+    p.oval(-101.5, y1 - 2, 2.6, 5, INK, line=False, flat=True)
+    p.curve([(-101, y1), (-84, y1 - 8), (-90, y1 - 34), (-72, y1 - 44)], 3, 2, (255, 120, 180))
+
+
+TITANS = [(golem, golem_arm, 1), (kraken, kraken_arm, 1), (fort, fort_arm, 1), (grid, grid_arm, 1), (star, star_arm, 1), (weaver, weaver_arm, 1)]
 MAP_K, BIG_K = .82, .95
 
 
@@ -359,7 +436,7 @@ def cell(job):
     e, row, i = job
     body, arm, k = TITANS[e]
     h = HM if row == 0 else HB
-    p = Pen(k * (MAP_K if row == 0 else BIG_K), h, e == 4)
+    p = Pen(k * (MAP_K if row == 0 else BIG_K), h, e >= 4)
     if row == 0:
         if i < 4:
             body(p, i % 2, i > 1)
@@ -385,7 +462,7 @@ def cell(job):
 
 
 if __name__ == "__main__":
-    only = [int(a) - 1 for a in sys.argv[1:]] or range(5)
+    only = [int(a) - 1 for a in sys.argv[1:]] or range(6)
     sheets = {e: Image.new("RGBA", (W * 8, HM + HB)) for e in only}
     with Pool(4) as pool:
         for e, row, i, im in pool.imap(cell, [(e, row, i) for e in only for row, n in ((0, 8), (1, 6)) for i in range(n)]):

@@ -14,7 +14,9 @@ export const FOE_UNITS = {
   wolf: { name: 'SÓI', class: 'beast', level: 1, face: null, growth: g(65, 45, 50, 50, 20, 30, 25), bag: ['claw'], ai: 'advance' },
   gunpost: { name: 'TRỤ BẮN', class: 'turret', level: 1, face: null, growth: g(50, 45, 40, 10, 0, 35, 25), bag: ['bolt_gun'], ai: 'hold' },
   decoy: { name: 'HÌNH NỘM', class: 'spirit', level: 1, face: null, growth: g(0, 0, 0, 0, 0, 0, 0), bag: [], ai: 'hold' },
-  young: { name: 'ACCOR TRẺ', class: 'lord', level: 24, face: 'face_king_0', bonus: { hp: 8 }, growth: g(85, 50, 55, 60, 50, 40, 35), bag: ['rapier'], ai: 'hold' },
+  young: { name: 'ACCOR TRẺ', class: 'lord', level: 24, element: 'frost', face: 'face_king_0', bonus: { hp: 8 }, growth: g(85, 50, 55, 60, 50, 40, 35), bag: ['starsword', 'dragonlance', 'moonhammer', 'elixir'], ai: 'hold' },
+  mai: { name: 'MAI', class: 'dragon_knight', level: 24, element: 'holy', face: 'face_princess_0', bonus: { hp: 4, skl: 3, spd: 2, res: 3 }, growth: g(80, 52, 55, 55, 40, 38, 30), bag: ['dragonlance', 'elixir'], ai: 'hold' },
+  mistking: { name: 'VARKAS', class: 'mistlord', level: 24, element: 'shadow', face: 'face_prince_0', bonus: { hp: 6, def: 3 }, growth: g(75, 58, 50, 42, 30, 32, 50), bag: ['blackhole', 'great_staff', 'elixir'], ai: 'hold' },
 
   // Phần 1: kinh thành
   guardsman: foe('CẤM VỆ', 'halberdier', null, HEAVY, ['iron_lance'], 'guard', { face: 'face_knight_0' }),
@@ -61,6 +63,25 @@ export const FOE_UNITS = {
   moonlord: boss('LONG THẦN GÃY CÁNH', 'cavalier', 'frost', CHIEF, ['silver_lance', 'spear'], { hp: 18, def: 3, res: 5, spd: 2 }, { look: 'lucas', era: 5, tone: VOID }),
   mothership: boss('HẠM TÂM', 'robot', 'thunder', CHIEF, ['blackhole'], { hp: 30, def: 2, res: 2, skl: 4 }, { look: 'foe', era: 5, tone: 'light#a0ffd0', size: 2 }),
   oldking: boss('VUA KHÔNG MẶT', 'voidking', 'shadow', CHIEF, ['voidblade'], { hp: 22, atk: 1, skl: 4, spd: 3, def: 3, res: 3 }, { look: 'foe', era: 5, face: 'face_vampire_0' }),
+
+  // Phần 2: năm thời đại trộn vào nhau
+  thread: foe('SỢI CHỈ', 'spirit', 'demon', FAST, ['spirit_blade'], 'advance'),
+  neonbones: foe('XƯƠNG NEON', 'skeleton', 'thunder', MAN, ['neonblade'], 'advance', { tone: 'light#70f0ff' }),
+  starcamel: foe('LẠC ĐÀ SAO', 'cavalier', 'shadow', MAN, ['beamlance', 'javelin'], 'advance', era('lucas', 2, VOID)),
+  knightbot: foe('HIỆP SĨ MÁY', 'robot', 'holy', HEAVY, ['laser'], 'guard', { look: 'foe', era: 4, tone: 'light#ffe08a' }),
+  page: foe('TRANG GIẤY', 'watcher', 'holy', CASTER, ['thunder'], 'advance'),
+  shadeAccor: foe('BÓNG ACCOR', 'swordsman', 'frost', FAST, ['starsword'], 'advance', { look: 'accor', era: 5, tone: VOID }),
+  shadeSilke: foe('BÓNG SILKE', 'mage', 'thunder', CASTER, ['thunder'], 'guard', { look: 'silke', era: 5, tone: VOID }),
+  shadeSisa: foe('BÓNG SISA', 'mage', 'holy', CASTER, ['light'], 'guard', { look: 'sisa', era: 5, tone: VOID }),
+  collector: boss('KẺ THU GIỜ', 'robot', 'thunder', CHIEF, ['laser'], { hp: 18, skl: 3, spd: 2, def: 2 }, { look: 'foe', era: 4, tone: 'light#ffc850' }),
+  peddler: boss('LÁI BUÔN GIỜ', 'berserker', 'demon', CHIEF, ['steel_axe', 'hand_axe'], { hp: 22, def: 6, res: 4, skl: 4 }, { face: 'face_viking_0' }),
+  conductor: boss('TRƯỞNG TÀU', 'halberdier', 'frost', CHIEF, ['spear', 'hand_axe'], { hp: 20, skl: 4, spd: 4, res: 5 }, { look: 'boren', era: 3, tone: ICE, face: 'face_duke_0' }),
+  neonking: boss('VUA NEON', 'swordsman', 'thunder', CHIEF, ['neonblade', 'fire_sword'], { hp: 24, def: 6, res: 5 }, { look: 'accor', era: 4, tone: 'light#a0f0ff', face: 'face_era4_accor_0' }),
+  lastboren: boss('BOREN CUỐI CÙNG', 'halberdier', 'shadow', CHIEF, ['spear', 'hand_axe'], { hp: 26, skl: 5, spd: 4, res: 6 }, { look: 'boren', era: 5, tone: VOID, face: 'face_era5_boren_0' }),
+  blankpage: boss('TRANG TRẮNG', 'swordsman', 'holy', CHIEF, ['neonblade'], { hp: 24, def: 6, res: 5 }, { look: 'rina', era: 4, tone: 'light#ffffff' }),
+  varkasyoung: boss('VARKAS TRẺ', 'mage', 'shadow', CHIEF, ['shadow', 'thunder'], { hp: 26, def: 7, skl: 4, spd: 2, lck: 5 }, { face: 'face_prince_0' }),
+  moondragon: boss('NGUYỆT LONG', 'wyrm', 'frost', CHIEF, ['fire_breath'], { hp: 26, def: 2, res: 6, skl: 5 }, { size: 2 }),
+  shuttle: boss('CON THOI', 'robot', 'thunder', CHIEF, ['blackhole'], { hp: 30, def: 2, res: 3, skl: 4 }, { look: 'foe', era: 5, tone: 'light#ff9ad0', size: 2 }),
 };
 export const FOE_ITEMS = {
   ...TITAN_ITEMS,

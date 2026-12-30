@@ -1,5 +1,5 @@
 // Lò rèn ở trại: chọn người, chọn vũ khí, nện ba bậc rồi gọi linh.
-import { panel, Menu, INK, GOLD, CREAM, YELLOW, DIM } from '../core/UI.js';
+import { slotOf, panel, Menu, INK, GOLD, CREAM, YELLOW, DIM } from '../core/UI.js';
 import { wrap } from '../core/Assets.js';
 import { itemOf } from '../core/Unit.js';
 import { RUNES, RUNE_IDS, canForge, nextForge, forged, LEVEL_COL } from '../data/forge.js';
@@ -61,7 +61,7 @@ export class ForgeState {
     if (this.hot) return;
     if (this.menu) { const i = this.menu.hit(x, y); if (i >= 0) { this.menu.index = i; this.key('ok'); } else this.key('cancel'); return; }
     if (y >= 296) return this.key(x < 150 ? 'ok' : 'cancel');
-    if (y > 23 && y < 57) { const i = Math.floor((x - 8) / 32); if (this.party[i] && i !== this.who) { this.who = i; this.aim(); this.word = ''; this.engine.audio.play('move'); } return; }
+    if (y > 23 && y < 57) { const i = Math.floor((x - 8) / slotOf(this.party.length)); if (this.party[i] && i !== this.who) { this.who = i; this.aim(); this.word = ''; this.engine.audio.play('move'); } return; }
     const i = Math.floor((y - LIST) / ROW);
     if (i >= 0 && i < this.unit.bag.length) { this.at = i; this.word = ''; this.engine.audio.play('move'); }
   }
@@ -82,7 +82,7 @@ export class ForgeState {
     ctx.fillStyle = '#0a1a48'; ctx.fillRect(0, 0, 240, 320);
     panel(ctx, 2, 2, 236, 20, 'dark'); put('LÒ RÈN', 10, 6, { bold: true }); put(`THÉP SAO ${state.ore}`, 150, 6, { align: 'right', bold: true, color: '#8fe4ff' }); put(`${state.gold} G`, 230, 6, { align: 'right', bold: true, color: GOLD });
     panel(ctx, 2, 24, 236, 33);
-    this.party.forEach((o, i) => { const x = 8 + i * 32, on = i === this.who; if (on) { ctx.fillStyle = YELLOW; ctx.fillRect(x, 27, 30, 27); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(x + 1, 28, 28, 25); } assets.stand(ctx, `${assets.unitSet(o, 'map')}_idle_${on ? Math.floor(tick / 7) % 4 : 0}`, x + 15, 53, {}); });
+    this.party.forEach((o, i) => { const x = 8 + i * slotOf(this.party.length), w = slotOf(this.party.length) - 2, on = i === this.who; if (on) { ctx.fillStyle = YELLOW; ctx.fillRect(x, 27, w, 27); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(x + 1, 28, w - 2, 25); } assets.stand(ctx, `${assets.unitSet(o, 'map')}_idle_${on ? Math.floor(tick / 7) % 4 : 0}`, x + w / 2, 53, {}); });
     this.scene(ctx, assets, tick);
     if (s && canForge(s)) {
       const it = forged(s), shine = this.born && tick - this.born < 50 ? 1 - (tick - this.born) / 50 : 0, lift = hot ? 0 : Math.round(Math.sin(tick / 18) * 2) - 10, x = AX - 24, y = AY - 46 + lift + (hot ? 4 : 0);

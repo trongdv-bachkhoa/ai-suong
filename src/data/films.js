@@ -71,6 +71,41 @@ export const FILMS = {
       { bg: 'era5', era: 5, pan: [-10, 0], light: 'rgba(40,0,60,.4)', fx: ['meteor'], sfx: 'roar', shake: 30, music: 'siege', cast: [at('era5_foe', 120, { mode: DARK, in: 70 })], text: 'Trong con tàu lớn nhất, có người đứng dậy khỏi ngai. Người đó thì thầm bằng tiếng người, giọng run lên vì mừng: "Về nhà rồi."' },
     ],
   },
+  shatter: {
+    title: 'SỢI CHỈ THỪA', music: 'moon',
+    shots: [
+      { bg: 'field', pan: [12, 0], light: 'rgba(255,190,90,.2)', fx: ['ray'], sfx: 'chime', cast: friends(), text: 'Dù Accor đã chọn thế nào, câu chuyện cũng tới dòng cuối. Trang sách khép lại. Mọi người thở ra.' },
+      { bg: 'night', pan: [0, 12], light: 'rgba(5,8,40,.4)', fx: ['stars', 'ember#ff80c0'], sfx: 'void', text: 'Nhưng mỗi lần vòng lặp quay, có một sợi chỉ thừa rơi lại. Một ngàn vòng là một ngàn sợi. Chúng tìm thấy nhau trong bóng tối.' },
+      { bg: 'era5', era: 5, pan: [-12, 0], light: 'rgba(80,0,60,.4)', fx: ['ember#ff80c0', 'glow'], sfx: 'cast', cast: [at('era5_foe', 120, { mode: DARK, in: 90 })], text: 'Chúng quấn vào nhau thành một dáng người. Nó chỉ biết đúng một câu, học từ một vị vua: "Chỉ một lần nữa thôi."' },
+      { bg: 'era4', era: 4, pan: [14, 0], light: 'rgba(255,60,120,.18)', fx: ['meteor'], sfx: 'boom', shake: 34, music: 'siege', cast: [at('cavalier', -60, { to: 90, run: true }), at('skeleton', 300, { to: 170, flip: true })], text: 'Nó khâu năm thời đại lại làm một, chỗ nào hở thì khâu chồng lên. Rồi nó lấy Ngày Mai, giấu đi, cho chắc.' },
+      { card: 'PHẦN 2', sub: 'Ngày mai bị đánh cắp', sfx: 'heavy', shake: 12 },
+    ],
+  },
+  thief: {
+    title: 'CÔ GÁI TỪ NGÀY MAI', music: 'finale',
+    shots: [
+      { bg: 'forest', pan: [12, 0], light: 'rgba(255,220,140,.16)', fx: ['ray', 'dust'], sfx: 'chime', cast: [at('own_mai', 130)], text: 'Ở Ngày Mai có một cô bé tên Mai, lớn lên bằng chuyện kể của bà: bảy người bạn, một cây cầu, và ai nấu cơm.' },
+      { bg: 'forest', pan: [-10, 0], light: 'rgba(60,0,60,.4)', fx: ['ember#ff80c0'], sfx: 'void', shake: 20, music: 'siege', cast: [at('own_mai', 130, { pose: 'hurt_0' })], text: 'Một buổi sáng, đường chân trời cuộn lại như cuộn vải. Bà đẩy Mai lên lưng rồng: "Đi tìm họ. Họ lì lắm."' },
+      { bg: 'era5', era: 5, pan: [0, 14], fx: ['stars', 'meteor'], sfx: 'roar', cast: [at('own_mai', -40, { to: 150, run: true })], text: 'Mai bay ngược qua ngàn năm, vừa bay vừa khóc, vừa tập câu chào đầu tiên cho thật ngầu.' },
+    ],
+  },
+  knot: {
+    title: 'NÚT THẮT ĐẦU TIÊN', music: 'crypt',
+    shots: [
+      { bg: 'throne', pan: [0, 12], light: 'rgba(255,190,80,.16)', fx: ['dust'], cast: [at('mage_red', 120)], text: 'Ngày trước, có một vị vua trẻ không ngủ được. Dân ông vui lắm, và ông đếm từng ngày vui còn lại.' },
+      { bg: 'chapel', pan: [10, 0], light: 'rgba(40,0,60,.35)', fx: ['shardlie', 'glow'], sfx: 'cast', cast: [at('mage_red', 168, { flip: true })], text: 'Trong mảnh sao, ông thấy ngày cuối cùng. Ông cầm một sợi chỉ, buộc hôm nay vào hôm qua, và siết thật chặt.' },
+      { bg: 'swamp', pan: [-12, 0], fx: ['fog'], sfx: 'void', text: 'Đó là nút thắt đầu tiên. Mọi vòng lặp, mọi màn sương, mọi ngàn năm về sau đều treo trên một sợi chỉ ấy.' },
+    ],
+  },
+  eve: {
+    title: 'ĐÊM TRƯỚC NGÀY MAI', music: 'moon', titan: 'titan6',
+    shots: [
+      { bg: 'night', era: 5, pan: [12, 0], light: 'rgba(5,8,30,.2)', fx: ['ember#ffc060', 'stars'], cast: [at('lord', 60), at('era5_accor', 112), at('own_mai', 180, { flip: true })], text: 'Đống lửa cuối cùng. Accor trẻ hỏi: "Có đáng không? Tất cả những chuyện sắp tới ấy?" Accor nghĩ rất lâu.' },
+      { bg: 'night', era: 5, pan: [-10, 0], light: 'rgba(5,8,30,.2)', fx: ['ember#ffc060', 'stars'], cast: [at('era5_boren', 70), at('era5_dean', 122), at('era5_rina', 174, { flip: true })], text: '"Có một buổi tối Boren làm cháy cả nồi khoai," cậu nói. "Riêng buổi đó thôi cũng đáng." Boren gật gù rất nghiêm trang.' },
+      { bg: 'era5', era: 5, pan: [0, 14], light: 'rgba(80,0,60,.35)', fx: ['stars', 'ember#ff80c0'], sfx: 'roar', shake: 26, music: 'siege', cast: [at('era6_titan6', 120, { mode: DARK, in: 120 })], text: 'Ngoài kia, thứ khổng lồ làm bằng chỉ đang gục đầu vào gối, dỗ mình ngủ bằng tiếng tích tắc không bao giờ đổi.' },
+      { card: 'NGÀY MAI', sub: 'Chương cuối, chưa ai viết', sfx: 'heavy', shake: 12 },
+    ],
+  },
   circle: {
     title: 'VÒNG TRÒN KHÉP LẠI', music: 'moon',
     shots: [
@@ -83,5 +118,5 @@ export const FILMS = {
   },
 };
 /** Phim chiếu sau khi thắng màn nào. */
-export const FILM_AFTER = { chapter3: 'dawn', chapter5: 'crown', chapter8: 'lucas', chapter15: 'silke', chapter16: 'fleet', chapter19: 'circle' };
+export const FILM_AFTER = { chapter20: 'shatter', chapter22: 'thief', chapter26: 'knot', chapter29: 'eve', chapter3: 'dawn', chapter5: 'crown', chapter8: 'lucas', chapter15: 'silke', chapter16: 'fleet', chapter19: 'circle' };
 export const shotsOf = (id, story = {}) => FILMS[id].shots.filter(s => !s.when || (story[s.when[0]] || 'spare') === s.when[1]);

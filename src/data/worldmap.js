@@ -30,6 +30,18 @@ export const NODES = {
   chapter18: { x: 186, y: 62, page: 4, path: [[96, 150], [132, 112], [162, 84]], art: [['moon', -22, -40]] },
   chapter19: { x: 96, y: 74, page: 4, path: [[158, 48], [126, 52]], art: [['saucer', -30, -34]] },
   chapter20: { x: 150, y: 178, page: 4, path: [[88, 100], [104, 134], [126, 160]], art: [['tile_bridge_v_0', -8, -24], ['tile_bridge_v_0', -8, -8]] },
+
+  chapter21: { x: 88, y: 184, page: 5, path: [[52, 200], [70, 192]], art: [['castle', -26, -28], ['city', 0, -34]] },
+  chapter22: { x: 186, y: 170, page: 5, path: [[112, 196], [150, 186]], art: [['neon', -34, -40], ['castle', 4, -28]] },
+  chapter23: { x: 130, y: 126, page: 5, path: [[196, 148], [160, 138]], art: [['ship', -30, -26], ['bunker', -2, -26]] },
+  chapter24: { x: 52, y: 112, page: 5, path: [[104, 132], [76, 126]], art: [['neon', -20, -40]] },
+  chapter25: { x: 122, y: 62, page: 5, path: [[56, 88], [80, 70], [100, 64]], art: [['ruin', -20, -30]] },
+
+  chapter26: { x: 40, y: 158, page: 6, path: [[34, 184]], art: [['ship', -16, -26]] },
+  chapter27: { x: 118, y: 184, page: 6, path: [[60, 172], [88, 184]], art: [['castle', -28, -28], ['castle', 0, -28]] },
+  chapter28: { x: 192, y: 136, page: 6, path: [[150, 186], [180, 166]], art: [['moon', -22, -40]] },
+  chapter29: { x: 114, y: 112, page: 6, path: [[170, 122], [144, 112]], art: [['core', -20, -44]] },
+  chapter30: { x: 176, y: 62, page: 6, path: [[126, 88], [150, 74]], art: [['saucer', -30, -40]] },
 };
 // Cảnh vật rải trên bản đồ: [sprite, x, y] (góc trên trái)
 export const DECOR = [
@@ -40,12 +52,14 @@ export const DECOR = [
   ...[[196, 146], [206, 138], [154, 110], [146, 118], [204, 96], [212, 104], [194, 100], [160, 126]].map(([x, y], i) => [`tile_pine_${i % 3}`, x, y]),
   ['tile_house_5', 172, 184], ['tile_house_4', 186, 190], ['tile_house_2', 176, 198],
 ];
-/** Năm trang: start là chỗ xuất phát, tone phủ màu cả bản đồ, extra là cảnh vật thêm, night là trời đầy sao. */
+/** Các trang: start là chỗ xuất phát, tone phủ màu cả bản đồ, extra là cảnh vật thêm, night là trời đầy sao. */
 export const PAGES = [
   { start: START },
   { start: { x: 48, y: 156, art: [['castle', -14, -28]] }, tone: 'rgba(255,190,90,.10)', extra: [['ship', 206, 196], ['ship', 6, 60], ['castle', 90, 196]] },
   { start: { x: 32, y: 206, art: [['bunker', -18, -26]] }, tone: 'rgba(60,66,90,.34)', extra: [['city', 150, 176], ['city', 190, 150], ['city', 86, 66], ['city', 30, 96], ['ship', 208, 200]] },
   { start: { x: 32, y: 200, art: [['bunker', -18, -26]] }, tone: 'rgba(30,10,80,.5)', extra: [['neon', 20, 130], ['neon', 176, 160], ['neon', 76, 180], ['factory', 180, 30]], night: true },
   { start: { x: 34, y: 208, art: [['ruin', -20, -30]] }, tone: 'rgba(70,0,50,.5)', extra: [['ruin', 14, 120], ['ruin', 190, 160], ['ruin', 60, 110], ['saucer', 24, 40], ['saucer', 150, 122]], night: true },
+  { start: { x: 34, y: 208, art: [['castle', -14, -28]] }, tone: 'rgba(255,90,140,.14)', extra: [['saucer', 180, 40], ['factory', 16, 48], ['ship', 208, 206], ['city', 196, 96], ['ruin', 20, 146]] },
+  { start: { x: 36, y: 208, art: [['city', -20, -34]] }, tone: 'rgba(120,20,110,.4)', extra: [['neon', 70, 40], ['castle', 18, 70], ['ship', 210, 196], ['bunker', 66, 140], ['moon', 24, 20]], night: true },
 ];
 export const LABELS = [['SÔNG LAM', 34, 158, '#bfe4ff'], ['BIỂN ĐÔNG', 206, 214, '#9fd0f8']];

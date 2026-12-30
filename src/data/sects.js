@@ -65,7 +65,7 @@ export const SECTS = {
 export const SECT_IDS = Object.keys(SECTS);
 /** Bí truyền học ở màn nào. */
 export const SECRET_AT = { nguthu: 'chapter2', vonghon: 'chapter5', longky: 'chapter7', thienco: 'chapter12', madao: 'chapter14', suongmon: 'chapter18' };
-export const HOME_SECT = { accor: 'longthuong', silke: 'nguhanh', dean: 'thantien', sisa: 'thanhy', lucas: 'thietve', rina: 'thienkiem', boren: 'cuongphu' };
+export const HOME_SECT = { accor: 'longthuong', silke: 'nguhanh', dean: 'thantien', sisa: 'thanhy', lucas: 'thietve', rina: 'thienkiem', boren: 'cuongphu', young: 'quyenmon', mai: 'longky', mistking: 'suongmon' };
 /** Ghép phái chính với phái phụ thì mở hợp kích. note tối đa 34 chữ. */
 export const DUOS = [
   { pair: ['nguhanh', 'thantien'], id: 'firerain', name: 'MƯA HỎA TIỄN', note: 'Phát bắn canh để lại lửa quanh địch' },

@@ -19,8 +19,10 @@ export const TITANS = {
   titan5: titan(5, 'KẺ NUỐT SAO', 'Miệng Của Bầu Trời', 'dark', { arm: ['slam', 'BÀN TAY HƯ KHÔNG'], core: ['ring', 'HỐ ĐEN'] },
     [['', 'Từng ngôi sao tắt đi, đều đặn, như ai đang đếm. Cái bóng ngồi giữa khoảng tối quay đầu lại.'], ['rina', 'Tớ ghét khi mấy thứ to như vậy biết nhìn.'], ['lucas', 'Lúc nó mở hố đen thì chạy sát vào nó. Nghe điên, nhưng sát nó là chỗ duy nhất không bị hút.']],
     [['', 'Các ngôi sao sáng lại, lần lượt, như ai đó đếm ngược.'], ['accor', 'Đếm đủ chưa, Lucas?'], ['lucas', 'Thừa một ngôi. Chắc là của mình.']]),
+  // Trùm cuối Phần 2: đánh trong truyện (màn 30), không săn được ở trại
+  titan6: titan(6, 'KẺ DỆT GIỜ', 'Ngàn Sợi Chỉ Thừa', 'blood', { arm: ['column', 'KIM KHÂU'], core: ['grid', 'KHÂU KÍN TRỜI'] }, [], [], { story: true }),
 };
-export const TITAN_IDS = Object.keys(TITANS);
+export const TITAN_IDS = Object.keys(TITANS).filter(id => !TITANS[id].story);
 /** Phần sát lực còn vào lõi theo số tay đang che. */
 export const SHIELD = [1, 0.65, 0.4];
 /** % máu tối đa mất khi đứng trong ô đỏ. */
@@ -31,8 +33,8 @@ export const PRIZE = [{ gold: 2500, ore: 3 }, { gold: 1000, ore: 1 }];
 
 // Ba phần của mỗi con là ba quân địch: titan1, titan1L, titan1R
 const g = (hp, atk, skl, spd, lck, def, res) => ({ hp, atk, skl, spd, lck, def, res });
-const CORE = { 1: 5.4, 2: 5.6, 3: 6.6, 4: 6.8, 5: 6.8 }, ARM = { 1: 3.6, 2: 3.5, 3: 4.4, 4: 4.6, 5: 4.6 }, POWER = { 1: 11, 2: 12, 3: 12, 4: 16, 5: 13 };   // nhân máu, chỉnh bằng máy tự chơi
-export const TITAN_UNITS = Object.fromEntries(TITAN_IDS.flatMap(id => {
+const CORE = { 1: 5.4, 2: 5.6, 3: 6.6, 4: 6.8, 5: 6.8, 6: 7 }, ARM = { 1: 3.6, 2: 3.5, 3: 4.4, 4: 4.6, 5: 4.6, 6: 4.6 }, POWER = { 1: 11, 2: 12, 3: 12, 4: 16, 5: 13, 6: 14 };   // nhân máu, chỉnh bằng máy tự chơi
+export const TITAN_UNITS = Object.fromEntries(Object.keys(TITANS).flatMap(id => {
   const { era, name } = TITANS[id], part = (key, label, o) => [`${id}${key}`, { name: label, class: 'titan', level: 8, face: null, growth: g(100, 42, 45, 42, 10, 30, 28), bag: ['titan_fist'], ai: 'hold', look: id, era, ...o }];
   return [
     part('', name, { size: 3, boss: true, titan: 'core', bulk: CORE[era], bonus: { hp: 34, def: 4, res: 4, atk: POWER[era], skl: 6 }, bag: ['titan_eye'] }),

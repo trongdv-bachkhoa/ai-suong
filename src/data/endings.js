@@ -17,6 +17,25 @@ export const ENDINGS = {
     ],
     note: 'Đã mở VÒNG LẶP 2 ở màn hình đầu',
   },
+  // Phần 2
+  cut: {
+    pick: 'CẮT SỢI CHỈ', title: 'VÀ SÁNG HÔM SAU', scene: 'scene_field_0',
+    lines: [
+      'Rina đưa kiếm. Accor cắt sợi chỉ, nhẹ như cắt một nút áo. Năm thời đại từ từ trở về chỗ của mình.',
+      'Mai mờ dần, cười toe: "Cháu về trước nhé. Hẹn gặp mọi người, lâu lâu nữa." Accor trẻ xách kiếm chạy qua sông.',
+      'Hôm sau mặt trời mọc ở một chỗ khác một chút. Boren nướng khoai. Không ai biết chuyện gì sẽ xảy ra tiếp theo cả.',
+    ],
+    note: 'Hết Phần 2: bạn đã giành lại Ngày Mai',
+  },
+  weave: {
+    pick: 'DẠY NÓ DỆT NGÀY MỚI', title: 'TẤM VẢI NĂM MÀU', scene: 'scene_era4_0',
+    lines: [
+      'Varkas ngồi xuống cạnh Dệt Giờ, gỡ nút thắt ba trăm năm trước mình buộc. "Đừng níu. Dệt tiếp đi. Mỗi ngày một hàng."',
+      'Năm thời đại ở lại bên nhau. Lạc đà chở hàng qua phố neon, rồng xếp hàng mua bánh, tàu vũ trụ đậu ở bến sông Lam.',
+      'Mỗi tối, Dệt Giờ hỏi: "Mai còn không?" Và cả bàn ăn cùng trả lời: "Còn chứ. Rửa bát đi."',
+    ],
+    note: 'Kết ẩn Phần 2: mời Varkas đi cùng',
+  },
   mist: {
     pick: 'TRẢ ẤN CHO VARKAS', title: 'MÀN SƯƠNG KHÔNG CẦN MÁU', scene: 'scene_forest_0',
     lines: [
@@ -28,4 +47,6 @@ export const ENDINGS = {
   },
 };
 /** Những kết chọn được với các lựa chọn đã làm. */
+/** Kết của Phần 2; kết ẩn cần có Varkas trong đội. */
+export const endings2 = story => ['cut', ...(story.varkas !== 'banish' ? ['weave'] : [])];
 export const endingsOf = story => ['break', 'keep', ...(['chancellor', 'lucas', 'silke'].every(k => story[k] === 'spare') ? ['mist'] : [])];

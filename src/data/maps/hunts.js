@@ -5,7 +5,7 @@ import { ERA_ARMS } from '../eras.js';
 
 const TEAM = [['accor', 7, 15], ['lucas', 9, 15], ['rina', 5, 15], ['boren', 6, 14], ['dean', 4, 16], ['silke', 10, 16], ['sisa', 7, 16]];
 const LEVEL = [10, 15, 19, 22, 25];
-const BODY = (c, a) => [...Array.from({ length: 5 }, () => '@'.repeat(15)), ...Array.from({ length: 2 }, () => `${a}${c}@@@@@@@@@@@${c}${a}`)];
+export const BODY = (c, a) => [...Array.from({ length: 5 }, () => '@'.repeat(15)), ...Array.from({ length: 2 }, () => `${a}${c}@@@@@@@@@@@${c}${a}`)];
 
 const hunt = (id, sky, side, rows, foes, boost, o) => {
   const { era, name, title, intro, win } = TITANS[id];

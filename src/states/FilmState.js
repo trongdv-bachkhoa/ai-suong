@@ -18,6 +18,7 @@ export class FilmState {
     const { assets, audio } = this.engine;
     audio.music(this.film.music);
     for (const e of new Set(this.shots.map(s => s.era || 1))) await assets.loadEra(e);
+    if (this.film.titan) await assets.loadTitan(this.film.titan);
     this.ready = true;
     this.start();
   }

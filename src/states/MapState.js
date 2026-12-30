@@ -3,7 +3,6 @@ import { WIDTH, HEIGHT } from '../core/Engine.js';
 import { panel, glyph, heart, Menu, Dialog, Notice, banner, INK, YELLOW, CREAM, GOLD } from '../core/UI.js';
 import { wrap } from '../core/Assets.js';
 import { Grid, distance, covers } from '../core/Grid.js';
-import { nextChapter } from '../data/maps/index.js';
 import { equipped, equippedItem, stavesOf, itemOf, weaponsOf, equip, sealOf, useItem, skillOf, skillReady, stanceOf, styleOf, titleOf, isHidden, rankIn } from '../core/Unit.js';
 import { ACTS, SECTS, RANKS, TASK_STEPS } from '../data/sects.js';
 import { artOf, ART_FX, UNLOCK } from '../data/arts.js';
@@ -11,7 +10,7 @@ import { drillOf } from '../data/drills.js';
 import { Fx } from '../core/Fx.js';
 import { Choice } from './Choice.js';
 import { EraState } from './EraState.js';
-import { ENDINGS, endingsOf } from '../data/endings.js';
+import { ENDINGS, endingsOf, endings2 } from '../data/endings.js';
 import { paintEra, moodEra } from '../core/EraTiles.js';
 import { damageText, forecast, inRange, bestWeapon, rateWeapon, resolveBattle, resolveHeal, mendOf, staffFor } from '../core/Combat.js';
 import { planTurn, applyWeapon, tempting } from '../core/AI.js';
@@ -87,7 +86,7 @@ export class MapState {
   async enter() {
     const { world } = this;
     await this.engine.assets.loadEra(world.chapter.era);
-    for (const u of world.units) if ((u.ally || world.state.tower || world.state.realm) && u.era) await this.engine.assets.loadEra(u.era);   // trợ tướng giữ dáng thời của mình
+    for (const u of world.units) if (u.era && !u.titan && u.era !== world.chapter.era) await this.engine.assets.loadEra(u.era);   // trợ tướng giữ dáng thời của mình
     if (world.units.some(beastOf)) await this.engine.assets.loadFusions(world.chapter.era);
     if (world.state.tower || world.state.realm) await this.engine.assets.loadFusions(Math.max(...world.team('player').map(u => u.era || 1)));
     if (world.state.forged) { await this.engine.open(new EraState(world)); delete world.state.forged; }
@@ -899,13 +898,14 @@ export class MapState {
     }
   }
   async finish() {
-    const { engine, world } = this, win = world.outcome() === 'win', { gate, choice } = world.chapter, last = win && !gate && !nextChapter(world.state.chapter);
+    const { engine, world } = this, win = world.outcome() === 'win', { gate, choice } = world.chapter, last = win && !!world.chapter.ending;
     this.mode = 'busy';
     if (world.state.tower) return this.finishFloor(win);
     if (world.state.realm) return this.finishRealm(win);
     if (world.home) return this.finishHunt(win);
     if (gate) { if (win) Save.passGate(world.chapter.id); } else if (!win) Save.write(world.restart().state);
     engine.audio.music(null);
+    if (win && world.chapter.hunt && this.core) await this.collapse(this.core);
     engine.audio.play(win ? 'win' : 'lose');
     await this.showBanner(win ? 'CHIẾN THẮNG!' : 'THẤT BẠI', win ? 'blue' : 'red');
     await this.talk(win ? 'win' : 'lose');
@@ -922,10 +922,11 @@ export class MapState {
       if (pick === 'yes') { engine.audio.play('level'); await this.notice(`${cast[joiner].name} theo làm TRỢ TƯỚNG! Vào trại chọn ĐỒNG HÀNH để mang theo.`, { life: 260 }); }
     }
     let ending = null;
-    if (last) ending = await engine.open(new Choice('Thuyết Ấn nằm giữa cây cầu, ấm như còn hơi người. Accor cúi xuống nhặt nó lên.', endingsOf(world.state.story).map(id => ({ value: id, label: ENDINGS[id].pick })), world.cast().accor));
-    const next = win && !gate && !last ? world.next() : null;   // TIẾP TỤC sẽ về trại trước màn kế, hoặc trước màn vừa thua
+    if (last) ending = await engine.open(new Choice(world.chapter.ending.text, (world.chapter.ending.from === 'part2' ? endings2 : endingsOf)(world.state.story).map(id => ({ value: id, label: ENDINGS[id].pick })), world.cast().accor));
+    if (last) { Save.passEnding(ending); world.state.story.ending = ending; }
+    const next = win && !gate ? world.next() : null;   // TIẾP TỤC sẽ về trại trước màn kế, hoặc trước màn vừa thua
     if (next) Save.write(next.state);
-    if (last) { Save.clear(); Save.passEnding(ending); }
+    if (last && !next) Save.clear();
     if (gate) {
       await this.notice(win ? `Đã vượt ${world.chapter.name} sau ${world.state.turn} lượt!` : 'Cổng khép lại. Hãy thử lại với hệ khác.', { life: 400 });
       return engine.reset(new TitleState());
@@ -937,8 +938,10 @@ export class MapState {
     const hurt = (world.state.fallen || []).map(u => u.name);
     await this.notice(`Thắng sau ${world.state.turn} lượt. ${hurt.length ? `${hurt.join(', ')} bị thương, sẽ trở lại ở màn sau.` : 'Không ai ngã xuống!'}${next ? ` Nhặt được ${world.oreGain()} thép sao để rèn vũ khí.` : ''}`, { life: 400 });
     const film = FILM_AFTER[world.chapter.id];
-    if (film) await engine.open(new FilmState(film, { story: world.state.story, loop: world.state.loop }));
-    engine.reset(next ? resume(next) : new EndState(world, ending));
+    const show = film && (() => engine.open(new FilmState(film, { story: world.state.story, loop: world.state.loop })));
+    if (last) return engine.reset(new EndState(world, ending, next && (async () => { await show(); engine.reset(resume(next)); })));   // hết Phần 1 thì sang luôn Phần 2
+    if (film) await show();
+    engine.reset(resume(next));
   }
 
   // ------------------------------------------------------------ vẽ

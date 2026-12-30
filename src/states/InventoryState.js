@@ -1,7 +1,7 @@
 // Hành trang, cửa hàng và trại quân.
 // mode: 'bag' (dùng trong lượt), 'view' (chỉ xem), 'shop' (cửa hàng trong trận), 'camp' (giữa các màn: cả đội, có kho).
 // Đóng lại trả về { used, committed }.
-import { panel, hpBar, Menu, Notice, INK, GOLD, CREAM, DIM, YELLOW } from '../core/UI.js';
+import { slotOf, panel, hpBar, Menu, Notice, INK, GOLD, CREAM, DIM, YELLOW } from '../core/UI.js';
 import { faceOf, titleOf, itemOf, canWield, equipped, equip, useItem, whyNotUse } from '../core/Unit.js';
 import { sheet } from '../core/Combat.js';
 import { ITEMS } from '../data/weapons.js';
@@ -14,7 +14,6 @@ const LIST_Y = 178, ROW = 22, ROWS = 5;
 const TABS = { shop: ['BUY', 'SELL'], camp: ['BUY', 'SELL', 'BAG', 'STASH'] };
 const TAB_NAMES = { BUY: 'MUA', SELL: 'BÁN', BAG: 'TÚI', STASH: 'KHO' };
 const KINDS = ['SWORD', 'LANCE', 'AXE', 'BOW', 'MAGIC', 'STAFF', 'ITEM'];
-const SLOT = 32;       // bề ngang mỗi người ở hàng đội quân
 
 export class InventoryState {
   /** onChange: gọi sau mỗi lần mua bán, cất lấy (để lưu). */
@@ -90,7 +89,7 @@ export class InventoryState {
     }
     if (y > 298) return this.key(x > 120 ? 'cancel' : 'ok');
     if (this.tabs && y > 152 && y < LIST_Y - 4) return this.show(this.tabs[Math.min(this.tabs.length - 1, Math.floor(x / (240 / this.tabs.length)))]);
-    if (this.mode === 'camp' && y > 24 && y < 57) { const u = this.party[Math.floor((x - 8) / SLOT)]; if (u) this.pick(u); return; }
+    if (this.mode === 'camp' && y > 24 && y < 57) { const u = this.party[Math.floor((x - 8) / slotOf(this.party.length))]; if (u) this.pick(u); return; }
     if (x > 212 && y > 174 && y < 298) {   // mép phải: cuộn từng trang
       const max = Math.max(0, this.rows.length - ROWS), to = y < 190 ? this.scroll - ROWS : y > 282 ? this.scroll + ROWS : null;
       if (to !== null && (y < 190 ? this.scroll > 0 : this.scroll < max)) { this.scroll = Math.max(0, Math.min(max, to)); this.index = this.scroll; return this.engine.audio.play('move'); }
@@ -210,9 +209,9 @@ export class InventoryState {
     const { assets, tick } = this.engine, u = this.unit, item = chosen && itemOf(chosen);
     panel(ctx, 2, 24, 236, 33);
     this.party.forEach((o, i) => {
-      const x = 8 + i * SLOT, on = o === u, set = assets.unitSet(o, 'map'), can = !item || item.type === 'ITEM' || canWield(o, item);
-      if (on) { ctx.fillStyle = YELLOW; ctx.fillRect(x, 27, 30, 27); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(x + 1, 28, 28, 25); }
-      assets.stand(ctx, `${set}_idle_${on ? Math.floor(tick / 7) % 4 : 0}`, x + 15, 53, { mode: can ? null : 'gray' });
+      const w = slotOf(this.party.length) - 2, x = 8 + i * (w + 2), on = o === u, set = assets.unitSet(o, 'map'), can = !item || item.type === 'ITEM' || canWield(o, item);
+      if (on) { ctx.fillStyle = YELLOW; ctx.fillRect(x, 27, w, 27); ctx.fillStyle = '#2f6fd0'; ctx.fillRect(x + 1, 28, w - 2, 25); }
+      assets.stand(ctx, `${set}_idle_${on ? Math.floor(tick / 7) % 4 : 0}`, x + w / 2, 53, { mode: can ? null : 'gray' });
     });
     if (this.party.length === 1) { put(u.name, 46, 28, { color: YELLOW }); put(`${titleOf(u)}  Lv${u.level}`, 46, 41, { bold: false }); }
     if (item) drawCard(ctx, assets, u, chosen, 2, 58);

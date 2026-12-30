@@ -101,6 +101,7 @@ export const chapter20 = chapter(20, 5, {
   barrage: { from: 3, every: 2, n: 2, dmg: 12, unit: 'oldking' },
   win: { type: 'defeat', unit: 'oldking', text: 'Chặn Vua Không Mặt, giữ Accor trẻ còn sống' },
   lose: { type: 'death', unit: 'accor', guest: 'young' },
+  ending: { text: 'Thuyết Ấn nằm giữa cây cầu, ấm như còn hơi người. Accor cúi xuống nhặt nó lên.', from: 'part1' },
   talk: {
     intro: [
       ['', 'Rạng sáng. Sông Lam. Bên bờ nam, một đám trẻ cầm kiếm sắt đang cãi nhau xem có nên qua cầu không.'],

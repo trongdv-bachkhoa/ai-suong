@@ -51,6 +51,9 @@ export const CLASSES = {
   halberdier:    { name: 'KÍCH BINH', base: st(21, 7, 5, 4, 2, 7, 1, 5), weapons: ['LANCE', 'AXE'], move: 'armor', sprite: 'halberd', promotesTo: 'sentinel' },
   sentinel:      { name: 'THẦN VỆ', weapons: ['LANCE', 'AXE'], move: 'armor', sprite: 'sentinel', gain: st(5, 2, 2, 2, 0, 3, 3, 1) },
 
+  mistlord:      { name: 'VUA SƯƠNG', base: st(18, 6, 5, 5, 3, 4, 7, 5), weapons: ['MAGIC', 'STAFF'], move: 'foot', sprite: 'mage', promotesTo: 'mistsage' },
+  mistsage:      { name: 'SƯƠNG ĐẾ', weapons: ['MAGIC', 'STAFF'], move: 'foot', sprite: 'mage', gain: st(4, 3, 2, 2, 0, 3, 3, 1) },
+
   // Hồn binh do hệ Triệu Hồi gọi ra
   spirit:        { name: 'CẬN VỆ HỒN', base: st(17, 5, 6, 6, 2, 4, 3, 5), weapons: ['SWORD'], move: 'foot', sprite: 'spirit' },
 

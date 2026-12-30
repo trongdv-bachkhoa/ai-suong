@@ -53,6 +53,25 @@ export const BOSSES = {
     skill('NUỐT ÁNH SÁNG', 'spell', 1.4, 9), 'TÌM THẤY: THUYẾT ẤN. TÌM THẤY: NHÀ.'),
   oldking: { ...boss('era5_foe', 'ACCOR NGÀN NĂM', 'blood', { atk: 1, skl: 1, spd: 1 },
     skill('NGÀN NĂM MỘT NÉT', 'flurry', 1.5, 9), 'Ta thắng hết. Và không còn ai cả.'), look: 'accor', tone: 'light#a890d8' },
+  // Phần 2
+  collector: { ...boss('era4_foe', 'ĐỒNG HỒ KHÔNG KIM', 'gold', { atk: 1, spd: 1 },
+    skill('DỪNG GIỜ', 'spell', 1.4, 7), 'GIỜ NÀY LÀ GIỜ CUỐI. MÃI MÃI.') },
+  peddler: { ...boss('garm_fury', 'CHỦ NỢ THỜI GIAN', 'fire', { atk: 1, skl: 1 },
+    skill('ĐÒI NỢ', 'smash', 1.4, 5), 'Nợ một ngày, trả một đời!') },
+  conductor: { ...boss('era3_boren', 'TÀU KHÔNG GA', 'ice', { atk: 1, spd: 1 },
+    skill('CÒI TÀU ĐÊM', 'charge', 1.4, 6), 'Mời quý khách lên tàu. Tất cả!') },
+  neonking: { ...boss('era4_accor', 'VUA VÒNG BỐN TRĂM', 'thunder', { atk: 1, spd: 1 },
+    skill('BỐN TRĂM NHÁT', 'flurry', 1.4, 9), 'Ta đã thắng trận này bốn trăm lần!'), tone: 'light#ff80e0' },
+  lastboren: { ...boss('era5_boren', 'NGƯỜI KHIÊNG BẠN', 'blood', { atk: 1, skl: 1 },
+    skill('SÁU CHUYẾN VỀ', 'smash', 1.4, 6), 'Không ai lấy họ khỏi ta nữa!') },
+  blankpage: { ...boss('era4_rina', 'CHƯƠNG CHƯA VIẾT', 'holy', { atk: 1, spd: 1 },
+    skill('TẨY TRẮNG', 'flurry', 1.4, 8), 'Sạch. Phải thật sạch.'), tone: 'light#fff0ff' },
+  varkasyoung: { ...boss('varkas_fury', 'VUA MẤT NGỦ', 'dark', { atk: 1, res: 1 },
+    skill('THÊM MỘT NGÀY', 'spell', 1.4, 8), 'Dân ta phải có ngày mai!') },
+  moondragon: { ...boss('era5_foe', 'RỒNG NUỐT NGÀY', 'ice', { atk: 1, res: 1 },
+    skill('NUỐT BUỔI SÁNG', 'spell', 1.4, 8), 'TA ĐÓI NHỮNG BUỔI SÁNG!') },
+  shuttle: { ...boss('era5_foe', 'THOI ĐIÊN', 'blood', { atk: 1, spd: 1 },
+    skill('NGÀN MŨI KIM', 'flurry', 1.4, 9), 'ĐAN. ĐAN. ĐAN. ĐAN!') },
 };
 export const FURY_AT = 0.5;
 export const FURY_HEAL = { normal: 30, hard: 60 };   // máu tối thiểu sau khi biến hình, % tối đa

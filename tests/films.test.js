@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { FILMS, FILM_AFTER, shotsOf } from '../src/data/films.js';
 import { CHAPTERS } from '../src/data/maps/index.js';
 import { MUSIC } from '../src/data/music.js';
-import { eraRows, wrap } from '../src/core/Assets.js';
+import { eraRows, OWN_LOOKS, wrap } from '../src/core/Assets.js';
 
 const read = f => JSON.parse(fs.readFileSync(new URL(`../${f}`, import.meta.url)));
 const { sprites } = read('assets/manifest.json'), { chars } = read('assets/font/pixelviet.json');
@@ -18,7 +18,8 @@ test('phim: cảnh nền, nhân vật, nhạc, tiếng động đều có thật
     if (s.sfx) assert.match(audio, new RegExp(`^  ${s.sfx}: `, 'm'));
     for (const c of s.cast || []) {
       const era = /^era(\d)_(.+)$/.exec(c.who);
-      if (era) { assert.equal(Number(era[1]), s.era); assert.ok(eraRows(s.era).some(r => r.who === era[2]), `${id}: ${c.who}`); } else assert.ok(sprites[`battle_${c.who}_idle_0`], `${id}: ${c.who}`);
+      const own = OWN_LOOKS.find(([who]) => c.who === `own_${who}`), titan = /^era6_(titan6)$/.exec(c.who);
+      if (titan) assert.equal(FILMS[id].titan, titan[1]); else if (own) assert.ok(sprites[`battle_${own[1]}_idle_0`], `${id}: ${c.who}`); else if (era) { assert.equal(Number(era[1]), s.era); assert.ok(eraRows(s.era).some(r => r.who === era[2]), `${id}: ${c.who}`); } else assert.ok(sprites[`battle_${c.who}_idle_0`], `${id}: ${c.who}`);
     }
   }
 });

@@ -53,6 +53,7 @@ test('dữ liệu tham chiếu đúng nhau và đúng ảnh trong manifest', () 
     c.grid.forEach(r => { assert.equal(r.length, 15); r.forEach(t => assert.ok(TERRAIN[t], t)); });
     const g = new Grid(c.grid), used = new Set();
     for (const p of [...c.players, ...c.enemies]) {
+      if (UNITS[p.unit].titan) continue;   // khổng lồ đứng trên ô cấm
       assert.ok(Number.isFinite(g.at(p.x, p.y).cost[CLASSES[UNITS[p.unit].class].move]), p.unit);
       assert.ok(!used.has(g.key(p.x, p.y))); used.add(g.key(p.x, p.y));
     }
@@ -168,7 +169,7 @@ test('qua màn: giữ cấp, đồ, vàng; người ngã được cứu về; th
   const again = new World(JSON.parse(JSON.stringify(n.state))).restart();
   assert.equal(again.find('accor').level, 14);
   assert.equal(again.restart().find('accor').level, 14);
-  assert.equal(nextChapter('chapter20'), null);
+  assert.equal(nextChapter('chapter30'), null);
 });
 
 test('chiêu mộ ở làng, viện binh đúng lượt, chiếm cửa hang', () => {
