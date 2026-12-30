@@ -42,6 +42,7 @@ src/data/forge.js          rèn vũ khí: bậc, linh, giá; itemOf() trong core
 src/data/town.js           kinh thành: sáu công trình ba tầng; tranh vẽ ở core/TownArt.js, màn hình ở states/TownState.js
 src/data/bonds.js          tình đồng đội: 12 cặp, bậc thân, đòn đánh đôi, chuyện riêng; luật ở World (mateOf, warm), Combat (duoStrike); màn hình ở states/BondState.js
 src/data/blessings.js      Tháp vô tận: phúc lành; tầng sinh ở data/maps/tower.js, luật ở core/Tower.js, màn hình ở states/TowerState.js
+src/data/realm.js          Chinh Phạt Thiên Hạ: các nước, tên đất, giá, việc trong mùa; luật ở core/Realm.js, vẽ ở core/RealmArt.js, trận ở data/maps/realm.js, màn hình ở states/RealmState.js
 src/data/pets.js           bảy con pet, ba bậc tiến hóa; hình ở assets/pets.png do tools/pets.py vẽ; trại dùng states/PetState.js
 src/data/films.js          bảy đoạn phim kể chuyện, chiếu bằng states/FilmState.js: mở đầu, và sau màn 3, 5, 8, 15, 16, 19
 src/data/eras.js           danh hiệu, trang bị, lớp và quân địch của bốn thời đại sau

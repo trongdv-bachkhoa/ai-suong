@@ -40,6 +40,8 @@ import { reachText, drawArm } from './ItemCard.js';
 import { ANYWHERE } from '../data/weapons.js';
 import { TitleState } from './TitleState.js';
 import { EndState } from './EndState.js';
+import { RealmState } from './RealmState.js';
+import { settleFight } from '../core/Realm.js';
 import { TowerState } from './TowerState.js';
 import { World } from '../core/World.js';
 import { FilmState } from './FilmState.js';
@@ -85,9 +87,9 @@ export class MapState {
   async enter() {
     const { world } = this;
     await this.engine.assets.loadEra(world.chapter.era);
-    for (const u of world.units) if ((u.ally || world.state.tower) && u.era) await this.engine.assets.loadEra(u.era);   // trợ tướng giữ dáng thời của mình
+    for (const u of world.units) if ((u.ally || world.state.tower || world.state.realm) && u.era) await this.engine.assets.loadEra(u.era);   // trợ tướng giữ dáng thời của mình
     if (world.units.some(beastOf)) await this.engine.assets.loadFusions(world.chapter.era);
-    if (world.state.tower) await this.engine.assets.loadFusions(Math.max(...world.team('player').map(u => u.era || 1)));
+    if (world.state.tower || world.state.realm) await this.engine.assets.loadFusions(Math.max(...world.team('player').map(u => u.era || 1)));
     if (world.state.forged) { await this.engine.open(new EraState(world)); delete world.state.forged; }
     if (world.chapter.hunt) await this.engine.assets.loadTitan(world.chapter.hunt);
     this.paintGround();
@@ -493,6 +495,7 @@ export class MapState {
       { label: `NHẠC: ${on(engine.audio.musicOn)}`, value: 'music' },
       { label: `HƯỚNG DẪN: ${on(this.tips.on)}`, value: 'tips' },
       { label: 'CÁCH CHƠI', value: 'help' },
+      ...(this.world.state.realm ? [{ label: 'BỎ TRẬN NÀY', value: 'yield' }] : []),
       ...(this.world.home ? [{ label: 'RÚT VỀ TRẠI', value: 'flee' }] : []),
       { label: 'MÀN HÌNH ĐẦU', value: 'title' },
     ], v => {
@@ -504,6 +507,7 @@ export class MapState {
       if (v === 'sound') engine.audio.on = !engine.audio.on;
       if (v === 'music') { engine.audio.musicOn = !engine.audio.musicOn; engine.audio.schedule(); }
       if (v === 'tips') this.tips.toggle();
+      if (v === 'yield') return this.finishRealm(false);
       if (v === 'help') engine.open(new HelpState());
       if (v === 'flee') { const { world } = comeHome(this.world, false, World); Save.write(world.state); return engine.reset(resume(world)); }
       if (v === 'title') engine.reset(new TitleState());
@@ -651,6 +655,7 @@ export class MapState {
   /** Lưu sau mỗi hành động đã chốt; nạp lại sẽ tiếp tục đúng chỗ này. */
   persist(w = this.world) {
     if (w.state.tower) return Save.writeTower({ run: w.snapshot() });
+    if (w.state.realm) return Save.writeRealm({ run: w.snapshot() });
     if (w.home) return Save.write({ ...w.home, hunting: w.snapshot() });   // trận săn: ván truyện đứng chờ ở trại
     if (w.chapter.gate) return;   // Cổng Thời Đại không đụng tới ván chính
     Save.write(w.snapshot());
@@ -790,6 +795,15 @@ export class MapState {
     await this.showBanner(win ? `XONG TẦNG ${floor}!` : 'GỤC NGÃ', win ? 'blue' : 'red');
     engine.reset(new TowerState(win ? 'bless' : 'over', new World(world.snapshot()), done > best));
   }
+  /** Xong trận trong Chinh Phạt: về lại bàn cờ thiên hạ. */
+  async finishRealm(win) {
+    const { engine, world } = this, done = settleFight(world, win);
+    Save.writeRealm({ run: done.world.snapshot() });
+    engine.audio.music(null);
+    engine.audio.play(win ? 'win' : 'lose');
+    await this.showBanner(win ? 'CHIẾN THẮNG!' : 'THẤT BẠI', win ? 'blue' : 'red');
+    engine.reset(new RealmState(done.world, done));
+  }
   /** Cả đội cùng ra đòn: phim, rồi sát lực hiện trên bản đồ. */
   async unite() {
     const { world, engine } = this;
@@ -888,6 +902,7 @@ export class MapState {
     const { engine, world } = this, win = world.outcome() === 'win', { gate, choice } = world.chapter, last = win && !gate && !nextChapter(world.state.chapter);
     this.mode = 'busy';
     if (world.state.tower) return this.finishFloor(win);
+    if (world.state.realm) return this.finishRealm(win);
     if (world.home) return this.finishHunt(win);
     if (gate) { if (win) Save.passGate(world.chapter.id); } else if (!win) Save.write(world.restart().state);
     engine.audio.music(null);

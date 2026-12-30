@@ -9,7 +9,7 @@ import { createUnit } from '../../core/Unit.js';
 
 export const SPAN = 3;   // cứ ba tầng một trùm, hạ xong thì sang thời đại mới
 const TEAM = ['accor', 'lucas', 'rina', 'boren', 'dean', 'silke', 'sisa'];
-const SITES = [[1, 2, 3, 4, 5], [6, 7, 8, 9], [10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]].map((ids, i) => [...ids.map(n => CHAPTERS[`chapter${n}`]), ...(i ? [GATES[`gate${i + 1}`]] : [])]);
+export const SITES = [[1, 2, 3, 4, 5], [6, 7, 8, 9], [10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]].map((ids, i) => [...ids.map(n => CHAPTERS[`chapter${n}`]), ...(i ? [GATES[`gate${i + 1}`]] : [])]);
 const NAMES = ['Tầng Đá Rêu', 'Tầng Gió Mặn', 'Tầng Còi Đêm', 'Tầng Dây Điện', 'Tầng Không Trọng Lượng'];
 const HEROES = new Set(TEAM);
 export const isBossFloor = n => n % SPAN === 0;
@@ -18,11 +18,11 @@ export const eraOf = n => 1 + Math.floor((n - 1) / SPAN) % 5;
 /** Sức cộng thêm cho địch, chỉnh bằng máy tự chơi. */
 export const pressure = n => (n <= SPAN ? 1 + n : 9 + (n - SPAN - 1) * 1.4);
 
-function dice(seed) {
+export function dice(seed) {
   let s = seed >>> 0;
   return () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-const shuffle = (list, rng) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const shuffle = (list, rng) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const bossOf = c => c.enemies.find(p => UNITS[p.unit].boss && !p.mold && !UNITS[p.unit].size);
 const cache = new Map();
 /** Màn đánh của một tầng, cùng dạng với các màn trong data/maps. */

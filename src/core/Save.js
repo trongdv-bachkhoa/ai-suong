@@ -6,8 +6,9 @@ const TIPS = 'ai-suong-tips';
 const GATES = 'ai-suong-gates';
 const ENDINGS = 'ai-suong-endings';
 const TOWER = 'ai-suong-tower';
+const REALM = 'ai-suong-realm';
 const FILMS = 'ai-suong-films';
-let memory = null, tips = null, gates = null, endings = null, films = null, tower = null;
+let memory = null, tips = null, gates = null, endings = null, films = null, tower = null, realm = null;
 
 export const Save = {
   write(state) {
@@ -75,6 +76,16 @@ export const Save = {
   writeTower(change) {
     tower = JSON.stringify({ ...Save.readTower(), ...change });
     try { localStorage.setItem(TOWER, tower); } catch { /* chế độ riêng tư */ }
+  },
+  /** Chinh Phạt: { wins, best, run }. best là số mùa ít nhất để thống nhất, 0 nếu chưa lần nào. */
+  readRealm() {
+    let raw = realm;
+    try { raw = localStorage.getItem(REALM) ?? realm; } catch { /* dùng bản trong bộ nhớ */ }
+    try { const t = JSON.parse(raw), ok = t.run?.realm?.lands && Array.isArray(t.run.units); return { wins: t.wins || 0, best: t.best || 0, run: ok ? t.run : null }; } catch { return { wins: 0, best: 0, run: null }; }
+  },
+  writeRealm(change) {
+    realm = JSON.stringify({ ...Save.readRealm(), ...change });
+    try { localStorage.setItem(REALM, realm); } catch { /* chế độ riêng tư */ }
   },
   restore(raw) { if (raw) memory = raw; },
   raw: () => memory,

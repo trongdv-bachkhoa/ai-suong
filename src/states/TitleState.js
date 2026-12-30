@@ -6,6 +6,7 @@ import { ElementState } from './ElementState.js';
 import { MapState } from './MapState.js';
 import { HelpState } from './HelpState.js';
 import { resume } from './WorldState.js';
+import { openRealm } from './RealmState.js';
 import { TowerState } from './TowerState.js';
 import { FilmState } from './FilmState.js';
 import { FILMS } from '../data/films.js';
@@ -18,13 +19,20 @@ export class TitleState {
     this.showMain();
   }
   showMain() {
-    const saved = Save.read(), items = [{ label: 'CHƠI MỚI', value: 'new' }, { label: 'CHỌN MÀN', value: 'pick' }, { label: 'CỔNG THỜI ĐẠI', value: 'gate' }, { label: 'THÁP VÔ TẬN', value: 'tower' }, { label: 'CÁCH CHƠI', value: 'help' }];
+    const saved = Save.read(), items = [{ label: 'CHƠI MỚI', value: 'new' }, { label: 'CHỌN MÀN', value: 'pick' }, { label: 'CHINH PHẠT THIÊN HẠ', value: 'realm' }, { label: 'THỬ THÁCH', value: 'trial' }, { label: 'CÁCH CHƠI', value: 'help' }];
     if (saved) items.unshift({ label: `TIẾP TỤC (${Object.keys(CHAPTERS).indexOf(saved.chapter) + 1}${saved.hard ? ' KHÓ' : ''})`, value: 'continue' });
     if (Save.readEndings().includes('keep')) items.splice(saved ? 2 : 1, 0, { label: 'VÒNG LẶP 2', value: 'loop' });
     if (this.engine.app) items.push({ label: this.engine.app.label(), value: 'app' });
     this.picking = this.chapter = null;
     this.loop = 0;
-    this.menu = new Menu(this.engine.assets, items, 62, 208, { width: 116 });
+    this.menu = new Menu(this.engine.assets, items, 50, 208, { width: 140 });
+  }
+  /** Chinh Phạt: đi tiếp ván dở hoặc chia lại thiên hạ. */
+  showRealm() {
+    this.picking = 'realm';
+    const { run, wins, best } = this.record = Save.readRealm();
+    this.menu = new Menu(this.engine.assets, [...(run ? [{ label: `ĐI TIẾP (MÙA ${run.realm.season})`, value: 'go' }] : []), { label: run ? 'BỎ VÁN CŨ, CHIA LẠI' : 'THIÊN HẠ MỚI', value: 'fresh' }], 50, 220, { width: 140 });
+    this.note = wins ? `Thống nhất ${wins} lần, nhanh nhất ${best} mùa` : 'Mỗi ván một bản đồ, bốn nước thù';
   }
   showParts() {
     this.picking = 'part';
@@ -69,6 +77,9 @@ export class TitleState {
     if (this.picking === 'film') return this.engine.open(new FilmState(value)).then(() => this.engine.audio.music('title'));
     if (this.picking === 'part') return this.showChapters(value);
     if (value === 'loop') { this.loop = 1; return this.showModes('chapter1'); }
+    if (value === 'realm') return this.showRealm();
+    if (this.picking === 'realm') return this.engine.reset(openRealm(value === 'go' ? this.record.run : null));
+    if (value === 'trial') { this.picking = 'trial'; this.menu = new Menu(this.engine.assets, [{ label: 'THÁP VÔ TẬN', value: 'tower' }, { label: 'CỔNG THỜI ĐẠI', value: 'gate' }], 50, 220, { width: 140 }); return; }
     if (value === 'gate') return this.showGates();
     if (value === 'tower') return this.engine.reset(new TowerState('door'));
     if (value === 'help') return this.engine.open(new HelpState());
@@ -93,7 +104,8 @@ export class TitleState {
     PARADE.forEach((c, i) => assets.stand(ctx, `battle_${c}_idle_0`, 24 + i * 48, 204, {}));
     this.menu.draw(ctx);
     if (this.picking === 'mode') assets.text(ctx, this.loop ? 'Vòng lặp 2: địch hơn 2 cấp, Accor nhớ mọi thứ' : this.menu.value === 'hard' ? 'Địch cao cấp và khỏe hơn' : 'Dành cho lần chơi đầu', 120, 254, { align: 'center', color: '#c8d4f4' });
+    if (this.picking === 'realm') assets.text(ctx, this.note, 120, 266, { align: 'center', color: '#c8d4f4' });
     if (tick % 60 < 42 && this.menu.y + this.menu.h < 300) assets.text(ctx, globalThis.document?.documentElement?.classList?.contains('touch') ? 'CHẠM ĐỂ CHỌN' : 'Z / ENTER / BẤM ĐỂ CHỌN', 120, 302, { align: 'center', color: YELLOW, shadow: INK });
-    assets.text(ctx, 'v2.11', 236, 304, { align: 'right', color: '#5f6f9c' });
+    assets.text(ctx, 'v2.12', 236, 304, { align: 'right', color: '#5f6f9c' });
   }
 }

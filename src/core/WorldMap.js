@@ -1,23 +1,17 @@
 // Vẽ nền bản đồ thế giới bằng nhiễu: biển, bờ cát, đồng cỏ phía nam, đầm lầy phía đông, đất chết phía bắc.
+import { fbm, hash } from './Noise.js';
 import { NODES, DECOR, PAGES } from '../data/worldmap.js';
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(n => (n + 0.5) / 16);
+export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(n => (n + 0.5) / 16);
 const RAMPS = {
   sea: ['#123a7a', '#1a4f9a', '#2466b4', '#3a86cc', '#7cc4e8'],
   sand: ['#b89a5a', '#d2b672', '#e6d08e'],
   grass: ['#2f6e2e', '#3f8a38', '#55a244', '#74b852'],
   swamp: ['#24483e', '#2f5a48', '#3f6e50', '#567f56'],
+  snow: ['#8aa0c4', '#aebfdc', '#cfdcf0', '#eef6ff'],
   waste: ['#3a3444', '#4c4454', '#625866', '#7a6e78'],
 };
-const rgb = Object.fromEntries(Object.entries(RAMPS).map(([k, v]) => [k, v.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)))]));
-const hash = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const smooth = t => t * t * (3 - 2 * t);
-function noise(x, y) {
-  const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j), mix = (a, b, k) => a + (b - a) * k;
-  return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v);
-}
-const fbm = (x, y) => noise(x, y) * 0.55 + noise(x * 2.1 + 9, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3 + 5) * 0.15;
-
+export const rgb = Object.fromEntries(Object.entries(RAMPS).map(([k, v]) => [k, v.map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)))]));
 /** Độ cao: < 0 là biển. Bờ tây và đông nam lõm vào, sông Lam cắt ngang qua thành. */
 function height(x, y) {
   const wob = (fbm(x / 34, y / 34) - 0.5) * 46;

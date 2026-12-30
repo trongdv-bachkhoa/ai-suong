@@ -3,6 +3,7 @@ import { REGROW, SOFT } from '../data/titans.js';
 import { guard, breakArms, regrow, threaten, strike, inQuake } from './Titan.js';
 import { STAGES, nextChapter } from '../data/maps/index.js';
 import { floorStage } from '../data/maps/tower.js';
+import { realmStage } from '../data/maps/realm.js';
 import { HARD } from '../data/bosses.js';
 import { UNITS } from '../data/units.js';
 import { ITEMS } from '../data/weapons.js';
@@ -50,11 +51,11 @@ const FIELD_LORE = 1;
 export class World {
   constructor(state) {
     this.state = state;
-    this.chapter = state.tower ? floorStage(state.tower.floor, state.tower.seed) : STAGES[state.chapter];
+    this.chapter = state.realm ? realmStage(state.realm) : state.tower ? floorStage(state.tower.floor, state.tower.seed) : STAGES[state.chapter];
     this.mapGrid();
     state.story = state.story || {};
     state.ore = state.ore ?? (this.chapter.gate ? 0 : ORE_PER_WIN * ORDER.indexOf(state.chapter));   // vào giữa truyện hoặc ván lưu cũ: coi như đã nhặt đủ
-    state.bonds = state.bonds ?? (Object.fromEntries(BOND_IDS.map(id => [id, this.chapter.gate ? BOND_AT[state.tower ? 0 : 1] : 2 * ORDER.indexOf(state.chapter)])));
+    state.bonds = state.bonds ?? (Object.fromEntries(BOND_IDS.map(id => [id, this.chapter.gate ? BOND_AT[state.tower || state.realm ? 0 : 1] : 2 * ORDER.indexOf(state.chapter)])));
     if (!state.elements) this.adopt();
     if (!state.sects) this.enlist();
     if (!state.tome) this.giveTome();
@@ -202,8 +203,8 @@ export class World {
     if (u.bag.length < BAG_SIZE && !(state.away || []).includes(u)) u.bag.push(newItem('sky_staff')); else (state.stash = state.stash || []).push(newItem('sky_staff'));
   }
   /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
-  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null, allies = null, town = null, tower = null, ore = null, bonds = null, told = null } = {}) {
-    const c = tower ? floorStage(tower.floor, tower.seed) : STAGES[id], tale = !c.gate || !!tower, units = [], used = new Set(), box = [...stash], forged = [];
+  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null, allies = null, town = null, tower = null, ore = null, bonds = null, told = null, realm = null } = {}) {
+    const free = !!(tower || realm), c = realm ? realmStage(realm) : tower ? floorStage(tower.floor, tower.seed) : STAGES[id], tale = !c.gate || free, units = [], used = new Set(), box = [...stash], forged = [];
     let missing = 0;
     c.players.forEach((p, i) => {
       if (p.when && !p.when(story)) { missing++; return; }
@@ -223,7 +224,7 @@ export class World {
         if (c.dawn) forged.push({ id: u.defId, from: u.era || 0, swaps });
         box.push(...over);
         u.era = c.era;
-        if ((!party || tower) && canRise(u)) ascend(u);   // vào thẳng giữa truyện thì coi như đã thăng bậc
+        if ((!party || free) && canRise(u)) ascend(u);   // vào thẳng giữa truyện thì coi như đã thăng bậc
         u.hp = u.stats.hp;
       }
       if (!party && u.sect) u.lore = { [u.sect]: 2 * (c.gate ? 6 : +id.slice(7) - 1) };
@@ -235,8 +236,8 @@ export class World {
     // Người vắng mặt ở màn này: đồ đạc trả về kho, cấp và chỉ số giữ lại
     const spare = [...(kennel || [])];
     const away = (party || []).filter(u => !used.has(u.defId)).map(u => { box.push(...u.bag); if (u.pet) spare.push(u.pet); const { pet, ...rest } = settle(u); void pet; return { ...rest, bag: [] }; });
-    const mean = units.reduce((n, u) => n + u.level, 0) / units.length, extra = (c.hunt ? Math.max(-9, Math.min(12, Math.round((mean - c.partyLevel) * 0.9))) : c.foeLevel && party && !tower ? Math.max(-3, Math.min(8, Math.round((mean - c.partyLevel) * (c.era ? 1.2 : 0.6)))) : 0) + loop * 2;
-    const lone = c.foeLevel && !tower ? c.enemies.filter(p => !p.key).slice(0, missing).length : 0;   // thiếu người thì địch cũng bớt
+    const mean = units.reduce((n, u) => n + u.level, 0) / units.length, extra = (c.hunt ? Math.max(-9, Math.min(12, Math.round((mean - c.partyLevel) * 0.9))) : c.foeLevel && party && !free ? Math.max(-3, Math.min(8, Math.round((mean - c.partyLevel) * (c.era ? 1.2 : 0.6)))) : 0) + loop * 2;
+    const lone = c.foeLevel && !free ? c.enemies.filter(p => !p.key).slice(0, missing).length : 0;   // thiếu người thì địch cũng bớt
     let cut = lone;
     [...c.enemies].reverse().filter(p => !(cut > 0 && !p.key && cut--)).reverse().forEach((p, i) => {
       const u = { ...recruitFoe(p, hard, c, extra, p.mold && away.find(o => o.defId === p.mold)), uid: `enemy:${p.unit}:${i}` };
@@ -249,7 +250,7 @@ export class World {
     }
     (c.guests || []).forEach(p => units.push({ ...createUnit(p.unit, 'player', p.x, p.y), uid: `guest:${p.unit}`, guest: true, still: true, acted: true, sect: null, element: null }));
     const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, ...(party ? { sky: true } : {}), beasts: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
-      story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(allies ? { allies } : {}), ...(town ? { town } : {}), ...(tower ? { tower } : {}), ...(ore === null ? {} : { ore }), ...(bonds ? { bonds, told: told || {} } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
+      story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(allies ? { allies } : {}), ...(town ? { town } : {}), ...(tower ? { tower } : {}), ...(realm ? { realm } : {}), ...(ore === null ? {} : { ore }), ...(bonds ? { bonds, told: told || {} } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
     state.land = stock(c, units);
     if (c.hunt) {
       state.armory = JSON.stringify(units.filter(u => ['left', 'right'].includes(u.titan)));
