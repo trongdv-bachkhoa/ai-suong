@@ -1,5 +1,6 @@
 // Địch từ màn 4 trở đi, cùng quân gọi ra bằng phép của môn phái. Cấp thật lấy theo foeLevel của từng màn.
 // look: mượn hình tướng của thời đại `era`, nhuộm màu tone. size: chiếm size x size ô.
+import { TITAN_UNITS, TITAN_ITEMS } from './titans.js';
 const g = (hp, atk, skl, spd, lck, def, res) => ({ hp, atk, skl, spd, lck, def, res });
 const RED = 'light#e8a0a0', SAND = 'light#f0c878', ICE = 'light#a8d0ff', VOID = 'light#8a70c8';
 const foe = (name, cls, element, growth, bag, ai, extra = {}) => ({ name, class: cls, level: 8, element, face: null, growth, bag, ai, ...extra });
@@ -8,6 +9,7 @@ const era = (look, n, tone = RED) => ({ look, era: n, tone });
 const MAN = g(60, 42, 45, 40, 10, 28, 20), FAST = g(56, 42, 50, 52, 20, 20, 18), HEAVY = g(78, 45, 40, 22, 10, 40, 16), CASTER = g(52, 45, 45, 40, 10, 15, 42), CHIEF = g(82, 46, 48, 36, 20, 38, 32);
 
 export const FOE_UNITS = {
+  ...TITAN_UNITS,
   // Quân do môn phái gọi ra
   wolf: { name: 'SÓI', class: 'beast', level: 1, face: null, growth: g(65, 45, 50, 50, 20, 30, 25), bag: ['claw'], ai: 'advance' },
   gunpost: { name: 'TRỤ BẮN', class: 'turret', level: 1, face: null, growth: g(50, 45, 40, 10, 0, 35, 25), bag: ['bolt_gun'], ai: 'hold' },
@@ -61,6 +63,7 @@ export const FOE_UNITS = {
   oldking: boss('VUA KHÔNG MẶT', 'voidking', 'shadow', CHIEF, ['voidblade'], { hp: 22, atk: 1, skl: 4, spd: 3, def: 3, res: 3 }, { look: 'foe', era: 5, face: 'face_vampire_0' }),
 };
 export const FOE_ITEMS = {
+  ...TITAN_ITEMS,
   bolt_gun: { name: 'NỎ MÁY', type: 'BOW', might: 6, hit: 85, crit: 0, weight: 6, minRange: 1, maxRange: 3, maxUses: 999, price: 1, icon: 'icon_crossbow_1', fx: 'slash' },
   void_claw: { name: 'VUỐT HƯ VÔ', type: 'SWORD', might: 9, hit: 80, crit: 0, weight: 6, minRange: 1, maxRange: 1, maxUses: 999, price: 1, icon: 'icon_era_void_0', fx: 'dark', magic: true },
 };

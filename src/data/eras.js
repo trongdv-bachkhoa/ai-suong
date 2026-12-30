@@ -1,3 +1,4 @@
+import { TITAN_CLASS } from './titans.js';
 // Các thời đại sau của vương quốc (Cổng Thời Đại). Hình giao tranh ở assets/era/s2..s5.png, hình bản đồ map_era<n>_<tướng>.
 // Chỉ số 0 trong mỗi mảng là thời đại 2.
 export const ERAS = { 2: 'THỜI ĐẠI HẢI', 3: 'THỜI HIỆN ĐẠI', 4: 'THỜI MÁY MÓC', 5: 'THỜI TINH TÚ' };
@@ -68,6 +69,7 @@ export const ERA_ITEMS = {
 const st = (hp, atk, skl, spd, lck, def, res, mov) => ({ hp, atk, skl, spd, lck, def, res, mov });
 // sprite chỉ là hình dự phòng: các lớp này luôn dùng hình của thời đại (look)
 export const ERA_CLASSES = {
+  ...TITAN_CLASS,
   tank: { name: 'XE TĂNG', kind: 'machine', base: st(27, 7, 5, 1, 0, 9, 3, 4), weapons: ['BREATH'], move: 'armor', sprite: 'general' },
   turret: { name: 'TRỤ BẮN', kind: 'machine', fixed: true, base: st(16, 6, 6, 2, 0, 5, 3, 0), weapons: ['BOW'], move: 'armor', sprite: 'turret' },
   beast: { name: 'SÓI', base: st(18, 6, 6, 8, 2, 4, 3, 7), weapons: ['CLAW'], move: 'foot', sprite: 'wolf' },

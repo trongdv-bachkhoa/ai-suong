@@ -111,6 +111,16 @@ export class Assets {
     });
     this.sheets[key] = img;
   }
+  /** Trùm khổng lồ của thời đại e (tools/titans.py): hàng trên 8 ô bản đồ 240x160, hàng dưới 6 ô giao tranh 240x196. */
+  async loadTitan(id) {
+    if (this.sheets[id]) return;
+    const img = await loadImage(`${this.root}assets/era/${id}.png`, Infinity), W = 240, e = id.slice(5);
+    const put = (name, x, y, h) => { this.manifest.sprites[name] = { sheet: id, x: x * W, y, w: W, h, fw: W, fh: h - 5, ox: 0, oy: 0 }; };
+    ['body_0', 'body_1', 'open_0', 'open_1', 'left_0', 'right_0', 'left_1', 'right_1'].forEach((n, i) => put(`${id}_${n}`, i, 0, 160));
+    for (const [look, idle, swing, hurt] of [[id, 0, 2, 1], [`${id}x`, 3, 4, 5]])
+      for (const [n, i] of Object.entries({ idle_0: idle, idle_1: idle + 1, idle_2: idle, idle_3: idle + 1, run_0: idle, atk_0: swing, atk_1: swing, atk_2: swing, atk_3: idle, atk_4: idle, raise_0: swing, hurt_0: hurt, recover_0: idle })) for (const kind of ['battle', 'map']) put(`${kind}_era${e}_${look}_${n}`, i, 160, 196);
+    this.sheets[id] = img;
+  }
   has(name) { return name in this.manifest.sprites; }
   count(group) { return this.manifest.groups[group]?.length || 0; }
 

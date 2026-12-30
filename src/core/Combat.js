@@ -16,6 +16,9 @@ export const inRange = (w, distance) => !!w && distance >= w.minRange && distanc
 /** Vũ khí w có khắc chế nhân vật u không. */
 export const slays = (w, u) => !!w.slay && [classOf(u).move, classOf(u).kind].includes(w.slay);
 
+/** Máu thấp nhất một đòn có thể đưa xuống: trùm chưa cuồng nộ giữ 1 máu, lõi khổng lồ chưa sang pha hai giữ nửa máu. */
+export const leastOf = u => (canFury(u) ? 1 : Math.min(u.hp, u.floor || 0));
+
 const DARK = ['undead', 'dark'];
 /** Sát lực cộng thêm nhờ hệ và thế đánh. */
 function edge(a, d, w, opening) {
@@ -48,7 +51,7 @@ export function strikeStats(a, d, ground, opening = false) {
     tri,
     slay,
     each,   // số nhát mỗi lần ra đòn
-    dmg: Math.max(0, a.stats.atk + w.might * (slay ? 1 + SLAY_BONUS : 1) + tri * TRIANGLE_BONUS.dmg + edge(a, d, w, opening) - armor),
+    dmg: Math.floor(Math.max(0, a.stats.atk + w.might * (slay ? 1 + SLAY_BONUS : 1) + tri * TRIANGLE_BONUS.dmg + edge(a, d, w, opening) - armor) * (d.shield || 1)),   // shield: tay khổng lồ che lõi
     hit: clamp(a.stats.skl * 2 + luck + w.hit + (style.hit || 0) + perk(a, 'hit', d, opening) + tri * TRIANGLE_BONUS.hit - (d.stats.spd * 2 + d.stats.lck + ground.avo + dodge), 0, 100),
     crit: clamp(w.crit + Math.floor(a.stats.skl / 2) - d.stats.lck + sneak + perk(a, 'crit', d, opening), 0, 100),
     times: !a.chill && a.stats.spd - d.stats.spd >= (style.quick || DOUBLE_SPEED) ? each * 2 : each,
@@ -136,7 +139,7 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     if (warded) { dmg = Math.ceil(dmg / 2); log.ward = true; }
     const reborn = dmg >= to.hp && guard?.rebirth && guard.stage === 3 && !to.reborn;
     if (reborn) to.reborn = true;
-    to.hp = Math.max(canFury(to) || reborn ? 1 : 0, to.hp - dmg);
+    to.hp = Math.max(reborn ? 1 : leastOf(to), to.hp - dmg);
     const entry = { side, hit, crit, dmg, hp: to.hp, broke: null, ...(warded ? { ward: true } : {}), ...(reborn ? { reborn: true } : {}) };
     if (move && hit) entry.skill = move;
     if (sure) entry.riposte = true;
@@ -187,7 +190,7 @@ export const duoPower = (bond, foe, ground) => Math.max(5 + (bond.mate.level >> 
 function duoStrike(a, d, bond, ground, log, rng) {
   if (!bond?.odds || a.hp <= 0 || d.hp <= 0 || a.team === d.team || bond.mate.frozen || rng() * 100 >= bond.odds) return;
   const dmg = duoPower(bond, d, ground);
-  d.hp = Math.max(canFury(d) ? 1 : 0, d.hp - dmg);
+  d.hp = Math.max(leastOf(d), d.hp - dmg);
   log.duo = { id: bond.id, mate: bond.mate, dmg, hp: d.hp };
 }
 /** Pet đang theo u, kèm bậc; null nếu không có. */
@@ -199,7 +202,7 @@ function petFight(u, foe, side, log, rng) {
   const { aid } = pet, i = pet.stage - 1;
   if (aid && foe.hp > 0 && rng() * 100 < aid.odds[i]) {
     const dmg = Math.max(1, aid.power[i] + Math.floor(u.level / 3) - Math.floor(foe.stats.def / 5));
-    foe.hp = Math.max(canFury(foe) ? 1 : 0, foe.hp - dmg);
+    foe.hp = Math.max(leastOf(foe), foe.hp - dmg);
     log.pet = { side, id: pet.id, stage: pet.stage, dmg, hp: foe.hp };
     if (aid.chill && foe.hp > 0 && !foe.chill) foe.chill = 1;
     if (aid.drain) { u.hp = Math.min(u.stats.hp, u.hp + Math.ceil(dmg / 2)); log.pet.drain = u.hp; }

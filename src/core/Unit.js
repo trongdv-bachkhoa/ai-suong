@@ -111,7 +111,7 @@ export function createUnit(defId, team, x, y, minLevel = 1) {
     stats, hp: stats.hp, face: d.face, boss: !!d.boss, ai: d.ai || 'guard',
     bag: d.bag.slice(0, BAG_SIZE).map(newItem), x, y, acted: false, rage: 0,
     ...(d.look ? { look: d.look, era: d.era } : {}), ...(d.tone ? { tone: d.tone } : {}),
-    ...(d.size ? { size: d.size } : {}), ...(team === 'player' && HOME_SECT[defId] ? { sect: HOME_SECT[defId] } : {}),
+    ...(d.size ? { size: d.size } : {}), ...(d.titan ? { titan: d.titan } : {}), ...(team === 'player' && HOME_SECT[defId] ? { sect: HOME_SECT[defId] } : {}),
     ...(d.element || (team === 'player' && HOME_ELEMENT[defId]) ? { element: d.element || HOME_ELEMENT[defId] } : {}),
   };
 }

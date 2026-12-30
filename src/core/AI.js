@@ -39,7 +39,7 @@ export function planTurn(world, u, leadId = world.chapter.lose.unit) {
   if (u.ai !== 'advance' || !foes.length || classOf(u).fixed) return { node: here, target: null, slot: -1 };
   // Tính đường ngược từ Accor (hoặc kẻ gần nhất) để biết ô nào trong tầm đi là gần đích nhất.
   const lead = foes.find(o => o.defId === leadId) || foes[0];
-  const flood = grid.reach({ ...u, x: lead.x, y: lead.y }, [], 200);
+  const foot = lead.titan ? { x: lead.x + 1, y: lead.y + lead.size } : lead, flood = grid.reach({ ...u, x: foot.x, y: foot.y }, [], 200);   // khổng lồ: tới sát chân nó
   let step = here, cost = flood.get(grid.key(u.x, u.y))?.cost ?? Infinity;
   for (const n of spots) {
     const c = flood.get(grid.key(n.x, n.y))?.cost ?? Infinity;

@@ -686,6 +686,13 @@ export class BattleState {
   async fallen(me, foe) {
     const { engine } = this;
     engine.slow = 1;
+    if (foe.u.titan) {   // khổng lồ gãy một phần thì vẫn đứng đó, chỉ lảo đảo; đổ hẳn thì để bản đồ diễn
+      engine.audio.play('boom');
+      for (let i = 0; i < 4; i++) this.fx.play(i % 2 ? 'burst' : 'blast', 'fire', foe.x + (i * 37) % 70 - 35, CHEST + (i * 23) % 40 - 20, { delay: i * 5, scale: 0.8 });
+      await engine.tween(620, k => { foe.x = foe.home + Math.sin(k * 34) * 4 * (1 - k); });
+      foe.x = foe.home;
+      return;
+    }
     engine.audio.play('fall');
     await engine.tween(620, k => {
       foe.fade = k;

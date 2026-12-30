@@ -94,6 +94,6 @@ export class TitleState {
     this.menu.draw(ctx);
     if (this.picking === 'mode') assets.text(ctx, this.loop ? 'Vòng lặp 2: địch hơn 2 cấp, Accor nhớ mọi thứ' : this.menu.value === 'hard' ? 'Địch cao cấp và khỏe hơn' : 'Dành cho lần chơi đầu', 120, 254, { align: 'center', color: '#c8d4f4' });
     if (tick % 60 < 42 && this.menu.y + this.menu.h < 300) assets.text(ctx, globalThis.document?.documentElement?.classList?.contains('touch') ? 'CHẠM ĐỂ CHỌN' : 'Z / ENTER / BẤM ĐỂ CHỌN', 120, 302, { align: 'center', color: YELLOW, shadow: INK });
-    assets.text(ctx, 'v2.8', 236, 304, { align: 'right', color: '#5f6f9c' });
+    assets.text(ctx, 'v2.9', 236, 304, { align: 'right', color: '#5f6f9c' });
   }
 }

@@ -66,5 +66,6 @@ export const TERRAIN = {
   'e': { id: 'portal', name: 'Ô DỊCH', cost: cost(1, 1, 1), def: 0, avo: 0, scene: 'era5' },
   'Q': { id: 'hull', name: 'SÀN TÀU', cost: cost(1, 1, 1), def: 0, avo: 0, scene: 'era5' },
   '0': { id: 'barrel', name: 'THÙNG NỔ', cost: cost(X, X, X, X), def: 0, avo: 0, scene: 'field' },   // đặt lúc dựng màn, xem core/Nature.js
+  '@': { id: 'titan', name: 'KHỔNG LỒ', cost: cost(X, X, X, X), def: 0, avo: 0, scene: 'field' },   // thân trùm khổng lồ, xem data/maps/hunts.js
   'Z': { id: 'bulkhead', name: 'VÁCH TÀU', cost: cost(X, X, X, X), def: 0, avo: 0, scene: 'era5' },
 };

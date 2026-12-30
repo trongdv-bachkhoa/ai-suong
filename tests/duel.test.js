@@ -15,7 +15,7 @@ const COUNTER = { pounce: 'guard', guard: 'blast', blast: 'pounce', ult: 'guard'
 
 test('đấu thú: trùm nào cũng có thú, chữ vừa khung và có trong phông', () => {
   const png = fs.readFileSync(new URL('../assets/era/foebeasts.png', import.meta.url)), rows = png.readUInt32BE(20) / 146;
-  for (const c of Object.values(STAGES)) for (const p of c.enemies) if (UNITS[p.unit].boss) assert.ok(FOE_BEASTS[p.unit], p.unit);
+  for (const c of Object.values(STAGES)) for (const p of c.enemies) if (UNITS[p.unit].boss && !c.hunt) assert.ok(FOE_BEASTS[p.unit], p.unit);
   for (const [id, b] of Object.entries(FOE_BEASTS)) {
     assert.ok(b.borrow ? DIVINE_IDS.includes(b.borrow[0]) : b.row < rows, id); assert.ok(KINDS.includes(b.likes)); assert.ok(b.name.length <= 19, b.name);
     assert.ok(wrap(`${UNITS[id].name}: "${b.cry}"`, 36).length <= 2, b.cry);

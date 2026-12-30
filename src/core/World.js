@@ -1,4 +1,6 @@
 // Trạng thái một màn chơi (JSON thuần, lưu được) cùng các quy tắc theo lượt.
+import { REGROW, SOFT } from '../data/titans.js';
+import { guard, breakArms, regrow, threaten, strike, inQuake } from './Titan.js';
 import { STAGES, nextChapter } from '../data/maps/index.js';
 import { floorStage } from '../data/maps/tower.js';
 import { HARD } from '../data/bosses.js';
@@ -29,6 +31,7 @@ function recruitFoe(p, hard, c, extra = 0, mold = null) {
   const u = createUnit(p.unit, 'enemy', p.x, p.y, Math.max(1, base.level + (hard ? HARD.levels : 0) + (boost?.levels || 0) + extra));
   if (mold) { u.level = mold.level; for (const k in u.stats) u.stats[k] = mold.stats[k]; }
   for (const add of [hard && HARD.bonus, boost?.bonus, u.boss && boost?.boss]) for (const k in add || {}) u.stats[k] += add[k];
+  if (UNITS[p.unit].bulk) u.stats.hp = Math.round(u.stats.hp * UNITS[p.unit].bulk);   // khổng lồ
   u.hp = u.stats.hp;
   if (hard) u.hard = true;
   return u;
@@ -54,6 +57,7 @@ export class World {
     if (!state.sects) this.enlist();
     if (!state.tome) this.giveTome();
     if (!state.sky) this.giveStaff();
+    if (this.chapter.hunt) guard(this);
     if (!state.kennel) this.hatch();
     this.bind();
     this.muster();
@@ -229,7 +233,7 @@ export class World {
     // Người vắng mặt ở màn này: đồ đạc trả về kho, cấp và chỉ số giữ lại
     const spare = [...(kennel || [])];
     const away = (party || []).filter(u => !used.has(u.defId)).map(u => { box.push(...u.bag); if (u.pet) spare.push(u.pet); const { pet, ...rest } = settle(u); void pet; return { ...rest, bag: [] }; });
-    const mean = units.reduce((n, u) => n + u.level, 0) / units.length, extra = (c.foeLevel && party && !tower ? Math.max(-3, Math.min(8, Math.round((mean - c.partyLevel) * (c.era ? 1.2 : 0.6)))) : 0) + loop * 2;
+    const mean = units.reduce((n, u) => n + u.level, 0) / units.length, extra = (c.hunt ? Math.max(-9, Math.min(12, Math.round((mean - c.partyLevel) * 0.9))) : c.foeLevel && party && !tower ? Math.max(-3, Math.min(8, Math.round((mean - c.partyLevel) * (c.era ? 1.2 : 0.6)))) : 0) + loop * 2;
     const lone = c.foeLevel && !tower ? c.enemies.filter(p => !p.key).slice(0, missing).length : 0;   // thiếu người thì địch cũng bớt
     let cut = lone;
     [...c.enemies].reverse().filter(p => !(cut > 0 && !p.key && cut--)).reverse().forEach((p, i) => {
@@ -237,10 +241,19 @@ export class World {
       if (c.rules?.gravity) u.leap = 1;
       units.push(u);
     });
+    if (c.hunt && party) {   // đội chưa thăng cấp nhiều thì khổng lồ nhẹ tay hơn
+      const soft = units.filter(u => u.team === 'player' && !isPromoted(u)).length / (c.players.length - missing);
+      for (const u of units) if (u.team === 'enemy') { const k = u.stats; k.atk = Math.round(k.atk - SOFT.atk * soft); k.def = Math.round(k.def - SOFT.def * soft); k.res = Math.round(k.res - SOFT.res * soft); k.skl = Math.round(k.skl - SOFT.skl * soft); u.hp = k.hp = Math.round(k.hp * (1 - SOFT.hp * soft)); }
+    }
     (c.guests || []).forEach(p => units.push({ ...createUnit(p.unit, 'player', p.x, p.y), uid: `guest:${p.unit}`, guest: true, still: true, acted: true, sect: null, element: null }));
     const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, ...(party ? { sky: true } : {}), beasts: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
       story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(allies ? { allies } : {}), ...(town ? { town } : {}), ...(tower ? { tower } : {}), ...(ore === null ? {} : { ore }), ...(bonds ? { bonds, told: told || {} } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
     state.land = stock(c, units);
+    if (c.hunt) {
+      state.armory = JSON.stringify(units.filter(u => ['left', 'right'].includes(u.titan)));
+      state.guards = JSON.stringify(units.filter(u => u.team === 'enemy' && !u.titan));
+      for (const u of units) if (u.titan === 'core') u.floor = Math.ceil(u.stats.hp * REGROW.at);
+    }
     state.start = JSON.stringify(state);   // để chơi lại từ đầu màn khi thua
     return new World(state);
   }
@@ -262,6 +275,7 @@ export class World {
     if (born) w.state.egg = born;
     const vows = [...(this.state.vows || []), ...(this.state.loop ? [] : DIVINE_IDS.filter(k => DIVINE[k].from === this.state.chapter))].filter(k => w.find(k));
     if (vows.length) w.state.vows = vows;
+    for (const k of ['slain', 'hunted']) if (this.state[k]) w.state[k] = this.state[k];
     delete w.state.start;
     w.state.start = JSON.stringify(w.state);
     return w;
@@ -368,6 +382,7 @@ export class World {
     for (const u of this.units) if (u.hp <= 0 && u.team === 'enemy' && !u.boss) (this.state.graves = this.state.graves || []).push({ defId: u.defId, level: u.level, x: u.x, y: u.y });
     const { units, fallen } = this.snapshot();
     Object.assign(this.state, { units, fallen });
+    if (this.chapter.hunt) breakArms(this);
   }
   /** Ô trống gần (x, y) nhất mà quân đó đứng được. */
   freeSpot(u, x, y) {
@@ -407,7 +422,8 @@ export class World {
     if (s.phase === 'player') for (const u of this.units) delete u.fought;
     if (s.phase === 'player') for (const u of this.team('player')) if (u.frozen) u.acted = true;   // đóng băng: mất lượt
     if (s.phase === 'player') for (const u of this.units) if (u.boon && --u.boon.t <= 0) delete u.boon;
-    if (s.phase === 'player') { this.reinforce(); this.takeAim(); }
+    if (this.chapter.hunt) regrow(this);
+    if (s.phase === 'player') { this.reinforce(); if (this.chapter.hunt) threaten(this); else this.takeAim(); }
     for (const u of this.team(s.phase)) if (u.venom) this.wound(u, u.venom * 2, 'venom');
     const healed = [];
     for (const u of this.team(s.phase)) {
@@ -460,6 +476,7 @@ export class World {
     }
     for (const p of s.aim || []) for (const u of this.units) if (u.hp > 0 && Math.abs(u.x - p.x) + Math.abs(u.y - p.y) <= 1) this.wound(u, this.chapter.barrage.dmg, 'shell');
     delete s.aim;
+    if (this.chapter.hunt) strike(this);
     for (const u of foes) if (s.fires?.[`${u.x},${u.y}`]) this.burn(u);
     spread(this);
     this.sweep();
@@ -476,7 +493,7 @@ export class World {
     s.aim = [];
     for (let i = 0; i < b.n && pool.length; i++) { const [u] = pool.splice(Math.floor(this.rng() * pool.length), 1); s.aim.push({ x: u.x, y: u.y }); }
   }
-  aimedAt(x, y) { return (this.state.aim || []).some(p => Math.abs(p.x - x) + Math.abs(p.y - y) <= 1); }
+  aimedAt(x, y) { return inQuake(this, x, y) || (this.state.aim || []).some(p => Math.abs(p.x - x) + Math.abs(p.y - y) <= 1); }
   towns() { return this.chapter.towns?.at || []; }
   /**
    * Địch đi theo đường `path`: dính bẫy thì dừng, bước vào tầm người canh thì ăn một phát, qua lửa thì cháy.
@@ -819,6 +836,7 @@ export class World {
     return { ok: true, event: e, text: item ? `Nhận được ${ITEMS[item].name}!${kept === 'stash' ? ' Túi đầy nên đã cất vào kho.' : ''}` : `Nhận được ${gold} vàng!` };
   }
   bounty(foe) {
+    if (this.chapter.hunt && foe.titan) return 0;   // khổng lồ trả thưởng một lần ở cuối trận săn
     const n = 60 + Math.min(12, foe.level) * 20 + (foe.boss ? 2000 : 0);
     this.state.gold += n;
     return n;

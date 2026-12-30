@@ -44,6 +44,8 @@ import { TowerState } from './TowerState.js';
 import { World } from '../core/World.js';
 import { FilmState } from './FilmState.js';
 import { FILM_AFTER } from '../data/films.js';
+import { TITANS } from '../data/titans.js';
+import { comeHome } from '../core/Titan.js';
 import { EvolveState } from './EvolveState.js';
 import { stageOf } from '../data/pets.js';
 
@@ -82,6 +84,7 @@ export class MapState {
     if (world.units.some(beastOf)) await this.engine.assets.loadFusions(world.chapter.era);
     if (world.state.tower) await this.engine.assets.loadFusions(Math.max(...world.team('player').map(u => u.era || 1)));
     if (world.state.forged) { await this.engine.open(new EraState(world)); delete world.state.forged; }
+    if (world.chapter.hunt) await this.engine.assets.loadTitan(world.chapter.hunt);
     this.paintGround();
     this.song = this.units.some(u => u.fury) ? 'fury' : world.chapter.music || 'map';
     this.engine.audio.music(this.song);
@@ -483,6 +486,7 @@ export class MapState {
       { label: `NHẠC: ${on(engine.audio.musicOn)}`, value: 'music' },
       { label: `HƯỚNG DẪN: ${on(this.tips.on)}`, value: 'tips' },
       { label: 'CÁCH CHƠI', value: 'help' },
+      ...(this.world.home ? [{ label: 'RÚT VỀ TRẠI', value: 'flee' }] : []),
       { label: 'MÀN HÌNH ĐẦU', value: 'title' },
     ], v => {
       this.mode = 'idle';
@@ -493,6 +497,7 @@ export class MapState {
       if (v === 'music') { engine.audio.musicOn = !engine.audio.musicOn; engine.audio.schedule(); }
       if (v === 'tips') this.tips.toggle();
       if (v === 'help') engine.open(new HelpState());
+      if (v === 'flee') { const { world } = comeHome(this.world, false, World); Save.write(world.state); return engine.reset(resume(world)); }
       if (v === 'title') engine.reset(new TitleState());
     }, () => { this.mode = 'idle'; });
   }
@@ -592,6 +597,7 @@ export class MapState {
       await this.showShots(side);
     }
     world.sweep();
+    await this.showTitan();
   }
 
   /** Trùm thả thú khổng lồ ra thách đấu. Bỏ qua thì không ai được mất gì. */
@@ -636,6 +642,7 @@ export class MapState {
   /** Lưu sau mỗi hành động đã chốt; nạp lại sẽ tiếp tục đúng chỗ này. */
   persist(w = this.world) {
     if (w.state.tower) return Save.writeTower({ run: w.snapshot() });
+    if (w.home) return Save.write({ ...w.home, hunting: w.snapshot() });   // trận săn: ván truyện đứng chờ ở trại
     if (w.chapter.gate) return;   // Cổng Thời Đại không đụng tới ván chính
     Save.write(w.snapshot());
   }
@@ -682,11 +689,13 @@ export class MapState {
     const pals = new Set(this.world.pairs().flatMap(([a, b]) => [a, b]));
     for (const u of pals) this.heartUp(u);
     const aimed = this.world.state.aim, healed = this.world.nextPhase();
+    await this.titanStrike();
     if (aimed) this.boom = { at: aimed, tick: this.engine.tick };
     this.persist();
     if (aimed) { this.engine.audio.play('boom'); await this.engine.wait(420); this.boom = null; }
     await this.showLand();
     await this.showShots(this.world.shots);
+    await this.showTitan();
     await this.showNews();
     await this.showHeals(healed);
     if (this.world.outcome()) return this.finish();
@@ -750,6 +759,7 @@ export class MapState {
       for (const p of world.arrived.units) { this.cursor = { x: p.x, y: p.y }; engine.audio.play('step'); await engine.wait(450); }
       await this.notice(world.arrived.text, { life: 160 });
     }
+    if (world.state.quake?.length) await this.warnTitan();
     const lead = world.find(world.chapter.lose.unit);
     this.cursor = { x: lead.x, y: lead.y };
     this.mode = 'idle';
@@ -771,10 +781,90 @@ export class MapState {
     await this.showBanner(win ? `XONG TẦNG ${floor}!` : 'GỤC NGÃ', win ? 'blue' : 'red');
     engine.reset(new TowerState(win ? 'bless' : 'over', new World(world.snapshot()), done > best));
   }
+  /** Xong trận săn khổng lồ: thắng thì lĩnh thưởng, thua thì về trại y như lúc đi. */
+  async finishHunt(win) {
+    const { engine, world } = this, { name } = TITANS[world.chapter.hunt], core = world.units.find(u => u.titan === 'core') || this.core;
+    engine.audio.music(null);
+    delete world.state.quake;
+    if (win && core) await this.collapse(core);
+    engine.audio.play(win ? 'win' : 'lose');
+    await this.showBanner(win ? 'HẠ KHỔNG LỒ!' : 'RÚT LUI', win ? 'blue' : 'red');
+    await this.talk(win ? 'win' : 'lose');
+    const { world: home, prize } = comeHome(world, win, World);
+    Save.write(home.state);
+    await this.notice(win ? `Hạ ${name}! Nhận ${prize.gold} vàng và ${prize.ore} thép sao. ${prize.first ? 'Lần đầu hạ nó nên thưởng lớn.' : 'Qua màn sau lại săn được tiếp.'}` : `${name} vẫn đứng đó. Đội về trại, không mất gì. Nhớ chặt tay trước, tránh ô đỏ rồi hãy đánh lõi.`, { life: 420 });
+    engine.reset(resume(home));
+  }
+  /** Khổng lồ sụp xuống từng mảng. */
+  async collapse(u) {
+    const { engine } = this, x = (u.x + 1.5) * TILE, y = u.y * TILE;
+    this.cursor = { x: u.x + 1, y: u.y + 1 };
+    this.fall = engine.tick;
+    for (let i = 0; i < 9; i++) {
+      this.fx.play(i % 3 ? 'burst' : 'blast', i % 2 ? 'fire' : TITANS[this.world.chapter.hunt].pal, x + ((i * 47) % 130) - 65, y - 30 + ((i * 31) % 90), { scale: 0.7 + (i % 3) * 0.3 });
+      engine.audio.play(i % 2 ? 'boom' : 'heavy');
+      engine.punch(4, 14, 5);
+      await engine.wait(230);
+    }
+    await engine.wait(300);
+  }
+  /** Ô đỏ đầu lượt: nói tên chiêu sắp giáng xuống. */
+  async warnTitan() {
+    const { quake } = this.world.state;
+    this.engine.audio.play('charge');
+    await this.notice(`${TITANS[this.world.chapter.hunt].name} chuẩn bị ${quake.map(q => q.name).join(', ')}! Rời khỏi ô đỏ trước khi hết lượt.`, { life: 130 });
+  }
+  /** Hết lượt ta: chiêu khổng lồ giáng xuống các ô đỏ. */
+  async titanStrike() {
+    const list = (this.world.struck || []).splice(0), { engine } = this;
+    if (!list.length) return;
+    const { pal } = TITANS[this.world.chapter.hunt];
+    for (const q of list) {
+      if (!q.cells.length) continue;
+      const mid = q.cells[Math.floor(q.cells.length / 2)];
+      this.cursor = { x: mid[0], y: mid[1] };
+      this.swing = { by: q.by, tick: engine.tick };
+      await engine.wait(260);
+      engine.punch(10, 30, 7);
+      engine.audio.play('boom');
+      q.cells.forEach(([x, y], i) => { if (q.cells.length < 12 || i % 3 === 0) this.fx.play(i % 2 ? 'burst' : 'quake', pal, x * TILE + 8, y * TILE + 10, { scale: 0.42, delay: (i % 7) * 3 }); });
+      await engine.wait(560);
+    }
+    this.swing = null;
+  }
+  /** Tay gãy, lõi lộ, tay mọc lại. */
+  async showTitan() {
+    const list = (this.world.news || []).splice(0), { engine, world } = this;
+    if (!list.length) return;
+    const { name, pal } = TITANS[world.chapter.hunt], core = world.find(world.chapter.hunt);
+    for (const n of list) {
+      if (n.kind === 'break') {
+        const x = n.side === 'left' ? 2 : 11;
+        this.cursor = { x, y: 6 };
+        for (const [i, dx] of [0, 16, 28].entries()) this.fx.play('blast', i % 2 ? pal : 'fire', x * TILE + dx, 70 + i * 14, { scale: 0.8, delay: i * 5 });
+        engine.audio.play('boom'); engine.punch(12, 26, 7);
+        await this.showBanner(n.side === 'left' ? 'GÃY TAY TRÁI!' : 'GÃY TAY PHẢI!', 'blue');
+      }
+      if (n.kind === 'open' && core) {
+        this.cursor = { x: core.x + 1, y: core.y };
+        this.fx.play('halo', 'gold', (core.x + 1.5) * TILE, core.y * TILE + 20, { scale: 1 });
+        engine.audio.play('crackle');
+        await this.notice(`${name} choáng váng, LÕI LỘ RA! Dồn hết sức đánh lõi đi.`, { life: 170 });
+      }
+      if (n.kind === 'regrow' && core) {
+        this.cursor = { x: core.x + 1, y: core.y };
+        engine.audio.play('roar'); engine.punch(8, 34, 6);
+        for (const x of [40, 192]) this.fx.play('halo', pal, x, 88, { scale: 0.9 });
+        await this.showBanner('PHA HAI!', 'red');
+        await this.notice(`${name} gầm lên, tay mọc lại và gọi thêm quân. Chặt tay lần nữa, lõi sẽ gục được!`, { life: 200 });
+      }
+    }
+  }
   async finish() {
     const { engine, world } = this, win = world.outcome() === 'win', { gate, choice } = world.chapter, last = win && !gate && !nextChapter(world.state.chapter);
     this.mode = 'busy';
     if (world.state.tower) return this.finishFloor(win);
+    if (world.home) return this.finishHunt(win);
     if (gate) { if (win) Save.passGate(world.chapter.id); } else if (!win) Save.write(world.restart().state);
     engine.audio.music(null);
     engine.audio.play(win ? 'win' : 'lose');
@@ -845,7 +935,7 @@ export class MapState {
     this.painted = grid;
     const cv = document.createElement('canvas');
     cv.width = grid.w * TILE; cv.height = (grid.h + MARGIN * 2) * TILE;
-    const g = cv.getContext('2d'), code = this.codeAt = (x, y) => { const Y = Math.max(0, Math.min(grid.h - 1, y)), c = grid.code(x, Y); return c === BARREL ? chapter.grid[Y][x] : c; };   // ngoài mép thì lặp lại hàng cuối
+    const g = cv.getContext('2d'), code = this.codeAt = (x, y) => { const Y = Math.max(0, Math.min(grid.h - 1, y)), c = grid.code(x, Y); return c === BARREL ? chapter.grid[Y][x] : c === '@' ? chapter.under : c; };   // ngoài mép thì lặp lại hàng cuối
     g.translate(0, MARGIN * TILE);
     const put = (n, x, y, opt) => assets.draw(g, n, x * TILE, y * TILE, opt);
     const slice = (name, x, y, sx, sy, w, h) => {
@@ -968,6 +1058,7 @@ export class MapState {
       for (let i = 0; i < 4; i++) { const h = 4 + Math.round(Math.abs(Math.sin(tick / 7 + i * 1.9 + X)) * 7), x = X + 1 + i * 4; for (const [c, w, q] of [['#c8281a', 4, h], ['#ff8a2a', 3, h * 0.7], ['#ffe07a', 1, h * 0.4]]) { ctx.fillStyle = c; ctx.fillRect(x, Y + 15 - Math.round(q), w, Math.round(q)); } }
     }
     for (const k in state.traps || {}) { const [X, Y] = spot(k); for (const [c, a, b, w, h] of [[INK, 2, 9, 12, 5], ['#8a94a8', 3, 10, 10, 1], ['#c8d0e0', 3, 7, 1, 3], ['#c8d0e0', 6, 7, 1, 3], ['#c8d0e0', 9, 7, 1, 3], ['#c8d0e0', 12, 7, 1, 3]]) { ctx.fillStyle = c; ctx.fillRect(X + a, Y + b, w, h); } }
+    if (!this.world.outcome()) for (const q of state.quake || []) for (const [x, y] of q.cells) this.tint(ctx, this.world.grid.key(x, y), `rgba(255,30,20,${0.24 + 0.16 * Math.sin(tick / 6)})`, '#ffd0a0');   // khổng lồ sắp giáng xuống
     for (const p of state.aim || []) {
       for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (this.world.grid.inside(p.x + dx, p.y + dy)) this.tint(ctx, this.world.grid.key(p.x + dx, p.y + dy), `rgba(255,30,20,${0.22 + 0.16 * Math.sin(tick / 6)})`, '#ffd0a0');
       const X = p.x * TILE + 8, Y = p.y * TILE + 8, r = 9 + Math.round(Math.sin(tick / 8) * 2);
@@ -1037,11 +1128,45 @@ export class MapState {
     }
     return { name: `${set}_idle_${f % 4}` };
   }
+  /** Thân khổng lồ rồi tới hai tay; tay đang có chiêu thì giơ lên, tay gãy thì không vẽ. */
+  drawTitan(ctx) {
+    const { assets, tick } = this.engine, { world } = this, id = world.chapter.hunt, core = world.units.find(u => u.titan === 'core'), won = this.fall !== undefined;
+    if (core) this.core = core;
+    if (!core && !this.core) return;
+    const arms = world.units.filter(u => u.titan && u !== core && u.hp > 0), open = !core || !arms.length, k = Math.floor(tick / 30) % 2;
+    const sink = won ? Math.min(90, (tick - this.fall) * 0.55) : 0, jit = won ? (tick % 4 < 2 ? 2 : -2) : core?.frozen && tick % 6 < 2 ? 1 : 0, y = 118 - 160;
+    if (won && sink > 88) return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, -80, 240, 200); ctx.clip();
+    const arm = side => {
+      const a = arms.find(u => u.titan === side);
+      if (!a) return;
+      const up = world.state.quake?.some(q => q.by === side) && !(this.swing?.by === side && tick - this.swing.tick > 14);
+      assets.draw(ctx, `${id}_${side}_${up ? 1 : 0}`, 0, y + (up ? Math.round(Math.sin(tick / 7) * 2) : k));
+    };
+    const behind = '25'.includes(id[5]);
+    ctx.fillStyle = 'rgba(6,8,20,.42)'; for (const [a, b, w] of [[52, 108, 136], [40, 111, 160], [58, 115, 124]]) ctx.fillRect(a, b, w, 4);
+    if (behind) { arm('left'); arm('right'); }
+    assets.draw(ctx, `${id}_${open ? 'open' : 'body'}_${k}`, jit, y + sink);
+    if (!behind) { arm('left'); arm('right'); }
+    if (core?.frozen) for (let i = 0; i < 4; i++) { const a = tick / 14 + i * 1.57; assets.text(ctx, '*', 120 + Math.cos(a) * 30, -14 + Math.sin(a) * 8, { color: YELLOW, bold: true, shadow: 'outline' }); }
+    ctx.restore();
+  }
+  /** Khung ngắm và thanh máu của từng phần. */
+  drawPart(ctx, u) {
+    const x = u.x * TILE, w = u.size * TILE, y = u.y * TILE, r = u.hp / u.stats.hp, Y = y + w - 5;
+    ctx.fillStyle = INK; ctx.fillRect(x + 3, Y, w - 6, 5);
+    ctx.fillStyle = u.shield ? '#8a94b4' : r > 0.5 ? '#8be04a' : r > 0.25 ? '#ffd23a' : '#ff5a3a'; ctx.fillRect(x + 4, Y + 1, Math.max(1, Math.round((w - 8) * r)), 3);
+    if (u.floor) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 4 + Math.round((w - 8) * u.floor / u.stats.hp), Y, 1, 5); }   // vạch pha hai
+    if (u.shield) { ctx.fillStyle = INK; ctx.fillRect(x + w / 2 - 5, Y - 11, 11, 10); ctx.fillStyle = '#c8d4f4'; ctx.fillRect(x + w / 2 - 4, Y - 10, 9, 5); ctx.fillRect(x + w / 2 - 3, Y - 5, 7, 2); ctx.fillRect(x + w / 2 - 1, Y - 3, 3, 1); }   // còn tay che
+  }
   drawUnits(ctx) {
     const { assets, tick } = this.engine;
     this.pal = this.selected ? this.world.mateOf(this.selected)?.mate : null;
     const list = this.units.filter(u => u.hp > 0).map(u => ({ u, p: this.walkers.get(u.uid) || u })).sort((a, b) => a.p.y - b.p.y);
+    if (this.world.chapter.hunt) this.drawTitan(ctx);
     for (const { u, p } of list) {
+      if (u.titan) { this.drawPart(ctx, u); continue; }
       const big = u.size || 1, x = Math.round(p.x * TILE + 8 * big), y = Math.round((p.y + big - 1) * TILE + 15);
       ctx.fillStyle = u.team === 'player' ? 'rgba(20,60,190,.55)' : 'rgba(180,20,20,.55)';
       ctx.fillRect(x - 6, y - 3, 12, 4); ctx.fillRect(x - 7, y - 2, 14, 2);
@@ -1224,7 +1349,7 @@ export class MapState {
       panel(ctx, 2, 270, 104, 48, u.team === 'enemy' ? 'red' : 'blue');
       glyph(ctx, u.element, 9, 275);
       put(u.name, u.element ? 22 : 9, 274);
-      put(`Lv${u.level}`, 99, 274, { align: 'right', color: GOLD });
+      if (u.name.length < 12) put(`Lv${u.level}`, 99, 274, { align: 'right', color: GOLD });
       put(titleOf(u), 9, 287, { bold: false });
       put(`${STAT.hp}:${two(u.hp)}/${two(u.stats.hp)}`, 9, 300);
       const w = equippedItem(u);
