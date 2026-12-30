@@ -44,6 +44,9 @@ import { TowerState } from './TowerState.js';
 import { World } from '../core/World.js';
 import { FilmState } from './FilmState.js';
 import { FILM_AFTER } from '../data/films.js';
+import { UniteState } from './UniteState.js';
+import { unionOf, charge as addForce } from '../core/Unite.js';
+import { FORCE, FORCE_MAX } from '../data/unions.js';
 import { TITANS } from '../data/titans.js';
 import { comeHome } from '../core/Titan.js';
 import { EvolveState } from './EvolveState.js';
@@ -183,6 +186,7 @@ export class MapState {
         return this.confirmTarget();
       }
     }
+    if (this.mode === 'idle' && this.world.canUnite() && x < 80 && y >= 36 && y < 56) return this.unite();   // nút TỔNG LỰC
     const t = this.tileAt(x, y);
     if (!t) return;
     if (this.mode === 'target') {
@@ -479,6 +483,7 @@ export class MapState {
   openSystem() {
     const { engine } = this, on = v => (v ? 'BẬT' : 'TẮT');
     this.popup([
+      ...(this.world.canUnite() ? [{ label: 'TỔNG LỰC!', note: `${unionOf(this.world).name}: đánh mọi quân địch. ${unionOf(this.world).note}`, value: 'unite' }] : []),
       { label: 'HẾT LƯỢT', value: 'end' },
       { label: `VÙNG NGUY HIỂM: ${on(this.danger)}`, value: 'danger' },
       { label: `TUA NHANH: ${on(engine.speed > 1)}`, value: 'fast' },
@@ -491,6 +496,7 @@ export class MapState {
     ], v => {
       this.mode = 'idle';
       if (v === 'end') return this.endTurn();
+      if (v === 'unite') return this.unite();
       if (v === 'danger') { this.danger = this.danger ? null : this.dangerZone(); return; }
       if (v === 'fast') engine.speed = engine.speed > 1 ? 1 : 2.5;
       if (v === 'sound') engine.audio.on = !engine.audio.on;
@@ -567,6 +573,7 @@ export class MapState {
     if (actInfo(this.targetKind)) return this.perform(this.targetKind, t);
     if (this.targetKind === 'heal') {
       const slot = staffFor(u, t), near = this.useSkill ? this.partyNear(u) : null, result = resolveHeal(u, t, slot, this.world.rng, near);
+      addForce(this.world, FORCE.heal);
       { const id = bondOf(u.defId, t.defId); if (id) this.world.warm(id); }
       this.persist();
       await this.engine.open(new BattleState({ kind: 'heal', a: u, d: t, result, groundA: this.world.ground(u), groundD: this.world.ground(t) }));
@@ -780,6 +787,20 @@ export class MapState {
     engine.audio.play(win ? 'win' : 'lose');
     await this.showBanner(win ? `XONG TẦNG ${floor}!` : 'GỤC NGÃ', win ? 'blue' : 'red');
     engine.reset(new TowerState(win ? 'bless' : 'over', new World(world.snapshot()), done > best));
+  }
+  /** Cả đội cùng ra đòn: phim, rồi sát lực hiện trên bản đồ. */
+  async unite() {
+    const { world, engine } = this;
+    this.mode = 'busy';
+    this.danger = this.inspect = null;
+    const lead = world.team('player')[0], scene = world.ground(lead).scene, r = world.unite();
+    this.persist();
+    await engine.open(new UniteState(r, { era: world.chapter.era || 1, scene }));
+    engine.punch(8, 24, 6);
+    await this.showShots(r.hits);
+    if (r.healed.length) await this.showHeals(r.healed);
+    await this.showTitan();
+    this.afterAction();
   }
   /** Xong trận săn khổng lồ: thắng thì lĩnh thưởng, thua thì về trại y như lúc đi. */
   async finishHunt(win) {
@@ -1344,6 +1365,11 @@ export class MapState {
     put(`LƯỢT ${two(world.state.turn)}`, 9, 6);
     if (world.state.hard) put('KHÓ', 72, 6, { align: 'right', color: '#ff8a7a' });
     put(`ĐỊCH: ${two(world.team('enemy').length)}`, 9, 19);
+    if (!world.state.united) {   // thanh TỔNG LỰC
+      const full = world.canUnite(), k = Math.min(1, (world.state.force || 0) / FORCE_MAX), { tick } = this.engine;
+      if (full) { panel(ctx, 2, 37, 76, 18, 'red'); put('TỔNG LỰC!', 40, 40, { align: 'center', color: tick % 24 < 12 ? '#ffe14a' : '#ffffff' }); }
+      else { ctx.fillStyle = INK; ctx.fillRect(3, 37, 74, 5); ctx.fillStyle = '#5a4a1a'; ctx.fillRect(4, 38, 72, 3); ctx.fillStyle = '#ffc83a'; ctx.fillRect(4, 38, Math.round(72 * k), 3); }
+    }
     const u = world.unitAt(cursor.x, cursor.y) || this.selected;
     if (u) {
       panel(ctx, 2, 270, 104, 48, u.team === 'enemy' ? 'red' : 'blue');

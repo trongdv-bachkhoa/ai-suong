@@ -31,7 +31,7 @@ export const PRIZE = [{ gold: 2500, ore: 3 }, { gold: 1000, ore: 1 }];
 
 // Ba phần của mỗi con là ba quân địch: titan1, titan1L, titan1R
 const g = (hp, atk, skl, spd, lck, def, res) => ({ hp, atk, skl, spd, lck, def, res });
-const CORE = { 1: 5, 2: 4.8, 3: 6.4, 4: 5.8, 5: 6.6 }, ARM = { 1: 3.6, 2: 3.5, 3: 4.4, 4: 4, 5: 4.6 }, POWER = { 1: 10, 2: 8, 3: 12, 4: 10, 5: 13 };   // nhân máu, chỉnh bằng máy tự chơi
+const CORE = { 1: 5.4, 2: 5.6, 3: 6.6, 4: 6.8, 5: 6.8 }, ARM = { 1: 3.6, 2: 3.5, 3: 4.4, 4: 4.6, 5: 4.6 }, POWER = { 1: 11, 2: 12, 3: 12, 4: 16, 5: 13 };   // nhân máu, chỉnh bằng máy tự chơi
 export const TITAN_UNITS = Object.fromEntries(TITAN_IDS.flatMap(id => {
   const { era, name } = TITANS[id], part = (key, label, o) => [`${id}${key}`, { name: label, class: 'titan', level: 8, face: null, growth: g(100, 42, 45, 42, 10, 30, 28), bag: ['titan_fist'], ai: 'hold', look: id, era, ...o }];
   return [

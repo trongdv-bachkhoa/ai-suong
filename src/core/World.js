@@ -21,6 +21,7 @@ import { PETS, PET_IDS, GROW_PER_CHAPTER, FEED, stageOf } from '../data/pets.js'
 import { perk, artsOf, createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted, skillReady } from './Unit.js';
 import { strikeStats, inRange } from './Combat.js';
 import { RAGE_MAX } from '../data/skills.js';
+import { chargeFight, canUnite, unite } from './Unite.js';
 import { BAG_SIZE, CLASSES } from '../data/classes.js';
 import { Grid, distance, covers } from './Grid.js';
 
@@ -378,6 +379,8 @@ export class World {
     if (!wall && !mist && !song && !bond) return g;
     return { ...g, ...(bond ? { bond } : {}), def: g.def + (wall ? sectVal(wall, 'thietve', 'guard') : 0) + (bond?.def || 0), avo: g.avo + mist + song + (bond?.avo || 0), ...(wall ? { guard: wall.uid } : {}) };
   }
+  canUnite() { return canUnite(this); }
+  unite() { return unite(this); }
   sweep() {
     for (const u of this.units) if (u.hp <= 0 && u.team === 'enemy' && !u.boss) (this.state.graves = this.state.graves || []).push({ defId: u.defId, level: u.level, x: u.x, y: u.y });
     const { units, fallen } = this.snapshot();
@@ -540,6 +543,7 @@ export class World {
 
   /** Dư chấn sau trận của bên ra đòn: rìu lan, sét nhảy, luật môn phái, bắn yểm trợ. Không hạ gục ai. */
   aftermath(a, d, log) {
+    chargeFight(this, a, d);
     this.shots = [];   // thùng nổ, điện truyền, rơi xuống nước: đất tự ghi vào đây
     const out = this.echo(a, d, log);
     react(this, a, d, log.strikes.reduce((n, s) => n + (s.side === 'a' ? s.dmg : 0), 0), log.art);

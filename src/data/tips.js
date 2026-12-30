@@ -95,6 +95,8 @@ export const PAGES = [
     'Ba bậc: MỚI QUEN dễ trúng, dễ né. BẠN BÈ mở đòn đánh đôi. TRI KỶ thì xông ra thường hơn, đau hơn.', 'Trái tim trên đầu ai là người đó đang sát cánh với tướng bạn chọn.', 'Mỗi lần lên bậc có một chuyện riêng. Vào trại, chọn ĐỒNG HÀNH rồi ĐỒNG ĐỘI để nghe.'],
   ['# KINH THÀNH', 'Từ màn 6, vào trại chọn KINH THÀNH để xây sáu công trình bằng vàng, mỗi cái ba tầng.', 'LÒ RÈN và TƯỜNG THÀNH: cả đội đánh đau hơn, chịu đòn tốt hơn. VÕ ĐÀI: vào trận có sẵn nộ.',
     'VƯỜN THÚ: thần thú khỏe hơn khi đấu tay đôi. HỌC VIỆN: học chiêu nhanh hơn. CHỢ LỚN: thu thuế sau mỗi màn.', 'Tầng 3 mở từ thời Hiện Đại. Thành thay hình dạng theo từng thời đại.'],
+  ['# TỔNG LỰC', 'Thanh vàng dưới số lượt đầy dần khi cả đội đánh, đỡ đòn và chữa cho nhau. Đầy rồi thì bấm vào nó, hoặc bấm ô trống rồi chọn TỔNG LỰC.',
+    'Cả đội cùng tung một đòn vào mọi quân địch, mỗi trận một lần, không mất lượt của ai. Trùm chỉ mất nhiều nhất ba phần mười máu và không gục vì nó.', 'Mỗi thời đại một kiểu: hồi máu, làm chậm, đánh đau hơn, làm tê liệt, hoặc cho cả đội đi thêm lần nữa.'],
   ['# KHỔNG LỒ', 'Từ màn 2, vào trại chọn KHỔNG LỒ. Mỗi thời đại có một con, mỗi con săn được một lần trước mỗi màn. Thua thì về trại, không mất gì.',
     'Còn tay thì lõi được che, đánh vào ít đau. Chặt cả hai tay thì nó choáng một lượt và lõi lộ ra.', 'Ô ĐỎ là chỗ nó sắp giáng xuống khi hết lượt bạn. Đưa tướng ra khỏi đó, hoặc chặt đúng cái tay đang giơ lên để hủy đòn.',
     'Lõi còn nửa máu thì tay mọc lại và quân tới thêm. Chặt lần nữa là xong.'],

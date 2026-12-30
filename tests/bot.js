@@ -24,6 +24,7 @@ function tryAct(w, u) {
 export function autoplay(w) {
   const { win } = w.chapter, leader = w.chapter.leader || LEADER[w.chapter.id] || win.unit;
   while (!w.outcome() && w.state.turn < 60) {
+    if (w.canUnite()) { w.unite(); if (w.outcome()) break; }
     for (const id of w.team(w.state.phase).map(u => u.uid)) {
       const u = w.units.find(o => o.uid === id);
       if (!u || u.hp <= 0 || w.outcome() || u.frozen || u.still) continue;
