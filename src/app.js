@@ -74,7 +74,7 @@ export function startApp(engine) {
     const inApp = !!native || installed();
     $('app-title').textContent = inApp ? 'Ải Sương trên máy' : 'Cài Ải Sương';
     $('app-install').hidden = inApp || !prompt;
-    $('app-apk').hidden = true || inApp || !/Android/.test(navigator.userAgent);
+    $('app-apk').hidden = inApp || !/Android/.test(navigator.userAgent);
     $('app-steps').hidden = inApp || !!prompt;
     $('app-steps').textContent = apple()
       ? 'iPhone, iPad: mở trang này bằng Safari, bấm nút Chia sẻ (ô vuông có mũi tên lên), chọn "Thêm vào Màn hình chính", rồi bấm "Thêm".'
