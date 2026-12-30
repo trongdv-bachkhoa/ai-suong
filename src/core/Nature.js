@@ -95,7 +95,7 @@ export function season(w) {
   }
 }
 function collapse(w, x, y) {
-  const u = w.units.find(o => o.hp > 0 && covers(o, x, y)), wet = cells(w, { x, y }, c => WATER[c])[0], back = u && classOf(u).move !== 'fly';
+  const u = w.units.find(o => o.hp > 0 && covers(o, x, y)), wet = cells(w, { x, y }, c => WATER[c])[0], back = u && !Number.isFinite(TERRAIN.W.cost[classOf(u).move]);
   if (u?.size) return;
   const old = w.state.land?.[`${x},${y}`];
   swap(w, x, y, wet ? code(w, ...wet) : 'W', BRIDGE_TURNS);

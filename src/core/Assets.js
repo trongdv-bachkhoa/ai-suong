@@ -44,6 +44,9 @@ export function eraRows(e) {
 /** Người Phần 2 mang màu riêng để không lẫn với lính cùng hình: [ai, bộ hình gốc, màu nhuộm, ánh sáng thêm]. */
 export const OWN_LOOKS = [['mai', 'dragon', '#ffb830'], ['mistking', 'mage_red', '#9a78ff', '#14102c'], ['thread', 'spirit', '#ff70b8'], ['page', 'watcher', '#f0d8a0', '#302a18'], ['moondragon', 'wyrm', '#a8c8ff', '#283858']];
 
+/** Chỗ ngồi trên lưng từng thần thú: lệch trước sau và cao so với đáy hình. Con đầu ở assets/ride.png, còn lại theo thứ tự hàng của assets/mounts.png. */
+const SEATS = { accor: [5, 51], dean: [-4, 64], lucas: [-11, 58], rina: [-10, 60], sisa: [-4, 57], silke: [-32, 54], boren: [-22, 70], young: [-10, 60], mai: [-4, 64], mistking: [-13, 76] };
+
 export class Assets {
   static async load(root = '') {
     const a = new Assets();
@@ -53,8 +56,8 @@ export class Assets {
     a.atlas = await loadImage(root + a.manifest.atlas);
     a.tinted = new Map();
     a.root = root;
-    const [pets, divine, divine2, dragon, wild, ride, foebeasts] = await Promise.all(['pets', 'divine', 'divine2', 'dragon', 'wild', 'ride', 'era/foebeasts'].map(n => loadImage(`${root}assets/${n}.png`)));
-    a.sheets = { pets, divine, divine2, dragon, wild, ride, foebeasts };
+    const [pets, divine, divine2, dragon, wild, ride, mounts, foebeasts] = await Promise.all(['pets', 'divine', 'divine2', 'dragon', 'wild', 'ride', 'mounts', 'era/foebeasts'].map(n => loadImage(`${root}assets/${n}.png`)));
+    a.sheets = { pets, divine, divine2, dragon, wild, ride, mounts, foebeasts };
     for (let i = 0; i < foebeasts.height / 146; i++) for (const f of [0, 1]) a.manifest.sprites[`foebeast_${i}_${f}`] = { sheet: 'foebeasts', x: f * 180, y: i * 146, w: 180, h: 146, fw: 180, fh: 142, ox: 0, oy: 0 };
     a.cutPets();
     a.cutDivine();
@@ -73,20 +76,31 @@ export class Assets {
   cutDivine() {
     const W = 180, H = 146, M = 40;
     for (const [sheet, ids] of [['divine', DIVINE_ROWS], ['divine2', LATE_IDS], ['dragon', ['accor']], ['wild', ['dean', 'lucas', 'rina', 'sisa', 'silke', 'boren']]]) ids.forEach((id, r) => { for (let i = 0; i < 10; i++) for (const [kind, x, w, h] of [['divine', i * W, W, H], ['divinemap', W * 10 + i * M, M, M]]) this.manifest.sprites[`${kind}_${id}_${i >> 1}_${i % 2}`] = { sheet, x, y: r * H, w, h, fw: w, fh: h - (kind === 'divine' ? 4 : 1), ox: 0, oy: 0 }; });
-    // rồng chở vua (tools/ride.py): hàng trên là cả con, hàng dưới là yên và chân vua, vẽ đè lên người cưỡi
-    for (let i = 0; i < 10; i++) for (const [r, part] of ['', 'front'].entries()) for (const [kind, x, w, h] of [['ride', i * W, W, H], ['ridemap', W * 10 + i * 48, 48, M]]) this.manifest.sprites[`${kind}${part}_${i >> 1}_${i % 2}`] = { sheet: 'ride', x, y: r * H, w, h, fw: w, fh: h, ox: 0, oy: 0 };
+    // thần thú chở người (tools/ride.py, tools/mounts.py): hàng trên là cả con, hàng dưới là yên, chân và đầu thú, vẽ đè lên người cưỡi
+    for (const [n, id] of Object.keys(SEATS).entries()) for (let i = 0; i < 10; i++) for (const [r, part] of ['', 'front'].entries()) for (const [kind, x, w, h] of [['ride', i * W, W, H], ['ridemap', W * 10 + i * 48, 48, M]]) this.manifest.sprites[`${kind}${part}_${id}_${i >> 1}_${i % 2}`] = { sheet: n ? 'mounts' : 'ride', x, y: (n ? n * 2 - 2 + r : r) * H, w, h, fw: w, fh: h, ox: 0, oy: 0 };
   }
   /**
-   * Người cưỡi rồng: rồng, rồi `rider(x, y)` vẽ người (chỉ phần trên yên), rồi yên và chân đè lên. (x, y) là chỗ chân người nếu đứng trên đất.
+   * Người cưỡi thần thú `id`: con thú, rồi `rider(x, y, ctx)` vẽ người (chỉ phần trên yên), rồi yên và chân đè lên. (x, y) là chỗ chân người nếu đứng trên đất.
    */
-  mount(ctx, form, beat, x, y, { map = false, flip = false, alpha = 1, mode = null } = {}, rider) {
-    const [kind, dx, seat, hip] = map ? ['ridemap', 2, 13, 7] : ['ride', 5, 51, 28], X = x - (flip ? -dx : dx), opt = { flip, alpha, mode };
-    this.stand(ctx, `${kind}_${form}_${beat}`, X, y, opt);
-    ctx.save();
-    ctx.beginPath(); ctx.rect(x - 200, y - 400, 400, 400 - seat + 3); ctx.clip();
-    rider(x, y - seat + hip);
-    ctx.restore();
-    this.stand(ctx, `${kind}front_${form}_${beat}`, X, y, opt);
+  mount(ctx, id, form, beat, x, y, { map = false, flip = false, alpha = 1, mode = null } = {}, rider) {
+    const [kind, dx, seat, hip] = map ? ['ridemap', Math.round(SEATS[id][0] * 0.27), Math.round(SEATS[id][1] * 0.26), 7] : ['ride', ...SEATS[id], 28], X = x - (flip ? -dx : dx), opt = { flip, alpha, mode };
+    this.stand(ctx, `${kind}_${id}_${form}_${beat}`, X, y, opt);
+    if (map) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x - 200, y - 400, 400, 400 - seat + 3); ctx.clip();
+      rider(x, y - seat + hip, ctx);
+      ctx.restore();
+    } else {   // vẽ người ra tấm riêng, cho áo choàng và hào quang tan dần ở ngang yên thay vì bị cắt phẳng
+      const w = 280, h = 230, cv = this.saddle = this.saddle || Object.assign(document.createElement('canvas'), { width: w, height: h }), g = cv.getContext('2d'), end = h - hip + 3;
+      g.clearRect(0, 0, w, h);
+      rider(w / 2, h, g);
+      g.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < 22; i++) { g.fillStyle = `rgba(0,0,0,${(i + 1) / 22})`; g.fillRect(0, end - 22 + i, w / 2 - 24, 1); g.fillRect(w / 2 + 24, end - 22 + i, w / 2 - 24, 1); }
+      g.fillStyle = '#000'; g.fillRect(0, end, w, h);
+      g.globalCompositeOperation = 'source-over';
+      ctx.drawImage(cv, Math.round(x) - w / 2, Math.round(y) - seat + hip - h);
+    }
+    this.stand(ctx, `${kind}front_${id}_${form}_${beat}`, X, y, opt);
   }
   /** Bộ hình riêng cho `who`: chép mọi khung của bộ `from`, nhuộm sang màu `col`, sáng thêm bằng `glow`. */
   dress(who, from, col, glow) {
@@ -150,10 +164,11 @@ export class Assets {
     const W = 208, H = 196, M = 40, names = { idle_0: 0, idle_1: 1, idle_2: 0, idle_3: 1, run_0: 2, atk_0: 3, atk_1: 3, atk_2: 2, atk_3: 4, atk_4: 5, raise_0: 6 };
     await Promise.all(LATE_IDS.filter(id => units.some(u => u.defId === id && u.team === 'player') && !this.sheets[`late_${id}`]).map(async id => {
       const sheet = `late_${id}`, img = await loadImage(`${this.root}assets/era/${sheet}.png`, Infinity);
-      for (let r = 0; r < 6; r++) {
-        const set = r ? `fuse${r}_${id}` : sheet, cutTop = r ? 0 : 40, put = (name, x, y, w, h, fh, ox = 0) => { this.manifest.sprites[name] = { sheet, x, y, w, h, fw: w, fh, ox, oy: 0 }; };
-        for (const [n, i] of Object.entries(names)) put(`battle_${set}_${n}`, i * W, r * H + cutTop, W, H - cutTop, 171 - cutTop, 5);
-        for (const kind of ['idle', 'side']) for (let i = 0; i < 4; i++) put(`map_${set}_${kind}_${i}`, W * 7 + (i % 2) * M, r * H, M, M, M);
+      const saddle = id === 'mai' ? this.sheets.saddle_mai = await loadImage(`${this.root}assets/era/saddle_mai.png`, Infinity) : null;   // Mai lúc cưỡi phụng: bỏ con rồng vàng
+      for (let r = saddle ? -1 : 0; r < 6; r++) {
+        const own = r < 0 ? 'saddle_mai' : sheet, set = r > 0 ? `fuse${r}_${id}` : own, cutTop = r > 0 ? 0 : 40, put = (name, x, y, w, h, fh, ox = 0) => { this.manifest.sprites[name] = { sheet: own, x, y, w, h, fw: w, fh, ox, oy: 0 }; };
+        for (const [n, i] of Object.entries(names)) put(`battle_${set}_${n}`, i * W, Math.max(0, r) * H + cutTop, W, H - cutTop, 171 - cutTop, 5);
+        for (const kind of ['idle', 'side']) for (let i = 0; i < 4; i++) put(`map_${set}_${kind}_${i}`, W * 7 + (i % 2) * M, Math.max(0, r) * H, M, M, M);
       }
       this.sheets[sheet] = img;
     }));
@@ -269,6 +284,7 @@ export class Assets {
     if (u.ride && stanceOf(u) === 'LANCE') u = { ...u, bag: [] };   // trên lưng rồng thì không vẽ ngựa
     const fused = fuseOf(u), fuse = fused && `${kind}_fuse${fused.form + 1}_${fused.id}`;
     if (fuse && this.has(`${fuse}_idle_0`)) return fuse;
+    if (u.ride && this.has(`${kind}_saddle_${u.defId}_idle_0`)) return `${kind}_saddle_${u.defId}`;
     if (isRisen(u) && ['AXE', 'LANCE'].indexOf(stanceOf(u)) < 0 && this.has(`${kind}_late_${u.defId}_idle_0`)) return `${kind}_late_${u.defId}`;
     if (!u.fury && this.has(`${kind}_own_${u.defId}_idle_0`)) return `${kind}_own_${u.defId}`;
     const key = u.defId === 'accor' ? null : styleKey(u)?.toLowerCase(), first = names => names.find(n => this.has(`${n}_idle_0`));

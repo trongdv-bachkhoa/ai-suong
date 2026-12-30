@@ -34,13 +34,15 @@ export function autoplay(w) {
         if (seal >= 0 && useItem(u, seal).ok) continue;
         const pot = u.bag.findIndex(s => itemOf(s).use?.heal);
         if (pot >= 0 && u.hp < u.stats.hp * 0.45) { useItem(u, pot); continue; }
-        // Cưỡi rồng khi bay tới chỗ phun lửa trúng được từ hai địch, xong việc thì xuống: máy không biết giữ mình khi bay xa đồng đội
+        // Cưỡi thần thú khi tới được chỗ ra chiêu trúng từ hai địch, xong việc thì xuống: máy không biết giữ mình khi bay xa đồng đội
         if (w.canRide(u) && !u.breath) {
           if (!u.ride) w.ride(u);
-          const foes = w.team('enemy');
+          const foes = w.team('enemy'), art = artOf(`ride:${u.defId}`);
           let top = null;
-          for (const n of w.grid.reach(u, w.units).values()) if (n.stop && w.team('player').some(o => o !== u && distance(o, n) <= 4)) for (const o of foes) {
-            const line = w.flameOn({ ...u, x: n.x, y: n.y }, o), hit = foes.filter(f => line.some(c => covers(f, c.x, c.y))).length;
+          for (const n of w.grid.reach(u, w.units).values()) if (n.stop && w.team('player').some(o => o !== u && distance(o, n) <= 4)) for (const o of !art.foe ? [] : art.aim ? foes : [n]) {
+            const me = { ...u, x: n.x, y: n.y };
+            if (!art.line && art.aim && distance(me, o) > art.range) continue;
+            const hit = w.struckBy(me, art, o).length;
             if (hit > 1 && (!top || hit > top.hit)) top = { n, o, hit };
           }
           if (top) { u.x = top.n.x; u.y = top.n.y; w.act(u, `ride:${u.defId}`, top.o); w.sweep(); continue; }

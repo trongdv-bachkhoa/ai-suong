@@ -66,7 +66,7 @@ export const petVal = (u, key) => (u.pet && u.team === 'player' && !u.guest ? PE
 const divineVal = (u, key) => { const b = beastOf(u); return b?.p[key]?.[b.form] || 0; };
 /** Tổng số cộng thêm từ nội công của phái, thần thú, hợp thể, pet, đồ mặc và trợ lực tạm thời (u.boon). */
 export function perk(u, key, foe = null, first = false) {
-  let n = (u.boon?.[key] || 0) + (u.edge?.[key] || 0) + petVal(u, key) + divineVal(u, key) + fuseVal(fuseOf(u), key) + gearVal(u, key);
+  let n = (u.boon?.[key] || 0) + (u.edge?.[key] || 0) + petVal(u, key) + divineVal(u, key) + fuseVal(fuseOf(u), key) + gearVal(u, key) + (u.ride && DIVINE[u.defId].ride.p?.[key] || 0);
   if (u.team !== 'player' || u.guest || !(u.sect || u.sect2)) return n;
   for (const id of artsOf(u)) { const a = artOf(id); if (a.kind === 'pass' && a.p[key] && (!a.when || CASES[a.when](u, foe, first))) n += a.p[key]; }
   return n;
@@ -74,16 +74,16 @@ export function perk(u, key, foe = null, first = false) {
 /** Lớp của nhân vật, đã tính thế đánh và phép bay của Long Kỵ. */
 export function classOf(u) {
   const c = shapeOf(u);
-  if (c.move === 'fly' || !rankIn(u, 'longky')) return c;
+  if (c.move === 'fly' || u.ride || !rankIn(u, 'longky')) return c;
   const key = `fly:${c.sprite}:${u.classId}`;
   if (!forms.has(key)) forms.set(key, { ...c, move: 'fly' });
   return forms.get(key);
 }
 function shapeOf(u) {
   const base = CLASSES[u.classId], stance = stanceOf(u), over = stance && base.stances[stance];
-  if (u.ride) {   // cưỡi rồng: bay qua địa hình, bước thêm hai ô, cầm vũ khí nào cũng được
-    const id = `ride:${u.classId}:${stance}`;
-    if (!forms.has(id)) forms.set(id, { ...base, ...(stance === 'AXE' ? over : {}), move: 'fly', mov: 2 });
+  if (u.ride) {   // cưỡi thần thú: đi theo kiểu của thú, cầm vũ khí nào cũng được
+    const id = `ride:${u.defId}:${u.classId}:${stance}`, { move, mov, through } = DIVINE[u.defId].ride;
+    if (!forms.has(id)) forms.set(id, { ...base, ...(stance === 'AXE' ? over : {}), move, mov, through });
     return forms.get(id);
   }
   if (!over) return base;

@@ -5,6 +5,8 @@ const wave = (col, y = GY - 44, ms = 300, r = 34, done) => { sfx('slash'); proj(
 const strike = (dmg, col, sh = 6) => () => { hit(dmg, { col }); shake(sh); };
 const leap = (x, ms, h, land) => { const q = S.hero; pose('wind', ms); tw(q, { x }, ms, 'line'); add(ms, k => { q.y = GY - sin(k * PI) * h; }, { end: () => { q.y = GY; pose('hit', 260); land(); } }); };
 const toss = (col, x1, y1, done, liquid) => { pose('hit', 260); sfx('whoosh'); proj(S.hero.x + 30, GY - 60, x1, y1, 400, (x, y, a, k) => { c.save(); c.translate(x, y); c.rotate(k * 13); poly([[-2, -8], [2, -8], [2, -3], [6, 6], [-6, 6], [-2, -3]], '#e8f4ff'); poly([[-3, 0], [3, 0], [5, 5], [-5, 5]], liquid || col); c.restore(); }, done, { arc: 46 }); };
+/** Gai nhọn mọc từ (x0, y0) tới (x1, y1) rồi tan. */
+const spire = (x0, y0, x1, y1, w, col) => { const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (y0 - y1) / l * w / 2, ny = (x1 - x0) / l * w / 2; add(360, k => { const g = min(1, k * 5); alpha(min(1, (1 - k) * 3), () => poly([[x0 + nx, y0 + ny], [x0 + (x1 - x0) * g, y0 + (y1 - y0) * g], [x0 - nx, y0 - ny]], col)); }, { z: 4 }); };
 const ACT = {
   accor: [
     () => { dash(FX - 56, 150); at(170, () => { slash(...fc(), -.4, 110, '#8fd0ff', { w: 9 }); sfx('slash'); hit(9); }); at(480, () => home()); return 950; },
@@ -68,7 +70,7 @@ const ROYAL = {
     return 1080;
   },
   /** Cưỡi rồng: rồng hụp lui lấy hơi, phun một luồng lửa, rồi lao xuyên qua. */
-  DRAGON() {
+  RIDE_accor() {
     const q = S.hero, [a, b] = [['#ff8a2a', '#ffe08a'], ['#ff8a2a', '#ffe08a'], ['#ffa02a', '#fff0a0'], ['#ff5a1a', '#ffd070'], ['#ff3aa8', '#ffc0f0'], ['#ffb83a', '#fff6c0']][S.e], mx = () => q.x + 66, my = GY - 56;
     pose('raise', 420); sfx('roar'); tw(q, { x: HX - 26 }, 260, 'out');
     add(330, k => { for (let i = 0; i < 7; i++) { const t = i * 2.4 + k * 5, r = 34 * (1 - k); disc(mx() + cos(t) * r, my + sin(t) * r * .7, 2, i % 2 ? a : b); } disc(mx() - 4, my, 2 + k * 7, b); }, { z: 3 });
@@ -86,6 +88,90 @@ const ROYAL = {
     leap(FX - 60, 330, 64, () => { slash(FX - 10, GY - 46, 1.2, 118, a, { w: 13 }); crack(FX, 80, S.e > 3 ? b : '#1a1018'); rocks(8, FX); ring(FX, GY, 90, a, { flat: .24 }); sfx('boom'); hit(30, { col: a }); shake(11); if (S.e > 3) pillar(FX, 18, a, 420); });
     at(760, () => home(300));
     return 1200;
+  },
+  /** Đại bàng: vút lên cao, trút lông sắc như dao rồi bổ xuống. */
+  RIDE_dean() {
+    const q = S.hero, [a, b] = ['#ffc060', '#fff0c0'];
+    pose('raise', 380); sfx('whoosh'); tw(q, { x: HX + 10, y: GY - 34 }, 340, 'out');
+    at(340, () => { pose('hit', 520); many(9, 48, i => { proj(q.x + 30, q.y - 50 + (i % 3) * 12, FX + rnd(-22, 22), GY - rnd(16, 66), 190, (x, y, k) => glowArrow(x, y, k, i % 2 ? a : b, 20, 2.6), () => { spark(4, FX, GY - 40, [a, b], { v: 3 }); if (i % 3 === 2) { hit(5, { col: a }); shake(4); } }); }, 60); });
+    at(980, () => { q.trail = 1; pose('follow', 300); sfx('roar'); tw(q, { x: FX - 40, y: GY }, 170, 'line', () => { q.trail = 0; for (const d of [-16, 0, 16]) cut(FX - 44 + d, GY - 84, FX + 30 + d, GY - 10, b, 4, 340); ring(FX, GY, 90, a, { flat: .24 }); sfx('slash'); hit(15, { col: a }); shake(11); }); });
+    at(1420, () => home(320));
+    return 1800;
+  },
+  /** Kỳ lân: phi trên mây, sét đánh theo từng bước chân. */
+  RIDE_lucas() {
+    const q = S.hero, [a, b] = ['#6aa8ff', '#e0f0ff'];
+    pose('raise', 340); sfx('chime'); ring(HX, GY, 70, a, { flat: .24 });
+    at(320, () => { q.trail = 1; pose('hit', 420); sfx('whoosh'); tw(q, { x: FX - 48, y: GY - 14 }, 380, 'in'); many(4, 85, i => { bolt(HX + 40 + i * 26, 20, HX + 40 + i * 26, GY, a); sfx('zap'); }); });
+    many(3, 130, i => { bolt(FX - 18 + i * 18, 0, FX - 18 + i * 18, GY, i % 2 ? b : a, 3); pillar(FX - 18 + i * 18, 9, a, 260); hit(5, { col: a }); shake(6); sfx('zap'); }, 700);
+    at(1120, () => { q.trail = 0; pose('follow', 260); cut(FX - 60, GY - 30, FX + 56, GY - 66, b, 7, 380); boom(FX, GY - 44, 30, [a, b, '#fff']); hit(15, { col: a }); shake(11); });
+    at(1420, () => home(320));
+    return 1800;
+  },
+  /** Hổ: rình, vồ một phát rồi cào chéo ba đường. */
+  RIDE_rina() {
+    const [a, b] = ['#ff4a4a', '#ffd0c0'];
+    pose('wind', 320); sfx('roar'); tw(S.hero, { x: HX - 16 }, 300, 'out'); ring(HX, GY - 40, 80, a, { life: 420 });
+    at(320, () => leap(FX - 46, 260, 34, () => { crack(FX, 60); ring(FX, GY, 80, a, { flat: .24 }); hit(6, { col: a }); shake(8); sfx('boom'); }));
+    many(3, 150, i => { pose(i % 2 ? 'follow' : 'hit', 150); const s = i % 2 ? -1 : 1; for (const d of [-14, 0, 14]) cut(FX - 38 * s + d, GY - 88, FX + 34 * s + d, GY - 12, d ? a : b, 4, 340); sfx('slash'); hit(8, { col: a }); shake(8); spark(10, FX, GY - 46, [a, b], { v: 4 }); }, 640);
+    at(1200, () => home(300));
+    return 1580;
+  },
+  /** Chim lạc: mặt trống đồng hiện giữa trời, nắng dội thẳng xuống. */
+  RIDE_sisa() {
+    const [a, b] = ['#ffc45a', '#fff4c8'];
+    pose('raise', 900); sfx('rise'); tw(S.hero, { y: GY - 34 }, 420, 'out');
+    circle(FX, GY - 96, 34, a, 1300); circle(FX, GY - 96, 20, b, 1300); add(1200, k => halo(FX, GY - 96, 46, a, sin(k * PI) * .9), { z: 1 });
+    many(3, 160, i => { sfx('beam'); pillar(FX - 14 + i * 14, 11 + i * 3, i % 2 ? b : a, 420); hit(6, { col: a }); shake(5); }, 460);
+    at(1000, () => { pose('hit', 300); pillar(FX, 34, b, 460); boom(FX, GY - 34, 34, [a, b, '#fff']); ring(FX, GY, 100, a, { flat: .24 }); petals(16, [a, b], 700); sfx('boom'); hit(12, { col: a }); shake(11); });
+    at(1360, () => tw(S.hero, { y: GY }, 260, 'out'));
+    return 1700;
+  },
+  /** Bạch xà: phun một chùm nọc, trườn tới cắn. */
+  RIDE_silke() {
+    const [a, b] = ['#b8f040', '#c080ff'], q = S.hero;
+    pose('raise', 380); sfx('void'); add(420, k => halo(q.x + 60, GY - 70, 26 * k, a));
+    at(360, () => { pose('hit', 480); sfx('breath'); many(12, 36, i => proj(q.x + 92, GY - 74, FX + rnd(-24, 24), GY - rnd(8, 62), 300, (x, y) => { disc(x, y, 4, i % 3 ? a : b); disc(x - 1, y - 1, 1.6, '#fff'); }, () => { spark(3, FX, GY - 34, [a, b], { v: 2.4 }); if (i % 4 === 3) { hit(4, { col: a }); shake(3); } }, { arc: 26 }), 30); add(1000, k => alpha(.6 * (1 - k), () => { for (let j = 0; j < 8; j++) disc(FX - 34 + j * 10, GY - (S.t * .03 + j * 9) % 34, 3 + j % 3, j % 2 ? a : b); }), { z: 3 }); });
+    at(1020, () => { q.trail = 1; pose('follow', 280); tw(q, { x: FX - 78 }, 140, 'in', () => { q.trail = 0; for (const s of [-1, 1]) spire(FX - 12, GY - 46 + s * 44, FX + 6, GY - 46 + s * 4, 12, '#f4ffe0'); cut(FX - 40, GY - 84, FX + 20, GY - 44, a, 5, 320); cut(FX - 40, GY - 8, FX + 20, GY - 44, a, 5, 320); sfx('slash'); boom(FX, GY - 44, 26, [b, a, '#fff']); hit(18, { col: b }); shake(11); }); });
+    at(1420, () => home(320));
+    return 1800;
+  },
+  /** Voi: chạy húc, rồi dựng hai chân trước dậm nứt đất. */
+  RIDE_boren() {
+    const q = S.hero, [a, b] = ['#ffa050', '#ffe0b0'];
+    pose('raise', 320); sfx('heavy');
+    at(300, () => { pose('hit', 420); many(4, 90, i => { sfx('boom', .5); shake(5); rocks(3, q.x + 30); crack(q.x + 20, 30); }); tw(q, { x: FX - 70 }, 380, 'in', () => { cut(FX - 60, GY - 30, FX + 50, GY - 56, b, 8, 340); sfx('clang'); hit(12, { col: a }); shake(10); tw(S.foe, { x: FX + 16 }, 90, 'out'); }); });
+    at(860, () => { pose('wind', 260); tw(q, { y: GY - 30 }, 240, 'out'); });
+    at(1110, () => tw(q, { y: GY }, 80, 'in', () => { pose('follow', 320); crack(FX, 100, '#1a1018'); rocks(14, FX); ring(FX, GY, 130, b, { flat: .24 }); ring(FX, GY, 80, a, { flat: .24 }); if (S.e > 1) pillar(FX, 20, a, 400); sfx('boom'); hit(18, { col: a }); shake(15); tw(S.foe, { x: FX }, 300, 'out'); }));
+    at(1480, () => home(340));
+    return 1880;
+  },
+  /** Nghê: ba tiếng gầm đẩy sóng băng, rồi vồ. */
+  RIDE_young() {
+    const q = S.hero, [a, b] = ['#7ac8ff', '#e8f8ff'];
+    pose('raise', 340); sfx('roar');
+    many(3, 170, i => { shake(4); proj(q.x + 70, GY - 60, FX, GY - 44, 250, (x, y) => add(60, k => lit(() => alpha(.8 * (1 - k), () => { c.strokeStyle = i % 2 ? b : a; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y, 9, 28, 0, 0, TAU); c.stroke(); })), { z: 3 }), () => { hit(4, { col: a }); shake(5); spark(8, FX, GY - 44, [a, b], { v: 3 }); }); }, 260);
+    at(900, () => leap(FX - 54, 240, 32, () => { slash(FX - 4, GY - 46, 1, 118, b, { w: 12 }); crack(FX, 76, a); ring(FX, GY, 100, a, { flat: .24 }); for (let i = 0; i < 5; i++) spire(FX - 32 + i * 16, GY, FX - 40 + i * 20, GY - 26 - (i % 2) * 14, 8, i % 2 ? a : b); sfx('boom'); hit(18, { col: a }); shake(12); }));
+    at(1440, () => home(300));
+    return 1800;
+  },
+  /** Phụng: bay vòng lên, hóa thành sao chổi lửa đâm xuống. */
+  RIDE_mai() {
+    const q = S.hero, [a, b] = ['#ff7a3a', '#ffe08a'];
+    pose('raise', 420); sfx('rise'); tw(q, { x: HX + 20, y: GY - 38 }, 400, 'out'); petals(14, [a, b], 1100);
+    at(420, () => { pose('hit', 420); q.trail = 1; sfx('beam'); add(240, k => { for (let i = 0; i < 12; i++) disc(q.x + 30 - i * 9, q.y - 34 - i * 8, 13 - i, i % 2 ? a : b); }, { z: 1 }); tw(q, { x: FX - 34, y: GY - 4 }, 220, 'in', () => { q.trail = 0; boom(FX, GY - 34, 46, [a, b, '#fff']); ring(FX, GY, 110, b, { flat: .24 }); pillar(FX, 24, a, 460); sfx('boom'); hit(18, { col: a }); shake(13); }); });
+    many(4, 110, i => { const x = FX - 36 + i * 24; pillar(x, 8, i % 2 ? b : a, 320); spark(8, x, GY - 10, [a, b], { v: 3 }); hit(3, { col: a }); shake(3); }, 860);
+    at(1360, () => home(360));
+    return 1780;
+  },
+  /** Rùa: dậm một cái, cột sương từ dưới đất mọc tới chân địch. */
+  RIDE_mistking() {
+    const [a, b] = ['#9a78ff', '#a0ffe0'];
+    pose('raise', 460); sfx('void'); circle(HX, GY, 56, a, 900, { flat: .28 });
+    at(420, () => { pose('hit', 700); crack(HX, 80, a); shake(8); sfx('heavy'); });
+    many(6, 90, i => { const x = HX + 44 + i * (FX - HX - 44) / 5; pillar(x, 11 + i, i % 2 ? b : a, 380); for (const s of [-1, 1]) spire(x + s * 6, GY, x + s * 12, GY - 30 - i * 5, 8, i % 2 ? a : b); rocks(2, x); shake(4); if (i > 3) hit(5, { col: a }); }, 480);
+    at(1080, () => { boom(FX, GY - 44, 44, [a, b, '#fff']); ring(FX, GY, 120, a, { flat: .24 }); pillar(FX, 30, a, 460); sfx('boom'); hit(20, { col: a }); shake(13); });
+    return 1640;
   },
 };
 export { ACT, ROYAL };

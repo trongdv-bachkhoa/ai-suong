@@ -108,11 +108,11 @@ export class BattleState {
     if (u.team !== 'player' || !ULT[hero] || this.kind === 'heal') return null;
     const era = u.era || (isPromoted(u) ? 1 : 0);
     if (s.skill?.sect || s.skill?.fuse) return null;   // chiêu môn phái và chiêu hợp thể diễn bằng playSkill với màu riêng
+    if (u.ride && !s.skill) return { kind: 'act', hero, era, stance: `RIDE_${hero}` };
     if (LATE_SKILLS[hero]) return s.skill && isRisen(u) && !fuseOf(u) ? { kind: 'ult', hero, era } : null;   // ba tướng Phần 2: tuyệt chiêu riêng mở khi thăng bậc
     if (fuseOf(u) && !s.skill) { const act = actOf(hero, u.era, f.weapon, this.distance); return u.era > 1 && act !== null ? { kind: 'act', hero, era } : null; }   // không cưỡi ngựa, vung bằng dáng hợp thể
     if (s.skill?.combo && !s.skill.combo.own) return { kind: 'combo', hero, era, ...s.skill.combo };
     if (s.skill) return { kind: 'ult', hero, era };
-    if (u.ride) return { kind: 'act', hero, era, stance: 'DRAGON' };
     if (hero === 'accor' && ['AXE', 'LANCE'].includes(f.weapon.type)) return { kind: 'act', hero, era, stance: f.weapon.type };
     const act = actOf(hero, era, f.weapon, this.distance);
     return act === null ? null : { kind: 'act', hero, era: act };
@@ -271,7 +271,7 @@ export class BattleState {
     this.combo = { n: 0, dmg: 0, born: 0, x: me.left ? 34 : 206 };
     const start = foe.hp;
     let shown = false;
-    await this.stage.play(show, { heroSet: me.set, ride: me.u.ride ? beastOf(me.u).form : null, foeSet: foe.set, foeTone: foe.u.tone, total: s.dmg, miss: !s.hit, heavy: !!foe.u.boss, onHit: (n, big) => {
+    await this.stage.play(show, { heroSet: me.set, ride: me.u.ride ? beastOf(me.u) : null, foeSet: foe.set, foeTone: foe.u.tone, total: s.dmg, miss: !s.hit, heavy: !!foe.u.boss, onHit: (n, big) => {
       if (!s.hit) { engine.audio.play('miss'); return this.pop(foe, 'TRƯỢT', CREAM, 1); }
       if (!s.dmg) { if (!shown) this.pop(foe, 'KHÔNG HỀ HẤN', '#b8d4ff', 1); shown = true; return; }
       const dmg = this.combo.dmg + n, last = dmg >= s.dmg;
@@ -976,18 +976,18 @@ export class BattleState {
     this.embers(ctx, f, f.x, y, tick);
     if (f.glow) assets.actor(ctx, name, f.x, y, { ...opt, mode: f.glow, alpha: 0.13 + 0.09 * Math.sin(tick / 3) });
   }
-  /** Vua trên lưng rồng: rồng lướt theo từng bước lao, người ngồi yên vẫn vung vũ khí. */
+  /** Người trên lưng thần thú: thú lướt theo từng bước lao, người ngồi yên vẫn vung vũ khí. */
   drawRider(ctx, assets, f, name, tick) {
     const hover = Math.round(Math.sin(tick / 16) * 3) - 4, y = FLOOR + 10 + Math.round(f.dy * 0.5) + hover, { form } = beastOf(f.u), light = LIGHT[this.groundD.scene], flip = !f.left;
     ctx.fillStyle = 'rgba(6,8,20,.36)';
     for (const [dy, k] of [[-3, 0.6], [-1, 0.95], [1, 0.8]]) ctx.fillRect(Math.round(f.x - 62 * k), FLOOR + 4 + dy, Math.round(124 * k), 2);
     const tone = light ? `light${light}` : null, opt = { flip: f.left === (f.turn === -1), lean: f.lean, squash: f.squash, mode: f.flash ? 'white' : tone };
     if (f.frame.startsWith('idle')) { opt.breath = Math.sin(tick / 11) > 0.1 ? 1 : 0; opt.head = Math.sin(tick / 11 - 0.7) > 0.1 ? 1 : 0; }
-    assets.mount(ctx, form, Math.floor(tick / 14) % 2, f.x, y, { flip, mode: opt.mode }, (X, Y) => {
-      assets.actor(ctx, name, X, Y, opt);
-      if (f.demon) assets.actor(ctx, name, X, Y, { ...opt, mode: '#ff1a2a', alpha: 0.24 + 0.1 * Math.sin(tick / 7) });
-      if (f.ice) assets.actor(ctx, name, X, Y, { ...opt, mode: '#8fd8ff', alpha: 0.5 });
-      if (f.glow) assets.actor(ctx, name, X, Y, { ...opt, mode: f.glow, alpha: 0.13 + 0.09 * Math.sin(tick / 3) });
+    assets.mount(ctx, f.u.defId, form, Math.floor(tick / 14) % 2, f.x, y, { flip, mode: opt.mode }, (X, Y, g) => {
+      assets.actor(g, name, X, Y, opt);
+      if (f.demon) assets.actor(g, name, X, Y, { ...opt, mode: '#ff1a2a', alpha: 0.24 + 0.1 * Math.sin(tick / 7) });
+      if (f.ice) assets.actor(g, name, X, Y, { ...opt, mode: '#8fd8ff', alpha: 0.5 });
+      if (f.glow) assets.actor(g, name, X, Y, { ...opt, mode: f.glow, alpha: 0.13 + 0.09 * Math.sin(tick / 3) });
     });
     this.embers(ctx, f, f.x, y - 40, tick);
   }

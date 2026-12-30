@@ -78,21 +78,23 @@ def fyoung(e):
     f.part(curve([(74,40),(72,32),(75.5,26-e),(79,32),(77,40)]),M,2)
     return f
 # ------------------------------------------------------------------ MAI
-def rmai():
+def rmai(bare=False):
     """Nữ Vương Bình Minh: vẫn cưỡi con rồng vàng, giờ rồng đã lớn, cánh có lông lửa."""
     f=Fig(); z=swing(); c="#ffe07a"; k=dict(s=SUNG,w=CORAL,h='cream',c=c); q0=dict(POSE); POSE.update(lean=q0['lean']*.25,crouch=q0['crouch']*.4,step=0); up(3)
-    sun(f,64,58,34,c,12,8); wing(f,k,1,70,86,.92,z*1.4-14,False); wing(f,k,-1,52,88,1.02,z*1.4-6,True)
-    tail(f,[(36,108),(20,118),(6,116),(-4,102),(2,88),(12,84)],SUNG,CORAL,7,lambda x,y:[f.part([P(x,y,a-90,4),P(x,y,a,r),P(x,y,a+90,4)],FLAME,2.4) for a,r in((-60,16),(-15,20),(30,15))])
-    for i,(x,x1) in enumerate(((44,38),(88,94),(34,28),(76,80))):
-        r=[mixh(p,.3) for p in SUNG] if i<2 else SUNG; f.part(limb(x,106,14,x1,120,9),r,5); f.part(limb(x1,120,8,x1+3,134,6),r,3); [f.part([(x1+j-1,132),(x1+j+6,138),(x1+j-2,137)],'cream',1.4) for j in(-2,2,6)]
-    f.part(curve([(30,98),(30,112),(46,120),(70,119),(90,112),(97,96),(86,86),(60,90),(42,90)]),SUNG,10); f.part(curve([(42,112),(58,117),(78,114),(91,104),(84,104),(64,109)]),'cream',4,line=False)
-    tube(f,[(84,98),(102,92),(108,74),(118,62)],22,12,SUNG,7); tube(f,[(93,100),(108,92),(113,76),(121,66)],7,6,'cream',3)
-    for i,(x,y) in enumerate(((97,82),(102,70),(107,60))): f.part([(x+2,y+7),(x-10,y-6),(x+5,y-2)],CORAL,2)
-    f.part([(113,66),(114,55),(123,49),(133,53),(147,58),(149,64),(136,66),(126,71)],SUNG,5); f.part([(125,68),(146,66),(141,72),(127,75)],SUNG,2); [f.part([(x,65),(x+3,65),(x+1.4,70)],'white',1) for x in(134,140,145)]
-    f.glow([(125,58),(130,59)],"#ff4a3a",2,3); [f.part(curve([(118+i*5,54),(112+i*4,44),(103+i*6,36)])+[(120+i*5,51)],'cream',2) for i in(0,1)]; f.part([(114,64),(103,62),(113,70)],CORAL,2)
-    f.part([(46,88),(74,86),(80,96),(76,112),(60,116),(46,108)],CORAL,4,folds=.4); f.part([(46,106),(60,113),(77,109),(77,112),(60,117),(46,110)],G,1.4)
+    if bare: up(-3)   # ngồi trên lưng phụng hoàng: bỏ con rồng vàng
+    else:
+        sun(f,64,58,34,c,12,8); wing(f,k,1,70,86,.92,z*1.4-14,False); wing(f,k,-1,52,88,1.02,z*1.4-6,True)
+        tail(f,[(36,108),(20,118),(6,116),(-4,102),(2,88),(12,84)],SUNG,CORAL,7,lambda x,y:[f.part([P(x,y,a-90,4),P(x,y,a,r),P(x,y,a+90,4)],FLAME,2.4) for a,r in((-60,16),(-15,20),(30,15))])
+        for i,(x,x1) in enumerate(((44,38),(88,94),(34,28),(76,80))):
+            r=[mixh(p,.3) for p in SUNG] if i<2 else SUNG; f.part(limb(x,106,14,x1,120,9),r,5); f.part(limb(x1,120,8,x1+3,134,6),r,3); [f.part([(x1+j-1,132),(x1+j+6,138),(x1+j-2,137)],'cream',1.4) for j in(-2,2,6)]
+        f.part(curve([(30,98),(30,112),(46,120),(70,119),(90,112),(97,96),(86,86),(60,90),(42,90)]),SUNG,10); f.part(curve([(42,112),(58,117),(78,114),(91,104),(84,104),(64,109)]),'cream',4,line=False)
+        tube(f,[(84,98),(102,92),(108,74),(118,62)],22,12,SUNG,7); tube(f,[(93,100),(108,92),(113,76),(121,66)],7,6,'cream',3)
+        for i,(x,y) in enumerate(((97,82),(102,70),(107,60))): f.part([(x+2,y+7),(x-10,y-6),(x+5,y-2)],CORAL,2)
+        f.part([(113,66),(114,55),(123,49),(133,53),(147,58),(149,64),(136,66),(126,71)],SUNG,5); f.part([(125,68),(146,66),(141,72),(127,75)],SUNG,2); [f.part([(x,65),(x+3,65),(x+1.4,70)],'white',1) for x in(134,140,145)]
+        f.glow([(125,58),(130,59)],"#ff4a3a",2,3); [f.part(curve([(118+i*5,54),(112+i*4,44),(103+i*6,36)])+[(120+i*5,51)],'cream',2) for i in(0,1)]; f.part([(114,64),(103,62),(113,70)],CORAL,2)
+        f.part([(46,88),(74,86),(80,96),(76,112),(60,116),(46,108)],CORAL,4,folds=.4); f.part([(46,106),(60,113),(77,109),(77,112),(60,117),(46,110)],G,1.4)
     # người cưỡi
-    POSE.update(dx=POSE.get('dx',0)-14); up(17)
+    if not bare: POSE.update(dx=POSE.get('dx',0)-14); up(17)
     f.part(limb(70,98,11,86,110,8),'white',4); f.part(limb(86,109,8,84,123,6),CORAL,3); f.part([(80,121),(88,121),(94,127),(80,127)],G,2)
     f.part(curve([(66,76),(50,82),(34,78),(22,88),(36,94),(52,96),(66,90)]),CORAL,4,folds=.8)
     torso(f,'white',-2,100); plate(f,SUNG,G,-3); f.part([(66,98),(86,98),(90,110),(64,110)],CORAL,4,folds=.6); gem(f,"#ff6a5a",85,4.4)
@@ -200,10 +202,10 @@ def fmist(e):
 DRAW=dict(young=(ryoung,fyoung),mai=(rmai,fmai),mistking=(rmist,fmist))
 def shot(a):
     n,e,fr=a; CUR[0]=fr; q=pose('accor5',fr)
-    if n=='mai' and not e: q['step']=0; q['arm']={'wind':-26,'hit':16,'follow':22,'raise':-40}.get(fr,0); q['wr']={'hit':44,'follow':52,'wind':-8}.get(fr,0); q['back']=0
+    if n=='mai' and e<=0: q['step']=0; q['arm']={'wind':-26,'hit':16,'follow':22,'raise':-40}.get(fr,0); q['wr']={'hit':44,'follow':52,'wind':-8}.get(fr,0); q['back']=0
     elif n=='mai': q['step']*=.4; q['arm']={'wind':-40,'hit':20,'follow':30,'raise':-46,'run':10}.get(fr,0); q['wr']*=.4
     if n=='mistking': q['step']*=.1; q['crouch']*=.4; q['lean']*=.6; q['arm']={'wind':-28,'hit':22,'follow':30,'raise':-24,'run':8}.get(fr,0); q['wr']*=.4; q['back']*=.4
-    POSE.update(q); POSE.update(tilt=0,dx=0,dy=0); f=DRAW[n][1](e) if e else DRAW[n][0](); r=cell(f.out(),99); POSE.update(base); POSE.update(tilt=0,dx=0,dy=0); return r
+    POSE.update(q); POSE.update(tilt=0,dx=0,dy=0); f=rmai(True) if e<0 else DRAW[n][1](e) if e else DRAW[n][0](); r=cell(f.out(),99); POSE.update(base); POSE.update(tilt=0,dx=0,dy=0); return r
 def tiny(im,h): z=np.asarray(im).copy(); z[z[...,3]<200]=0; return small(Image.fromarray(z),h,40)
 def sheets(*who):
     for n in who or WHO:
@@ -213,6 +215,13 @@ def sheets(*who):
                 i=FRAMES.index(fr); s.paste(im,(i*CW,e*H))
                 if i<2: s.paste(tiny(im,(29 if n=='mai' else 25) if not e else 35),(CW*7+i*40,e*H))
         s.save(f'{HERE_}/../../assets/era/late_{n}.png',optimize=True); print(n,s.size,flush=True)
+def saddle():
+    """Mai lúc cưỡi phụng hoàng: chỉ mình cô, không có rồng vàng. Một hàng, cùng cách xếp với late_mai."""
+    s=Image.new('RGBA',(CW*7+80,H))
+    for i,fr in enumerate(FRAMES):
+        im=shot(('mai',-1,fr)); s.paste(im,(i*CW,0))
+        if i<2: s.paste(tiny(im,35),(CW*7+i*40,0))
+    s.save(f'{HERE_}/../../assets/era/saddle_mai.png',optimize=True)
 HERE_=os.path.dirname(os.path.abspath(__file__))
 def faces():
     from faces import subject,ground,shoulders,crown,BG as SKY,hsv,dye

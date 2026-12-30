@@ -472,6 +472,129 @@ BEASTS = [
 ]
 
 
+
+# ---- ba con của Phần 2, chỉ dùng cho dáng chở người (tools/mounts.py)
+def lion(p, k, e, b):
+    """Nghê: chó đá giữ cổng, bờm xoáy ốc, đuôi lửa, sừng nhỏ mọc dần."""
+    halo(p, 30, 76, 32, e, k)
+    dim = np.array([mix(c, (8, 6, 20), .42) for c in k['body']])
+    flames(p, -40, 46, [(200, 30, 13), (178, 42, 15), (156, 48, 15), (134, 44, 13), (112, 34, 11)], k, b)
+    haunch(p, k, -24, 36, [(-14, 26), (-22, 14), (-14, 6)], [26, 18, 12, 11], (-14, 3), dim)
+    haunch(p, k, 24, 42, [(36, 30), (44, 22 + b), (52, 16 + b)], [24, 18, 13, 11], (52, 13 + b), dim, 8)
+    p.poly([(-46, 40), (-40, 56), (-20, 59 - b), (0, 60 - b), (14, 74), (30, 74), (42, 58), (38, 38), (18, 27), (-8, 31), (-30, 27), (-43, 30)], k['body'], 120)
+    for r in range(2):   # xoáy khắc trên mình đá
+        for i in range(4):
+            x, y = -34 + i * 11 + r * 5, 50 - r * 10
+            p.horn([(x - 4, y), (x, y + 4), (x + 4, y), (x + 1, y - 2)], 2.6, k['silk'][:3], 10)
+    haunch(p, k, -36, 42, [(-34, 26), (-46, 14), (-38, 6)], [34, 22, 13, 12], (-37, 3), None, 8)
+    haunch(p, k, 20, 52, [(18, 32), (12, 16), (20, 6)], [36, 25, 15, 13], (22, 3), None, 9, 15)
+    plate(p, [(-14, 63), (4, 65), (10, 48), (-2, 42), (-16, 48)], k, e)
+    for i, x in enumerate((-36, -26, -16, -6, 4)):
+        ray(p, x, 55 + i * 1.6, 122, 12 + i, 8, k['fin'], .1)
+    J, D = turned(46, 74 + b, 1.24, -6, (-3, -6), -28 - b * 6)
+    for i in range(9):   # bờm xoáy ốc quanh mặt
+        a = np.radians(80 + i * 23)
+        x, y = J([(-5 + np.cos(a) * 15, 1 + np.sin(a) * 16)])[0]
+        ray(p, x, y, np.degrees(a) + 24, 15 + e, 12, k['silk'] if i % 3 == 1 else k['fin'], .22)
+        p.poly([(x - 6, y), (x - 3, y + 6), (x + 4, y + 5), (x + 6, y - 1), (x + 2, y - 6), (x - 4, y - 5)], k['body'], 24, line=.9)
+        p.poly([(x - 2.4, y), (x, y + 2.6), (x + 2.4, y), (x, y - 2.6)], k['silk'][:3], line=.5)
+    p.poly(D([(-9, -3), (2, -7), (14, -8), (23, -8), (25, -12), (18, -17), (6, -17), (-7, -12)]), k['body'], 50)
+    throat(p, J, D, k, [(-1, -4), (24, -1)], [(20, -8), (9, -9), (0, -7)])
+    for u, L in ((9, 4), (14, 4)):
+        fang(p, D, u, -8.4, L, 1.6)
+    fang(p, D, 19.6, -9, 11, 2.4)
+    p.poly(J([(-14, -4), (-14, 7), (-7, 14), (4, 14), (12, 9), (20, 10), (27, 11), (31, 6), (29, -1), (24, -3), (15, -2.4), (7, -5), (-1, -10), (-9, -11)]), k['body'], 90, turn=.05)
+    p.poly(J([(-9, -9), (0, -8), (8, -3.6), (15, -1), (24, -1.6), (29, 0), (24, -3.4), (15, -3), (7, -6)]), k['edge'], line=0)
+    fang(p, J, 11, -3, -6, 1.6)
+    fang(p, J, 21.6, -3, -13, 2.6, -1)
+    p.poly(J([(21, 10), (27, 12), (32, 8), (30, 4), (23, 5)]), k['trim'], 24, line=.8)
+    p.flat(J([(27, 8), (30, 7.4), (28.6, 5.6)]), INK)
+    for i in range(min(3, 1 + e // 2)):
+        ray(p, *J([(1 - i * 6, 13)])[0], 82 + i * 12, 20 + e * 2 - i * 2, 7, k['trim'], -.14)
+    eye(p, lambda v: J([(a + 6, c + 4.4) for a, c in v]), k, .9)
+    p.poly(J([(-6, 9), (4, 8), (14, 3), (19, 6), (9, 12), (-3, 14)]), k['fin'], line=.8, turn=.1)
+
+
+def phoenix(p, k, e, b):
+    """Phụng hoàng: thân đại bàng, đuôi dải lửa dài, mào lửa."""
+    for i in range(4 + (e > 1)):
+        w = b * 5 * (1 if i % 2 else -1)
+        p.stream([(-16, 44), (-38, 36 - i * 4), (-58, 32 - i * 5 + w), (-84, 48 - i * 11 - w)], 5, k['silk'], 9)
+    eagle(p, k, e, b)
+    for i, a in enumerate((112, 130, 150, 168)):
+        x, y = 26 - i * 1.6, 92 - i * 3 + b
+        p.stream([(x, y), (x + np.cos(np.radians(a)) * 16, y + np.sin(np.radians(a)) * 18), (x + np.cos(np.radians(a + 12)) * 34, y + np.sin(np.radians(a + 12)) * 26)], 3, k['silk'], 5)
+
+
+def turtle(p, k, e, b):
+    """Rùa sương: mai gai như ngọn núi, đầu rồng, đuôi rắn."""
+    halo(p, 46, 74, 30, e, k)
+    dim = np.array([mix(c, (6, 6, 18), .42) for c in k['body']])
+    limb(p, [(-54, 34), (-72, 36), (-80, 54 + b * 2), (-70, 66 + b * 2)], [17, 12, 9, 6], k['body'])
+    flames(p, -70, 66 + b * 2, [(60, 14, 7), (95, 18, 8), (130, 14, 7)], k, b)
+    for x, y, c in ((-30, 30, dim), (30, 32, dim)):
+        haunch(p, k, x, y, [(x + 4, 18), (x + 5, 8)], [28, 21, 18], (x + 5, 4), c, 9, 17)
+    limb(p, [(28, 34), (48, 36), (56, 52 + b), (58, 66 + b)], [32, 27, 22, 18], k['body'])
+    P = spline([(36, 28), (52, 38), (62, 52 + b)], 14)
+    for i in range(1, 13, 2):
+        p.flat([P[i] + (-2, 5), P[i] + (5, 2), P[i] + (3, -1), P[i] + (-4, 2)], k['belly'][3])
+    dome = [(-68, 28), (-65, 52), (-48, 74), (-20, 86), (10, 83), (32, 68), (44, 44), (44, 28)]
+    for i, (x, y, a, L) in enumerate(((-62, 54, 146, 22), (-52, 68, 132, 26), (-36, 78, 116, 28), (22, 74, 62, 22), (36, 60, 44, 18))):
+        ray(p, x, y - 4, a, L + e * 1.5, 13, k['trim'] if e else k['fin'], .06)
+    p.poly(dome, k['fin'], line=1.1)
+    for x, y in ((-50, 42), (-26, 42), (-2, 42), (22, 42), (-38, 58), (-14, 59), (10, 58), (-26, 74), (-2, 74)):
+        h = [(x + np.cos(np.radians(60 * i)) * 12.6, y + np.sin(np.radians(60 * i)) * 8.6) for i in range(6)]
+        p.poly(h, k['body'], line=.8)
+        p.poly([(x - 5, y), (x, y + 3.6), (x + 5, y), (x, y - 3.6)], k['silk'], line=.6)
+    p.poly([(-66, 30), (-40, 25), (0, 23), (36, 25), (46, 31), (38, 20), (0, 16), (-42, 18), (-62, 23)], k['trim'], line=1)
+    for x in (-46, 14):
+        haunch(p, k, x, 24, [(x + 2, 15), (x + 3, 7)], [24, 22, 20], (x + 3, 4), None, 10, 19)
+    J, D = turned(62, 74 + b, .92, -14, (-6, -8), -16 - b * 5)
+    for i, a in enumerate((200, 178, 156, 134)):
+        ray(p, *J([(-10, 0)])[0], a, 26, 10, k['silk'] if i % 2 else k['fin'], .14)
+    p.poly(D([(-12, -5), (4, -9), (18, -10), (27, -12), (22, -18), (6, -18), (-12, -13)]), k['body'], 50)
+    throat(p, J, D, k, [(-3, -6), (27, -2)], [(23, -11), (12, -11), (-2, -8)])
+    fang(p, D, 21, -11, 9, 2.2)
+    p.poly(J([(-15, -7), (-17, 5), (-9, 12), (3, 13), (14, 9), (25, 6), (32, -2), (31, -11), (26, -4), (14, -5), (3, -6), (-8, -12)]), k['body'], 90, turn=.05)
+    p.poly(J([(-9, -10), (3, -5), (14, -4), (26, -3), (31, -10), (26, -5), (14, -6), (3, -7)]), k['edge'], line=0)
+    fang(p, J, 17, -4, -9, 2)
+    for d in (8, 0):
+        p.horn(J([(-4 - d, 10), (-14 - d, 22), (-30 - d, 28 + e)]), 8, k['trim'])
+    p.stream([J([(10, -14)])[0], J([(12, -26)])[0], J([(4, -38 - b * 3)])[0]], 3, k['silk'], 4)
+    eye(p, lambda v: J([(a + 5, c + 2.8) for a, c in v]), k, 1.05)
+    p.poly(J([(-9, 8), (2, 7), (15, 2.6), (22, 4), (12, 10), (-2, 13)]), k['body'], line=.8, turn=.12)
+
+
+LATE = [
+    ('young', lion, (92, 124, 170), (110, 210, 255), ((90, 200, 255), (255, 200, 70)), C('1a2438', '33486a', '5a7aa4', '93b4d4', 'd4ecff')),
+    ('mai', phoenix, (190, 52, 36), (255, 190, 60), ((255, 90, 60), (255, 210, 80)), None),
+    ('mistking', turtle, (70, 82, 88), (176, 120, 255), ((150, 100, 255), (100, 240, 200)), None),
+]
+
+def stars(p, k):
+    """Sao lấp lánh trên phần thân sẫm."""
+    dark = np.zeros(p.x.shape, bool)
+    for c in k['body'][1:4]:
+        dark |= (p.a[..., :3] == c.astype(np.uint8)).all(-1)
+    cell = (np.floor(p.x).astype(int) * 73 + np.floor(p.y).astype(int) * 151 + (np.floor(p.x) * np.floor(p.y)).astype(int)) % 43
+    p.a[dark & (cell == 0)] = (255, 255, 255, 255)
+    p.a[dark & (cell == 9)] = (255, 214, 120, 255)
+
+
+def pack(o, to):
+    """Gom về 255 màu cho nhẹ; bảng màu chỉ lấy từ điểm có hình."""
+    a = np.asarray(o)
+    solid = a[..., 3] > 0
+    pix = a[solid][:, :3]
+    n = int(len(pix) ** .5)
+    pal = Image.fromarray(pix[:n * n].reshape(n, n, 3)).quantize(255, method=Image.MEDIANCUT, kmeans=3)
+    q = np.asarray(Image.fromarray(a[..., :3]).quantize(palette=pal, dither=0)).copy()
+    q[~solid] = 255
+    o = Image.fromarray(q, 'P')
+    o.putpalette(pal.getpalette()[:765] + [0, 0, 0])
+    o.save(to, transparency=255, optimize=True)
+
+
 SIZE = [(1.06, -4), (.89, -2), (.95, -2), (.95, 0), (.95, -2), (.93, -9)]
 
 
@@ -481,13 +604,8 @@ def frame(job):
     z, dx = SIZE[r]
     k, p = look(e, base, fire, neon, pale), Pen([.9, .94, .97, .99, 1][e] * z, -9 if draw is eagle else 1, dx)
     draw(p, k, e, b)
-    if e == 4:   # sao lấp lánh trên phần thân sẫm
-        dark = np.zeros(p.x.shape, bool)
-        for c in k['body'][1:4]:
-            dark |= (p.a[..., :3] == c.astype(np.uint8)).all(-1)
-        cell = (np.floor(p.x).astype(int) * 73 + np.floor(p.y).astype(int) * 151 + (np.floor(p.x) * np.floor(p.y)).astype(int)) % 43
-        p.a[dark & (cell == 0)] = (255, 255, 255, 255)
-        p.a[dark & (cell == 9)] = (255, 214, 120, 255)
+    if e == 4:
+        stars(p, k)
     return p.done()
 
 
@@ -510,14 +628,4 @@ if __name__ == '__main__':
             q = np.asarray(im.convert('RGBa').resize((M - 1, round(H * (M - 1) / W)), Image.LANCZOS).convert('RGBA')).copy()
             q[..., 3] = np.where(q[..., 3] > 105, 255, 0)
             o.paste(Image.fromarray(q), (W * 10 + i * M, r * H + M - q.shape[0]))
-        # gom về 255 màu cho nhẹ (1,3 MB còn gần 0,4 MB); bảng màu chỉ lấy từ điểm có hình
-        a = np.asarray(o)
-        solid = a[..., 3] > 0
-        pix = a[solid][:, :3]
-        n = int(len(pix) ** .5)
-        pal = Image.fromarray(pix[:n * n].reshape(n, n, 3)).quantize(255, method=Image.MEDIANCUT, kmeans=3)
-        q = np.asarray(Image.fromarray(a[..., :3]).quantize(palette=pal, dither=0)).copy()
-        q[~solid] = 255
-        o = Image.fromarray(q, 'P')
-        o.putpalette(pal.getpalette()[:765] + [0, 0, 0])
-        o.save(Path(__file__).resolve().parent.parent / 'assets/wild.png', transparency=255, optimize=True)
+        pack(o, Path(__file__).resolve().parent.parent / 'assets/wild.png')

@@ -81,8 +81,8 @@ export class Stage {
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(floor(x), floor(y));
     if (o.rot) { ctx.translate(0, -44); ctx.rotate(o.rot); ctx.translate(0, 44); }
     ctx.scale(s, s);
-    const rider = im.ride ?? null;   // Accor cưỡi rồng: vẽ cả con rồng quanh người
-    if (rider !== null) assets.mount(ctx, rider, floor(S.t / 230) % 2, 0, 10 + floor(Math.sin(S.t / 260) * 3) - 3, { flip, mode: tint || null, alpha: tint ? ta : 1 }, (X, Y) => assets.stand(ctx, name, X, Y, { flip, mode: tint || null, alpha: tint ? ta : 1 }));
+    const rider = im.ride ?? null;   // cưỡi thần thú: vẽ cả con thú quanh người
+    if (rider !== null) assets.mount(ctx, rider.id, rider.form, floor(S.t / 230) % 2, 0, 10 + floor(Math.sin(S.t / 260) * 3) - 3, { flip, mode: tint || null, alpha: tint ? ta : 1 }, (X, Y, g) => assets.stand(g, name, X, Y, { flip, mode: tint || null, alpha: tint ? ta : 1 }));
     else if (o.dis) assets.dissolve(ctx, name, 0, 0, min(1, .35 + o.dis * .65), { flip });
     else {
       if (!tint || ta < 1) assets.stand(ctx, name, 0, 0, { flip, mode: im.tone || null });

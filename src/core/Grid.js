@@ -26,7 +26,7 @@ export class Grid {
    * Trả về Map key -> { x, y, cost, prev, stop }.
    */
   reach(unit, units, budget = movOf(unit)) {
-    const move = classOf(unit).move;
+    const { move, through } = classOf(unit);
     const taken = new Map(units.filter(u => u !== unit && u.hp > 0).flatMap(u => cellsOf(u).map(([x, y]) => [this.key(x, y), u])));
     const gates = this.portals();
     const start = { x: unit.x, y: unit.y, cost: 0, prev: null, stop: true };
@@ -44,7 +44,7 @@ export class Grid {
         const cost = node.cost + this.at(x, y).cost[move], k = this.key(x, y);
         if (cost > budget || !Number.isFinite(cost)) continue;
         const other = taken.get(k);
-        if (other && other.team !== unit.team) continue;
+        if (other && other.team !== unit.team && !through) continue;
         const old = seen.get(k);
         if (old && old.cost <= cost) continue;
         const next = { x, y, cost, prev: node, stop: !other };

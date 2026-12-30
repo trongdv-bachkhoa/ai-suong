@@ -176,7 +176,7 @@ export class MapState {
       this.menu.index = i;
       return this.key('ok');
     }
-    if (this.mode === 'move' && x < 80 && y >= 56 && y < 78 && this.world.canRide(this.selected)) return this.toggleRide();   // nút CƯỠI RỒNG
+    if (this.mode === 'move' && x < 80 && y >= 68 && y < 92 && this.world.canRide(this.selected)) return this.toggleRide();   // nút CƯỠI thần thú
     if (this.mode === 'move' && y < 36 && x >= 80) {   // hàng vũ khí: xem tầm từng món, với Accor là đổi thế
       const slot = this.arms[Math.floor((x - 85) / 24)];
       return slot && this.focusArm(slot === this.lens ? null : slot);
@@ -254,13 +254,14 @@ export class MapState {
     this.hits = this.weaponRange(u, [...this.zone.values()].filter(n => n.stop), arms);
   }
   rode(n) { return !this.onFoot.get(this.world.grid.key(n.x, n.y))?.stop; }
-  /** Lên, xuống rồng ngay tại chỗ, chưa mất lượt: vùng đi được tính lại liền. */
+  /** Lên, xuống thần thú ngay tại chỗ, chưa mất lượt: vùng đi được tính lại liền. */
   async toggleRide() {
     const u = this.selected, { world, engine } = this;
     if (!world.ride(u)) { engine.audio.play('cancel'); return this.pop(u, 'CHƯA CÓ CHỖ ĐÁP', '#ffb04a'); }
     this.cursor = { x: u.x, y: u.y };
-    engine.audio.play(u.ride ? 'roar' : 'move');
-    if (u.ride) { engine.punch(0, 12, 2); this.born = { unit: u, tick: engine.tick }; this.fx.play('circle', 'fire', u.x * TILE + 8, u.y * TILE + 14, { back: true, life: 40, scale: 0.5 }); this.pop(u, 'CƯỠI RỒNG!', YELLOW); }
+    const b = beastOf(u);
+    engine.audio.play(u.ride ? b.sfx : 'move');
+    if (u.ride) { engine.punch(0, 12, 2); this.born = { unit: u, tick: engine.tick }; this.fx.play('circle', b.ride.fx[0], u.x * TILE + 8, u.y * TILE + 14, { back: true, life: 40, scale: 0.5 }); this.pop(u, `CƯỠI ${b.ride.mount}!`, YELLOW); }
     this.persist();
     this.select(u);
   }
@@ -369,12 +370,12 @@ export class MapState {
     if (event) items.push({ label: { chest: 'MỞ RƯƠNG', console: 'CHIẾM QUYỀN MÁY' }[event.type] || 'GHÉ THĂM', value: 'event' });
     if (world.canSeize(u)) items.unshift({ label: 'CHIẾM', value: 'wait' });
     if (world.canFuse(u)) items.push({ label: 'HỢP THỂ', note: `Nhập với ${beastOf(u).forms[beastOf(u).form]} ba lượt: mạnh hẳn lên, có chiêu riêng. Không mất lượt.`, value: 'fuse' });
-    if (world.canRide(u) && u.x === this.origin.x && u.y === this.origin.y) items.push({ label: u.ride ? 'XUỐNG RỒNG' : 'CƯỠI RỒNG', note: u.ride ? 'Đứng lại xuống đất: hết sợ cung nỏ, cưỡi ngựa được.' : 'Bay qua sông núi, bước thêm 2 ô, phun lửa được. Coi chừng cung, nỏ và phép gió. Không mất lượt.', value: 'ride' });
+    if (world.canRide(u) && u.x === this.origin.x && u.y === this.origin.y) items.push({ label: u.ride ? 'XUỐNG ĐẤT' : `CƯỠI ${beastOf(u).ride.mount}`, note: u.ride ? 'Đứng lại xuống đất, đi và đánh như thường. Không mất lượt.' : `${beastOf(u).ride.how} Không mất lượt.`, value: 'ride' });
     const [bomb] = blasts(world, u);
     if (bomb) items.push({ label: 'BẮN NỔ THÙNG', note: `${blastOf(world.chapter.era)} sát lực cho mọi người sát thùng. Trúng ${bomb.foes.length} địch${bomb.mates.length ? `, ${bomb.mates.length} người ta` : ''}.`, value: 'blast' });
     const arts = world.actsOf(u).map(id => ({ label: id === 'revive' ? `HỒI SINH ${world.state.fallen[0].name}` : actInfo(id).label, note: actInfo(id).note, value: `do:${id}` }));
     if (arts[0]?.value.startsWith('do:divine')) items.push({ ...arts.shift(), label: 'THẦN THÚ' });
-    if (arts[0]?.value.startsWith('do:ride')) items.splice(1, 0, { ...arts.shift(), label: 'PHUN LỬA' });
+    if (arts[0]?.value.startsWith('do:ride')) items.splice(1, 0, arts.shift());
     if (arts.length > 2) items.push({ label: 'MÔN PHÁI', value: 'arts' }); else items.push(...arts);
     if (world.canSummon(u)) items.push({ label: 'TRIỆU HỒI', value: 'summon' });
     if (sealOf(u)) items.push({ label: 'THĂNG CẤP', value: 'promote' });
@@ -470,7 +471,7 @@ export class MapState {
     if (big) { engine.punch(6, 16, 3); this.dim = engine.tick; }
     if (flame) {   // lửa quét dần ra xa
       engine.audio.play('roar');
-      flame.forEach((c, i) => { for (const [d, n] of [[0, 'burst'], [9, 'blast']]) this.fx.play(n, 'fire', c.x * TILE + 8, c.y * TILE + 6, { scale: 0.5 + i * 0.06, delay: 10 + i * 6 + d }); });
+      flame.forEach((c, i) => { for (const [d, n] of [[0, art.fx[1][0]], [9, art.fx[1][1]]]) this.fx.play(n, art.fx[0], c.x * TILE + 8, c.y * TILE + 6, { scale: 0.5 + i * 0.06, delay: 10 + i * 6 + d }); });
       this.wave = null;
     }
     await engine.wait(big ? 520 : 320);
@@ -1249,7 +1250,7 @@ export class MapState {
         assets.draw(ctx, name, x - w / 2, y - h + Math.round(Math.sin(tick / 20) * 2), { flip, scale: 2, mode: done ? 'gray' : u.tone || null });
       } else if (u.ride) {
         const flap = Math.floor(tick / 14) % 2, mode = done ? 'gray' : null, up = Math.round(Math.sin(tick / 18) * 1.5);
-        assets.mount(ctx, beastOf(u).form, flap, x, y + 2 - bob - up, { map: true, flip, mode, alpha: rise }, (X, Y) => assets.stand(ctx, name, X, Y, { flip, mode, alpha: isHidden(u) ? 0.62 : 1 }));
+        assets.mount(ctx, u.defId, beastOf(u).form, flap, x, y + 2 - bob - up, { map: true, flip, mode, alpha: rise }, (X, Y) => assets.stand(ctx, name, X, Y, { flip, mode, alpha: isHidden(u) ? 0.62 : 1 }));
       } else assets.stand(ctx, name, x, y - bob + Math.round((1 - rise) * 10), { flip, mode: done ? 'gray' : u.tone || null, alpha: (isHidden(u) ? 0.62 : 1) * rise });
       if (u.demon && !done) assets.stand(ctx, name, x, y - bob, { flip, mode: '#ff1a2a', alpha: 0.28 });
       if (u.frozen || u.chill) {
@@ -1328,9 +1329,9 @@ export class MapState {
       if (node?.stop) { ctx.fillStyle = CREAM; for (const p of Grid.path(node)) ctx.fillRect(p.x * TILE + 7, p.y * TILE + 7, 3, 3); }
     }
     const plan = this.artShown;
-    if (plan?.ride) {
+    if (plan?.line) {
       const u = this.selected, aimed = this.mode === 'target' && this.targets[this.targetIndex];
-      for (const o of aimed ? [aimed] : this.world.actTargets(u, plan.id)) for (const c of this.world.flameOn(u, o)) this.tint(ctx, this.world.grid.key(c.x, c.y), 'rgba(255,110,30,.5)', 'rgba(255,240,170,.9)');
+      for (const o of aimed ? [aimed] : this.world.actTargets(u, plan.id)) for (const c of this.world.flameOn(u, o)) this.tint(ctx, this.world.grid.key(c.x, c.y), plan.fx[0] === 'fire' ? 'rgba(255,110,30,.5)' : 'rgba(110,170,255,.5)', 'rgba(255,240,170,.9)');
     } else if (plan && !(plan.r > 9)) {   // vùng của chiêu đang xem
       const { grid } = this.world, c = plan.aim && this.mode === 'target' ? this.targets[this.targetIndex] : this.selected, r = plan.aim && this.mode !== 'target' ? plan.range : plan.r;
       for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) if (distance({ x, y }, c) <= r) this.tint(ctx, grid.key(x, y), plan.foe ? 'rgba(255,120,40,.4)' : 'rgba(80,220,120,.34)', 'rgba(255,240,170,.8)');
@@ -1381,10 +1382,11 @@ export class MapState {
   }
   /** Hàng vũ khí trên cùng khi chọn chỗ đi: bấm (hoặc Q) để xem tầm từng món. */
   drawArms(ctx) {
-    if (this.world.canRide(this.selected)) {   // nút lên, xuống rồng
+    if (this.world.canRide(this.selected)) {   // nút lên, xuống thần thú
       const { ride } = this.selected, hot = !ride && this.engine.tick % 60 < 30;
-      panel(ctx, 2, 57, 76, 20, ride ? 'blue' : 'red');
-      this.engine.assets.text(ctx, ride ? 'XUỐNG RỒNG' : 'CƯỠI RỒNG', 40, 61, { align: 'center', bold: true, shadow: INK, color: hot ? YELLOW : CREAM });
+      const label = ride ? 'XUỐNG ĐẤT' : `CƯỠI ${beastOf(this.selected).ride.mount}`;
+      panel(ctx, 2, 70, 76, 20, ride ? 'blue' : 'red');
+      this.engine.assets.text(ctx, label, 40, 74, { align: 'center', bold: true, shadow: INK, color: hot ? YELLOW : CREAM });
     }
     if (!this.arms.length) return;
     const { assets } = this.engine, put = (t, y, opt) => assets.text(ctx, t, 221, y, { align: 'center', bold: true, shadow: INK, ...opt });
@@ -1395,7 +1397,7 @@ export class MapState {
       ctx.fillStyle = on ? '#3a7ae8' : '#16306e'; ctx.fillRect(x + 1, 9, 20, 20);
       drawArm(ctx, assets, itemOf(s), x + 3, 11);
     });
-    const stance = this.selected.ride ? { name: 'LONG KỴ', note: 'Bay, BƯỚC +2, phun lửa' } : styleOf(this.selected);
+    const stance = this.selected.ride ? { name: beastOf(this.selected).ride.style, note: beastOf(this.selected).ride.look } : styleOf(this.selected);
     if (stance.name) {   // đổi vũ khí là đổi thế
       panel(ctx, 80, 36, 158, 32, 'dark');
       assets.text(ctx, stance.name, 88, 39, { bold: true, color: YELLOW, shadow: INK });
@@ -1472,7 +1474,7 @@ export class MapState {
       const n = this.world.strikes(u).length, room = Math.floor((w - 14 - n * 19) / 6), name = this.useSkill?.name || 'CHIÊU PHÁI';
       put(name.length > room ? `${name.slice(0, room - 1)}.` : name, 9 + n * 19, arts + 2, { bold: true, color: pick ? '#ffffff' : GOLD });
     }
-    if (actInfo(this.targetKind)) { put(actInfo(this.targetKind).label, w / 2, 5, { align: 'center', bold: true, color: YELLOW }); put(artOf(this.targetKind)?.ride ? `Trúng ${this.world.team('enemy').filter(o => this.world.flameOn(u, t).some(c => covers(o, c.x, c.y))).length} địch, nghỉ 3 lượt` : `${t.name}   còn ${this.world.left(u, this.targetKind)} lần`, w / 2, 20, { align: 'center' }); return; }
+    if (actInfo(this.targetKind)) { put(actInfo(this.targetKind).label, w / 2, 5, { align: 'center', bold: true, color: YELLOW }); put(artOf(this.targetKind)?.ride ? `Trúng ${this.world.struckBy(u, artOf(this.targetKind), t).length} địch, nghỉ 3 lượt` : `${t.name}   còn ${this.world.left(u, this.targetKind)} lần`, w / 2, 20, { align: 'center' }); return; }
     if (skill) {   // thanh nộ, đầy thì bấm TAB / Q để bật tuyệt chiêu
       const ready = this.canSkill(), on = this.useSkill === true, k = Math.min(1, (u.rage || 0) / 100), Y = y + skill;
       ctx.fillStyle = INK; ctx.fillRect(x + 5, Y, w - 10, 17);

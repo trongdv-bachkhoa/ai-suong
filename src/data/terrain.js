@@ -69,3 +69,9 @@ export const TERRAIN = {
   '@': { id: 'titan', name: 'KHỔNG LỒ', cost: cost(X, X, X, X), def: 0, avo: 0, scene: 'field' },   // thân trùm khổng lồ, xem data/maps/hunts.js
   'Z': { id: 'bulkhead', name: 'VÁCH TÀU', cost: cost(X, X, X, X), def: 0, avo: 0, scene: 'era5' },
 };
+// Kiểu đi của thần thú đang chở người: đất nào đi bộ được thì tốn 1 bước, thêm chỗ riêng của từng kiểu.
+const WET = ['river', 'lava'], CRAGS = ['mountain', 'rock', 'spire', 'dune', 'snowpeak', 'alienrock', 'coffin'];
+for (const t of Object.values(TERRAIN)) {
+  const c = t.cost, walk = (list, n) => (Number.isFinite(c.foot) ? 1 : Number.isFinite(c.fly) && list.includes(t.id) ? n : X);
+  Object.assign(c, { cloud: walk(WET, 1), swim: walk(WET, 1), leap: walk(CRAGS, 1), tread: walk(['rock', 'spire', 'alienrock'], 2) });
+}
