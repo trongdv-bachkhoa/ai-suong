@@ -9,6 +9,7 @@ import { ITEMS, ANYWHERE } from '../data/weapons.js';
 import { forged } from '../data/forge.js';
 import { ERA_TITLES, ERA_ARMS, RISE_LEVEL, RISE_POWER, RISE_TITLES, RISE_GAIN } from '../data/eras.js';
 import { SKILLS, ERA_SKILLS, RAGE_MAX } from '../data/skills.js';
+import { gearVal } from '../data/gear.js';
 import { ELEMENTS, HOME_ELEMENT, EL, COMBO } from '../data/elements.js';
 import { STYLES } from '../data/styles.js';
 import { SECTS, HOME_SECT, DUOS, TASK_STEPS } from '../data/sects.js';
@@ -63,9 +64,9 @@ const CASES = {
 /** Pet của u đang cộng bao nhiêu cho `key`. */
 export const petVal = (u, key) => (u.pet && u.team === 'player' && !u.guest ? PETS[u.pet.id].p[key]?.[stageOf(u.pet) - 1] || 0 : 0);
 const divineVal = (u, key) => { const b = beastOf(u); return b?.p[key]?.[b.form] || 0; };
-/** Tổng số cộng thêm từ nội công của phái, thần thú, hợp thể, pet và trợ lực tạm thời (u.boon). */
+/** Tổng số cộng thêm từ nội công của phái, thần thú, hợp thể, pet, đồ mặc và trợ lực tạm thời (u.boon). */
 export function perk(u, key, foe = null, first = false) {
-  let n = (u.boon?.[key] || 0) + (u.edge?.[key] || 0) + petVal(u, key) + divineVal(u, key) + fuseVal(fuseOf(u), key);
+  let n = (u.boon?.[key] || 0) + (u.edge?.[key] || 0) + petVal(u, key) + divineVal(u, key) + fuseVal(fuseOf(u), key) + gearVal(u, key);
   if (u.team !== 'player' || u.guest || !(u.sect || u.sect2)) return n;
   for (const id of artsOf(u)) { const a = artOf(id); if (a.kind === 'pass' && a.p[key] && (!a.when || CASES[a.when](u, foe, first))) n += a.p[key]; }
   return n;

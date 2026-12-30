@@ -21,6 +21,7 @@ import { PETS, PET_IDS, GROW_PER_CHAPTER, FEED, stageOf } from '../data/pets.js'
 import { perk, artsOf, createUnit, addItem, newItem, settle, promote, weaponsOf, reforge, styleOf, rankIn, sectVal, duoOf, train, faceOf, ascend, canRise, catchUp, classOf, itemOf, isPromoted, skillReady } from './Unit.js';
 import { strikeStats, inRange } from './Combat.js';
 import { RAGE_MAX } from '../data/skills.js';
+import { fullSet } from '../data/gear.js';
 import { chargeFight, canUnite, unite } from './Unite.js';
 import { BAG_SIZE, CLASSES } from '../data/classes.js';
 import { Grid, distance, covers } from './Grid.js';
@@ -276,7 +277,7 @@ export class World {
     if (born) w.state.egg = born;
     const vows = [...(this.state.vows || []), ...(this.state.loop ? [] : DIVINE_IDS.filter(k => DIVINE[k].from === this.state.chapter))].filter(k => w.find(k));
     if (vows.length) w.state.vows = vows;
-    for (const k of ['slain', 'hunted']) if (this.state[k]) w.state[k] = this.state[k];
+    for (const k of ['slain', 'hunted', 'vault']) if (this.state[k]) w.state[k] = this.state[k];
     delete w.state.start;
     w.state.start = JSON.stringify(w.state);
     return w;
@@ -331,7 +332,8 @@ export class World {
     const { town } = this.state, gift = { dmg: townVal(town, 'forge'), wall: townVal(town, 'wall') }, rage = townVal(town, 'arena');
     for (const u of this.team('player')) if (!u.still) {
       for (const k in gift) if (gift[k]) (u.edge = u.edge || {})[k] = (u.edge[k] || 0) + gift[k];
-      if (rage) u.rage = Math.max(u.rage || 0, rage);
+      const ready = Math.max(rage, fullSet(u)?.rage || 0);
+      if (ready) u.rage = Math.max(u.rage || 0, ready);
     }
   }
   /** Thép sao nhận được khi thắng màn này. */

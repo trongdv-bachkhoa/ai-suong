@@ -100,6 +100,8 @@ export const PAGES = [
   ['# KHỔNG LỒ', 'Từ màn 2, vào trại chọn KHỔNG LỒ. Mỗi thời đại có một con, mỗi con săn được một lần trước mỗi màn. Thua thì về trại, không mất gì.',
     'Còn tay thì lõi được che, đánh vào ít đau. Chặt cả hai tay thì nó choáng một lượt và lõi lộ ra.', 'Ô ĐỎ là chỗ nó sắp giáng xuống khi hết lượt bạn. Đưa tướng ra khỏi đó, hoặc chặt đúng cái tay đang giơ lên để hủy đòn.',
     'Lõi còn nửa máu thì tay mọc lại và quân tới thêm. Chặt lần nữa là xong.'],
+  ['# TRANG BỊ', 'Mỗi tướng mặc một mũ, một giáp, một nhẫn. Vào trại chọn TRANG BỊ. Bấm TỰ MẶC thì game chọn món tốt nhất đội đang có.',
+    'Đồ thường mua bằng vàng. Mỗi lần hạ một con KHỔNG LỒ thì chắc chắn rơi một món trong bộ của nó.', 'Hai món cùng bộ thì được cộng thêm, đủ ba món thì mở sức riêng và người tỏa sáng khi giao tranh.'],
   ['# LÒ RÈN', 'Thắng mỗi màn nhặt được thép sao. Vào trại chọn LÒ RÈN để rèn vũ khí lên ba bậc: mạnh hơn, trúng hơn, không hao mòn nữa.',
     'Đủ ba bậc thì gọi một trong sáu linh: HỎA mạnh thêm, LÔI dễ bạo kích, BĂNG làm chậm, HUYẾT hút máu, PHONG đánh xa hơn, KIM xuyên giáp.', 'Sang thời đại mới, bậc rèn và linh truyền sang vũ khí mới.'],
   ['# THÁP VÔ TẬN', 'Vào từ màn hình đầu, không đụng tới ván truyện. Cứ ba tầng gặp một trùm, hạ xong thì cả đội sang thời đại mới.',

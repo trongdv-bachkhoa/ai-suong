@@ -1,4 +1,5 @@
 // Công thức giao tranh. Hàm thuần: nhận số liệu, trả kết quả, không vẽ gì.
+import { fullSet } from '../data/gear.js';
 import { TRIANGLE, TRIANGLE_BONUS, SLAY_BONUS } from '../data/weapons.js';
 import { RAGE } from '../data/skills.js';
 import { EL } from '../data/elements.js';
@@ -137,10 +138,10 @@ export function resolveBattle(a, d, groundA, groundD, distance, rng, skill = fal
     if (move && (by.boss || move.foe) && to.hp === to.stats.hp) dmg = Math.min(dmg, to.hp - 1);   // tuyệt chiêu của trùm và chiêu của lính không hạ gục người đang đầy máu
     const guard = petOf(to), warded = dmg > 1 && guard?.ward && !log.ward && rng() * 100 < guard.ward.odds[guard.stage - 1];
     if (warded) { dmg = Math.ceil(dmg / 2); log.ward = true; }
-    const reborn = dmg >= to.hp && guard?.rebirth && guard.stage === 3 && !to.reborn;
+    const phoenix = guard?.rebirth && guard.stage === 3, reborn = dmg >= to.hp && !to.reborn && !!(phoenix || fullSet(to)?.rebirth);
     if (reborn) to.reborn = true;
     to.hp = Math.max(reborn ? 1 : leastOf(to), to.hp - dmg);
-    const entry = { side, hit, crit, dmg, hp: to.hp, broke: null, ...(warded ? { ward: true } : {}), ...(reborn ? { reborn: true } : {}) };
+    const entry = { side, hit, crit, dmg, hp: to.hp, broke: null, ...(warded ? { ward: true } : {}), ...(reborn ? { reborn: phoenix ? true : 'gear' } : {}) };
     if (move && hit) entry.skill = move;
     if (sure) entry.riposte = true;
     const drain = (move?.drain || move?.eff?.drain || stats.weapon.drain || 0) + (by.element === 'shadow' ? EL.shadow.drain : 0) + (styleOf(by).drain || 0);

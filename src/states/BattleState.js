@@ -1,4 +1,5 @@
 // Giao tranh 1v1. Kết quả đã được Combat.js tính xong; state này chỉ diễn lại theo nhật ký.
+import { fullSet } from '../data/gear.js';
 import { BONDS } from '../data/bonds.js';
 import { RUNES } from '../data/forge.js';
 import { drawArm } from './ItemCard.js';
@@ -91,7 +92,7 @@ export class BattleState {
     const aLeft = this.a.team === 'player' || this.d.team !== 'player';
     const f = (u, side, left, hp) => ({
       u, side, left, dir: left ? 1 : -1, home: left ? HOME.left : HOME.right, x: left ? HOME.left : HOME.right,
-      hp, trailHp: hp, frame: 'idle_0', flash: 0, dy: 0, lean: 0, leanTo: 0, squash: 1, old: null, glow: null, fly: classOf(u).move === 'fly', fade: 0, gone: false, trail: false, ghost: null, weapon: this.weaponOf(u, side), set: null,
+      hp, trailHp: hp, frame: 'idle_0', flash: 0, dy: 0, lean: 0, leanTo: 0, squash: 1, old: null, glow: null, set2: fullSet(u)?.col, fly: classOf(u).move === 'fly', fade: 0, gone: false, trail: false, ghost: null, weapon: this.weaponOf(u, side), set: null,
     });
     const start = this.kind === 'heal' ? { a: this.a.hp, d: this.result.before } : this.log.start;
     this.fighters = { a: f(this.a, 'a', aLeft, start.a), d: f(this.d, 'd', !aLeft, start.d) };
@@ -184,7 +185,7 @@ export class BattleState {
   async playStrike(s) {
     const show = this.showOf(s, this.fighters[s.side]), mark = this.fighters[s.side === 'a' ? 'd' : 'a'];
     if (s.ward) this.petCall(mark, 'turtle');
-    if (s.reborn) this.saved = mark;
+    if (s.reborn) { this.saved = mark; this.stone = s.reborn === 'gear'; }
     if (s.riposte) { this.pop(this.fighters[s.side], 'PHẢN KÍCH!', '#8fd8ff', 1, -14); this.engine.audio.play('chime'); }
     if (show) return this.playShow(s, show);
     if (s.skill) return this.playSkill(s);
@@ -390,7 +391,7 @@ export class BattleState {
   /** Dấu ấn của hệ sau mỗi đòn: chậm, đóng băng, trả giá bằng máu. */
   async aftereffect(s) {
     if (this.saved) {   // phượng hoàng kéo chủ khỏi cửa tử
-      this.petCall(this.saved, 'phoenix');
+      if (this.stone) { this.pop(this.saved, 'GIÁP ĐÁ ĐỠ!', '#ffcf6a', 1, -14); this.engine.audio.play('clang'); this.fx.play('guard', 'gold', this.saved.x, CHEST, { dir: this.saved.dir }); } else this.petCall(this.saved, 'phoenix');
       this.white = 5; this.saved = null;
       await this.engine.wait(500);
     }
@@ -771,6 +772,9 @@ export class BattleState {
     for (const f of Object.values(this.fighters)) if (!f.gone && f.u.element && tick % (f.demon ? 3 : 9) === 0) {   // hào quang của hệ
       const col = ELEMENTS[f.u.element].col;
       this.particles.push({ x: f.x + (Math.random() - 0.5) * 50, y: FLOOR - 2 - Math.random() * 24, vx: 0, vy: -0.4 - Math.random() * 0.6, g: 0, life: 30, size: f.demon ? 2 : 1, plus: Math.random() < 0.25, color: col[Math.random() < 0.6 ? 0 : 1] });
+    }
+    for (const f of Object.values(this.fighters)) if (!f.gone && f.set2 && tick % 5 === 0) {   // hào quang của bộ đồ đủ ba món
+      this.particles.push({ x: f.x + (Math.random() - 0.5) * 54, y: FLOOR - Math.random() * 50, vx: 0, vy: -0.3 - Math.random() * 0.5, g: 0, life: 34, size: 2, plus: Math.random() < 0.5, color: f.set2 });
     }
     for (const f of Object.values(this.fighters)) if (isPromoted(f.u) && !f.gone && tick % 7 === 0) {   // hào quang của người đã thăng cấp
       this.particles.push({ x: f.x + (Math.random() - 0.5) * 46, y: FLOOR - 4 - Math.random() * 30, vx: 0, vy: -0.5 - Math.random() * 0.5, g: 0, life: 30, size: 1, plus: Math.random() < 0.3, color: f.u.team === 'enemy' ? '#ff8a5a' : '#ffe89a' });

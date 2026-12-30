@@ -47,6 +47,8 @@ import { FILM_AFTER } from '../data/films.js';
 import { UniteState } from './UniteState.js';
 import { unionOf, charge as addForce } from '../core/Unite.js';
 import { FORCE, FORCE_MAX } from '../data/unions.js';
+import { LootState } from './GearState.js';
+import { GEAR_SLOTS } from '../data/gear.js';
 import { TITANS } from '../data/titans.js';
 import { comeHome } from '../core/Titan.js';
 import { EvolveState } from './EvolveState.js';
@@ -814,6 +816,7 @@ export class MapState {
     const { world: home, prize } = comeHome(world, win, World);
     Save.write(home.state);
     await this.notice(win ? `Hạ ${name}! Nhận ${prize.gold} vàng và ${prize.ore} thép sao. ${prize.first ? 'Lần đầu hạ nó nên thưởng lớn.' : 'Qua màn sau lại săn được tiếp.'}` : `${name} vẫn đứng đó. Đội về trại, không mất gì. Nhớ chặt tay trước, tránh ô đỏ rồi hãy đánh lõi.`, { life: 420 });
+    if (prize) await engine.open(new LootState(prize.gear, GEAR_SLOTS.filter(k => [...home.units, ...(home.state.away || [])].some(u => u.gear?.[k] === `${world.chapter.hunt}_${k}`) || home.state.vault?.[`${world.chapter.hunt}_${k}`]).length));
     engine.reset(resume(home));
   }
   /** Khổng lồ sụp xuống từng mảng. */

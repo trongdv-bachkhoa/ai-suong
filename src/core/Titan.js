@@ -1,6 +1,7 @@
 // Luật trùm khổng lồ: tay che lõi, chiêu báo trước bằng ô đỏ, gãy tay thì choáng, nửa máu thì mọc lại tay. Và đường vào, ra trận săn từ trại.
 import { TITANS, TITAN_IDS, SHIELD, HURT, REGROW, PRIZE } from '../data/titans.js';
 import { distance } from './Grid.js';
+import { dropOf } from './Gear.js';
 import { settle } from './Unit.js';
 
 export const partsOf = w => ({ core: w.units.find(u => u.titan === 'core' && u.hp > 0), arms: w.units.filter(u => ['left', 'right'].includes(u.titan) && u.hp > 0) });
@@ -115,5 +116,6 @@ export function comeHome(h, won, World) {
   (home.hunted = home.hunted || {})[id] = home.chapter;
   (home.slain = home.slain || {})[id] = kills + 1;
   delete home.warmed;
-  return { world: new World(home), prize: { ...prize, first: !kills } };
+  const world = new World(home), gear = dropOf(world, id);
+  return { world, prize: { ...prize, first: !kills, gear } };
 }
