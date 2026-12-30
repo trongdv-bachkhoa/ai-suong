@@ -59,7 +59,7 @@ export const PAGES = [
   ['# ĐIỀU KHIỂN',
     'Chuột hoặc ngón tay: bấm để chọn. Bấm thẳng vào địch để tự tới và ngắm.',
     'Mũi tên: di chuyển con trỏ', 'Z / Enter: chọn', 'X / Esc: quay lại', 'Q / TAB: người kế tiếp, bật tuyệt chiêu khi ngắm',
-    '# MỘT LƯỢT', 'Trước khi đi, bấm vào vũ khí ở góc trên để xem tầm của nó.', 'Mỗi người đi rồi làm một việc: đánh, chữa trị, dùng đồ hoặc đợi. Đi hết thì tới lượt địch.'],
+    '# MỘT LƯỢT', 'Trước khi đi, bấm vào vũ khí ở góc trên để xem tầm của nó.', 'Mỗi người đi rồi làm một việc: đánh, chữa trị, dùng đồ hoặc đợi. Đi hết thì tới lượt địch.', 'Người cầm trượng chữa được cho bạn và cho chính mình.'],
   ['# TRÊN ĐIỆN THOẠI', 'Chạm vào đâu là chọn đó. Trượt ngón tay trên bản đồ để kéo xem chỗ khác.', 'Trên bảng lệnh: đặt ngón tay xuống, trượt tới dòng cần chọn rồi nhấc lên.',
     'OK là chọn, X là quay lại, TAB là người kế tiếp hoặc bật tuyệt chiêu.', '# CÀI RA MÀN HÌNH CHÍNH', 'Ở màn hình đầu, chọn CÀI GAME để cài và tải trọn game. Mất mạng vẫn chơi được.'],
   ['# GIAO TRANH',

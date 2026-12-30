@@ -221,9 +221,9 @@ function freeze(u, own, cold) {
 }
 
 export const mendOf = (u, staff) => staff.might + u.stats.atk + (styleOf(u).mend || 0) + sectVal(u, 'thanhy', 'mend') + perk(u, 'mend');
-/** Cây trượng với tới người đó: cây rẻ nhất mà vẫn hồi đầy, không có thì cây mạnh nhất. */
+/** Cây trượng với tới người đó (tự chữa cho mình thì cây nào cũng được): cây rẻ nhất mà vẫn hồi đầy, không có thì cây mạnh nhất. */
 export function staffFor(u, target) {
-  const reach = stavesOf(u).filter(s => inRange(itemOf(s), gap(u, target))), power = s => mendOf(u, itemOf(s));
+  const reach = stavesOf(u).filter(s => u === target || inRange(itemOf(s), gap(u, target))), power = s => mendOf(u, itemOf(s));
   return reach.filter(s => target.hp + power(s) >= target.stats.hp).sort((a, b) => itemOf(a).price - itemOf(b).price)[0] || reach.sort((a, b) => power(b) - power(a))[0] || null;
 }
 /** allies: đồng đội được hồi cùng khi tung tuyệt chiêu của người cầm trượng. */

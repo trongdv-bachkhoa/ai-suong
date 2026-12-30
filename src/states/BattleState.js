@@ -96,6 +96,8 @@ export class BattleState {
     });
     const start = this.kind === 'heal' ? { a: this.a.hp, d: this.result.before } : this.log.start;
     this.fighters = { a: f(this.a, 'a', aLeft, start.a), d: f(this.d, 'd', !aLeft, start.d) };
+    this.solo = this.kind === 'heal' && this.a === this.d;   // tự chữa cho mình: một người đứng giữa sân
+    if (this.solo) { const me = this.fighters.a; me.home = me.x = 120; me.hp = me.trailHp = start.d; this.fighters = { a: me }; }
     for (const f of Object.values(this.fighters)) f.demon = f.u.demon && !this.log?.demon;
     this.pending = this.needed();
   }
@@ -801,10 +803,10 @@ export class BattleState {
   }
 
   async playHeal() {
-    const { engine, result: r } = this, me = this.fighters.a, t = this.fighters.d;
+    const { engine, result: r } = this, me = this.fighters.a, t = this.fighters.d || me;
     if (r.skill) { engine.audio.play('charge'); await this.cutIn(me, r.skill.name); this.fx.play('shafts', 'heal', t.x, FLOOR, { delay: 24 }); this.fx.play('rays', 'heal', t.x, CHEST, { delay: 30 }); }
     engine.audio.play('cast');
-    const { u } = me, era = u.era || (isPromoted(u) ? 1 : 0), show = u.team === 'player' && u.defId === 'sisa' && era !== 3;   // thời hiện đại Sisa ném kim tiêm, đó là đòn đánh
+    const { u } = me, era = u.era || (isPromoted(u) ? 1 : 0), show = !this.solo && u.team === 'player' && u.defId === 'sisa' && era !== 3;   // thời hiện đại Sisa ném kim tiêm, đó là đòn đánh
     if (show) await this.stage.play({ kind: 'act', hero: 'sisa', era }, { heroSet: me.set, foeSet: t.set, total: 0, onHit() {} });
     const circle = show ? null : this.fx.play('circle', 'heal', me.x, FLOOR, { back: true });
     if (!show) for (let i = 0; i < 4; i++) { this.pose(me, `atk_${i}`); this.gather(me, 'heal'); me.glow = COLORS.heal[1]; await engine.wait(100); }
@@ -895,8 +897,9 @@ export class BattleState {
     for (const g of this.ghosts) assets.stand(ctx, g.name, g.x, FLOOR, { flip: g.flip, mode: g.mode, alpha: g.life / 12 * 0.45 });
     if (this.beam) this.drawBeam(ctx);
     this.fx.draw(ctx, true);
-    for (const f of [this.fighters.d, this.fighters.a]) this.drawBeast(ctx, assets, f, tick);
+    for (const f of [this.fighters.d, this.fighters.a]) if (f) this.drawBeast(ctx, assets, f, tick);
     for (const f of [this.fighters.d, this.fighters.a]) {
+      if (!f) continue;
       if (f.gone) continue;
       const name = `${f.set}_${f.frame}`;
       if (f.fade) assets.dissolve(ctx, name, f.x, FLOOR, f.fade, { flip: !f.left, drift: -f.dir });
@@ -1075,7 +1078,7 @@ export class BattleState {
   }
   drawTop(ctx, assets) {
     for (const f of Object.values(this.fighters)) {
-      const x = f.left ? 2 : 121;
+      const x = this.solo ? 61 : f.left ? 2 : 121;
       panel(ctx, x, 2, 117, 24, f.u.team === 'enemy' ? 'red' : 'blue');
       const mark = f.u.element && f.u.name.length < 16, at = mark ? 21 : 7;   // tên dài thì bỏ dấu hệ, rồi bỏ cấp
       if (mark) glyph(ctx, f.u.element, x + 7, 9);
@@ -1088,7 +1091,7 @@ export class BattleState {
     const two = n => String(n).padStart(2, '0');
     ctx.fillStyle = '#0a1a48'; ctx.fillRect(0, 212, 240, 108);
     for (const f of Object.values(this.fighters)) {
-      const x = f.left ? 2 : 128, s = this.log?.forecast[f.side], max = Math.max(f.u.stats.hp, f.hp);
+      const x = this.solo ? 65 : f.left ? 2 : 128, s = this.log?.forecast[f.side], max = Math.max(f.u.stats.hp, f.hp);
       panel(ctx, x, 214, 110, 104, f.u.team === 'enemy' ? 'red' : 'blue');
       const put = (t, px, y, opt) => assets.text(ctx, t, x + px, y, { bold: true, shadow: INK, ...opt });
       put(STAT.hp, 8, 219, { color: GOLD });
@@ -1100,6 +1103,7 @@ export class BattleState {
       if (f.weapon) { drawArm(ctx, assets, f.weapon, x + 5, 296); put(f.weapon.name, 27, 298, { bold: false, color: f.weapon.col || '#fff' }); }
       else put('--', 8, 298);
     }
+    if (this.solo) return;
     panel(ctx, 108, 250, 24, 22, 'dark');
     assets.text(ctx, this.kind === 'heal' ? '+' : 'VS', 120, 255, { align: 'center', bold: true, color: YELLOW, shadow: INK });
   }

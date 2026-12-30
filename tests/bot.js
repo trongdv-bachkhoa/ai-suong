@@ -43,6 +43,7 @@ export function autoplay(w) {
           for (const o of hurt) { const n = reach.find(n => distance(n, o) === 1); if (n) { u.x = n.x; u.y = n.y; resolveHeal(u, o, staff, w.rng); done = true; break; } }
           const far = !done && hurt.find(o => o.hp < o.stats.hp * 0.5 && staffFor(u, o));
           if (far) { resolveHeal(u, far, staffFor(u, far), w.rng); done = true; }
+          if (!done && u.hp < u.stats.hp * 0.5) { resolveHeal(u, u, staffFor(u, u), w.rng); done = true; }   // tự chữa cho mình
           if (done) continue;
           if (!weaponsOf(u).length) {   // chỉ có trượng: theo sau Accor, không chắn cổng
             const lord = w.find('accor'), near = n => distance(n, lord) + (w.grid.at(n.x, n.y).id === 'gate' ? 50 : 0);

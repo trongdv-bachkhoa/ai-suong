@@ -577,3 +577,13 @@ test('Thiên Trượng: Sisa có sẵn, ván cũ được trao một lần, sang
   w.find('sisa').bag = w.find('sisa').bag.filter(s => s.id !== 'sky_staff'); assert.equal(count(new World(w.state)), 0); assert.equal(count(w.next()), 0);
   const u = World.create('chapter1', 1).find('sisa'); reforge(u, 2); assert.ok(u.bag.some(s => s.id === 'sky_staff')); assert.ok(!u.bag.some(s => s.id === 'heal_staff'));
 });
+
+test('người cầm trượng tự chữa được cho mình, cây trượng nào cũng dùng được', async () => {
+  const { staffFor, resolveHeal } = await import('../src/core/Combat.js');
+  for (const id of ['heal_staff', 'great_staff', 'far_staff', 'sky_staff']) {
+    const u = createUnit('sisa', 'player', 3, 3); u.bag = [newItem(id)]; u.hp = 3;
+    const slot = staffFor(u, u), uses = slot.uses, r = resolveHeal(u, u, slot, () => 0.5);
+    assert.ok(u.hp > 3 && r.before === 3 && r.amount > 0 && u.acted, id); assert.equal(slot.uses, uses - 1);
+  }
+  const a = createUnit('accor', 'player', 3, 3); a.hp = 3; assert.equal(staffFor(a, a), null);
+});

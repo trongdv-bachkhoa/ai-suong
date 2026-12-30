@@ -336,8 +336,9 @@ export class MapState {
     const arms = weaponsOf(u).map(itemOf);
     return this.world.team('enemy').filter(o => arms.some(w => inRange(w, distance(u, o))));
   }
+  /** Người chữa được, kể cả chính mình; ai yếu nhất thì được ngắm trước. */
   healTargets(u) {
-    return this.world.team('player').filter(o => o !== u && o.hp < o.stats.hp && staffFor(u, o));
+    return this.world.team('player').filter(o => o.hp < o.stats.hp && staffFor(u, o)).sort((a, b) => a.hp / a.stats.hp - b.hp / b.stats.hp);
   }
   popup(items, run, back, at = this.cursor) {
     const sx = at.x * TILE - this.cam.x, sy = at.y * TILE - this.camTarget(at).y;
@@ -351,7 +352,8 @@ export class MapState {
   openActions() {
     const u = this.selected, { world } = this, event = world.eventAt(u.x, u.y), items = [];
     if (this.foesInRange(u).length) items.push({ label: 'TẤN CÔNG', value: 'attack' });
-    if (this.healTargets(u).length) items.push({ label: 'CHỮA TRỊ', value: 'heal' });
+    const sick = this.healTargets(u);
+    if (sick.length) items.push({ label: sick.length === 1 && sick[0] === u ? 'TỰ CHỮA' : 'CHỮA TRỊ', value: 'heal' });
     if (event) items.push({ label: { chest: 'MỞ RƯƠNG', console: 'CHIẾM QUYỀN MÁY' }[event.type] || 'GHÉ THĂM', value: 'event' });
     if (world.canSeize(u)) items.unshift({ label: 'CHIẾM', value: 'wait' });
     if (world.canFuse(u)) items.push({ label: 'HỢP THỂ', note: `Nhập với ${beastOf(u).forms[beastOf(u).form]} ba lượt: mạnh hẳn lên, có chiêu riêng. Không mất lượt.`, value: 'fuse' });
@@ -1452,7 +1454,7 @@ export class MapState {
     if (this.targetKind === 'heal') {
       const staff = itemOf(staffFor(u, t)), power = mendOf(u, staff);
       put(this.useSkill ? `HỒI ${this.partyNear(u).filter(o => o.hp < o.stats.hp).length} NGƯỜI` : staff.name, w / 2, 5, { align: 'center', bold: true, color: YELLOW });
-      put(`${t.name}: ${t.hp} → ${Math.min(t.stats.hp, t.hp + power)}`, w / 2, 22, { align: 'center' });
+      put(`${t === u ? 'TỰ CHỮA' : t.name}: ${t.hp} → ${Math.min(t.stats.hp, t.hp + power)}`, w / 2, 22, { align: 'center' });
       return;
     }
     const f = forecast(u, t, this.world.ground(u), this.world.ground(t), distance(u, t), this.useSkill);
