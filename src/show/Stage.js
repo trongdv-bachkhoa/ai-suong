@@ -44,14 +44,14 @@ export class Stage {
    * Diễn một hoạt cảnh. show: { kind: 'ult' | 'act' | 'combo', hero, era, stance, element }; 'act' có stance là đòn cưỡi thú hoặc rìu của Accor.
    * total: sát thương thật; onHit(n, big) được gọi mỗi khi máu địch phải giảm n. Trả về Promise xong khi diễn hết.
    */
-  play(show, { heroSet, foeSet, foeTone = null, total, miss = false, heavy = false, onHit }) {
+  play(show, { heroSet, ride = null, foeSet, foeTone = null, total, miss = false, heavy = false, onHit }) {
     const { hero, era } = show, { assets } = this.engine;
     Object.assign(S, { fx: [], jobs: [], shake: 0, flash: 0, dark: 0, darkTo: 0, slow: 1, gray: 0, glitch: 0, split: 0, zoom: 1, zoomTo: 1, dmg: 0, hits: 0, marks: [], stop: 0, impact: 0, lastStop: -999, busy: true, calm, audio: this.engine.audio });
     S.key = hero; S.e = era; S.pal = PAL[era];
     S.hero = { x: HX, y: GY, rot: 0, alpha: 1, flip: false, trail: 0, until: 0, f: 0 };
     const s = assets.manifest.sprites[`${foeSet}_idle_0`];
     S.foe = { x: FX, y: GY, mid: clamp(floor(s.h * .5), 30, 60), rot: 0, scale: 1, vx: 0, vy: 0, white: 0, shake: 0, dis: 0, flip: false, until: 0, f: 0, tint: 0, hold: 0, heavy };
-    S.heroImg = { frames: this.frames(heroSet), flip: false };
+    S.heroImg = { frames: this.frames(heroSet), flip: false, ride };
     const king = hero === 'young' && ['battle_era5_accor_up', 'battle_era5_accor'].find(k => assets.has(`${k}_idle_0`));   // chính mình của mười năm sau
     S.kingImg = king ? { frames: this.frames(king), flip: false } : null;
     S.foeImg = { frames: this.frames(foeSet, true), flip: true, tone: foeTone };
@@ -81,7 +81,9 @@ export class Stage {
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(floor(x), floor(y));
     if (o.rot) { ctx.translate(0, -44); ctx.rotate(o.rot); ctx.translate(0, 44); }
     ctx.scale(s, s);
-    if (o.dis) assets.dissolve(ctx, name, 0, 0, min(1, .35 + o.dis * .65), { flip });
+    const rider = im.ride ?? null;   // Accor cưỡi rồng: vẽ cả con rồng quanh người
+    if (rider !== null) assets.mount(ctx, rider, floor(S.t / 230) % 2, 0, 10 + floor(Math.sin(S.t / 260) * 3) - 3, { flip, mode: tint || null, alpha: tint ? ta : 1 }, (X, Y) => assets.stand(ctx, name, X, Y, { flip, mode: tint || null, alpha: tint ? ta : 1 }));
+    else if (o.dis) assets.dissolve(ctx, name, 0, 0, min(1, .35 + o.dis * .65), { flip });
     else {
       if (!tint || ta < 1) assets.stand(ctx, name, 0, 0, { flip, mode: im.tone || null });
       if (tint) assets.stand(ctx, name, 0, 0, { flip, mode: tint, alpha: ta });

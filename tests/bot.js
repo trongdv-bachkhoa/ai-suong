@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { ITEMS } from '../src/data/weapons.js';
 import { CLASSES } from '../src/data/classes.js';
-import { distance } from '../src/core/Grid.js';
+import { distance, covers } from '../src/core/Grid.js';
 import { planTurn, applyWeapon, tempting } from '../src/core/AI.js';
 import { skillReady, useItem, staffOf, itemOf, addItem, weaponsOf, canWield } from '../src/core/Unit.js';
 import { blast } from '../src/core/Nature.js';
@@ -14,7 +14,7 @@ const LEADER = { chapter2: 'morva' };
 function tryAct(w, u) {
   const near = w.team('enemy').filter(o => distance(o, u) <= 5).length;
   for (const id of w.actsOf(u)) {
-    if (id === 'rewind' || id === 'freeze' || id === 'swap' || (!near && !['revive', 'song'].includes(id) && !artOf(id)?.ally?.heal)) continue;
+    if (artOf(id)?.ride || id === 'rewind' || id === 'freeze' || id === 'swap' || (!near && !['revive', 'song'].includes(id) && !artOf(id)?.ally?.heal)) continue;
     const [t] = w.actTargets(u, id).sort((a, b) => b.stats.atk - a.stats.atk);
     w.act(u, id, t);
     return true;
@@ -34,6 +34,18 @@ export function autoplay(w) {
         if (seal >= 0 && useItem(u, seal).ok) continue;
         const pot = u.bag.findIndex(s => itemOf(s).use?.heal);
         if (pot >= 0 && u.hp < u.stats.hp * 0.45) { useItem(u, pot); continue; }
+        // Cưỡi rồng khi bay tới chỗ phun lửa trúng được từ hai địch, xong việc thì xuống: máy không biết giữ mình khi bay xa đồng đội
+        if (w.canRide(u) && !u.breath) {
+          if (!u.ride) w.ride(u);
+          const foes = w.team('enemy');
+          let top = null;
+          for (const n of w.grid.reach(u, w.units).values()) if (n.stop && w.team('player').some(o => o !== u && distance(o, n) <= 4)) for (const o of foes) {
+            const line = w.flameOn({ ...u, x: n.x, y: n.y }, o), hit = foes.filter(f => line.some(c => covers(f, c.x, c.y))).length;
+            if (hit > 1 && (!top || hit > top.hit)) top = { n, o, hit };
+          }
+          if (top) { u.x = top.n.x; u.y = top.n.y; w.act(u, `ride:${u.defId}`, top.o); w.sweep(); continue; }
+        }
+        if (u.ride) w.ride(u);
         const zone = w.grid.reach(u, w.units);
         const staff = staffOf(u);
         if (staff) {

@@ -178,5 +178,5 @@ export const ARTS = {
     field('SƯƠNG NUỐT', 'Địch trong 3 ô mất máu, bị chậm và TRÚNG -20.', { r: 3, foe: { hurt: 0.5, chill: true, boon: { hit: -20 } } }, 1),
   ],
 };
-/** Chiêu theo mã 'phái:số', 'divine:tướng', 'fuse:tướng', hoặc null. */
-export const artOf = id => { const [sect, i] = String(id).split(':'); if (sect === 'divine' && DIVINE[i]) return { kind: 'field', uses: 1, ...DIVINE[i].art, id, col: DIVINE[i].col, divine: i }; if (sect === 'fuse' && FUSIONS[i]) return { ...FUSIONS[i].art, id, col: DIVINE[i].col, fuse: i }; const a = i && ARTS[sect]?.[i]; return a ? { ...a, id, sect, i: +i } : null; };
+/** Chiêu theo mã 'phái:số', 'divine:tướng', 'fuse:tướng', 'ride:tướng' (rồng phun lửa khi đang cưỡi), hoặc null. */
+export const artOf = id => { const [sect, i] = String(id).split(':'); if (sect === 'divine' && DIVINE[i]) return { kind: 'field', uses: 1, ...DIVINE[i].art, id, col: DIVINE[i].col, divine: i }; if (sect === 'ride' && DIVINE[i]?.ride) return { kind: 'field', uses: 1, ...DIVINE[i].ride, id, col: '#ff9a3a', ride: i }; if (sect === 'fuse' && FUSIONS[i]) return { ...FUSIONS[i].art, id, col: DIVINE[i].col, fuse: i }; const a = i && ARTS[sect]?.[i]; return a ? { ...a, id, sect, i: +i } : null; };

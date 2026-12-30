@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), out = path.resolve(process.argv[2] || path.join(root, '_site'));
-const COPY = ['index.html', 'app.webmanifest', 'style.css', 'src', 'assets/atlas.png', 'assets/manifest.json', 'assets/pets.png', 'assets/divine.png', 'assets/divine2.png', 'assets/dragon.png', 'assets/wild.png', 'assets/font', 'assets/era', 'assets/icon'];
+const COPY = ['index.html', 'app.webmanifest', 'style.css', 'src', 'assets/atlas.png', 'assets/manifest.json', 'assets/pets.png', 'assets/divine.png', 'assets/divine2.png', 'assets/dragon.png', 'assets/wild.png', 'assets/ride.png', 'assets/font', 'assets/era', 'assets/icon'];
 /** Hình của từng thời đại nặng nên chỉ tải khi cần, hoặc khi người chơi cài game. Màn 1 cần v1 và foebeasts ngay. */
 const LATER = /^assets\/era\/(?!v1|foebeasts)/;
 for (const p of COPY) fs.cpSync(path.join(root, p), path.join(out, p), { recursive: true });

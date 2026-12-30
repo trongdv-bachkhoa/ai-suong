@@ -1,6 +1,6 @@
 // Tạo và thay đổi nhân vật. Không đụng tới màn hình nên chạy được trong Node.
 import { PETS, stageOf } from '../data/pets.js';
-import { beastOf } from '../data/divine.js';
+import { DIVINE, beastOf } from '../data/divine.js';
 import { fuseOf, fuseVal } from '../data/fusions.js';
 import { CLASSES, MAX_LEVEL, PROMOTE_LEVEL, BAG_SIZE } from '../data/classes.js';
 import { UNITS } from '../data/units.js';
@@ -81,6 +81,11 @@ export function classOf(u) {
 }
 function shapeOf(u) {
   const base = CLASSES[u.classId], stance = stanceOf(u), over = stance && base.stances[stance];
+  if (u.ride) {   // cưỡi rồng: bay qua địa hình, bước thêm hai ô, cầm vũ khí nào cũng được
+    const id = `ride:${u.classId}:${stance}`;
+    if (!forms.has(id)) forms.set(id, { ...base, ...(stance === 'AXE' ? over : {}), move: 'fly', mov: 2 });
+    return forms.get(id);
+  }
   if (!over) return base;
   const key = `${u.classId}:${stance}`;
   if (!forms.has(key)) forms.set(key, { ...base, ...over });
@@ -89,7 +94,7 @@ function shapeOf(u) {
 /** Số bước đi được lúc này: cưỡi ngựa thì thêm, bị sương làm chậm thì bớt. */
 export const movOf = u => (classOf(u).fixed ? 0 : Math.max(1, u.stats.mov + (classOf(u).mov || 0) + (u.leap || 0) + sectVal(u, 'longky', 'mov') + perk(u, 'mov') - (u.chill ? EL.chill.mov : 0)));
 /** Tên lớp hiện trên màn hình: theo thời đại, theo thế ngựa. */
-export const titleOf = u => fuseOf(u)?.forms[fuseOf(u).form] || (u.team === 'player' && (isRisen(u) ? RISE_TITLES : ERA_TITLES)[stanceOf(u) === 'LANCE' && u.defId === 'accor' ? 'mounted' : u.defId]?.[u.era - 2]) || classOf(u).name;
+export const titleOf = u => fuseOf(u)?.forms[fuseOf(u).form] || (u.ride && DIVINE[u.defId].ride.title) || (u.team === 'player' && (isRisen(u) ? RISE_TITLES : ERA_TITLES)[stanceOf(u) === 'LANCE' && u.defId === 'accor' ? 'mounted' : u.defId]?.[u.era - 2]) || classOf(u).name;
 /** Đã thăng bậc trong thời đại đang sống chưa. */
 export const isRisen = u => u.team === 'player' && u.era > 1 && u.rise === u.era;
 /** Chân dung: quân ta đổi theo thời đại và theo lần thăng cấp. */
@@ -266,7 +271,7 @@ export function gainExp(u, amount, rng) {
 }
 
 /** Xóa mọi trạng thái chỉ có trong một trận. */
-export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'fused', 'summoned', 'used', 'venom', 'watch', 'leap', 'ghost', 'boon', 'edge', 'reborn']) delete u[k]; return u; }
+export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'fused', 'summoned', 'used', 'venom', 'watch', 'leap', 'ghost', 'boon', 'edge', 'reborn', 'ride', 'breath']) delete u[k]; return u; }
 /** Món đồ của thời đại `era` cho từng tướng; đồ cũ cùng loại được đem ra lò rèn đổi lấy. */
 export function reforge(u, era) {
   const kit = (ERA_ARMS[u.defId] || [])[era - 2] || [], old = new Set((ERA_ARMS[u.defId] || []).flat()), out = [], swaps = [];

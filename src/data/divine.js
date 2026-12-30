@@ -8,6 +8,8 @@ export const DIVINE = {
     from: 'chapter1', name: 'RỒNG THẦN', forms: ['RỒNG SÔNG LAM', 'RỒNG ĐẠI HẢI', 'RỒNG THÉP', 'RỒNG ĐIỆN TỬ', 'RỒNG NGÂN HÀ'], col: '#6fe0e8', sfx: 'roar',
     p: { dmg: [1, 1, 2, 2, 3] }, gain: 'Sát lực',
     art: { name: 'LONG THẦN GIÁNG THẾ', r: 3, foe: { hurt: 0.5 }, ally: { boon: { dmg: 3 } }, fx: ['thunder', ['zap', 'blast']], note: 'Trong 3 ô: địch mất máu nặng, bạn thêm 3 sát lực lượt này.' },
+    // Cưỡi rồng: chiêu phun lửa thẳng hàng `line` ô, nghỉ `rest` lượt mới phun lại; foe.hurt mạnh thêm GROW_HURT mỗi thời đại
+    ride: { title: 'LONG KỴ VƯƠNG', name: 'LONG HỎA', aim: 'foe', line: 4, range: 4, r: 0, rest: 3, foe: { hurt: 0.5 }, fx: ['fire', ['burst', 'blast']], note: 'Lửa cháy thẳng một hàng 4 ô, trúng mọi địch trên đường. Ba lượt phun một lần.' },
     vow: ['Nước sông Lam rẽ làm đôi. Con rồng đã ngủ dưới chân cầu từ đời vua đầu tiên mở mắt.', 'Nó từng thấy một vị vua ngã xuống giữa cầu mà không lùi. Hôm nay nó thấy con của người ấy.'],
     oath: 'Ta không xin sức mạnh. Ta xin ngươi giữ cây cầu này cùng ta.', bow: 'Rồng cúi đầu. Từ nay vua đi đến đâu, rồng bay đến đó.',
   },

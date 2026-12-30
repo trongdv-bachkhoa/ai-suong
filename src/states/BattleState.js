@@ -112,6 +112,7 @@ export class BattleState {
     if (fuseOf(u) && !s.skill) { const act = actOf(hero, u.era, f.weapon, this.distance); return u.era > 1 && act !== null ? { kind: 'act', hero, era } : null; }   // không cưỡi ngựa, vung bằng dáng hợp thể
     if (s.skill?.combo && !s.skill.combo.own) return { kind: 'combo', hero, era, ...s.skill.combo };
     if (s.skill) return { kind: 'ult', hero, era };
+    if (u.ride) return { kind: 'act', hero, era, stance: 'DRAGON' };
     if (hero === 'accor' && ['AXE', 'LANCE'].includes(f.weapon.type)) return { kind: 'act', hero, era, stance: f.weapon.type };
     const act = actOf(hero, era, f.weapon, this.distance);
     return act === null ? null : { kind: 'act', hero, era: act };
@@ -270,7 +271,7 @@ export class BattleState {
     this.combo = { n: 0, dmg: 0, born: 0, x: me.left ? 34 : 206 };
     const start = foe.hp;
     let shown = false;
-    await this.stage.play(show, { heroSet: me.set, foeSet: foe.set, foeTone: foe.u.tone, total: s.dmg, miss: !s.hit, heavy: !!foe.u.boss, onHit: (n, big) => {
+    await this.stage.play(show, { heroSet: me.set, ride: me.u.ride ? beastOf(me.u).form : null, foeSet: foe.set, foeTone: foe.u.tone, total: s.dmg, miss: !s.hit, heavy: !!foe.u.boss, onHit: (n, big) => {
       if (!s.hit) { engine.audio.play('miss'); return this.pop(foe, 'TRƯỢT', CREAM, 1); }
       if (!s.dmg) { if (!shown) this.pop(foe, 'KHÔNG HỀ HẤN', '#b8d4ff', 1); shown = true; return; }
       const dmg = this.combo.dmg + n, last = dmg >= s.dmg;
@@ -377,7 +378,7 @@ export class BattleState {
   /** Thần thú như linh ảnh sau lưng chủ; bừng sáng khi chủ bạo kích hoặc tung chiêu (f.flare). */
   drawBeast(ctx, assets, f, tick) {
     const b = beastOf(f.u);
-    if (!b || f.u.fused || f.gone || f.fade) return;
+    if (!b || f.u.fused || f.u.ride || f.gone || f.fade) return;
     f.flare = Math.max(0, (f.flare || 0) - 0.012);
     const name = `divine_${b.id}_${b.form}_${Math.floor(tick / 22) % 2}`, x = f.home - f.dir * 26 + (f.x - f.home) * 0.25, y = FLOOR - 32 + Math.round(Math.sin(tick / 26) * 2) - Math.round(f.flare * 8), opt = { flip: !f.left };
     assets.stand(ctx, name, x, y, { ...opt, alpha: Math.min(1, 0.62 + f.flare * 0.7) });
@@ -956,6 +957,7 @@ export class BattleState {
     ctx.globalAlpha = 1;
   }
   drawFighter(ctx, assets, f, name, tick) {
+    if (f.u.ride) return this.drawRider(ctx, assets, f, name, tick);
     const calm = f.frame.startsWith('idle') && !f.flash, beat = tick / 11 + (f.left ? 0 : 2.4);
     const hover = f.fly ? Math.round(Math.sin(tick / 16 + (f.left ? 0 : 2)) * 3) - 5 : 0, y = FLOOR + Math.round(f.dy) + hover;
     // Bóng dưới chân, nhỏ và nhạt dần khi rời mặt đất
@@ -973,6 +975,21 @@ export class BattleState {
     if (arm?.rune && calm) assets.actor(ctx, name, f.x, y, { ...opt, mode: arm.col, alpha: 0.05 + 0.05 * Math.sin(tick / 10) });
     this.embers(ctx, f, f.x, y, tick);
     if (f.glow) assets.actor(ctx, name, f.x, y, { ...opt, mode: f.glow, alpha: 0.13 + 0.09 * Math.sin(tick / 3) });
+  }
+  /** Vua trên lưng rồng: rồng lướt theo từng bước lao, người ngồi yên vẫn vung vũ khí. */
+  drawRider(ctx, assets, f, name, tick) {
+    const hover = Math.round(Math.sin(tick / 16) * 3) - 4, y = FLOOR + 10 + Math.round(f.dy * 0.5) + hover, { form } = beastOf(f.u), light = LIGHT[this.groundD.scene], flip = !f.left;
+    ctx.fillStyle = 'rgba(6,8,20,.36)';
+    for (const [dy, k] of [[-3, 0.6], [-1, 0.95], [1, 0.8]]) ctx.fillRect(Math.round(f.x - 62 * k), FLOOR + 4 + dy, Math.round(124 * k), 2);
+    const tone = light ? `light${light}` : null, opt = { flip: f.left === (f.turn === -1), lean: f.lean, squash: f.squash, mode: f.flash ? 'white' : tone };
+    if (f.frame.startsWith('idle')) { opt.breath = Math.sin(tick / 11) > 0.1 ? 1 : 0; opt.head = Math.sin(tick / 11 - 0.7) > 0.1 ? 1 : 0; }
+    assets.mount(ctx, form, Math.floor(tick / 14) % 2, f.x, y, { flip, mode: opt.mode }, (X, Y) => {
+      assets.actor(ctx, name, X, Y, opt);
+      if (f.demon) assets.actor(ctx, name, X, Y, { ...opt, mode: '#ff1a2a', alpha: 0.24 + 0.1 * Math.sin(tick / 7) });
+      if (f.ice) assets.actor(ctx, name, X, Y, { ...opt, mode: '#8fd8ff', alpha: 0.5 });
+      if (f.glow) assets.actor(ctx, name, X, Y, { ...opt, mode: f.glow, alpha: 0.13 + 0.09 * Math.sin(tick / 3) });
+    });
+    this.embers(ctx, f, f.x, y - 40, tick);
   }
   drawCutIn(ctx, assets) {
     const { f, k } = this.cut, { tick } = this.engine;

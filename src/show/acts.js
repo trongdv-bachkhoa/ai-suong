@@ -67,6 +67,20 @@ const ROYAL = {
     at(680, () => { q.x = 40; q.trail = 1; pose('run', 260); tw(q, { x: HX }, 260, 'out', () => { q.trail = 0; }); });
     return 1080;
   },
+  /** Cưỡi rồng: rồng hụp lui lấy hơi, phun một luồng lửa, rồi lao xuyên qua. */
+  DRAGON() {
+    const q = S.hero, [a, b] = [['#ff8a2a', '#ffe08a'], ['#ff8a2a', '#ffe08a'], ['#ffa02a', '#fff0a0'], ['#ff5a1a', '#ffd070'], ['#ff3aa8', '#ffc0f0'], ['#ffb83a', '#fff6c0']][S.e], mx = () => q.x + 66, my = GY - 56;
+    pose('raise', 420); sfx('roar'); tw(q, { x: HX - 26 }, 260, 'out');
+    add(330, k => { for (let i = 0; i < 7; i++) { const t = i * 2.4 + k * 5, r = 34 * (1 - k); disc(mx() + cos(t) * r, my + sin(t) * r * .7, 2, i % 2 ? a : b); } disc(mx() - 4, my, 2 + k * 7, b); }, { z: 3 });
+    at(330, () => {
+      sfx('beam'); pose('hit', 620); shake(6); tw(q, { x: HX - 10 }, 200, 'out');
+      add(620, k => { for (let i = 0; i < 26; i++) { const p = (i / 26 + S.t * .0034) % 1, x = mx() + p * (FX + 34 - mx()) * min(1, k * 4), y = my + p * 16 + sin(p * 9 + S.t * .022) * 8 * p, r = 4 + p * 19; alpha((1 - p * .75) * min(1, (1 - k) * 4), () => { disc(x, y, r, a); disc(x, y, r * .55, b); if (p < .5) disc(x, y, r * .25, '#fff'); }); } }, { z: 3 });
+      many(3, 170, () => { hit(6, { col: a }); spark(8, FX, GY - 40, [a, b], { v: 4 }); }, 140);
+    });
+    at(980, () => { q.trail = 1; sfx('whoosh'); pose('follow', 300); tw(q, { x: FX - 46 }, 170, 'line', () => { q.trail = 0; slash(FX - 6, GY - 48, .9, 120, b, { w: 12 }); boom(FX, GY - 30, 38); ring(FX, GY, 90, a, { flat: .24 }); crack(FX, 74, '#1a1018'); sfx('boom'); hit(12, { col: a }); shake(12); if (S.e > 2) pillar(FX, 16, a, 420); }); });
+    at(1420, () => home(320));
+    return 1800;
+  },
   AXE() {
     const [a, b] = S.pal;
     leap(FX - 60, 330, 64, () => { slash(FX - 10, GY - 46, 1.2, 118, a, { w: 13 }); crack(FX, 80, S.e > 3 ? b : '#1a1018'); rocks(8, FX); ring(FX, GY, 90, a, { flat: .24 }); sfx('boom'); hit(30, { col: a }); shake(11); if (S.e > 3) pillar(FX, 18, a, 420); });

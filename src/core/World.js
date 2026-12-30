@@ -426,7 +426,7 @@ export class World {
   /** Đổi phe; trả về danh sách quân được hồi máu nhờ địa hình. */
   nextPhase() {
     const s = this.state;
-    for (const u of this.team(s.phase)) for (const k of ['chill', 'frozen', 'demon', 'fused']) if (u[k] && --u[k] <= 0) delete u[k];
+    for (const u of this.team(s.phase)) for (const k of ['chill', 'frozen', 'demon', 'fused', 'breath']) if (u[k] && --u[k] <= 0) delete u[k];
     this.shots = [];   // trụ, độc, lửa, pháo kích: MapState diễn lại
     if (s.phase === 'player') this.endOfTurn(); else season(this);
     s.phase = s.phase === 'player' ? 'enemy' : 'player';
@@ -628,6 +628,7 @@ export class World {
   left(u, id) {
     const art = artOf(id);
     if (art?.divine) return +(beastOf(u)?.id === art.divine && !u.fused) - (u.used?.[id] || 0);   // đang hợp thể thì thần thú ở trong người
+    if (art?.ride) return +(!!u.ride && !u.breath);
     if (art?.fuse) return +(fuseOf(u)?.id === art.fuse) - (u.used?.[id] || 0);
     if (art) return artsOf(u).includes(id) ? art.uses - (u.used?.[id] || 0) : 0;
     const max = { turret: ['coquan', 'turret'], trap: ['coquan', 'traps'], decoy: ['anhmon', 'decoy'], freeze: ['nguhanh', 'land'], blaze: ['nguhanh', 'land'], song: ['nhacphuong', 'song'], raise: ['vonghon', 'raise'], rewind: ['thienco', 'back'], hack: ['madao', 'hack'], swap: ['suongmon', 'swap'] }[id];
@@ -653,7 +654,7 @@ export class World {
     return { drill: d, covered };
   }
   /** Các nút môn phái bấm được khi đứng tại chỗ này. */
-  actsOf(u) { return [`divine:${u.defId}`, ...Object.keys(ACTS), ...artsOf(u).filter(id => artOf(id).kind === 'field')].filter(id => (artOf(id) || ACTS[id]) && this.left(u, id) > 0 && this.canAct(u, id)); }
+  actsOf(u) { return [`divine:${u.defId}`, `ride:${u.defId}`, ...Object.keys(ACTS), ...artsOf(u).filter(id => artOf(id).kind === 'field')].filter(id => (artOf(id) || ACTS[id]) && this.left(u, id) > 0 && this.canAct(u, id)); }
   canAct(u, id) {
     const s = this.state, art = artOf(id);
     if (art) {
@@ -675,10 +676,21 @@ export class World {
   tired(o, u) { return o !== u && o.acted && !o.still && !o.frozen; }
   actTargets(u, id) {
     const art = artOf(id);
+    if (art?.ride) return this.team('enemy').filter(o => this.flameOn(u, o).length);
     if (art) return this.near(u, art.aim === 'foe' ? 'enemy' : 'player', art.range).filter(o => art.aim === 'foe' || (art.ally.ready ? this.tired(o, u) : o !== u));
     if (id === 'song') return this.team('player').filter(o => o !== u && o.acted && !o.still && !o.frozen && distance(o, u) === 1);
     if (id === 'hack') return this.team('enemy').filter(o => !o.boss && classOf(o).kind === 'machine' && distance(o, u) <= 3);
     if (id === 'swap') return this.team('player').filter(o => o !== u && !o.still && distance(o, u) <= 8 && [[o, u], [u, o]].every(([a, b]) => Number.isFinite(this.grid.at(b.x, b.y).cost[classOf(a).move])));
+    return [];
+  }
+  /** Hàng ô rồng phun tới khi nhắm `foe`: thẳng một hướng, gặp tường thì dừng. Rỗng nếu không cùng hàng. */
+  flameOn(u, foe) {
+    const { line } = artOf(`ride:${u.defId}`), { grid } = this;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const cells = [];
+      for (let n = 1; n <= line; n++) { const x = u.x + dx * n, y = u.y + dy * n; if (!grid.inside(x, y) || !Number.isFinite(grid.at(x, y).cost.fly)) break; cells.push({ x, y }); }
+      if (cells.some(c => covers(foe, c.x, c.y))) return cells;
+    }
     return [];
   }
   graveNear(u) { return [...(this.state.graves || [])].reverse().find(g => distance(g, u) <= 4 && this.freeSpot({ ...createUnit(g.defId, 'enemy', g.x, g.y) }, g.x, g.y)); }
@@ -705,10 +717,11 @@ export class World {
     let last = at, n = 0;
     this.shots = [];
     const heal = (o, amount) => { const k = Math.min(amount, o.stats.hp - o.hp); if (k > 0) { o.hp += k; healed.push({ unit: o, amount: k }); } };
-    if (foe) for (const o of this.near(at, 'enemy', art.r)) {
+    const flame = art.ride ? this.flameOn(u, target) : null;
+    if (foe) for (const o of flame ? this.team('enemy').filter(o => flame.some(c => covers(o, c.x, c.y))) : this.near(at, 'enemy', art.r)) {
       const arm = weaponsOf(u).map(itemOf)[0];
       n++;
-      if (foe.hurt) this.wound(o, (u.stats.atk + (arm?.might || 4)) * (foe.hurt + (art.divine ? GROW_HURT * (beastOf(u)?.form || 0) : 0)), 'art', u);
+      if (foe.hurt) this.wound(o, (u.stats.atk + (arm?.might || 4)) * (foe.hurt + (art.divine || art.ride ? GROW_HURT * (beastOf(u)?.form || 0) : 0)), 'art', u);
       if (foe.chill || (foe.ice && o.boss)) o.chill = 1;
       if (foe.ice && !o.boss) o.frozen = 1;
       if (foe.venom) o.venom = Math.min(6, (o.venom || 0) + foe.venom);
@@ -727,8 +740,9 @@ export class World {
     if (art.ghost) { u.ghost = 1; delete u.fought; }
     if (art.burn) this.ignite(u.x, u.y, art.burn, true);
     for (let i = 0; i < (spawn?.n || 0) && this.besideSpot(u); i++) last = this.guest(u, spawn.unit, u.x, u.y, u.level + spawn.level, { ...(spawn.still ? { still: true, acted: true } : {}), ...(spawn.life ? { life: spawn.life } : {}) });
+    if (flame) { u.breath = art.rest; for (const c of flame) this.ignite(c.x, c.y, 0); }
     if (art.sect) train(u, art.sect);
-    return { text: art.name, unit: last, art, healed, n };
+    return { text: art.name, unit: last, art, healed, n, flame };
   }
   /** Làm phép của môn phái. Trả về { text, unit } để hiện trên bản đồ; world là ván mới nếu vừa quay ngược. */
   act(u, id, target = null) {
@@ -747,7 +761,7 @@ export class World {
     if (id === 'revive') {
       const pal = s.fallen.sort((a, b) => b.level - a.level).shift(), spot = this.freeSpot(pal, u.x, u.y);
       Object.assign(pal, { x: spot.x, y: spot.y, acted: true, hp: Math.max(1, Math.ceil(pal.stats.hp * sectVal(u, 'thanhy', 'life'))) });
-      for (const k of ['chill', 'frozen', 'venom', 'demon', 'fused']) delete pal[k];
+      for (const k of ['chill', 'frozen', 'venom', 'demon', 'fused', 'ride']) delete pal[k];
       this.units.push(pal);
       return { text: 'TỈNH LẠI', unit: pal };
     }
@@ -772,8 +786,20 @@ export class World {
     return null;
   }
   /** Hợp thể với thần thú: cần đầy nộ, mỗi màn một lần, không mất lượt đi. */
-  canFuse(u) { return !!beastOf(u) && !u.fused && !u.used?.fuse && !u.acted && !u.frozen && skillReady(u); }
+  canFuse(u) { return !!beastOf(u) && !u.fused && !u.used?.fuse && !u.acted && !u.frozen && skillReady(u) && (!u.ride || this.canLand(u)); }
+  /** Cưỡi rồng: chỉ Accor, từ lúc rồng quy phục; lên xuống tùy ý trước khi đi, không mất lượt. */
+  canRide(u) { return !!(u.team === 'player' && !u.guest && artOf(`ride:${u.defId}`) && beastOf(u)) && !u.fused && !u.frozen && !u.acted; }
+  /** Dưới chân có đất đứng thì mới xuống rồng được. */
+  canLand(u) { return Number.isFinite(this.ground(u).cost[classOf({ ...u, ride: false }).move]); }
+  /** Lên hoặc xuống rồng. false nếu đang bay trên chỗ không đứng được. */
+  ride(u) {
+    if (!u.ride) { u.ride = true; return true; }
+    if (!this.canLand(u)) return false;
+    delete u.ride;
+    return true;
+  }
   fuse(u) {
+    delete u.ride;
     (u.used = u.used || {}).fuse = 1;
     u.fused = FUSE_TURNS; u.rage = 0;
     const hp = u.hp;
