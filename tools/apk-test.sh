@@ -19,16 +19,20 @@ front() { adb shell dumpsys activity activities | grep -E 'ResumedActivity' | gr
 BAD=0
 adb install ai-suong.apk || exit 1
 adb logcat -c
-adb shell am start -W -n $APP/.MainActivity; sleep 25; shot 1-dau; alive 'mở app'
-adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1; adb shell input keyevent KEYCODE_ENTER; sleep 3; shot 2-chon-man; alive 'chọn màn'
+# Chạm phím OK trên màn hình bằng tọa độ thật (pixel 5: 1080x2340)
+ok() { adb shell input tap 886 2089; }
+seen() { adb logcat -d | grep -q "MÀN $1" && echo "OK   $2" || { echo "FAIL $2 (không thấy $1)"; BAD=1; }; }
+adb shell am start -W -n $APP/.MainActivity; sleep 25; shot 1-dau; seen TitleState 'mở app'
+ok; sleep 3; shot 2-do-kho
 adb shell input keyevent KEYCODE_BACK; sleep 2; front && echo 'OK   Back lùi trong game' || { echo 'FAIL Back thoát quá sớm'; BAD=1; }
-adb shell input keyevent KEYCODE_DPAD_UP; adb shell input keyevent KEYCODE_ENTER; sleep 2; adb shell input keyevent KEYCODE_ENTER; sleep 6
-for i in $(seq 30); do adb shell input keyevent KEYCODE_ENTER; sleep 0.7; done; sleep 4; shot 3-vao-tran; alive 'vào trận'
+ok; sleep 2; ok; sleep 5
+for i in $(seq 40); do ok; sleep 0.6; adb logcat -d | grep -q 'MÀN MapState' && break; done; sleep 3; seen MapState 'vào trận bằng phím chạm'
+for i in $(seq 6); do ok; sleep 1; done; shot 3-vao-tran
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5; shot 4-ngang; alive 'xoay ngang'
 adb shell settings put system user_rotation 0; sleep 3
 adb shell am force-stop $APP; sleep 2; adb shell am start -W -n $APP/.MainActivity; sleep 12; shot 5-mo-lai; alive 'mở lại, còn ván lưu'
 adb shell input keyevent KEYCODE_BACK; sleep 3; front && { echo 'FAIL Back ở màn hình đầu không ra ngoài'; BAD=1; } || echo 'OK   Back ở màn hình đầu ra ngoài'
-adb logcat -d | grep -E 'CONSOLE|AndroidRuntime|FATAL' | head -20
+adb logcat -d | grep -E 'CONSOLE|FATAL' | head -30
 adb logcat -d | grep -E 'FATAL EXCEPTION|Uncaught' && BAD=1
 adb emu kill
 # Ảnh thu nhỏ in thẳng vào nhật ký để xem được mà không cần tải gói

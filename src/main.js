@@ -10,10 +10,13 @@ import { WorldState, resume } from './states/WorldState.js';
 import { MapState } from './states/MapState.js';
 
 const canvas = document.getElementById('screen'), pad = document.getElementById('pad'), keys = document.getElementById('keys');
+/** Chơi bằng ngón tay: app Android luôn vậy, kể cả khi máy báo là có chuột. */
+const root = document.documentElement, touch = !!root.dataset.native || matchMedia('(pointer:coarse)').matches;
+root.classList.toggle('touch', touch);
 
 /** Phóng to theo bội số nguyên (2x, 3x...); chỉ dùng số lẻ khi màn hình không đủ chỗ cho 2x. */
 function fit() {
-  if (matchMedia('(pointer:coarse)').matches) return fitPhone();
+  if (touch) return fitPhone();
   const wide = Math.min(innerWidth, document.documentElement.clientWidth, screen.width || Infinity);
   const room = innerHeight - 20 - Math.max(pad.offsetHeight, 0) - (keys.offsetHeight ? keys.offsetHeight + 12 : 0);
   const k = Math.min((wide - 12) / WIDTH, room / HEIGHT);

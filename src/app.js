@@ -33,6 +33,7 @@ export function startApp(engine) {
     else engine.send('key', 'cancel');
     return true;
   };
+  if (native) { let last = null; setInterval(() => { if (engine.top !== last) { last = engine.top; console.info(`MÀN ${last?.constructor.name}`); } }, 500); }   // để tools/apk-test.sh biết game đang ở đâu
   if (!box?.showModal || (!native && (!offline || !('serviceWorker' in navigator)))) return;   // chạy thử tại máy hoặc nhúng trong trang khác
   let prompt = null, reg = null, left = null, armed = false;
   engine.app = { label: () => (native || installed() ? 'CHUYỂN VÁN' : 'CÀI GAME'), open };
