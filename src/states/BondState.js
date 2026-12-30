@@ -27,7 +27,7 @@ export class BondState {
     this.born = engine.tick;
     engine.audio.play('heal');
     await engine.open(new Dialog(BONDS[id].talks[i], this.world.cast()));
-    (state.told ||= {})[id] = Math.max(state.told[id] || 0, i + 1);
+    (state.told = state.told || {})[id] = Math.max(state.told[id] || 0, i + 1);
     this.scene = null;
     this.save();
   }

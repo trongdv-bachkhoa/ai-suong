@@ -334,7 +334,7 @@ export class BattleState {
     this.fx.play(...r.fx, foe.x, r.fx[0] === 'spikes' ? FLOOR + 2 : CHEST, { delay: 5 });
     this.engine.audio.play(r.sfx);
     this.sparks(foe.x, CHEST, 14, ['#ffffff', r.col, r.col], -foe.dir, 1.2);
-    if (!this.runes?.has(foe)) (this.runes ||= new Set()).add(foe), this.pop(foe, r.name, r.col, 1, -44);
+    if (!this.runes?.has(foe)) (this.runes = this.runes || new Set()).add(foe), this.pop(foe, r.name, r.col, 1, -44);
   }
   /** Pet kêu một tiếng: chữ nổi, tiếng động và hiệu ứng ngay chỗ chủ. */
   petCall(f, id) {

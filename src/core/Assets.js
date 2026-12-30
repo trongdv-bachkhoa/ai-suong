@@ -76,7 +76,7 @@ export class Assets {
    * Thời 2..5: s là 7 tướng, tên địch chính và Accor cầm rìu, cưỡi thú; v là các thế khác; u là lớp trang sức sau và trước của người đã thăng bậc.
    */
   async loadEra(e) {
-    e ||= 1;
+    e = e || 1;
     const key = `era${e}`, W = 208, H = 156;
     if (this.sheets[key]) return;
     const [s, v, u] = await Promise.all((e > 1 ? ['s', 'v', 'u'] : ['', 'v', '']).map(n => n && loadImage(`${this.root}assets/era/${n}${e}.png`, Infinity)));
@@ -99,7 +99,7 @@ export class Assets {
   }
   /** Bảy dáng hợp thể của thời đại e (tools/era/fusesheet.py): 7 khung 208x196, rồi 2 khung bản đồ 40x40. Khung cao hơn hình thường cho đủ cánh và sừng. */
   async loadFusions(e) {
-    e ||= 1;
+    e = e || 1;
     const key = `fuse${e}`, W = 208, H = 196, M = 40;
     if (this.sheets[key]) return;
     const img = await loadImage(`${this.root}assets/era/f${e}.png`, Infinity);

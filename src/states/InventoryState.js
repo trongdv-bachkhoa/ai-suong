@@ -26,7 +26,7 @@ export class InventoryState {
   }
   /** Bùa tăng chỉ số mỗi màn chỉ bán một lá mỗi loại. */
   get goods() { return (this.mode === 'camp' ? this.world.chapter.market : this.world.chapter.shop).filter(id => !(this.world.state.bought || []).includes(id)); }
-  get stash() { return this.world.state.stash ||= []; }
+  get stash() { return this.world.state.stash = this.world.state.stash || []; }
   /** Danh sách đang hiện. Hàng bán xếp món người này dùng được lên trước. */
   get rows() {
     if (this.tab === 'BUY') {
@@ -142,7 +142,7 @@ export class InventoryState {
       state.gold -= row.price;
       this.result.committed = true;
       audio.play('coin');
-      if (item.use?.stat) { (state.bought ||= []).push(row.id); this.index = Math.min(this.index, Math.max(0, this.rows.length - 1)); }
+      if (item.use?.stat) { (state.bought = state.bought || []).push(row.id); this.index = Math.min(this.index, Math.max(0, this.rows.length - 1)); }
       if (this.world.give(u, row.id) === 'stash') await this.say(`Túi ${u.name} đã đầy, ${item.name} được cất vào kho.`, item.icon);
     }
     if (v === 'sell') { from.splice(this.index, 1); state.gold += row.price; this.result.committed = true; audio.play('coin'); }

@@ -32,7 +32,7 @@ export class Stage {
   /** scene(ctx): vẽ nền theo tọa độ màn hình. */
   constructor(engine, scene) {
     Object.assign(this, { engine, scene, on: false, words: [], done: null });
-    tmp ||= Object.assign(document.createElement('canvas'), { width: 240, height: 225 });
+    tmp = tmp || (Object.assign(document.createElement('canvas'), { width: 240, height: 225 }));
   }
   /** Bộ khung cho một bộ hình; mirror: quay mặt sang trái. */
   frames(set, hurt = false) {

@@ -47,9 +47,9 @@ export class World {
     this.state = state;
     this.chapter = state.tower ? floorStage(state.tower.floor, state.tower.seed) : STAGES[state.chapter];
     this.mapGrid();
-    state.story ||= {};
-    state.ore ??= this.chapter.gate ? 0 : ORE_PER_WIN * ORDER.indexOf(state.chapter);   // vào giữa truyện hoặc ván lưu cũ: coi như đã nhặt đủ
-    state.bonds ??= Object.fromEntries(BOND_IDS.map(id => [id, this.chapter.gate ? BOND_AT[state.tower ? 0 : 1] : 2 * ORDER.indexOf(state.chapter)]));
+    state.story = state.story || {};
+    state.ore = state.ore ?? (this.chapter.gate ? 0 : ORE_PER_WIN * ORDER.indexOf(state.chapter));   // vào giữa truyện hoặc ván lưu cũ: coi như đã nhặt đủ
+    state.bonds = state.bonds ?? (Object.fromEntries(BOND_IDS.map(id => [id, this.chapter.gate ? BOND_AT[state.tower ? 0 : 1] : 2 * ORDER.indexOf(state.chapter)])));
     if (!state.elements) this.adopt();
     if (!state.sects) this.enlist();
     if (!state.tome) this.giveTome();
@@ -69,19 +69,19 @@ export class World {
     const land = this.state.land || {};
     this.grid = new Grid(this.chapter.grid.map((row, y) => row.map((c, x) => land[`${x},${y}`] || c)));
   }
-  setLand(x, y, code) { (this.state.land ||= {})[`${x},${y}`] = code; this.mapGrid(); }
+  setLand(x, y, code) { (this.state.land = this.state.land || {})[`${x},${y}`] = code; this.mapGrid(); }
   /** Ván lưu từ bản trước khi có 18 môn phái. */
   enlist() {
     const { state } = this;
     state.sects = learnedBy(state.chapter);
-    for (const u of [...state.units, ...(state.fallen || [])]) if (u.team === 'player' && !u.guest) u.sect ||= HOME_SECT[u.defId];
+    for (const u of [...state.units, ...(state.fallen || [])]) if (u.team === 'player' && !u.guest) u.sect = u.sect || HOME_SECT[u.defId];
   }
   /** Ván lưu từ bản trước khi có hệ: trao hệ cho từng người, rìu và thương cho Accor. */
   adopt() {
     const { state } = this;
     state.elements = true;
-    for (const u of [...state.units, ...(state.fallen || [])]) if (u.team === 'player') u.element ||= HOME_ELEMENT[u.defId];
-    for (const id of ['iron_axe', 'iron_lance']) if (!state.units.some(u => u.defId === 'accor' && u.bag.some(s => s.id === id))) (state.stash ||= []).push(newItem(id));
+    for (const u of [...state.units, ...(state.fallen || [])]) if (u.team === 'player') u.element = u.element || HOME_ELEMENT[u.defId];
+    for (const id of ['iron_axe', 'iron_lance']) if (!state.units.some(u => u.defId === 'accor' && u.bag.some(s => s.id === id))) (state.stash = state.stash || []).push(newItem(id));
   }
   /** Vào thẳng giữa truyện, hoặc ván lưu từ trước khi có pet: những con của các màn đã qua, lớn sẵn theo số màn. */
   hatch() {
@@ -117,11 +117,11 @@ export class World {
   }
   /** Thêm điểm thân cho một cặp, có trần mỗi màn. Lên bậc thì ghi vào state.close để báo. */
   warm(id, n = 1) {
-    const { state } = this, got = (state.warmed ||= {})[id] || 0, add = Math.min(n, BOND_CAP - got, BOND_AT[2] - state.bonds[id]);
+    const { state } = this, got = (state.warmed = state.warmed || {})[id] || 0, add = Math.min(n, BOND_CAP - got, BOND_AT[2] - state.bonds[id]);
     if (add <= 0) return;
     const was = this.bondLv(id);
     state.warmed[id] = got + add; state.bonds[id] += add;
-    if (this.bondLv(id) > was) { (state.close ||= []).push(id); state.grown = id; }
+    if (this.bondLv(id) > was) { (state.close = state.close || []).push(id); state.grown = id; }
   }
   /** Mọi cặp đang đứng sát nhau: [[a, b, mã]]. */
   pairs() {
@@ -176,7 +176,7 @@ export class World {
     if (ate >= FEED.times) return 'full';
     if (state.gold < price) return 'poor';
     state.gold -= price;
-    (state.fed ||= {})[id] = ate + 1;
+    (state.fed = state.fed || {})[id] = ate + 1;
     pet.exp += FEED.gain;
     return 'ok';
   }
@@ -185,7 +185,7 @@ export class World {
     const { state } = this, u = [...state.units, ...(state.fallen || [])].find(o => o.defId === 'sisa' && o.team === 'player');
     state.tome = true;
     if (!u || weaponsOf(u).length) return;
-    if (u.bag.length < BAG_SIZE) u.bag.push(newItem('light')); else (state.stash ||= []).push(newItem('light'));
+    if (u.bag.length < BAG_SIZE) u.bag.push(newItem('light')); else (state.stash = state.stash || []).push(newItem('light'));
   }
   /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
   static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null, allies = null, town = null, tower = null, ore = null, bonds = null, told = null } = {}) {
@@ -270,7 +270,7 @@ export class World {
     }
     return out;
   }
-  recruit(id) { (this.state.allies ||= {})[id] = { bond: 0 }; }
+  recruit(id) { (this.state.allies = this.state.allies || {})[id] = { bond: 0 }; }
   /** Người dẫn chuyện và chân dung của họ lúc này: tướng ta mang mặt đúng thời đại, kể cả khi đang vắng. */
   cast() {
     const { state, chapter } = this, all = [...state.units, ...(state.fallen || []), ...(state.away || [])], out = { ...UNITS };
@@ -307,7 +307,7 @@ export class World {
   outfit() {
     const { town } = this.state, gift = { dmg: townVal(town, 'forge'), wall: townVal(town, 'wall') }, rage = townVal(town, 'arena');
     for (const u of this.team('player')) if (!u.still) {
-      for (const k in gift) if (gift[k]) (u.edge ||= {})[k] = (u.edge[k] || 0) + gift[k];
+      for (const k in gift) if (gift[k]) (u.edge = u.edge || {})[k] = (u.edge[k] || 0) + gift[k];
       if (rage) u.rage = Math.max(u.rage || 0, rage);
     }
   }
@@ -331,7 +331,7 @@ export class World {
     if (n >= TOWN_CAP[(this.chapter.era || 1) - 1]) return 'era';
     if (state.gold < price) return 'poor';
     state.gold -= price;
-    (state.town ||= {})[id] = n + 1;
+    (state.town = state.town || {})[id] = n + 1;
     return 'ok';
   }
   /** Trạng thái đầu màn, để thử lại. */
@@ -357,7 +357,7 @@ export class World {
     return { ...g, ...(bond ? { bond } : {}), def: g.def + (wall ? sectVal(wall, 'thietve', 'guard') : 0) + (bond?.def || 0), avo: g.avo + mist + song + (bond?.avo || 0), ...(wall ? { guard: wall.uid } : {}) };
   }
   sweep() {
-    for (const u of this.units) if (u.hp <= 0 && u.team === 'enemy' && !u.boss) (this.state.graves ||= []).push({ defId: u.defId, level: u.level, x: u.x, y: u.y });
+    for (const u of this.units) if (u.hp <= 0 && u.team === 'enemy' && !u.boss) (this.state.graves = this.state.graves || []).push({ defId: u.defId, level: u.level, x: u.x, y: u.y });
     const { units, fallen } = this.snapshot();
     Object.assign(this.state, { units, fallen });
   }
@@ -434,7 +434,7 @@ export class World {
     n = Math.min(u.hp - 1, Math.max(1, Math.floor(n)));
     if (n <= 0) return 0;
     u.hp -= n;
-    (this.shots ||= []).push({ unit: u, amount: n, kind, from });
+    (this.shots = this.shots || []).push({ unit: u, amount: n, kind, from });
     return n;
   }
   /** Hết lượt ta: người Thần Tiễn canh sẵn, trụ bắn, thành trì đổi chủ, pháo địch rơi, lửa cháy, hồn hết hạn. */
@@ -509,7 +509,7 @@ export class World {
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       const X = x + dx, Y = y + dy, d = Math.abs(dx) + Math.abs(dy);
       if (d > r || (hole && !d) || !grid.inside(X, Y) || !Number.isFinite(grid.at(X, Y).cost.foot)) continue;
-      (this.state.fires ||= {})[`${X},${Y}`] = 2;
+      (this.state.fires = this.state.fires || {})[`${X},${Y}`] = 2;
     }
   }
 
@@ -597,7 +597,7 @@ export class World {
   }
   /** Chiêu đánh của phái còn dùng được: bật khi ngắm mục tiêu. */
   strikes(u) { return [`fuse:${u.defId}`, ...artsOf(u)].map(artOf).filter(a => a?.kind === 'hit' && this.left(u, a.id) > 0); }
-  spend(u, id) { (u.used ||= {})[id] = (u.used[id] || 0) + 1; train(u, artOf(id).sect); }
+  spend(u, id) { (u.used = u.used || {})[id] = (u.used[id] || 0) + 1; train(u, artOf(id).sect); }
   bless(u, boon, t = 1) { u.boon = { ...u.boon, ...boon, t: Math.max(t, u.boon?.t || 0) }; }
   /** Chiêu của lính địch còn dùng được: đòn đánh khi có mục tiêu, thế thủ khi quân ta lại gần mà chưa với tới. */
   drill(u, kind = 'hit') {
@@ -694,11 +694,11 @@ export class World {
   /** Làm phép của môn phái. Trả về { text, unit } để hiện trên bản đồ; world là ván mới nếu vừa quay ngược. */
   act(u, id, target = null) {
     const s = this.state, key = id === 'blaze' ? 'freeze' : id;
-    (u.used ||= {})[key] = (u.used[key] || 0) + 1;
+    (u.used = u.used || {})[key] = (u.used[key] || 0) + 1;
     u.acted = true;
     if (artOf(id)) return this.castArt(u, artOf(id), target);
     if (id === 'turret') return { text: 'TRỤ BẮN', unit: this.guest(u, 'gunpost', u.x, u.y, u.level, { still: true, acted: true }) };
-    if (id === 'trap') { for (const p of this.around(u, 1)) (s.traps ||= {})[`${p.x},${p.y}`] = { dmg: sectVal(u, 'coquan', 'trap'), owner: u.uid }; return { text: 'ĐÃ GÀI BẪY', unit: u }; }
+    if (id === 'trap') { for (const p of this.around(u, 1)) (s.traps = s.traps || {})[`${p.x},${p.y}`] = { dmg: sectVal(u, 'coquan', 'trap'), owner: u.uid }; return { text: 'ĐÃ GÀI BẪY', unit: u }; }
     if (id === 'decoy') {
       u.ghost = 1; delete u.fought;
       return { text: 'HÌNH NỘM', unit: this.guest(u, 'decoy', u.x, u.y, u.level, { still: true, acted: true, decoy: true, classId: u.classId, hp: 1, bag: [], element: null, look: u.look || u.defId, era: u.era }) };
@@ -735,7 +735,7 @@ export class World {
   /** Hợp thể với thần thú: cần đầy nộ, mỗi màn một lần, không mất lượt đi. */
   canFuse(u) { return !!beastOf(u) && !u.fused && !u.used?.fuse && !u.acted && !u.frozen && skillReady(u); }
   fuse(u) {
-    (u.used ||= {}).fuse = 1;
+    (u.used = u.used || {}).fuse = 1;
     u.fused = FUSE_TURNS; u.rage = 0;
     const hp = u.hp;
     u.hp = Math.min(u.stats.hp, hp + Math.ceil(u.stats.hp * FUSE_HEAL));
@@ -746,7 +746,7 @@ export class World {
   settleDuel(hero, boss, won) {
     this.state.flags.duel = won ? 'win' : 'lose';
     this.shots = [];
-    if (won) { boss.frozen = this.state.phase === 'enemy' ? 2 : 1; boss.rage = 0; hero.rage = RAGE_MAX; this.wound(boss, boss.stats.hp * DUEL_WOUND, 'art'); } else { (hero.used ||= {})[`divine:${hero.defId}`] = 1; this.wound(hero, hero.stats.hp * DUEL_WOUND, 'art'); }
+    if (won) { boss.frozen = this.state.phase === 'enemy' ? 2 : 1; boss.rage = 0; hero.rage = RAGE_MAX; this.wound(boss, boss.stats.hp * DUEL_WOUND, 'art'); } else { (hero.used = hero.used || {})[`divine:${hero.defId}`] = 1; this.wound(hero, hero.stats.hp * DUEL_WOUND, 'art'); }
     return this.shots;
   }
   canSummon(u) { return u.element === 'summon' && !u.summoned && !!this.besideSpot(u); }

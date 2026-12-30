@@ -65,7 +65,7 @@ export class ElementState {
     u[slot] = id;
     this.flash = 1;
     this.engine.audio.play('charge');
-    if (slot === 'sect' && first) { (u.lore ||= {})[id] = HEAD_START[id] || 0; }
+    if (slot === 'sect' && first) { (u.lore = u.lore || {})[id] = HEAD_START[id] || 0; }
     this.onChange?.();
     const duo = duoOf(u);
     if (duo) await this.engine.open(new Notice(`Mở hợp kích ${duo.name}! ${duo.note}.`, { life: 320 }));

@@ -30,4 +30,16 @@ adb shell am force-stop $APP; sleep 2; adb shell am start -W -n $APP/.MainActivi
 adb shell input keyevent KEYCODE_BACK; sleep 3; front && { echo 'FAIL Back ở màn hình đầu không ra ngoài'; BAD=1; } || echo 'OK   Back ở màn hình đầu ra ngoài'
 adb logcat -d | grep -E 'CONSOLE|AndroidRuntime|FATAL' | head -20
 adb logcat -d | grep -E 'FATAL EXCEPTION|Uncaught' && BAD=1
-adb emu kill; exit $BAD
+adb emu kill
+# Ảnh thu nhỏ in thẳng vào nhật ký để xem được mà không cần tải gói
+pip install -q pillow 2>/dev/null; python3 - <<'PY'
+import base64, glob, io
+from PIL import Image
+f = [Image.open(p).convert('RGB') for p in sorted(glob.glob('shot-*.png'))]
+f = [x.resize((max(1, x.width * 560 // max(x.size)), max(1, x.height * 560 // max(x.size)))) for x in f]
+o = Image.new('RGB', (sum(x.width + 6 for x in f), 560), 'white'); X = 0
+for x in f: o.paste(x, (X, 0)); X += x.width + 6
+b = io.BytesIO(); o.save(b, 'JPEG', quality=80); t = base64.b64encode(b.getvalue()).decode()
+for i in range(0, len(t), 4000): print('IMG:' + t[i:i + 4000])
+PY
+exit $BAD

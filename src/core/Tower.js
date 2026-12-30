@@ -14,7 +14,7 @@ function outfit(w) {
   const { bless } = w.state.tower;
   for (const u of w.team('player')) for (const [id, n] of Object.entries(bless)) {
     const b = BLESSINGS[id];
-    for (const k in b.p || {}) (u.edge ||= {})[k] = (u.edge[k] || 0) + b.p[k] * n;
+    for (const k in b.p || {}) (u.edge = u.edge || {})[k] = (u.edge[k] || 0) + b.p[k] * n;
     if (b.rage) u.rage = Math.min(100, Math.max(u.rage || 0, 0) + b.rage * n);
   }
   w.team('enemy').forEach((u, i) => { if (!u.boss && i % 2) u.ai = 'advance'; });   // một nửa xông tới, một nửa giữ chỗ

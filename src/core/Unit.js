@@ -48,8 +48,8 @@ export const duoOf = u => DUOS.find(d => d.pair.includes(u.sect) && d.pair.inclu
 export function train(u, id, n = 1) {
   if (u.guest || u.sect !== id) return;
   const before = artCount(u, id);
-  (u.lore ||= {})[id] = (u.lore[id] || 0) + n;
-  for (let i = before; i < artCount(u, id); i++) (u.news ||= []).push(`${id}:${i}`);
+  (u.lore = u.lore || {})[id] = (u.lore[id] || 0) + n;
+  for (let i = before; i < artCount(u, id); i++) (u.news = u.news || []).push(`${id}:${i}`);
 }
 /** Số chiêu đã học trong phái `id`. Phái phụ chỉ dùng được hai chiêu đầu. */
 export const artCount = (u, id) => (u.sect === id ? UNLOCK.filter(n => (u.lore?.[id] || 0) >= n).length : u.sect2 === id ? TWIN_ARTS : 0);

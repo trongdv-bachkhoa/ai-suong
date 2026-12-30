@@ -28,3 +28,6 @@ test('ứng dụng: chép ván rồi nạp lại còn nguyên, mã hỏng thì t
   assert.equal(await packSave({ length: 0 }), '');
   for (const bad of ['', 'xin chào', code.slice(0, -30), 'AISUONG1:abcd']) await assert.rejects(openSave(bad));
 });
+test('ứng dụng: không dùng cú pháp mà trình duyệt trong Android 11 chưa hiểu', () => {
+  for (const p of fs.readdirSync(path.join(root, 'src'), { recursive: true })) if (p.endsWith('.js')) assert.ok(!/(\|\||\?\?|&&)=|\.replaceAll\(|structuredClone|Object\.hasOwn|\.findLast|\.at\(-/.test(fs.readFileSync(path.join(root, 'src', p), 'utf8')), p);
+});

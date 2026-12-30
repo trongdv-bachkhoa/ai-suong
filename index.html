@@ -48,6 +48,15 @@
   <p id="app-note" role="status"></p>
   <button id="app-close">Quay lại game</button>
 </dialog>
+<script>
+/* Trình duyệt quá cũ thì mã game không chạy nổi: báo cho người chơi thay vì để màn hình đen */
+addEventListener('error', function (e) {
+  if (!/SyntaxError/.test(e.message || '')) return;
+  var p = document.getElementById('keys');
+  p.style.display = 'block';
+  p.textContent = 'Trình duyệt trong máy này quá cũ để chạy game. Hãy cập nhật Chrome và Android System WebView trong cửa hàng Google Play rồi mở lại.';
+});
+</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

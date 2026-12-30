@@ -11,7 +11,7 @@ const ASH = { T: '.', P: '.', J: 'x', Y: '*', B: 'W' };
 const WATER = { W: 1, '~': 1 }, WET = { W: 1, '~': 1, n: 1 }, PLAIN = '.,RCdxayns*=Ql';
 const NEAR = [[0, -1], [1, 0], [0, 1], [-1, 0]], ROUND = [...NEAR, [1, 1], [-1, 1], [1, -1], [-1, -1]];
 const at = k => k.split(',').map(Number), code = (w, x, y) => w.grid.code(x, y);
-const say = (w, x, y, text, col, kind) => (w.reacts ||= []).push({ x, y, text, col, kind });
+const say = (w, x, y, text, col, kind) => (w.reacts = w.reacts || []).push({ x, y, text, col, kind });
 export const burnable = (w, x, y) => !!ASH[code(w, x, y)];
 
 /** Tính chất của đòn: 'fire' | 'ice' | 'thunder' | null. */
@@ -58,10 +58,10 @@ export function foretell(w, u, t, move = null) {
   if (kind === 'thunder' && soaked(w, t) && w.team(t.team).some(o => o !== t && distance(o, t) <= 3 && soaked(w, o))) return 'Đòn sét: điện truyền sang địch cùng đứng chỗ dẫn điện.';
   return null;
 }
-export function kindle(w, x, y, n = 2) { const k = `${x},${y}`, f = (w.state.fires ||= {}); f[k] = Math.max(n, f[k] || 0); }
+export function kindle(w, x, y, n = 2) { const k = `${x},${y}`, f = (w.state.fires = w.state.fires || {}); f[k] = Math.max(n, f[k] || 0); }
 /** Đổi ô trong n lượt rồi trả lại như cũ. */
 function swap(w, x, y, to, n) {
-  const k = `${x},${y}`, fade = (w.state.fade ||= {});
+  const k = `${x},${y}`, fade = (w.state.fade = w.state.fade || {});
   fade[k] = { n, to: fade[k]?.to || code(w, x, y) };
   w.setLand(x, y, to);
 }
@@ -91,7 +91,7 @@ export function season(w) {
     delete s.fires[k];
     const [x, y] = at(k), c = code(w, x, y);
     if (c === 'B') collapse(w, x, y);
-    else if (ASH[c]) { w.setLand(x, y, ASH[c]); (s.scorch ||= {})[k] = 1; }
+    else if (ASH[c]) { w.setLand(x, y, ASH[c]); (s.scorch = s.scorch || {})[k] = 1; }
   }
 }
 function collapse(w, x, y) {
@@ -124,7 +124,7 @@ const caught = (w, b) => w.units.filter(u => u.hp > 0 && !u.still && around(u, [
 export function explode(w, x, y) {
   if (code(w, x, y) !== BARREL) return;
   w.setLand(x, y, w.chapter.grid[y][x]);
-  (w.state.scorch ||= {})[`${x},${y}`] = 1;
+  (w.state.scorch = w.state.scorch || {})[`${x},${y}`] = 1;
   say(w, x, y, 'BÙM!', '#ffd84a', 'boom');
   for (const u of caught(w, { x, y })) w.wound(u, blastOf(w.chapter.era), 'shell');
   for (const [dx, dy] of ROUND) if (burnable(w, x + dx, y + dy)) kindle(w, x + dx, y + dy);
