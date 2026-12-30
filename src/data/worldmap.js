@@ -42,6 +42,18 @@ export const NODES = {
   chapter28: { x: 192, y: 136, page: 6, path: [[150, 186], [180, 166]], art: [['moon', -22, -40]] },
   chapter29: { x: 114, y: 112, page: 6, path: [[170, 122], [144, 112]], art: [['core', -20, -44]] },
   chapter30: { x: 176, y: 62, page: 6, path: [[126, 88], [150, 74]], art: [['saucer', -30, -40]] },
+
+  chapter31: { x: 84, y: 188, page: 7, path: [[56, 202]], art: [['tile_house_0', -20, -14], ['tile_pine_1', 6, -18], ['tile_pine_0', 16, -12]] },
+  chapter32: { x: 184, y: 176, page: 7, path: [[112, 194], [150, 188]], art: [['city', -20, -34]] },
+  chapter33: { x: 140, y: 122, page: 7, path: [[196, 152], [168, 134]], art: [['tile_mountain_2', -24, -20], ['tile_mountain_3', 8, -20], ['tile_mountain_0', -8, -26]] },
+  chapter34: { x: 56, y: 122, page: 7, path: [[112, 134], [84, 130]], art: [['ruin', -20, -30]] },
+  chapter35: { x: 118, y: 62, page: 7, path: [[54, 92], [76, 72], [98, 64]], art: [['neon', -34, -40], ['neon', 0, -40]] },
+
+  chapter36: { x: 92, y: 182, page: 8, path: [[56, 200]], art: [['tile_mountain_4', -24, -20], ['castle', -14, -28]] },
+  chapter37: { x: 186, y: 158, page: 8, path: [[124, 188], [160, 176]], art: [['tile_spire_2', -24, -18], ['tile_spire_1', 10, -20], ['tile_spire_0', -8, -26]] },
+  chapter38: { x: 124, y: 126, page: 8, path: [[178, 134], [152, 128]], art: [['tile_tower_top_0', -16, -30], ['tile_tower_base_0', -16, -16], ['tile_tower_top_0', 0, -30], ['tile_tower_base_0', 0, -16]] },
+  chapter39: { x: 52, y: 98, page: 8, path: [[96, 126], [70, 116]], art: [['moon', -22, -40]] },
+  chapter40: { x: 140, y: 60, page: 8, path: [[60, 76], [88, 62], [114, 58]], art: [['tile_mountain_1', -30, -18], ['tile_mountain_5', 14, -18], ['core', -20, -48]] },
 };
 // Cảnh vật rải trên bản đồ: [sprite, x, y] (góc trên trái)
 export const DECOR = [
@@ -61,5 +73,7 @@ export const PAGES = [
   { start: { x: 34, y: 208, art: [['ruin', -20, -30]] }, tone: 'rgba(70,0,50,.5)', extra: [['ruin', 14, 120], ['ruin', 190, 160], ['ruin', 60, 110], ['saucer', 24, 40], ['saucer', 150, 122]], night: true },
   { start: { x: 34, y: 208, art: [['castle', -14, -28]] }, tone: 'rgba(255,90,140,.14)', extra: [['saucer', 180, 40], ['factory', 16, 48], ['ship', 208, 206], ['city', 196, 96], ['ruin', 20, 146]] },
   { start: { x: 36, y: 208, art: [['city', -20, -34]] }, tone: 'rgba(120,20,110,.4)', extra: [['neon', 70, 40], ['castle', 18, 70], ['ship', 210, 196], ['bunker', 66, 140], ['moon', 24, 20]], night: true },
+  { start: { x: 34, y: 208, art: [['castle', -14, -28]] }, tone: 'rgba(20,50,90,.36)', extra: [['ruin', 196, 40], ['ship', 208, 206], ['tile_pine_0', 20, 84], ['tile_pine_1', 34, 78], ['tile_mountain_1', 200, 96]], night: true },
+  { start: { x: 34, y: 208, art: [['tile_mountain_3', -14, -20]] }, tone: 'rgba(90,30,70,.44)', extra: [['tile_mountain_0', 20, 146], ['tile_mountain_2', 200, 196], ['tile_spire_1', 206, 80], ['tile_mountain_4', 190, 34], ['ruin', 14, 40]], night: true },
 ];
 export const LABELS = [['SÔNG LAM', 34, 158, '#bfe4ff'], ['BIỂN ĐÔNG', 206, 214, '#9fd0f8']];

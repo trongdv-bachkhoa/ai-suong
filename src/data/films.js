@@ -106,6 +106,33 @@ export const FILMS = {
       { card: 'NGÀY MAI', sub: 'Chương cuối, chưa ai viết', sfx: 'heavy', shake: 12 },
     ],
   },
+  herd: {
+    title: 'ĐÊM THỨ MỘT TRĂM LẺ MỘT', music: 'moon',
+    shots: [
+      { bg: 'field', pan: [12, 0], light: 'rgba(255,220,140,.16)', fx: ['ray', 'dust'], cast: friends(), text: 'Một trăm ngày yên ổn. Boren mở quán khoai. Dean ngủ nướng đủ một trăm lần, có ghi sổ đàng hoàng.' },
+      { bg: 'forest', pan: [-10, 0], light: 'rgba(10,10,60,.5)', fx: ['stars', 'fog'], sfx: 'void', music: 'siege', cast: [at('beast_rina', 70), at('beast_lucas', 170)], text: 'Đêm thứ một trăm lẻ một, mọi con thú trên đời cùng ngẩng đầu. Không sủa, không gáy. Chỉ nghe.' },
+      { bg: 'era5', era: 5, pan: [0, 14], fx: ['stars'], sfx: 'roar', shake: 24, cast: [at('beast_accor', 120, { mode: DARK })], text: 'Có ai đó đang gọi. Tiếng gọi cũ hơn mọi cái tên, và ngay cả rồng của Accor cũng quay đầu về phía bắc.' },
+      { card: 'PHẦN 3', sub: 'Con thú cuối hàng', sfx: 'heavy', shake: 12 },
+    ],
+  },
+  line: {
+    title: 'HÀNG THÚ ĐẦU TIÊN', music: 'crypt',
+    shots: [
+      { bg: 'field', pan: [14, 0], light: 'rgba(255,200,120,.22)', fx: ['ray', 'dust'], cast: [at('beast_accor', 60), at('beast_boren', 180)], text: 'Ngày đất trời mới có, mọi con thú xếp thành một hàng. Người đi dọc hàng, và mỗi người gọi một cái tên.' },
+      { bg: 'field', pan: [-12, 0], light: 'rgba(255,150,80,.24)', fx: ['dust'], cast: [at('beast_sisa', 60), at('beast_silke', 170)], text: 'Con nào được gọi thì mừng quýnh, chạy theo chủ mà quên ngoái lại. Hàng ngắn dần, ngắn dần.' },
+      { bg: 'night', pan: [0, 12], light: 'rgba(5,8,30,.35)', fx: ['stars', 'fog'], sfx: 'void', shake: 14, cast: [at('era7_titan7', 120, { mode: DARK, in: 120 })], text: 'Con cuối cùng đã tự đeo yên sẵn. Nó đứng thẳng, vẫy đuôi, và người cuối cùng nhìn nó, rồi bỏ chạy.' },
+    ],
+    titan: 'titan7',
+  },
+  knock: {
+    title: 'GÕ CỬA', music: 'moon', titan: 'titan7',
+    shots: [
+      { bg: 'night', era: 5, pan: [12, 0], light: 'rgba(5,8,30,.2)', fx: ['ember#ffc060', 'stars'], cast: [at('era5_accor', 60), at('era5_boren', 120), at('own_mai', 184, { flip: true })], text: 'Đống lửa trước cửa đá. Boren nướng dư một củ khoai, to nhất, rồi đặt sát khe cửa. Không ai hỏi vì sao.' },
+      { bg: 'night', era: 5, pan: [-10, 0], light: 'rgba(5,8,30,.2)', fx: ['ember#ffc060', 'stars'], cast: [at('beast_accor', 70), at('beast_dean', 178, { flip: true })], text: 'Rồng nằm cạnh rồng tổ, đại bàng cạnh hổ. Lần đầu tiên sau ngàn vạn năm, chúng kể cho nhau nghe về con đứng cuối hàng.' },
+      { bg: 'era5', era: 5, pan: [0, 14], light: 'rgba(40,0,70,.35)', fx: ['stars'], sfx: 'roar', shake: 26, music: 'siege', cast: [at('era7_titan7', 120, { mode: DARK, in: 120 })], text: 'Sáng ra, củ khoai đã biến mất. Trong khe cửa, một con mắt to như cái ao đang nhìn ra, chớp chớp.' },
+      { card: 'HỖN ĐỘN', sub: 'Không ai chọn nó', sfx: 'heavy', shake: 12 },
+    ],
+  },
   circle: {
     title: 'VÒNG TRÒN KHÉP LẠI', music: 'moon',
     shots: [
@@ -118,5 +145,5 @@ export const FILMS = {
   },
 };
 /** Phim chiếu sau khi thắng màn nào. */
-export const FILM_AFTER = { chapter20: 'shatter', chapter22: 'thief', chapter26: 'knot', chapter29: 'eve', chapter3: 'dawn', chapter5: 'crown', chapter8: 'lucas', chapter15: 'silke', chapter16: 'fleet', chapter19: 'circle' };
+export const FILM_AFTER = { chapter20: 'shatter', chapter22: 'thief', chapter26: 'knot', chapter29: 'eve', chapter30: 'herd', chapter35: 'line', chapter39: 'knock', chapter3: 'dawn', chapter5: 'crown', chapter8: 'lucas', chapter15: 'silke', chapter16: 'fleet', chapter19: 'circle' };
 export const shotsOf = (id, story = {}) => FILMS[id].shots.filter(s => !s.when || (story[s.when[0]] || 'spare') === s.when[1]);

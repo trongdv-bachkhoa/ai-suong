@@ -9,6 +9,7 @@ export class EndState {
   constructor(world, id = 'break', go = null) {
     this.go = go;   // còn phần sau thì đi tiếp, không về màn hình đầu
     this.end = ENDINGS[id] || ENDINGS.break;
+    this.part = ['cut', 'weave'].includes(id) ? 2 : 1;
     this.hard = world.state.hard; this.era = world.chapter.era;
     this.party = [...world.team('player'), ...(world.state.fallen || [])].filter(u => !u.guest);
     this.karma = this.party.reduce((n, u) => n + (u.karma || 0), 0);
@@ -58,7 +59,7 @@ export class EndState {
       ctx.fillStyle = 'rgba(60,0,10,.45)'; ctx.fillRect(0, 0, 240, 184);
       assets.text(ctx, 'Nhưng trong mắt ngài, lửa đỏ chưa tắt...', 120, 60, { align: 'center', color: '#ff8a7a', shadow: 'outline' });
     }
-    assets.text(ctx, this.go ? 'Hết Phần 1. Nhưng khoan đã...' : this.hard ? 'Bạn đã phá đảo mức KHÓ!' : 'Cảm ơn bạn đã chơi! Thử mức KHÓ nhé.', 120, 44, { align: 'center', shadow: 'outline' });
+    assets.text(ctx, this.go ? `Hết Phần ${this.part}. Nhưng khoan đã...` : this.hard ? 'Bạn đã phá đảo mức KHÓ!' : 'Cảm ơn bạn đã chơi! Thử mức KHÓ nhé.', 120, 44, { align: 'center', shadow: 'outline' });
     const n = this.party.length, gap = Math.min(48, 220 / n);
     for (const row of [1, 0]) this.party.forEach((u, i) => {   // hàng sau vẽ trước
       if (i % 2 === row && this.age > i * 10) assets.stand(ctx, `${assets.unitSet(u, 'map')}_idle_0`, 120 + (i - (n - 1) / 2) * gap, 176 - row * 26);

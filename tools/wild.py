@@ -473,7 +473,7 @@ BEASTS = [
 
 
 
-# ---- ba con của Phần 2, chỉ dùng cho dáng chở người (tools/mounts.py)
+# ---- ba con của Phần 2, đè lên hình cũ trong divine2.png
 def lion(p, k, e, b):
     """Nghê: chó đá giữ cổng, bờm xoáy ốc, đuôi lửa, sừng nhỏ mọc dần."""
     halo(p, 30, 76, 32, e, k)
@@ -565,7 +565,7 @@ def turtle(p, k, e, b):
     p.poly(J([(-9, 8), (2, 7), (15, 2.6), (22, 4), (12, 10), (-2, 13)]), k['body'], line=.8, turn=.12)
 
 
-LATE = [
+LATE = [   # xếp sau sáu con kia trong assets/wild.png
     ('young', lion, (92, 124, 170), (110, 210, 255), ((90, 200, 255), (255, 200, 70)), C('1a2438', '33486a', '5a7aa4', '93b4d4', 'd4ecff')),
     ('mai', phoenix, (190, 52, 36), (255, 190, 60), ((255, 90, 60), (255, 210, 80)), None),
     ('mistking', turtle, (70, 82, 88), (176, 120, 255), ((150, 100, 255), (100, 240, 200)), None),
@@ -595,14 +595,15 @@ def pack(o, to):
     o.save(to, transparency=255, optimize=True)
 
 
-SIZE = [(1.06, -4), (.89, -2), (.95, -2), (.95, 0), (.95, -2), (.93, -9)]
+BEASTS += LATE
+SIZE = [(1.06, -4), (.89, -2), (.95, -2), (.95, 0), (.95, -2), (.93, -9), (.95, -6), (1.0, 2), (.9, -5)]
 
 
 def frame(job):
     r, e, b = job
     _, draw, base, fire, neon, pale = BEASTS[r]
     z, dx = SIZE[r]
-    k, p = look(e, base, fire, neon, pale), Pen([.9, .94, .97, .99, 1][e] * z, -9 if draw is eagle else 1, dx)
+    k, p = look(e, base, fire, neon, pale), Pen([.9, .94, .97, .99, 1][e] * z, -9 if draw in (eagle, phoenix) else 1, dx)
     draw(p, k, e, b)
     if e == 4:
         stars(p, k)

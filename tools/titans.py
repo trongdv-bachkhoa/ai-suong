@@ -427,7 +427,76 @@ def weaver_arm(p, b, up):
     p.curve([(-101, y1), (-84, y1 - 8), (-90, y1 - 34), (-72, y1 - 44)], 3, 2, (255, 120, 180))
 
 
-TITANS = [(golem, golem_arm, 1), (kraken, kraken_arm, 1), (fort, fort_arm, 1), (grid, grid_arm, 1), (star, star_arm, 1), (weaver, weaver_arm, 1)]
+# ------------------------------------------------------------ 7. Hỗn Độn, con thú đầu tiên, không ai chọn
+HIDE, FANG, SOUL, DUSK7 = (44, 38, 66), (236, 226, 204), (90, 240, 220), (116, 66, 150)
+
+
+def chaos(p, b, opened):
+    lift = b * 2
+    eye = (255, 70, 60) if not opened else (255, 220, 120)
+    # bờm là đủ thứ của muôn loài: lông vũ, ngạnh, vảy, sừng, dựng tua tủa quanh thân
+    for r, n, L, w, col in ((62, 19, 34, 11, mix(HIDE, INK, .35)), (54, 15, 28, 10, mix(DUSK7, INK, .3)), (46, 13, 22, 9, HIDE)):
+        for i in range(n):
+            a = np.radians(-22 + i * 224 / (n - 1) + (b * 2 if i % 2 else -b * 2))
+            q = L * (1.15 if i % 2 else .85)
+            x, y = np.cos(a) * r * 1.12, 104 + lift + np.sin(a) * r * .92
+            p.spike(x, y, x + np.cos(a + .16) * q, min(188, y + np.sin(a + .16) * q), w, col)
+    both(p, lambda s: (p.curve([(36, 146 + lift), (66, 164 + lift), (74, 184 + lift)], 17, 4, FANG),   # sừng lớn
+                       p.curve([(46, 128 + lift), (82, 134 + lift), (98, 156 + lift)], 14, 3, mix(FANG, HIDE, .25)),
+                       p.curve([(30, 40), (58, 34 + lift), (70, 12)], 30, 22, mix(HIDE, INK, .25)),       # chân sau
+                       [p.spike(58 + i * 9, 12, 60 + i * 11, 0, 4, FANG) for i in range(3)]))
+    p.poly([(-58, 118 + lift), (-66, 84 + lift), (-46, 34), (-24, 14), (24, 14), (46, 34), (66, 84 + lift), (58, 118 + lift)], HIDE)
+    for i in range(4):   # sườn vảy
+        both(p, lambda s: p.poly([(58 - i * 5, 92 - i * 16 + lift), (34 - i * 3, 82 - i * 15 + lift), (36 - i * 3, 74 - i * 15 + lift), (60 - i * 6, 82 - i * 16 + lift)], mix(DUSK7, HIDE, .3 + i * .1)))
+    if opened:   # ngực mở: chỗ dành cho một cái tên, để trống từ đầu
+        p.poly([(-30, 74 + lift), (0, 88 + lift), (30, 74 + lift), (26, 40 + lift), (0, 22 + lift), (-26, 40 + lift)], (12, 8, 24))
+        for i in range(8):
+            a = np.radians(i * 45 + b * 12)
+            p.spike(np.cos(a) * 12, 56 + lift + np.sin(a) * 12, np.cos(a) * 27, 56 + lift + np.sin(a) * 25, 3, SOUL, line=False, flat=True)
+        p.glow(0, 56 + lift, 14, SOUL)
+    else:        # chiếc yên không ai ngồi, buộc bằng xích
+        for x in (-20, 0, 20):
+            p.line([(x, 84 + lift), (x * .8, 26 + lift)], 3, STEEL)
+        p.poly([(-34, 72 + lift), (-20, 62 + lift), (20, 62 + lift), (34, 72 + lift), (28, 44 + lift), (0, 32 + lift), (-28, 44 + lift)], (110, 60, 44))
+        p.poly([(-34, 74 + lift), (-20, 65 + lift), (20, 65 + lift), (34, 74 + lift), (32, 66 + lift), (18, 57 + lift), (-18, 57 + lift), (-32, 66 + lift)], GOLD)
+        p.poly([(-7, 50 + lift), (0, 57 + lift), (7, 50 + lift), (0, 42 + lift)], SOUL, line=False, flat=True)
+    # đầu: nửa hổ nửa rồng
+    y = 120 + lift
+    p.poly([(-20, y - 26), (20, y - 26), (27, y - 12), (22, y - 2), (-22, y - 2), (-27, y - 12)], mix(HIDE, INK, .3))   # hàm dưới
+    p.poly([(-23, y - 18), (23, y - 18), (25, y + 2), (-25, y + 2)], (70, 12, 26), line=False, flat=True)
+    teeth(p, -21, 21, y - 18, 6, 8, 2.6, FANG, up=True)
+    p.poly([(-44, y + 16), (-32, y + 34), (0, y + 41), (32, y + 34), (44, y + 16), (32, y + 1), (14, y - 6), (0, y - 3), (-14, y - 6), (-32, y + 1)], HIDE)
+    p.poly([(-13, y + 38), (0, y + 43), (13, y + 38), (8, y + 12), (0, y - 4), (-8, y + 12)], mix(DUSK7, HIDE, .35))
+    both(p, lambda s: (p.spike(21, y, 22, y - 27, 7, FANG), p.spike(10, y - 4, 10, y - 17, 5, FANG),
+                       p.poly([(12, y + 13), (35, y + 26), (32, y + 14), (20, y + 8)], INK, line=False, flat=True),
+                       p.poly([(14, y + 13), (33, y + 24), (30, y + 15), (20, y + 10)], eye, line=False, flat=True),
+                       p.poly([(23, y + 12), (25, y + 19), (27, y + 14)], INK, line=False, flat=True),
+                       p.poly([(17, y + 27), (27, y + 32), (25, y + 27)], eye, line=False, flat=True),
+                       p.poly([(10, y + 21), (38, y + 33), (40, y + 28), (14, y + 16)], mix(DUSK7, HIDE, .2)),
+                       p.poly([(3, y + 1), (9, y + 4), (7, y - 2)], INK, line=False, flat=True)))
+    p.poly([(-5, y + 28), (0, y + 35), (5, y + 28), (0, y + 21)], SOUL, line=False, flat=True)
+
+
+def chaos_arm(p, b, up):
+    t = 58 if up else 0
+    p.curve([(-50, 104), (-86, 92 + t * .5), (-96, 56 + t)], 32, 24, HIDE)
+    for i in range(4):
+        p.spike(-62 - i * 11, 104 - i * 9 + t * i * .2, -76 - i * 13, 122 - i * 7 + t * i * .24, 6, mix(DUSK7, INK, .2))
+    p.poly([(-114, 62 + t), (-78, 64 + t), (-76, 48 + t), (-114, 46 + t)], GOLD)
+    p.glow(-96, 55 + t, 4.6, SOUL)
+    if up:
+        p.poly([(-116, 62 + t), (-78, 62 + t), (-72, 80 + t), (-96, 92 + t), (-118, 80 + t)], mix(HIDE, DUSK7, .3))
+        for i in range(4):
+            p.curve([(-114 + i * 12, 78 + t), (-117 + i * 13, 94 + t)], 11, 8, HIDE)
+            p.spike(-117 + i * 13, 91 + t, -112 + i * 11, 112 + t if i % 3 else 107 + t, 6, FANG)
+    else:
+        p.poly([(-117, 46), (-76, 48), (-70, 26), (-92, 15), (-118, 24)], mix(HIDE, DUSK7, .3))
+        for i in range(4):
+            p.curve([(-112 + i * 13, 28), (-114 + i * 14, 14)], 12, 9, HIDE)
+            p.spike(-114 + i * 14, 16, -112 + i * 14, 0, 6, FANG)
+
+
+TITANS = [(golem, golem_arm, 1), (kraken, kraken_arm, 1), (fort, fort_arm, 1), (grid, grid_arm, 1), (star, star_arm, 1), (weaver, weaver_arm, 1), (chaos, chaos_arm, 1)]
 MAP_K, BIG_K = .82, .95
 
 
@@ -462,7 +531,7 @@ def cell(job):
 
 
 if __name__ == "__main__":
-    only = [int(a) - 1 for a in sys.argv[1:]] or range(6)
+    only = [int(a) - 1 for a in sys.argv[1:]] or range(7)
     sheets = {e: Image.new("RGBA", (W * 8, HM + HB)) for e in only}
     with Pool(4) as pool:
         for e, row, i, im in pool.imap(cell, [(e, row, i) for e in only for row, n in ((0, 8), (1, 6)) for i in range(n)]):

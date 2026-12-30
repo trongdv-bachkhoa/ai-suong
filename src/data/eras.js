@@ -76,6 +76,7 @@ export const ERA_CLASSES = {
   ...TITAN_CLASS,
   tank: { name: 'XE TĂNG', kind: 'machine', base: st(27, 7, 5, 1, 0, 9, 3, 4), weapons: ['BREATH'], move: 'armor', sprite: 'general' },
   turret: { name: 'TRỤ BẮN', kind: 'machine', fixed: true, base: st(16, 6, 6, 2, 0, 5, 3, 0), weapons: ['BOW'], move: 'armor', sprite: 'turret' },
+  primal: { name: 'THẦN THÚ TỔ', base: st(26, 7, 6, 5, 2, 6, 5, 5), weapons: ['CLAW', 'BREATH'], move: 'foot', sprite: 'wolf' },
   beast: { name: 'SÓI', base: st(18, 6, 6, 8, 2, 4, 3, 7), weapons: ['CLAW'], move: 'foot', sprite: 'wolf' },
   robot: { name: 'NGƯỜI MÁY', kind: 'machine', base: st(26, 7, 6, 4, 0, 8, 5, 5), weapons: ['MAGIC'], move: 'armor', sprite: 'general' },
   voidking: { name: 'CHÚA HƯ VÔ', kind: 'dark', base: st(26, 7, 7, 7, 4, 7, 7, 5), weapons: ['SWORD'], move: 'foot', sprite: 'lich' },

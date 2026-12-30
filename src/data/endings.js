@@ -36,6 +36,25 @@ export const ENDINGS = {
     ],
     note: 'Kết ẩn Phần 2: mời Varkas đi cùng',
   },
+  // Phần 3
+  free: {
+    pick: 'THÁO CHIẾC YÊN', title: 'BẦU TRỜI CÓ BẦY', scene: 'scene_era5_0',
+    lines: [
+      'Accor tháo chiếc yên xuống. "Không có người cưỡi thì cũng không cần yên." Hỗn Độn rùng mình, nhẹ bỗng, rồi tập chạy.',
+      'Đêm nào các thần thú cũng lẻn đi chơi với nó tới sáng. Chủ của chúng biết hết, và để cửa mở.',
+      'Từ đó trên trời có thêm một chòm sao. Nó không giống con gì cả, nên trẻ con được đặt cho nó tên gì cũng được.',
+    ],
+    note: 'Hết Phần 3: bầy thú đã đủ',
+  },
+  name: {
+    pick: 'GỌI TÊN NÓ', title: 'NGƯỜI QUAY LẠI', scene: 'scene_field_0',
+    lines: [
+      'Lão thợ săn chống nỏ leo lên tới nơi, thở không ra hơi. Bốn mươi đời nhà lão mang một cái tên. Lão gọi to cái tên ấy.',
+      'Hỗn Độn vẫy đuôi, sập mất nửa ngọn núi. Rồi nó cúi rạp xuống, thật thấp, đúng như đã tập từ ngàn vạn năm trước.',
+      'Lão ngồi lên yên, vừa vặn như in. "Đi chậm thôi con, ta già rồi." Boren quay mặt đi, bảo là bụi bay vào mắt.',
+    ],
+    note: 'Kết ẩn Phần 3: nghe lão thợ săn kể hết',
+  },
   mist: {
     pick: 'TRẢ ẤN CHO VARKAS', title: 'MÀN SƯƠNG KHÔNG CẦN MÁU', scene: 'scene_forest_0',
     lines: [
@@ -49,4 +68,6 @@ export const ENDINGS = {
 /** Những kết chọn được với các lựa chọn đã làm. */
 /** Kết của Phần 2; kết ẩn cần có Varkas trong đội. */
 export const endings2 = story => ['cut', ...(story.varkas !== 'banish' ? ['weave'] : [])];
+/** Kết của Phần 3; kết ẩn cần nghe hết chuyện của lão thợ săn. */
+export const endings3 = story => ['free', ...(story.hunter === 'spare' ? ['name'] : [])];
 export const endingsOf = story => ['break', 'keep', ...(['chancellor', 'lucas', 'silke'].every(k => story[k] === 'spare') ? ['mist'] : [])];

@@ -44,6 +44,11 @@ export function eraRows(e) {
 /** Người Phần 2 mang màu riêng để không lẫn với lính cùng hình: [ai, bộ hình gốc, màu nhuộm, ánh sáng thêm]. */
 export const OWN_LOOKS = [['mai', 'dragon', '#ffb830'], ['mistking', 'mage_red', '#9a78ff', '#14102c'], ['thread', 'spirit', '#ff70b8'], ['page', 'watcher', '#f0d8a0', '#302a18'], ['moondragon', 'wyrm', '#a8c8ff', '#283858']];
 
+/** Quân Phần 3 mượn hình: thần thú tổ là [tướng, dáng thời đại], bầy hóa dại là hàng trong foebeasts.png, thu nhỏ lại. */
+export const BEAST_LOOKS = { wildtiger: ['rina', 3], wildelephant: ['boren', 2], wildeagle: ['dean', 3], wildserpent: ['silke', 3], wildqilin: ['lucas', 3], wildphoenix: ['mai', 3], wildturtle: ['mistking', 3], wilddragon: ['accor', 2] };
+const PACK_LOOKS = { packwolf: 8, packfox: 0, packturtle: 9, packdragon: 10, packbird: 1, packmist: 4 };
+const POSES = { hurt_0: 0, recover_0: 1, idle_0: 0, idle_1: 1, idle_2: 0, idle_3: 1, run_0: 1, atk_0: 0, atk_1: 1, atk_2: 1, atk_3: 1, atk_4: 0, raise_0: 1 };
+
 /** Chỗ ngồi trên lưng từng thần thú: lệch trước sau và cao so với đáy hình. Con đầu ở assets/ride.png, còn lại theo thứ tự hàng của assets/mounts.png. */
 const SEATS = { accor: [5, 51], dean: [-4, 64], lucas: [-11, 58], rina: [-10, 60], sisa: [-4, 57], silke: [-32, 54], boren: [-22, 70], young: [-10, 60], mai: [-4, 64], mistking: [-13, 76] };
 
@@ -61,6 +66,7 @@ export class Assets {
     for (let i = 0; i < foebeasts.height / 146; i++) for (const f of [0, 1]) a.manifest.sprites[`foebeast_${i}_${f}`] = { sheet: 'foebeasts', x: f * 180, y: i * 146, w: 180, h: 146, fw: 180, fh: 142, ox: 0, oy: 0 };
     a.cutPets();
     a.cutDivine();
+    a.castBeasts();
     for (const [who, from, col, glow] of OWN_LOOKS) a.dress(who, from, col, glow);
     return a;
   }
@@ -72,10 +78,10 @@ export class Assets {
       for (const f of [0, 1]) put(`petmap_${id}_${stage}_${f}`, W * 9 + (s * 2 + f) * M, r * H, M, M, 2);
     }));
   }
-  /** Hai tấm thần thú do tools/divine.py vẽ (tấm sau là ba con của Phần 2), rồi rồng mới của Accor do tools/dragon.py vẽ và sáu con dữ do tools/wild.py vẽ, đè lên con cũ: mỗi hàng một con, năm thời đại x hai nhịp, hình lớn rồi hình bản đồ. */
+  /** Hai tấm thần thú do tools/divine.py vẽ (tấm sau là ba con của Phần 2), rồi rồng mới của Accor do tools/dragon.py vẽ và chín con dữ do tools/wild.py vẽ, đè lên con cũ: mỗi hàng một con, năm thời đại x hai nhịp, hình lớn rồi hình bản đồ. */
   cutDivine() {
     const W = 180, H = 146, M = 40;
-    for (const [sheet, ids] of [['divine', DIVINE_ROWS], ['divine2', LATE_IDS], ['dragon', ['accor']], ['wild', ['dean', 'lucas', 'rina', 'sisa', 'silke', 'boren']]]) ids.forEach((id, r) => { for (let i = 0; i < 10; i++) for (const [kind, x, w, h] of [['divine', i * W, W, H], ['divinemap', W * 10 + i * M, M, M]]) this.manifest.sprites[`${kind}_${id}_${i >> 1}_${i % 2}`] = { sheet, x, y: r * H, w, h, fw: w, fh: h - (kind === 'divine' ? 4 : 1), ox: 0, oy: 0 }; });
+    for (const [sheet, ids] of [['divine', DIVINE_ROWS], ['divine2', LATE_IDS], ['dragon', ['accor']], ['wild', ['dean', 'lucas', 'rina', 'sisa', 'silke', 'boren', ...LATE_IDS]]]) ids.forEach((id, r) => { for (let i = 0; i < 10; i++) for (const [kind, x, w, h] of [['divine', i * W, W, H], ['divinemap', W * 10 + i * M, M, M]]) this.manifest.sprites[`${kind}_${id}_${i >> 1}_${i % 2}`] = { sheet, x, y: r * H, w, h, fw: w, fh: h - (kind === 'divine' ? 4 : 1), ox: 0, oy: 0 }; });
     // thần thú chở người (tools/ride.py, tools/mounts.py): hàng trên là cả con, hàng dưới là yên, chân và đầu thú, vẽ đè lên người cưỡi
     for (const [n, id] of Object.keys(SEATS).entries()) for (let i = 0; i < 10; i++) for (const [r, part] of ['', 'front'].entries()) for (const [kind, x, w, h] of [['ride', i * W, W, H], ['ridemap', W * 10 + i * 48, 48, M]]) this.manifest.sprites[`${kind}${part}_${id}_${i >> 1}_${i % 2}`] = { sheet: n ? 'mounts' : 'ride', x, y: (n ? n * 2 - 2 + r : r) * H, w, h, fw: w, fh: h, ox: 0, oy: 0 };
   }
@@ -101,6 +107,30 @@ export class Assets {
       ctx.drawImage(cv, Math.round(x) - w / 2, Math.round(y) - seat + hip - h);
     }
     this.stand(ctx, `${kind}front_${id}_${form}_${beat}`, X, y, opt);
+  }
+  /** Đặt tên bộ hình cho thần thú tổ (và dáng cuồng nộ beast_...), cùng bầy thú hóa dại thu nhỏ từ thú của trùm. */
+  castBeasts() {
+    const S = this.manifest.sprites, alias = (set, big, small) => {
+      for (const [n, f] of Object.entries(POSES)) S[`battle_${set}_${n}`] = S[`${big}_${f}`];
+      for (const kind of ['idle', 'side']) for (let i = 0; i < 4; i++) S[`map_${set}_${kind}_${i}`] = S[`${small}_${i % 2}`];
+    };
+    for (const [u, [id, form]] of Object.entries(BEAST_LOOKS)) { alias(`own_${u}`, `divine_${id}_${form}`, `divinemap_${id}_${form}`); }
+    for (const id of Object.keys(SEATS)) alias(`beast_${id}`, `divine_${id}_4`, `divinemap_${id}_4`);
+    const rows = Object.entries(PACK_LOOKS), sizes = [['pack', 116, 94, 0], ['packmap', 38, 31, 232]], cv = this.sheets.packs = document.createElement('canvas');
+    cv.width = 308; cv.height = rows.length * 94;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingQuality = 'high';
+    rows.forEach(([u, r], i) => {
+      for (const [n, w, h, x0] of sizes) for (const f of [0, 1]) {
+        const x = x0 + f * w, y = i * 94;
+        g.drawImage(this.sheets.foebeasts, f * 180, r * 146, 180, 146, x, y, w, h);
+        S[`${n}_${u}_${f}`] = { sheet: 'packs', x, y, w, h, fw: w, fh: h - (h > 40 ? 3 : 1), ox: 0, oy: 0 };
+      }
+      alias(`own_${u}`, `pack_${u}`, `packmap_${u}`);
+    });
+    const px = g.getImageData(0, 0, cv.width, cv.height), d = px.data;
+    for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 110 ? 255 : 0;   // viền gọn như hình vẽ tay
+    g.putImageData(px, 0, 0);
   }
   /** Bộ hình riêng cho `who`: chép mọi khung của bộ `from`, nhuộm sang màu `col`, sáng thêm bằng `glow`. */
   dress(who, from, col, glow) {

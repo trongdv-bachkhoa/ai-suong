@@ -11,7 +11,7 @@ from PIL import Image
 
 from dragon import H, W
 from ride import BOOT, saddle, trims
-from wild import BEASTS, LATE, Pen, look, ramp, stars
+from wild import BEASTS, Pen, look, ramp, stars
 
 # tướng: (tỉ lệ, dời ngang, chỗ ngồi x, y, từ x nào trở đi thì thú nằm trước người, màu áo)
 RIDES = {
@@ -23,7 +23,7 @@ RIDES = {
 
 def frame(job):
     who, e, b = job
-    _, fn, base, fire, neon, pale = next(q for q in BEASTS + LATE if q[0] == who)
+    _, fn, base, fire, neon, pale = next(q for q in BEASTS if q[0] == who)
     z, dx, sx, sy, cut, col = RIDES[who]
     k, p = look(e, base, fire, neon, pale), Pen(z, 1, dx)
     fn(p, k, e, b)

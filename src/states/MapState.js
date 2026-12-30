@@ -10,7 +10,7 @@ import { drillOf } from '../data/drills.js';
 import { Fx } from '../core/Fx.js';
 import { Choice } from './Choice.js';
 import { EraState } from './EraState.js';
-import { ENDINGS, endingsOf, endings2 } from '../data/endings.js';
+import { ENDINGS, endingsOf, endings2, endings3 } from '../data/endings.js';
 import { paintEra, moodEra } from '../core/EraTiles.js';
 import { damageText, forecast, inRange, bestWeapon, rateWeapon, resolveBattle, resolveHeal, mendOf, staffFor } from '../core/Combat.js';
 import { planTurn, applyWeapon, tempting } from '../core/AI.js';
@@ -945,7 +945,7 @@ export class MapState {
       if (pick === 'yes') { engine.audio.play('level'); await this.notice(`${cast[joiner].name} theo làm TRỢ TƯỚNG! Vào trại chọn ĐỒNG HÀNH để mang theo.`, { life: 260 }); }
     }
     let ending = null;
-    if (last) ending = await engine.open(new Choice(world.chapter.ending.text, (world.chapter.ending.from === 'part2' ? endings2 : endingsOf)(world.state.story).map(id => ({ value: id, label: ENDINGS[id].pick })), world.cast().accor));
+    if (last) ending = await engine.open(new Choice(world.chapter.ending.text, ({ part2: endings2, part3: endings3 }[world.chapter.ending.from] || endingsOf)(world.state.story).map(id => ({ value: id, label: ENDINGS[id].pick })), world.cast().accor));
     if (last) { Save.passEnding(ending); world.state.story.ending = ending; }
     const next = win && !gate ? world.next() : null;   // TIẾP TỤC sẽ về trại trước màn kế, hoặc trước màn vừa thua
     if (next) Save.write(next.state);
@@ -962,7 +962,7 @@ export class MapState {
     await this.notice(`Thắng sau ${world.state.turn} lượt. ${hurt.length ? `${hurt.join(', ')} bị thương, sẽ trở lại ở màn sau.` : 'Không ai ngã xuống!'}${next ? ` Nhặt được ${world.oreGain()} thép sao để rèn vũ khí.` : ''}`, { life: 400 });
     const film = FILM_AFTER[world.chapter.id];
     const show = film && (() => engine.open(new FilmState(film, { story: world.state.story, loop: world.state.loop })));
-    if (last) return engine.reset(new EndState(world, ending, next && (async () => { await show(); engine.reset(resume(next)); })));   // hết Phần 1 thì sang luôn Phần 2
+    if (last) return engine.reset(new EndState(world, ending, next && (async () => { await show(); engine.reset(resume(next)); })));   // hết một phần lớn thì sang luôn phần sau
     if (film) await show();
     engine.reset(resume(next));
   }
@@ -1046,7 +1046,7 @@ export class MapState {
     this.ground = cv;
   }
   paintMarsh(g, put, x, y) {
-    put(`tile_shallow_${(x + y) % 2}`, x, y);
+    put(`tile_shallow_${Math.abs(x + y) % 2}`, x, y);
     const X = x * TILE, Y = y * TILE, land = (dx, dy) => { const c = this.codeAt(x + dx, y + dy); return c && c !== '~' && c !== 'B'; };
     g.fillStyle = 'rgba(52,72,34,.62)'; g.fillRect(X, Y, 16, 16);
     g.fillStyle = '#7f9a4a';   // cỏ lác
@@ -1069,7 +1069,7 @@ export class MapState {
       return;
     }
     if ('Lrl'.includes(c)) {
-      put(c === 'L' ? `tile_lava_${(x + y) % 2}` : noise === 4 ? 'tile_basalt_crack_1' : 'tile_basalt_0', x, y);
+      put(c === 'L' ? `tile_lava_${Math.abs(x + y) % 2}` : noise === 4 ? 'tile_basalt_crack_1' : 'tile_basalt_0', x, y);
       if (c === 'r') put('tile_spire_0', x, y);
       if (c === 'l') {   // mép nóng sát dung nham
         g.fillStyle = '#e8641a';
@@ -1245,9 +1245,9 @@ export class MapState {
       if (beast) assets.stand(ctx, `divinemap_${beast.id}_${beast.form}_${Math.floor((tick + x * 3) / 26) % 2}`, x + (flip ? 5 : -5), y - 7 + Math.round(Math.sin(tick / 24 + x) * 1.5), { flip, alpha: done ? 0.5 : 0.92, mode: done ? 'gray' : null });
       if (u.pet && u.team === 'player' && !u.guest && !u.decoy) assets.stand(ctx, `petmap_${u.pet.id}_${stageOf(u.pet)}_${Math.floor((tick + x) / 20) % 2}`, x + (flip ? 9 : -9), y - 2 + (this.walkers.has(u.uid) ? -Math.abs(Math.round(Math.sin(tick / 4) * 2)) : 0), { flip, mode: done ? 'gray' : null });
       if (big > 1) {   // trùm chiếm nhiều ô
-        const s = assets.manifest.sprites[name], w = (s.fw || s.w) * 2, h = (s.fh || s.h) * 2;
+        const s = assets.manifest.sprites[name], k = s.w >= 40 ? 1 : 2, w = (s.fw || s.w) * k, h = (s.fh || s.h) * k;   // thần thú nguyên thủy đã vẽ to sẵn
         ctx.fillStyle = 'rgba(180,20,20,.45)'; ctx.fillRect(x - 15, y - 5, 30, 6);
-        assets.draw(ctx, name, x - w / 2, y - h + Math.round(Math.sin(tick / 20) * 2), { flip, scale: 2, mode: done ? 'gray' : u.tone || null });
+        assets.draw(ctx, name, x - w / 2, y - h + Math.round(Math.sin(tick / 20) * 2), { flip, scale: k, mode: done ? 'gray' : u.tone || null });
       } else if (u.ride) {
         const flap = Math.floor(tick / 14) % 2, mode = done ? 'gray' : null, up = Math.round(Math.sin(tick / 18) * 1.5);
         assets.mount(ctx, u.defId, beastOf(u).form, flap, x, y + 2 - bob - up, { map: true, flip, mode, alpha: rise }, (X, Y) => assets.stand(ctx, name, X, Y, { flip, mode, alpha: isHidden(u) ? 0.62 : 1 }));

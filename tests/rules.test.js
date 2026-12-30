@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { DIVINE_IDS } from '../src/data/divine.js';
 import fs from 'node:fs';
 import { ITEMS } from '../src/data/weapons.js';
 import { CLASSES, MAX_LEVEL } from '../src/data/classes.js';
@@ -170,7 +171,7 @@ test('qua màn: giữ cấp, đồ, vàng; người ngã được cứu về; th
   const again = new World(JSON.parse(JSON.stringify(n.state))).restart();
   assert.equal(again.find('accor').level, 14);
   assert.equal(again.restart().find('accor').level, 14);
-  assert.equal(nextChapter('chapter30'), null);
+  assert.equal(nextChapter('chapter40'), null);
 });
 
 test('chiêu mộ ở làng, viện binh đúng lượt, chiếm cửa hang', () => {
@@ -234,6 +235,7 @@ test('trùm: còn nửa máu thì cuồng nộ đúng một lần, tuyệt chiê
   for (const [id, b] of Object.entries(BOSSES)) {
     assert.ok(UNITS[id].boss);
     if (b.form.startsWith('era')) { assert.ok(manifest.sprites[`map_${b.form}_idle_3`]); continue; }
+    if (b.form.startsWith('beast_')) { assert.ok(DIVINE_IDS.includes(b.form.slice(6)), b.form); continue; }   // hình mượn của thần thú, đặt tên lúc nạp
     for (const n of ['idle_0', 'idle_1', 'atk_0', 'atk_1', 'atk_2', 'atk_3', 'atk_4', 'recover_0']) assert.ok(manifest.sprites[`battle_${b.form}_${n}`], b.form);
     assert.ok(manifest.sprites[`map_${b.form}_idle_3`]);
   }

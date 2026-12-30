@@ -29,7 +29,8 @@ test('thần thú: quy phục sau đúng màn, đi theo và tự tiến hóa qua
   const seen = new Set();
   for (delete w.state.vows; w; w = w.next()) {
     const b = beastOf(w.find('accor')); assert.equal(b.form, (w.chapter.era || 1) - 1); seen.add(b.form);
-    assert.equal(new World(JSON.parse(JSON.stringify(w.state))).units.filter(beastOf).length, w.units.filter(beastOf).length);
+    for (const id of LATE_IDS) assert.equal(beastOf(World.create('chapter31', 4).find(id)).form, 4);   // sang Phần 3 vẫn giữ hình cuối
+  assert.equal(new World(JSON.parse(JSON.stringify(w.state))).units.filter(beastOf).length, w.units.filter(beastOf).length);
   }
   assert.equal(seen.size, 5);
   assert.equal(World.create('chapter20', 1).units.filter(beastOf).length, 7);
@@ -54,7 +55,7 @@ test('thần thú: giáng thế một lần mỗi màn, không giết hẳn, mà
 test('thần thú: ba tướng Phần 2 gặp thần thú sau khi gia nhập, rồi lớn dần theo màn', () => {
   let w = World.create('chapter22', 4); assert.ok(!beastOf(w.find('young')));
   const seen = { young: [], mai: [], mistking: [] }, met = {};
-  for (w = w.next(); w; w = w.next()) {
+  for (w = w.next(); w.state.chapter !== 'chapter31'; w = w.next()) {
     for (const id of w.state.vows || []) met[id] = w.state.chapter;
     delete w.state.vows;
     for (const id of LATE_IDS) { const b = beastOf(w.find(id) || {}); if (b) seen[id].push(b.form); }

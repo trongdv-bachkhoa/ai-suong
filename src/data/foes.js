@@ -2,7 +2,7 @@
 // look: mượn hình tướng của thời đại `era`, nhuộm màu tone. size: chiếm size x size ô.
 import { TITAN_UNITS, TITAN_ITEMS } from './titans.js';
 const g = (hp, atk, skl, spd, lck, def, res) => ({ hp, atk, skl, spd, lck, def, res });
-const RED = 'light#e8a0a0', SAND = 'light#f0c878', ICE = 'light#a8d0ff', VOID = 'light#8a70c8';
+const RED = 'light#e8a0a0', SAND = 'light#f0c878', ICE = 'light#a8d0ff', VOID = 'light#8a70c8', PRIMAL = 'light#c8a0c0';
 const foe = (name, cls, element, growth, bag, ai, extra = {}) => ({ name, class: cls, level: 8, element, face: null, growth, bag, ai, ...extra });
 const boss = (name, cls, element, growth, bag, bonus, extra = {}) => foe(name, cls, element, growth, bag, 'hold', { boss: true, bonus, ...extra });
 const era = (look, n, tone = RED) => ({ look, era: n, tone });
@@ -82,9 +82,31 @@ export const FOE_UNITS = {
   varkasyoung: boss('VARKAS TRẺ', 'mage', 'shadow', CHIEF, ['shadow', 'thunder'], { hp: 26, def: 7, skl: 4, spd: 2, lck: 5 }, { face: 'face_prince_0' }),
   moondragon: boss('NGUYỆT LONG', 'wyrm', 'frost', CHIEF, ['fire_breath'], { hp: 26, def: 2, res: 6, skl: 5 }, { size: 2 }),
   shuttle: boss('CON THOI', 'robot', 'thunder', CHIEF, ['blackhole'], { hp: 30, def: 2, res: 3, skl: 4 }, { look: 'foe', era: 5, tone: 'light#ff9ad0', size: 2 }),
+
+  // Phần 3: bầy thú hóa dại, thần thú tổ (hình mượn từ thần thú và pet, xem BEAST_LOOKS trong core/Assets.js), thợ săn
+  wildtiger: boss('HỔ TỔ', 'primal', 'holy', CHIEF, ['primal_claw'], { hp: 28, def: 4, res: 5, skl: 5, spd: 2 }, { size: 2, tone: PRIMAL }),
+  wildelephant: boss('VOI TỔ', 'primal', 'demon', CHIEF, ['primal_claw'], { hp: 28, def: 4, res: 5, skl: 5, spd: 2 }, { size: 2, tone: PRIMAL }),
+  wildeagle: boss('BÀNG TỔ', 'primal', 'thunder', CHIEF, ['primal_breath'], { hp: 28, def: 4, res: 5, skl: 5, spd: 2 }, { size: 2, tone: PRIMAL }),
+  wildserpent: boss('XÀ TỔ', 'primal', 'shadow', CHIEF, ['primal_breath'], { hp: 28, def: 4, res: 5, skl: 5, spd: 2 }, { size: 2, tone: PRIMAL }),
+  wildqilin: boss('LÂN TỔ', 'primal', 'thunder', CHIEF, ['primal_breath'], { hp: 28, def: 4, res: 5, skl: 5, spd: 2 }, { size: 2, tone: PRIMAL }),
+  wildphoenix: boss('PHỤNG TỔ', 'primal', 'demon', CHIEF, ['primal_breath'], { hp: 28, def: 4, res: 5, skl: 5, spd: 2 }, { size: 2, tone: PRIMAL }),
+  wildturtle: boss('QUY TỔ', 'primal', 'frost', CHIEF, ['primal_breath'], { hp: 28, def: 4, res: 5, skl: 5, spd: 2 }, { size: 2, tone: PRIMAL }),
+  wilddragon: boss('LONG TỔ', 'primal', 'frost', CHIEF, ['primal_breath'], { hp: 28, def: 4, res: 5, skl: 5, spd: 2 }, { size: 2, tone: PRIMAL }),
+  huntlord: boss('LÃO THỢ SĂN', 'archer', 'shadow', CHIEF, ['jade_bow'], { hp: 26, def: 8, res: 6, skl: 5, spd: 3 }, { look: 'dean', era: 3, tone: SAND, face: 'face_viking_0' }),
+  packwolf: foe('SÓI BA ĐẦU', 'beast', 'frost', FAST, ['wild_claw'], 'advance', {}),
+  packfox: foe('CHÓ NGỤC', 'beast', 'demon', FAST, ['wild_claw'], 'advance', {}),
+  packturtle: foe('BỌ CẠP SẮT', 'beast', null, HEAVY, ['wild_claw'], 'advance', { bonus: { def: 4, spd: -3 } }),
+  packdragon: foe('RỒNG HOANG', 'wyrm', 'demon', MAN, ['fire_breath'], 'advance', {}),
+  packbird: foe('DƠI LỬA', 'watcher', 'demon', CASTER, ['fire'], 'advance', {}),
+  packmist: foe('NHỆN SƯƠNG', 'cultist', 'shadow', CASTER, ['shadow'], 'advance', {}),
+  trapper: foe('THỢ BẪY', 'archer', 'shadow', MAN, ['silver_bow'], 'guard', { look: 'dean', era: 3, tone: SAND, face: 'face_ranger_0' }),
+  netter: foe('KẺ LƯỚI', 'halberdier', null, HEAVY, ['beamlance'], 'guard', { look: 'boren', era: 3, tone: SAND, face: 'face_knight_0' }),
 };
 export const FOE_ITEMS = {
   ...TITAN_ITEMS,
   bolt_gun: { name: 'NỎ MÁY', type: 'BOW', might: 6, hit: 85, crit: 0, weight: 6, minRange: 1, maxRange: 3, maxUses: 999, price: 1, icon: 'icon_crossbow_1', fx: 'slash' },
+  wild_claw: { name: 'VUỐT HOANG', type: 'CLAW', might: 9, hit: 80, crit: 5, weight: 3, minRange: 1, maxRange: 1, maxUses: 999, price: 1, icon: 'icon_glove_0', fx: 'slash' },
+  primal_claw: { name: 'VUỐT TỔ', type: 'CLAW', might: 10, hit: 80, crit: 5, weight: 5, minRange: 1, maxRange: 2, maxUses: 999, price: 1, icon: 'icon_glove_0', fx: 'slash' },
+  primal_breath: { name: 'HƠI THỞ TỔ', type: 'BREATH', might: 9, hit: 80, crit: 0, weight: 5, minRange: 1, maxRange: 3, maxUses: 999, price: 1, icon: 'icon_gem_0', fx: 'fire' },
   void_claw: { name: 'VUỐT HƯ VÔ', type: 'SWORD', might: 9, hit: 80, crit: 0, weight: 6, minRange: 1, maxRange: 1, maxUses: 999, price: 1, icon: 'icon_era_void_0', fx: 'dark', magic: true },
 };

@@ -23,6 +23,7 @@ const BY_CLASS = {
   watcher: hit('TRỪNG MẮT', 'Ánh nhìn khiến mục tiêu bị chậm.', 1.1, 'spell', { chill: true }, ['blood', ['rays', 'vortex']], '#ff7a9a'),
   wyrm: hit('PHUN LỬA', 'Lửa phun xuyên sang người đứng ngay phía sau.', 1.05, 'spell', { line: [1, 0.5] }, ['fire', ['blast', 'ground']], '#ff8a3a'),
   robot: hit('PHÓNG ĐIỆN', 'Điện giật lan sang người đứng cạnh, làm chậm mục tiêu.', 1, 'spell', { splash: 0.35, chill: true }, ['thunder', ['zap', 'star']], '#8fe0ff'),
+  beast: hit('CẮN GIẬT', 'Cắn chặt rồi hất, để lại hai tầng độc.', 1.1, 'flurry', { venom: 2, shove: 2 }, ['blood', ['claw', 'cross']], '#ff8a7a'),
   turret: hit('BẮN LIÊN THANH', 'Đạn xuyên hai người phía sau mục tiêu.', 1, 'rain', { line: [2, 0.4] }, ['gold', ['star', 'burst']], '#ffd070'),
   tank: hit('PHÁO TRỰC XẠ', 'Đạn pháo nổ lan quanh mục tiêu và hất lùi.', 1.05, 'rain', { splash: 0.4, shove: 4 }, ['fire', ['blast', 'quake']], '#ffb04a'),
   spirit: hit('QUẤN CHỈ', 'Sợi chỉ quấn chặt, làm mục tiêu chậm lại và hút 30% sát lực.', 1.05, 'flurry', { drain: 30, chill: true }, ['blood', ['cross', 'vortex']], '#ff9ad0'),

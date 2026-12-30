@@ -34,6 +34,16 @@ export const FOE_BEASTS = {
   varkasyoung: foe('RỒNG CÒN SỐNG', '#a0e0ff', 'dark', 'blast', 'roar', 'Bạn ta. Nó còn chưa biết chết.', row(6)),
   moondragon: foe('BÓNG TRĂNG', '#c0d8ff', 'ice', 'blast', 'roar', 'GIẾNG SÂU LẮM.', row(15)),
   shuttle: foe('NHỆN KHUNG CỬI', '#ff9ad0', 'blood', 'guard', 'void', 'THÊM TƠ. THÊM TƠ.', row(4)),
+  // Phần 3
+  wildtiger: foe('BÓNG CỦA HỔ', '#ffb0a0', 'blood', 'pounce', 'roar', 'CON NÀO CŨNG PHẢI VỀ!', borrow('rina', 4, 'light#a080a0')),
+  wildelephant: foe('BÓNG CỦA VOI', '#ffc080', 'dust', 'guard', 'heavy', 'DẪM. DẪM. DẪM!', borrow('boren', 4, 'light#a080a0')),
+  wildeagle: foe('BÓNG CỦA BÀNG', '#c0ffe0', 'wind', 'pounce', 'slice', 'Mắt ta không nhắm nữa!', borrow('dean', 4, 'light#a080a0')),
+  wildserpent: foe('BÓNG CỦA RẮN', '#d0a0ff', 'dark', 'blast', 'void', 'CHÍN CÁI ĐẦU, MỘT NỖI SỢ!', borrow('silke', 4, 'light#a080a0')),
+  huntlord: foe('CHÓ SĂN GIÀ', '#ffc060', 'gold', 'pounce', 'roar', 'Nó là con duy nhất ta không nhốt.', row(8)),
+  wildqilin: foe('BÓNG CỦA LÂN', '#a0c0ff', 'thunder', 'pounce', 'chime', 'Chạy đi. Ai cũng chạy mà.', borrow('lucas', 4, 'light#a080a0')),
+  wildphoenix: foe('BÓNG CỦA PHỤNG', '#ffb060', 'fire', 'blast', 'rise', 'Cháy cùng ta đi!', borrow('mai', 4, 'light#a080a0')),
+  wildturtle: foe('BÓNG CỦA RÙA', '#b0d0ff', 'ice', 'guard', 'heavy', 'CHẬM... MÀ... ĐAU...', borrow('mistking', 4, 'light#a080a0')),
+  wilddragon: foe('BÓNG CỦA RỒNG', '#c0a0ff', 'dark', 'blast', 'roar', 'CON ĐẦU TIÊN, CON KIÊU HÃNH NHẤT!', borrow('accor', 3, 'light#a080a0')),
   // Cổng Thời Đại
   mother: foe('NHỆN MẪU THỂ', '#ff70d0', 'dark', 'guard', 'void', 'CON CỦA TA. HỌC NHANH LẮM.', row(13)),
   faceless: foe('RỒNG QUÊN TÊN', '#c0a0ff', 'dark', 'blast', 'roar', 'Nó cũng từng có tên.', borrow('accor', 4, 'light#a070b0')),

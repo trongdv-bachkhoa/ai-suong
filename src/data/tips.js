@@ -86,7 +86,7 @@ export const PAGES = [
   ['# BẢN ĐỒ SỐNG', 'Thùng nổ: bắn từ xa hoặc đánh lửa, sét bên cạnh. Ai đứng sát đều đau, địch cũng biết bắn.', 'Lửa: đốt cây và cầu, lan sang ô bên cạnh mỗi lượt. Lửa rừng không chừa ai.',
     'Cầu cháy hết thì sập, bốn lượt sau mới dựng lại. Ai đứng trên cầu sẽ rơi.', 'Băng: nước đóng băng ba lượt, đi qua được. Băng cũng dập lửa.', 'Sét: truyền sang mọi kẻ địch gần đó cùng đứng cạnh nước hoặc trên sàn neon.', 'Đẩy lùi địch xuống nước, dung nham hay vào thùng nổ thì đau hơn nhiều.'],
   ['# CHIẾN TRƯỜNG MỚI', 'Thành: đứng lên để chiếm, mỗi lượt thu thuế.', 'Ô đỏ nhấp nháy: pháo sắp rơi, tránh ra trước khi hết lượt.', 'Bàn phím máy: đứng lên rồi CHIẾM QUYỀN MÁY để mở cửa hoặc đổi phe trụ bắn.',
-    'Cổng tím: bước vào cổng này, ra ở cổng kia.', '# LỰA CHỌN', 'Tha hay giết một kẻ thua trận sẽ đổi đội hình và cái kết. Phần 1 có ba cái kết, Phần 2 có hai.'],
+    'Cổng tím: bước vào cổng này, ra ở cổng kia.', '# LỰA CHỌN', 'Tha hay giết một kẻ thua trận sẽ đổi đội hình và cái kết. Phần 1 có ba kết, Phần 2 và 3 có hai.'],
   ['# THẦN THÚ', 'Bảy thần thú quy phục bảy tướng, từ màn 1 tới màn 7. Rồng Thần theo Accor trước tiên.', 'Mỗi con chỉ theo một chủ, cộng sức cho chủ và tự tiến hóa khi sang thời đại mới.',
     'Chọn THẦN THÚ trong bảng lệnh để gọi nó giáng thế, mỗi màn một lần cho mỗi tướng.', 'Vào trại, chọn ĐỒNG HÀNH để xem đủ năm hình dạng.'],
   ['# ĐẤU THẦN THÚ', 'Từ màn 2, trùm cuồng nộ sẽ thả thú khổng lồ ra thách đấu, mỗi màn một lần.', 'Hai con ra miếng cùng lúc: VỒ thắng GẦM, GẦM thắng THỦ, THỦ thắng VỒ.', 'Nhìn điệu bộ con thú để đoán miếng của nó. Thỉnh thoảng nó lừa.',

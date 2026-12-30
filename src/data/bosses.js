@@ -72,6 +72,25 @@ export const BOSSES = {
     skill('NUỐT BUỔI SÁNG', 'spell', 1.4, 8), 'TA ĐÓI NHỮNG BUỔI SÁNG!') },
   shuttle: { ...boss('era5_foe', 'THOI ĐIÊN', 'blood', { atk: 1, spd: 1 },
     skill('NGÀN MŨI KIM', 'flurry', 1.4, 9), 'ĐAN. ĐAN. ĐAN. ĐAN!') },
+  // Phần 3: thần thú tổ
+  wildtiger: { ...boss('beast_rina', 'BẠCH HỔ MẤT TRÍ', 'blood', { atk: 1, skl: 1 },
+    skill('HỔ TỔ VỒ MỒI', 'smash', 1.4, 5), 'VỀ! TẤT CẢ PHẢI VỀ!') },
+  wildelephant: { ...boss('beast_boren', 'VOI KHÔNG DỪNG BƯỚC', 'dust', { atk: 1, skl: 1 },
+    skill('VẠN VOI DẪM NÁT', 'smash', 1.4, 5), 'ĐƯỜNG NÀY LÀ CỦA BẦY!') },
+  wildeagle: { ...boss('beast_dean', 'CÁNH CHE MẶT TRỜI', 'wind', { atk: 1, skl: 1 },
+    skill('MƯA KIẾM LÔNG VŨ', 'flurry', 1.4, 8), 'GIÓ, CUỐN CHÚNG ĐI!') },
+  wildserpent: { ...boss('beast_silke', 'RẮN CHÍN ĐẦU', 'heal', { atk: 1, skl: 1 },
+    skill('CHÍN MIỆNG NỌC', 'spell', 1.4, 8), 'ĐỪNG BẮT TA NHỚ!') },
+  wildqilin: { ...boss('beast_lucas', 'KỲ LÂN THÔI ĐỢI', 'thunder', { atk: 1, skl: 1 },
+    skill('LÔI VÂN KIẾP', 'charge', 1.4, 8), 'Để ta xem các ngươi chạy bao xa!') },
+  wildphoenix: { ...boss('beast_mai', 'CHÍN TRĂM LẦN CHÁY', 'fire', { atk: 1, skl: 1 },
+    skill('TRO TÀN TÁI SINH', 'spell', 1.4, 8), 'Cháy hết đi. Rồi quên hết đi!') },
+  wildturtle: { ...boss('beast_mistking', 'NÚI BIẾT NỔI GIẬN', 'ice', { atk: 1, skl: 1 },
+    skill('BƯỚC TRĂM NĂM', 'smash', 1.4, 5), 'TA... GIẬN... RỒI... ĐẤY...') },
+  wilddragon: { ...boss('beast_accor', 'CON RỒNG ĐẦU TIÊN', 'dark', { atk: 1, skl: 1 },
+    skill('THIÊN HÀ SỤP ĐỔ', 'spell', 1.4, 8), 'GÕ CỬA ĐI! TRƯỚC KHI TA ĐỔI Ý!') },
+  huntlord: { ...boss('era3_dean', 'BỐN MƯƠI ĐỜI CANH GIỮ', 'gold', { atk: 1, skl: 1 },
+    skill('LƯỚI TRỜI', 'rain', 1.4, 7), 'Không ai được lên núi! Không ai!'), tone: 'light#ffb060' },
 };
 export const FURY_AT = 0.5;
 export const FURY_HEAL = { normal: 30, hard: 60 };   // máu tối thiểu sau khi biến hình, % tối đa
