@@ -289,23 +289,24 @@ def draw(e, b):
     k, p = LOOK[e], Art([.82, .87, .88, .88, .88][e], [3, 1, 2, 1, 1][e])
     up, wv, G = b * 2, b * 3, LOOK[e]['silk']
     # trục thân: chóp đuôi cuộn -> gáy; đầu lao xuống bên phải
-    path = [[(-58, 34), (-50, 44), (-38, 38), (-42, 24), (-58, 18), (-72, 30), (-68, 52), (-50, 60), (-32, 48), (-18, 24), (6, 11), (30, 18), (36, 40), (20, 58), (0, 74), (-6, 96), (12, 112), (30, 106)],
-            [(-66, 38), (-56, 46), (-46, 38), (-50, 24), (-66, 18), (-80, 32), (-74, 56), (-54, 62), (-34, 48), (-18, 24), (6, 11), (32, 18), (38, 42), (20, 60), (-2, 76), (-8, 98), (10, 113), (30, 106)]]
-    path = path[0 if e == 0 else 1]
+    path = [(-52, 84), (-62, 92), (-76, 86), (-78, 68), (-62, 54), (-42, 50), (-34, 36), (-26, 20), (-4, 9), (22, 11), (38, 28), (32, 50), (12, 64), (-6, 78), (-8, 98), (8, 113), (30, 106)]
+    if e == 0:
+        path = path[1:]
     n = len(path)
     P = spline([(x, y + up * np.sin(i * .9)) for i, (x, y) in enumerate(path)], 260)
+    d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])   # chia đều theo độ dài
+    P = np.stack([np.interp(np.linspace(0, d[-1], 260), d, P[:, i]) for i in (0, 1)], 1)
     t = np.linspace(0, 1, 260)
-    fat = [9, 9.8, 10.4, 9.8, 10.4][e]
-    R = np.interp(t, [0, .06, .3, .62, .85, 1], [1, .3 * fat, .6 * fat, fat, .98 * fat, .8 * fat])
+    fat = [10, 11.4, 11.8, 11, 11.8][e]
+    R = np.interp(t, [0, .08, .3, .55, .8, 1], [.8, .22 * fat, .5 * fat, .86 * fat, fat, .8 * fat])
     N = normals(P)
     hx, hy = 36, 100 + b
     if e > 2:
         halo(p, hx - 14, hy + 2, 34 if e == 3 else 31, e, k)
     # hai dải sáng dài từ sừng vắt ngang trời
     if e:
-        p.stream([(hx - 26, hy + 20), (hx - 44, hy + 34 - wv), (-34, 118 + wv), (-52, 132 - wv), (-72, 116 + wv), (-82, 122)], 4.4, G, 7 + e * .5, (.55,))
-    p.stream([(hx - 24, hy + 12), (-12, 128 + wv), (-34, 108 - wv), (-52, 104 + wv), (-66, 88 - wv), (-82, 96 + wv)], 4.8, G, 8 + e * .5, (.62,) if e else ())
-    p.stream([(20, 54), (46, 58 + wv), (58, 42 - wv), (74, 52 + wv), (84, 40)], 4.2, G, 8)
+        p.stream([(hx - 26, hy + 20), (hx - 48, hy + 32 - wv), (-28, 120 + wv), (-44, 134 - wv), (-62, 122 + wv), (-74, 134), (-86, 128 + wv)], 3.4, G, 6 + e * .4, (.42, .74))
+    p.stream([(24, 40), (48, 50 + wv), (56, 34 - wv), (70, 24 + wv), (80, 38 - wv), (90, 30)], 3.4, G, 6.5, (.5,))
     if e == 4:   # cánh ánh sao
         for i, a in enumerate((176, 160, 144, 128)):
             p.blade(-4, 84 + i * 4, a, 66 - i * 6, 9, k)
@@ -315,6 +316,10 @@ def draw(e, b):
             for w, L, r in ((10, 44 + b * 7, G), (5, 30 + b * 5, G[1:])):
                 p.horn([(x + c * 8, y + s * 8), (x + c * L * .6, y + s * L * .6 + 2), (x + c * L, y + s * L + 5)], w, r)
             p.poly([(x - s * 5, y + c * 5), (x + c * 16 - s * 7, y + s * 16 + c * 7), (x + c * 16 + s * 7, y + s * 16 - c * 7), (x + s * 5, y - c * 5)], k['trim'])
+    # đôi vây dài sau gáy, vươn ngang ra sau
+    q = [.8, 1, .92, 1, 1.05][e]
+    p.blade(-2, 106, 163, 58 * q, 13, {**k, 'fin': k['body']}, .2)
+    p.blade(-6, 94, 176, 56 * q, 14, k, .2)
     # vây lưỡi kiếm mọc từng cặp ở các khớp thân
     def pair(i, L, front):
         a = np.degrees(np.arctan2(*(P[i - 4] - P[i + 4])[::-1]))   # hướng về đuôi
@@ -329,11 +334,11 @@ def draw(e, b):
             p.poly([o + T * 3.4, o + N[i] * L * .7 - T * 1, o + N[i] * L * 1.15 - T * 6, o - T * 3.6], k['fin'], line=.8)
     tail = np.degrees(np.arctan2(*(P[0] - P[8])[::-1]))
     for d in (-46, 46, 0):
-        p.blade(*P[0], tail + d, 15 if d else 20, 7, k, .1)
-    cut = 150
-    for i, L in ((112, 34), (142, 40)):
+        p.blade(*P[0], tail + d, 17 if d else 23, 8, k, .1)
+    cut = 168
+    for i, L in ((66, 28),):
         pair(i, L, False)
-    spine(20, 100, 12)
+    spine(16, 60, 9)
     if e == 3:
         core = p.mask([*(P + N * R[:, None] * .42), *(P - N * R[:, None] * .42)[::-1]])
         p.a[core] = (*[int(c) for c in k['glow']], 255)
@@ -344,29 +349,30 @@ def draw(e, b):
         p.body(P[:cut + 10], R[:cut + 10], k, e)
         p.body(P[cut - 4:], R[cut - 4:], k, e)
     # ấn sáng hình thoi trên bụng sẫm
-    for i in range(106, 250, 16):
+    for i in range(96, 254, 16):
         c, T = P[i] - N[i] * R[i] * .62, np.array([N[i, 1], -N[i, 0]])
         q = R[i] * .3
         p.poly([c + T * q * 1.5, c + N[i] * q, c - T * q * 1.5, c - N[i] * q], C('d8601c', 'ffb03c', 'fff0a0') if e != 3 else k['silk'], line=.5)
-    for i, L in ((112, 32), (142, 34), (196, 42)):
+    for i, L in ((66, 24), (118, 34), (186, 38)):
         pair(i, L, True)
     if e == 2:
-        for i in (90, 126, 160, 180, 214, 230):
+        for i in (84, 104, 134, 158, 200, 226):
             T, r = np.array([N[i, 1], -N[i, 0]]), R[i]
             p.poly([P[i] + N[i] * r * 1.16 + T * 5, P[i] + N[i] * r * 1.16 - T * 4, P[i] - T * 2.4, P[i] - N[i] * r * .2 + T, P[i] + T * 4], k['trim'], line=.9)
             p.disc(*(P[i] + N[i] * r * .56), 1.3, k['glow'])
     if e in (1, 4):
-        for i in (84, 128, 172, 226):
+        for i in (92, 134, 208, 238):
             T, r = np.array([N[i, 1], -N[i, 0]]), R[i] * 1.1
             p.poly([P[i] + N[i] * r + T * 2.4, P[i] + T * 3.6, P[i] - N[i] * r + T * 2.4, P[i] - N[i] * r - T * 2.4, P[i] - T * 1.2, P[i] + N[i] * r - T * 2.4], k['trim'], line=.9)
     # tay trước co lại, vuốt xòe
-    claw(p, 14, 74 + b, 1, k, 12)
+    claw(p, 12, 76 + b, 1, k, 13)
+    claw(p, -30, 26, -1, k, 11)
     # dải trước vắt qua thân xuống dưới
-    p.stream([(4, 88), (-14, 70 + wv), (-4, 52), (-22, 34 - wv), (-40, 8 + wv), (-60, 6), (-80, 10 + wv)], 4.6, G, 8 + e * .5, (.45,) if e else ())
+    p.stream([(6, 92), (-16, 78 + wv), (-10, 58), (-26, 42 - wv), (-20, 24 + wv), (-40, 8), (-60, 18 + wv), (-78, 8), (-90, 16 + wv)], 3.6, G, 7 + e * .4, (.34, .68) if e else (.5,))
     J = head(p, k, e, hx, hy, b, 3 + b * 1.6)
     # râu sáng ở mép
     a, c = J([(37, 1)])[0], J([(33, -3)])[0]
-    p.stream([a, (a[0] + 7, a[1] + 14), (a[0] + 2, a[1] + 28 + wv), (a[0] + 10, a[1] + 40)], 3, G, 5)
+    p.stream([a, (a[0] + 7, a[1] + 14), (a[0] + 2, a[1] + 28 + wv), (a[0] + 10, a[1] + 38)], 2.6, G, 5)
     return p.done()
 
 
