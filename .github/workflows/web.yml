@@ -36,6 +36,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node tools/build.mjs _site
+      - uses: actions/checkout@v7   # app Android nằm ở nhánh riêng cho nhẹ lịch sử, xem tools/apk.sh
+        with:
+          ref: apk
+          path: _apk
+      - run: cp _apk/ai-suong.apk _site/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
       - id: deploy

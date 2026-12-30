@@ -1,5 +1,6 @@
 #!/bin/bash
 # Đóng gói app Android: tools/apk.sh <tệp khóa .jks> <tệp mật khẩu> [tệp ra]. Khóa ký KHÔNG được đưa vào repo.
+# Xong thì đẩy tệp ra vào nhánh apk (một commit, ghi đè); lần đưa web kế tiếp sẽ mang theo: <web>/ai-suong.apk
 # Cần: apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java openjdk-21-jdk-headless
 set -euo pipefail
 cd "$(dirname "$0")/.."
