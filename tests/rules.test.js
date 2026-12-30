@@ -556,3 +556,13 @@ test('đủ ảnh: chân dung theo thời đại, hình bản đồ theo thế v
   for (const e of [1, 2, 3, 4, 5]) for (const { who } of eraRows(e)) if (who !== 'foe') for (let i = 0; i < 4; i++) { has(`map_era${e}_${who}_idle_${i}`); has(`map_era${e}_${who}_side_${i}`); }
   for (const list of [RISE_TITLES, ERA_TITLES]) for (const t of Object.values(list).flat()) assert.ok(t.length <= 14, t);
 });
+
+test('chữa trị: túi nhiều trượng thì tự lấy cây với tới, cây yếu đủ dùng thì để dành cây mạnh', async () => {
+  const { staffFor } = await import('../src/core/Combat.js');
+  const w = World.create('chapter1', 1), sisa = w.find('sisa'), a = w.find('accor');
+  sisa.bag = [newItem('heal_staff'), newItem('great_staff'), newItem('far_staff')]; a.x = sisa.x + 1; a.y = sisa.y;
+  const id = (dx, hp) => { a.x = sisa.x + dx; a.hp = hp; return staffFor(sisa, a)?.id; };
+  a.stats.hp = 60;
+  assert.equal(id(4, 10), 'far_staff'); assert.equal(id(5, 10), undefined);
+  assert.equal(id(1, 1), 'great_staff'); assert.equal(id(1, 59), 'far_staff');
+});

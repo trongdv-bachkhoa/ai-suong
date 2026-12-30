@@ -4,7 +4,7 @@ import { panel, glyph, heart, Menu, Dialog, Notice, banner, INK, YELLOW, CREAM, 
 import { wrap } from '../core/Assets.js';
 import { Grid, distance, covers } from '../core/Grid.js';
 import { nextChapter } from '../data/maps/index.js';
-import { equipped, equippedItem, staffOf, itemOf, weaponsOf, equip, sealOf, useItem, skillOf, skillReady, stanceOf, styleOf, titleOf, isHidden, rankIn } from '../core/Unit.js';
+import { equipped, equippedItem, stavesOf, itemOf, weaponsOf, equip, sealOf, useItem, skillOf, skillReady, stanceOf, styleOf, titleOf, isHidden, rankIn } from '../core/Unit.js';
 import { ACTS, SECTS, RANKS, TASK_STEPS } from '../data/sects.js';
 import { artOf, ART_FX, UNLOCK } from '../data/arts.js';
 import { drillOf } from '../data/drills.js';
@@ -13,7 +13,7 @@ import { Choice } from './Choice.js';
 import { EraState } from './EraState.js';
 import { ENDINGS, endingsOf } from '../data/endings.js';
 import { paintEra, moodEra } from '../core/EraTiles.js';
-import { damageText, forecast, inRange, bestWeapon, rateWeapon, resolveBattle, resolveHeal, mendOf } from '../core/Combat.js';
+import { damageText, forecast, inRange, bestWeapon, rateWeapon, resolveBattle, resolveHeal, mendOf, staffFor } from '../core/Combat.js';
 import { planTurn, applyWeapon, tempting } from '../core/AI.js';
 import { TIP_COLS } from '../data/tips.js';
 import { Tips } from '../core/Tips.js';
@@ -241,7 +241,7 @@ export class MapState {
     this.hits = this.weaponRange(u, [...this.zone.values()].filter(n => n.stop), arms);
   }
   rode(n) { return !this.onFoot.get(this.world.grid.key(n.x, n.y))?.stop; }
-  armsOf(u) { const staff = staffOf(u); return [...weaponsOf(u), ...(staff ? [staff] : [])]; }
+  armsOf(u) { return [...weaponsOf(u), ...stavesOf(u)]; }
   /** Xem riêng tầm của một vũ khí khi đang chọn chỗ đi; null là xem chung mọi món. Món được xem cũng là món cầm trên tay. */
   focusArm(slot) {
     const u = this.selected;
@@ -326,8 +326,7 @@ export class MapState {
     return this.world.team('enemy').filter(o => arms.some(w => inRange(w, distance(u, o))));
   }
   healTargets(u) {
-    const s = staffOf(u);
-    return s ? this.world.team('player').filter(o => o !== u && o.hp < o.stats.hp && inRange(itemOf(s), distance(u, o))) : [];
+    return this.world.team('player').filter(o => o !== u && o.hp < o.stats.hp && staffFor(u, o));
   }
   popup(items, run, back, at = this.cursor) {
     const sx = at.x * TILE - this.cam.x, sy = at.y * TILE - this.camTarget(at).y;
@@ -561,7 +560,7 @@ export class MapState {
     this.mode = 'busy';
     if (actInfo(this.targetKind)) return this.perform(this.targetKind, t);
     if (this.targetKind === 'heal') {
-      const slot = staffOf(u), near = this.useSkill ? this.partyNear(u) : null, result = resolveHeal(u, t, slot, this.world.rng, near);
+      const slot = staffFor(u, t), near = this.useSkill ? this.partyNear(u) : null, result = resolveHeal(u, t, slot, this.world.rng, near);
       { const id = bondOf(u.defId, t.defId); if (id) this.world.warm(id); }
       this.persist();
       await this.engine.open(new BattleState({ kind: 'heal', a: u, d: t, result, groundA: this.world.ground(u), groundD: this.world.ground(t) }));
@@ -1141,7 +1140,7 @@ export class MapState {
       for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) if (distance({ x, y }, c) <= r) this.tint(ctx, grid.key(x, y), plan.foe ? 'rgba(255,120,40,.4)' : 'rgba(80,220,120,.34)', 'rgba(255,240,170,.8)');
     }
     if (this.mode === 'target') {   // tầm của món đang cầm, đổi món là đổi theo
-      const arm = actInfo(this.targetKind) ? null : this.targetKind === 'heal' ? staffOf(this.selected) : equipped(this.selected);
+      const arm = actInfo(this.targetKind) ? null : this.targetKind === 'heal' ? staffFor(this.selected, this.targets[this.targetIndex]) : equipped(this.selected);
       if (arm) for (const k of this.world.grid.range([this.selected], itemOf(arm))) this.tint(ctx, k, this.targetKind === 'heal' ? 'rgba(80,220,120,.3)' : 'rgba(255,170,40,.42)', 'rgba(255,240,170,.9)');
     }
     if (this.mode === 'target') for (const t of this.targets) for (let i = 0; i < (t.size || 1) ** 2; i++) this.tint(ctx, this.world.grid.key(t.x + i % (t.size || 1), t.y + Math.floor(i / (t.size || 1))), t.team === 'player' ? 'rgba(50,200,90,.45)' : RED[0], CREAM);
@@ -1278,8 +1277,8 @@ export class MapState {
       put(on ? 'BẬT' : ready ? 'Q/TAB' : `${Math.floor(k * 100)}%`, w - 9, skill + 2, { align: 'right', color: ready ? '#ffffff' : '#c8a0a8' });
     }
     if (this.targetKind === 'heal') {
-      const power = mendOf(u, itemOf(staffOf(u)));
-      put(this.useSkill ? `HỒI ${this.partyNear(u).filter(o => o.hp < o.stats.hp).length} NGƯỜI` : 'CHỮA TRỊ', w / 2, 5, { align: 'center', bold: true, color: YELLOW });
+      const staff = itemOf(staffFor(u, t)), power = mendOf(u, staff);
+      put(this.useSkill ? `HỒI ${this.partyNear(u).filter(o => o.hp < o.stats.hp).length} NGƯỜI` : staff.name, w / 2, 5, { align: 'center', bold: true, color: YELLOW });
       put(`${t.name}: ${t.hp} → ${Math.min(t.stats.hp, t.hp + power)}`, w / 2, 22, { align: 'center' });
       return;
     }

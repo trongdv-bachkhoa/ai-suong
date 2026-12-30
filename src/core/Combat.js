@@ -3,7 +3,8 @@ import { TRIANGLE, TRIANGLE_BONUS, SLAY_BONUS } from '../data/weapons.js';
 import { RAGE } from '../data/skills.js';
 import { EL } from '../data/elements.js';
 import { PETS, stageOf } from '../data/pets.js';
-import { perk, styleOf, sectVal, rankIn, train, isHidden, classOf, attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
+import { perk, stavesOf, styleOf, sectVal, rankIn, train, isHidden, classOf, attackWeapon, equipped, itemOf, wear, gainExp, weaponsOf, skillOf, addRage, canFury, furyDue, enrage } from './Unit.js';
+import { distance as gap } from './Grid.js';
 
 export const DOUBLE_SPEED = 4;    // SPD hơn từ mức này thì đánh đúp
 export const CRIT_MULTIPLIER = 3;
@@ -216,6 +217,11 @@ function freeze(u, own, cold) {
 }
 
 export const mendOf = (u, staff) => staff.might + u.stats.atk + (styleOf(u).mend || 0) + sectVal(u, 'thanhy', 'mend') + perk(u, 'mend');
+/** Cây trượng với tới người đó: cây yếu nhất mà vẫn hồi đầy, không có thì cây mạnh nhất. */
+export function staffFor(u, target) {
+  const reach = stavesOf(u).filter(s => inRange(itemOf(s), gap(u, target))).sort((a, b) => mendOf(u, itemOf(a)) - mendOf(u, itemOf(b)));
+  return reach.find(s => target.hp + mendOf(u, itemOf(s)) >= target.stats.hp) || reach[reach.length - 1] || null;
+}
 /** allies: đồng đội được hồi cùng khi tung tuyệt chiêu của người cầm trượng. */
 export function resolveHeal(healer, target, slot, rng, allies = null) {
   const staff = itemOf(slot), before = target.hp, power = mendOf(healer, staff);

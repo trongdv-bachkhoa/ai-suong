@@ -149,7 +149,8 @@ export function nextRise(u) {
 }
 export const canRise = u => u.level >= (nextRise(u)?.level ?? Infinity);
 export const sealOf = u => (canRise(u) ? u.bag.find(s => itemOf(s).use?.promote) : null) || null;
-export const staffOf = u => u.bag.find(s => itemOf(s).type === 'STAFF' && canWield(u, itemOf(s))) || null;
+export const stavesOf = u => u.bag.filter(s => itemOf(s).type === 'STAFF' && canWield(u, itemOf(s)));
+export const staffOf = u => stavesOf(u)[0] || null;
 
 export function equip(u, index) {
   const s = u.bag[index];
