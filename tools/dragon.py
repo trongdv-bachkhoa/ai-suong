@@ -18,18 +18,18 @@ def C(*names):
 
 
 # body, belly, fin: bậc màu tối -> sáng. trim: sừng, vuốt. silk: hai mặt lụa. eye, glow
-GOLDEN = C('b8480c', 'f08424', 'ffc23c', 'fff2a0')
+GOLDEN = C('c8541c', 'ff8a50', 'ffcc48', 'fff4b0')   # viền, cam san hô, vàng, lõi sáng
 LOOK = [
-    dict(body=C('0c3a34', '14584c', '218268', '3cae86', '8ee6b8'), belly=C('14181e', '262c34', '3e4650', '6a7680'), fin=C('0e463c', '1c7a60', '3cb48a', '9cf0c4'), edge=C('8a5a1c', 'd8a040', 'ffe08a'),
+    dict(body=C('17403a', '225c50', '35806a', '4fa284', '8fd8b4'), belly=C('17181e', '282a32', '3e414b', '666b78'), fin=C('2a6e5c', '4c9c80', '7cccaa', 'c4f4dc'), edge=C('8a6430', 'c89a58', 'ecd098'),
          trim=C('7a4a14', 'c4861e', 'f8c840', 'fff0a0'), silk=GOLDEN, eye=(255, 214, 70), glow=(255, 196, 70)),
-    dict(body=C('06302c', '0c4c42', '16705c', '2c9c78', '7cdcac'), belly=C('10141a', '20262e', '363e48', '5e6a74'), fin=C('0a3e36', '167058', '30aa80', '8cecbc'), edge=C('a86c14', 'f4bc3c', 'fff0a0'),
+    dict(body=C('0e3631', '195247', '29755f', '43987a', '86d6b0'), belly=C('121318', '22242c', '363a45', '5c6270'), fin=C('236a58', '44997c', '74cca6', 'c8f8e0'), edge=C('a07030', 'e0b058', 'ffeab0'),
          trim=C('8a5410', 'd89a20', 'ffd44a', 'fff6b8'), silk=GOLDEN, eye=(255, 190, 50), glow=(255, 210, 80)),
     dict(body=C('101a1c', '1e2e30', '32484a', '54706e', '9cbcb4'), belly=C('6a1a08', 'c03c0c', 'ff7a1a', 'ffd060'), fin=C('46525c', '78868e', 'b0bcc2', 'f0f6f6'), edge=C('8a2c0c', 'f0641c', 'ffb04a'),
-         trim=C('5c6470', '8e98a4', 'c4ccd2', 'f6faff'), silk=C('8c1a0c', 'e8481c', 'ff8a2c', 'ffd878'), eye=(255, 150, 40), glow=(255, 140, 40)),
+         trim=C('5c6470', '8e98a4', 'c4ccd2', 'f6faff'), silk=C('8c1a0c', 'e83c1c', 'ff9a30', 'ffe690'), eye=(255, 150, 40), glow=(255, 140, 40)),
     dict(body=C('04161e', '082a34', '0e4450', '186a70', '3cc0b0'), belly=C('08404c', '0e8c98', '30e8d8', 'd0fff4'), fin=C('064a44', '0ca088', '34f0b8', 'd0ffe8'), edge=C('b41c88', 'ff4ab4', 'ffb8e8'),
-         trim=C('8a1468', 'd82c9c', 'ff62c4', 'ffd0f0'), silk=C('b41c88', 'ff4ab4', 'ff9ad8', 'ffe4f6'), eye=(255, 90, 190), glow=(90, 255, 214)),
+         trim=C('8a1468', 'd82c9c', 'ff62c4', 'ffd0f0'), silk=C('a01880', 'ff3aa8', 'ffa0f0', 'ffeaff'), eye=(255, 90, 190), glow=(90, 255, 214)),
     dict(body=C('08203c', '0c3a54', '146070', '2c9a8c', '92f0c8'), belly=C('9a7434', 'dcb050', 'ffe48c', 'fffbe0'), fin=C('3c7a8c', '7cc4bc', 'c4f4dc', 'ffffff'), edge=C('c88a20', 'ffd650', 'fff6c0'),
-         trim=C('8a5a18', 'd69a28', 'ffd650', 'fff8c0'), silk=C('d89020', 'ffcc48', 'fff0a0', 'ffffff'), eye=(255, 240, 150), glow=(255, 224, 110)),
+         trim=C('8a5a18', 'd69a28', 'ffd650', 'fff8c0'), silk=C('d87a20', 'ffa84c', 'ffe06a', 'ffffff'), eye=(255, 240, 150), glow=(255, 224, 110)),
 ]
 
 
@@ -105,26 +105,23 @@ class Art:
         N, r = normals(P), np.linspace(w / 2, .25, n)[:, None]
         self.poly([*(P + N * r), *(P - N * r)[::-1]], ramp, line=.8)
 
-    def stream(self, pts, w, ramp, tip=9, tongues=()):
-        """Dải sáng mảnh bay theo gió: cam ở gốc sang vàng, đầu là ngọn lửa ba lưỡi. tongues: chỗ mọc thêm lưỡi lửa nhỏ."""
-        P = spline(pts, 120)
-        N, t = normals(P), np.linspace(0, 1, 120)
-        r = w / 2 * (.72 + .28 * np.sin(t * 9 + 1)) * np.minimum(1, t * 10 + .4)
-        self.ink(self.mask([*(P + N * r[:, None]), *(P - N * r[:, None])[::-1]]), .8)
-        for i in range(119):
-            c = ramp[1 if t[i] < .22 else 2 if t[i] < .8 else 1]
-            self.flat([P[i] + N[i] * r[i], P[i + 1] + N[i + 1] * r[i + 1], P[i + 1] - N[i + 1] * r[i + 1], P[i] - N[i] * r[i]], c)
-        m = [*(P + N * r[:, None] * .1), *(P - N * r[:, None] * .75)[::-1]]
-        self.flat(m[8:-8], ramp[3] if w > 3.4 else ramp[2])
-        for q in tongues:
-            i = int(q * 119)
-            T = np.array([N[i, 1], -N[i, 0]])
-            self.poly([P[i] - T * 3, P[i] + N[i] * 6 + T * 5, P[i] + T * 3, P[i] - N[i] * 4 + T * 6], ramp, line=.7)
-        a = np.arctan2(*(P[-1] - P[-6])[::-1])
-        at = lambda d, L: P[-1] + np.array([np.cos(a + d), np.sin(a + d)]) * L
-        if tip:
-            self.poly([at(2.4, tip * .35), at(1.25, tip * .7), at(.95, tip * 1.25), at(.45, tip * .85), at(.12, tip * 1.9), at(-.42, tip * .9), at(-1.2, tip * .5), at(-2.4, tip * .35)], ramp, line=.8)
-            self.poly([at(1.6, tip * .15), at(.4, tip * .55), at(.12, tip * 1.2), at(-.5, tip * .5), at(-1.6, tip * .15)], ramp[2:], line=0)
+    def stream(self, pts, w, ramp, tip=9, leaf=None):
+        """Dải sáng cong dài: màu chuyển êm vàng, cam rồi lại vàng, lõi sáng chạy giữa, cuối dải là chiếc lá lửa."""
+        P = spline(pts, 160)
+        N, t = normals(P), np.linspace(0, 1, 160)
+        r = w / 2 * (.6 + .5 * np.sin(np.pi * np.minimum(1, t * 1.15)) ** .7)
+        self.ink(self.mask([*(P + N * r[:, None]), *(P - N * r[:, None])[::-1]]), .7)
+        mixed = lambda q: ramp[2] + (ramp[1] - ramp[2]) * (.5 - .5 * np.cos(q * 4 * np.pi))
+        for i in range(159):
+            self.flat([P[i] + N[i] * r[i], P[i + 1] + N[i + 1] * r[i + 1], P[i + 1] - N[i + 1] * r[i + 1], P[i] - N[i] * r[i]], mixed(t[i]))
+        for i in range(12, 150):
+            if .5 - .5 * np.cos(t[i] * 4 * np.pi) < .55:
+                self.flat([P[i] + N[i] * r[i] * .5, P[i + 1] + N[i + 1] * r[i + 1] * .5, P[i + 1] - N[i + 1] * r[i + 1] * .3, P[i] - N[i] * r[i] * .3], ramp[3])
+        a = np.arctan2(*(P[-1] - P[-8])[::-1])
+        at = lambda u, v: P[-1] + np.array([np.cos(a) * u - np.sin(a) * v, np.sin(a) * u + np.cos(a) * v]) * tip
+        leaf = ramp if leaf is None else leaf
+        self.poly([at(-.1, 0), at(.35, .5), at(1, .62), at(2.2, .1), at(1.1, -.18), at(.4, -.3)], leaf, 40, line=.7)
+        self.poly([at(.1, -.05), at(.5, -.55), at(1.25, -.85), at(.95, -.3)], ramp[1:], 24, line=.7)
         return P
 
     def blade(self, x, y, ang, L, w, k, bend=.16):
@@ -304,9 +301,11 @@ def draw(e, b):
     if e > 2:
         halo(p, hx - 14, hy + 2, 34 if e == 3 else 31, e, k)
     # hai dải sáng dài từ sừng vắt ngang trời
+    lf = k['fin']
+    p.stream([(hx - 24, hy + 16), (-8, 131 + wv * .5), (-34, 122 - wv), (-60, 126 + wv), (-84, 146 - wv)], 4, G, 7, lf)
     if e:
-        p.stream([(hx - 26, hy + 20), (hx - 48, hy + 32 - wv), (-28, 120 + wv), (-44, 134 - wv), (-62, 122 + wv), (-74, 134), (-86, 128 + wv)], 3.4, G, 6 + e * .4, (.42, .74))
-    p.stream([(24, 40), (48, 50 + wv), (56, 34 - wv), (70, 24 + wv), (80, 38 - wv), (90, 30)], 3.4, G, 6.5, (.5,))
+        p.stream([(hx - 30, hy + 8), (-20, 116), (-50, 104 + wv), (-74, 112 - wv), (-84, 98 + wv)], 3.4, G, 6, lf)
+    p.stream([(24, 40), (46, 54 + wv), (62, 44), (68, 24 - wv), (85, 18 + wv)], 3.8, G, 6.5, lf)
     if e == 4:   # cánh ánh sao
         for i, a in enumerate((176, 160, 144, 128)):
             p.blade(-4, 84 + i * 4, a, 66 - i * 6, 9, k)
@@ -368,11 +367,11 @@ def draw(e, b):
     claw(p, 12, 76 + b, 1, k, 13)
     claw(p, -30, 26, -1, k, 11)
     # dải trước vắt qua thân xuống dưới
-    p.stream([(6, 92), (-16, 78 + wv), (-10, 58), (-26, 42 - wv), (-20, 24 + wv), (-40, 8), (-60, 18 + wv), (-78, 8), (-90, 16 + wv)], 3.6, G, 7 + e * .4, (.34, .68) if e else (.5,))
+    p.stream([(8, 94), (-14, 84 + wv), (-20, 60), (-12, 36 - wv), (-30, 12), (-62, 6 + wv), (-83, 22 - wv)], 4.2, G, 7, lf)
     J = head(p, k, e, hx, hy, b, 3 + b * 1.6)
     # râu sáng ở mép
     a, c = J([(37, 1)])[0], J([(33, -3)])[0]
-    p.stream([a, (a[0] + 7, a[1] + 14), (a[0] + 2, a[1] + 28 + wv), (a[0] + 10, a[1] + 38)], 2.6, G, 5)
+    p.stream([a, (a[0] + 11, a[1] + 8), (a[0] + 9, a[1] + 26 + wv), (a[0] + 17, a[1] + 42)], 3, G, 5, lf)
     return p.done()
 
 
