@@ -26,51 +26,61 @@ export async function openSave(text) {
 }
 
 export function startApp(engine) {
-  const box = document.getElementById('app'), $ = id => document.getElementById(id), offline = document.documentElement.dataset.offline;
-  if (!box?.showModal || !offline || !('serviceWorker' in navigator)) return;   // chạy thử tại máy hoặc nhúng trong trang khác
+  const box = document.getElementById('app'), $ = id => document.getElementById(id), { offline, native } = document.documentElement.dataset;
+  if (native) window.gameBack = () => {   // nút Back của app Android; false thì ra ngoài
+    if (box?.open) box.close();
+    else if (engine.top instanceof TitleState && !engine.top.picking) return false;
+    else engine.send('key', 'cancel');
+    return true;
+  };
+  if (!box?.showModal || (!native && (!offline || !('serviceWorker' in navigator)))) return;   // chạy thử tại máy hoặc nhúng trong trang khác
   let prompt = null, reg = null, left = null, armed = false;
-  engine.app = { label: () => (installed() ? 'CHUYỂN VÁN' : 'CÀI GAME'), open };
+  engine.app = { label: () => (native || installed() ? 'CHUYỂN VÁN' : 'CÀI GAME'), open };
 
   // ---------------------------------------------------------- chơi khi mất mạng
   const state = text => { $('app-state').textContent = text; };
-  const tell = msg => navigator.serviceWorker.ready.then(r => r.active?.postMessage(msg));
+  const tell = msg => (native ? null : navigator.serviceWorker.ready.then(r => r.active?.postMessage(msg)));
   function full() { $('app-full').hidden = true; state('Đang tải để chơi khi mất mạng: 0%'); tell('full'); }
-  navigator.serviceWorker.addEventListener('message', ({ data }) => {
-    if (data.k !== undefined) state(`Đang tải để chơi khi mất mạng: ${Math.floor(data.k * 100)}%`);
-    if (data.fail) { state('Tải dở dang vì mạng yếu. Bấm để tải tiếp.'); $('app-full').hidden = false; }
-    if (data.left === undefined) return;
-    left = data.left;
-    $('app-full').hidden = !left;
-    state(left ? 'Muốn chơi khi mất mạng thì tải trọn game về máy.' : 'Đã tải xong, mất mạng vẫn chơi được.');
-    if (left && installed() && !full.done) { full.done = true; full(); }
-  });
-  // Bản mới tải xong thì đợi tới màn hình đầu mới đổi, không cắt ngang trận đang đánh
-  let fresh = false;
-  const had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && fresh) location.reload(); });
-  setInterval(() => {
-    if (!reg?.waiting || fresh || box.open || !(engine.top instanceof TitleState) || engine.top.picking) return;
-    fresh = true;
-    reg.waiting.postMessage('skip');
-  }, 1500);
-  navigator.serviceWorker.register(offline).then(r => { reg = r; tell('left'); }, () => { state('Trình duyệt này không cho lưu game để chơi khi mất mạng.'); $('app-full').hidden = true; });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) reg?.update().catch(() => {}); });
-  if (installed()) navigator.storage?.persist?.().catch(() => {});
+  if (native) { state('Trọn game nằm trong app, không cần mạng.'); $('app-full').hidden = true; } else watch();
+  function watch() {
+    navigator.serviceWorker.addEventListener('message', ({ data }) => {
+      if (data.k !== undefined) state(`Đang tải để chơi khi mất mạng: ${Math.floor(data.k * 100)}%`);
+      if (data.fail) { state('Tải dở dang vì mạng yếu. Bấm để tải tiếp.'); $('app-full').hidden = false; }
+      if (data.left === undefined) return;
+      left = data.left;
+      $('app-full').hidden = !left;
+      state(left ? 'Muốn chơi khi mất mạng thì tải trọn game về máy.' : 'Đã tải xong, mất mạng vẫn chơi được.');
+      if (left && installed() && !full.done) { full.done = true; full(); }
+    });
+    // Bản mới tải xong thì đợi tới màn hình đầu mới đổi, không cắt ngang trận đang đánh
+    let fresh = false;
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && fresh) location.reload(); });
+    setInterval(() => {
+      if (!reg?.waiting || fresh || box.open || !(engine.top instanceof TitleState) || engine.top.picking) return;
+      fresh = true;
+      reg.waiting.postMessage('skip');
+    }, 1500);
+    navigator.serviceWorker.register(offline).then(r => { reg = r; tell('left'); }, () => { state('Trình duyệt này không cho lưu game để chơi khi mất mạng.'); $('app-full').hidden = true; });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg?.update().catch(() => {}); });
+    if (installed()) navigator.storage?.persist?.().catch(() => {});
+  }
 
   // ---------------------------------------------------------- cài đặt
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; paint(); });
   addEventListener('appinstalled', () => { prompt = null; full(); paint(); });
   function paint() {
-    const inApp = installed();
+    const inApp = !!native || installed();
     $('app-title').textContent = inApp ? 'Ải Sương trên máy' : 'Cài Ải Sương';
     $('app-install').hidden = inApp || !prompt;
+    $('app-apk').hidden = true || inApp || !/Android/.test(navigator.userAgent);
     $('app-steps').hidden = inApp || !!prompt;
     $('app-steps').textContent = apple()
       ? 'iPhone, iPad: mở trang này bằng Safari, bấm nút Chia sẻ (ô vuông có mũi tên lên), chọn "Thêm vào Màn hình chính", rồi bấm "Thêm".'
       : 'Mở menu của trình duyệt (dấu ba chấm), chọn "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính".';
     $('app-move').textContent = apple()
       ? inApp ? 'Đang chơi dở trong Safari? Ở đó bấm Chép ván, rồi dán vào đây và bấm Nạp ván.' : 'Game cài ra màn hình chính có chỗ lưu riêng. Chép ván ở đây, rồi vào mục này trong game vừa cài để dán.'
-      : 'Đổi sang máy khác? Chép ván ở đây, rồi vào mục này trên máy mới để dán.';
+      : native ? 'Đang chơi dở trên web? Ở đó vào CÀI GAME, bấm Chép ván, rồi dán vào đây và bấm Nạp ván.' : 'Đổi sang máy khác? Chép ván ở đây, rồi vào mục này trên máy mới để dán.';
     $('app-screen').hidden = inApp || !document.documentElement.requestFullscreen;
   }
   function open() { paint(); armed = false; $('app-load').textContent = 'Nạp ván'; $('app-note').textContent = ''; $('app-code').value = ''; if (left !== 0) tell('left'); box.showModal(); }
@@ -98,7 +108,7 @@ export function startApp(engine) {
   for (const type of ['keydown', 'keyup']) box.addEventListener(type, e => e.stopPropagation());   // gõ chữ trong hộp thì game không nghe
 
   // ---------------------------------------------------------- nút Back của Android: lùi trong game, không thoát ngay
-  if (installed() && !apple()) {
+  if (!native && installed() && !apple()) {
     let trapped = false;
     addEventListener('pointerup', () => { if (!trapped) { trapped = true; history.pushState({ game: 1 }, ''); } });
     addEventListener('popstate', () => { trapped = false; if (box.open) box.close(); else engine.send('key', 'cancel'); });

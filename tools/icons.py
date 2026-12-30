@@ -23,3 +23,6 @@ def icon(size, pad):
     return g.convert('RGB')
 for name, size, pad in [('icon-192', 192, 4), ('icon-512', 512, 4), ('maskable-512', 512, 12), ('apple-180', 180, 4)]:
     icon(size, pad).save(f'{ROOT}/assets/icon/{name}.png', optimize=True)
+# App Android: hình vuông cho máy cũ, và nền đầy đủ để máy mới tự cắt tròn (chỉ hai phần ba ở giữa được thấy)
+icon(192, 4).save(f'{ROOT}/android/res/mipmap-nodpi/ic_launcher.png', optimize=True)
+icon(432, 17).save(f'{ROOT}/android/res/drawable-nodpi/icon_full.png', optimize=True)

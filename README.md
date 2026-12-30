@@ -54,6 +54,7 @@ tools/beasts.py            sói và trụ bắn
 tools/era/                 mã vẽ các dáng, quân địch và biểu tượng thời đại
 tests/rules.test.js        kiểm thử luật; story.test.js: thế, phái, truyện; plays0..3: máy tự chơi từng chương; bot.js là máy tự chơi
 src/app.js                 cài lên điện thoại, chơi khi mất mạng, tự cập nhật, chép và nạp ván; tools/sw.js giữ tệp trong máy, tools/build.mjs dựng thư mục đưa lên web
+android/                   vỏ app Android (WebView, trọn game nằm trong app); tools/apk.sh đóng gói và ký, .github/workflows/apk-test.yml cài thử lên máy giả lập
 tools/icons.py             biểu tượng ứng dụng
 tests/balance.js           đo độ khó khi chơi nối tiếp cả truyện: node tests/balance.js
 ```

@@ -45,9 +45,10 @@ main{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0
 #app h2:focus{outline:none}
 #app h2{margin:0 0 10px;font-size:20px;color:#ffe14a}
 #app p{margin:10px 0}
+#app a{display:block;padding:10px;margin-top:8px;text-align:center;font:600 16px system-ui,sans-serif;color:#ffe9a8;border:1px solid #c9a23c;border-radius:9px}
 #app button{display:block;width:100%;min-height:46px;margin-top:8px;font:600 16px system-ui,sans-serif;color:#eef2ff;background:#2b3a78;border:1px solid #5a6fc0;border-radius:9px}
 #app button.main{background:#c9a23c;color:#141824;border-color:#ffe08a}
-#app button:focus-visible,#app textarea:focus-visible{outline:3px solid #ffe14a;outline-offset:1px}
+#app a:focus-visible,#app button:focus-visible,#app textarea:focus-visible{outline:3px solid #ffe14a;outline-offset:1px}
 #app textarea{width:100%;font:16px/1.3 ui-monospace,monospace;color:#eef2ff;background:#0b1230;border:1px solid #5a6fc0;border-radius:8px;padding:8px;resize:none}
 #app .row{display:flex;gap:8px}
 #app textarea+.row button{margin-top:4px}

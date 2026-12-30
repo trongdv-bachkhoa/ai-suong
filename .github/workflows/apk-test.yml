@@ -1,0 +1,29 @@
+# Cài APK của một bản phát hành lên Android giả lập, chơi thử vài bước và chụp màn hình. Chạy tay từ mục Actions.
+name: APK
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Bản phát hành cần thử
+        required: true
+
+permissions:
+  contents: write   # đọc được bản nháp và gắn ảnh chụp vào đó
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      API: ${{ matrix.api }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: gh release download "$TAG" --pattern ai-suong.apk
+      - run: bash tools/apk-test.sh
+      - if: always()
+        run: gh release upload "$TAG" shot-*.png --clobber
