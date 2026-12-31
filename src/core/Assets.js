@@ -1,4 +1,5 @@
 // Nạp manifest + atlas, vẽ sprite theo tên. Tên giống hệt tên file trong assets/sliced/.
+import { RELIC_IDS } from '../data/relics.js';
 import { PET_IDS } from '../data/pets.js';
 import { classOf, stanceOf, styleKey, isRisen, isPromoted } from './Unit.js';
 import { BOSSES } from '../data/bosses.js';
@@ -45,7 +46,7 @@ export function eraRows(e) {
 export const OWN_LOOKS = [['mai', 'dragon', '#ffb830'], ['mistking', 'mage_red', '#9a78ff', '#14102c'], ['thread', 'spirit', '#ff70b8'], ['page', 'watcher', '#f0d8a0', '#302a18'], ['moondragon', 'wyrm', '#a8c8ff', '#283858']];
 
 /** Quân Phần 3 mượn hình: thần thú tổ là [tướng, dáng thời đại], bầy hóa dại là hàng trong foebeasts.png, thu nhỏ lại. */
-export const BEAST_LOOKS = { wildtiger: ['rina', 3], wildelephant: ['boren', 2], wildeagle: ['dean', 3], wildserpent: ['silke', 3], wildqilin: ['lucas', 3], wildphoenix: ['mai', 3], wildturtle: ['mistking', 3], wilddragon: ['accor', 2] };
+export const BEAST_LOOKS = { wildtiger: ['rina', 3], wildelephant: ['boren', 2], wildeagle: ['dean', 3], wildserpent: ['silke', 3], wildqilin: ['lucas', 3], wildphoenix: ['mai', 3], wildturtle: ['mistking', 3], wilddragon: ['accor', 2], goldturtle: ['mistking', 1], ogre: ['silke', 2], nightbird: ['mai', 0] };
 const PACK_LOOKS = { packwolf: 8, packfox: 0, packturtle: 9, packdragon: 10, packbird: 1, packmist: 4 };
 const POSES = { hurt_0: 0, recover_0: 1, idle_0: 0, idle_1: 1, idle_2: 0, idle_3: 1, run_0: 1, atk_0: 0, atk_1: 1, atk_2: 1, atk_3: 1, atk_4: 0, raise_0: 1 };
 
@@ -61,11 +62,12 @@ export class Assets {
     a.atlas = await loadImage(root + a.manifest.atlas);
     a.tinted = new Map();
     a.root = root;
-    const [pets, divine, divine2, dragon, wild, ride, mounts, foebeasts] = await Promise.all(['pets', 'divine', 'divine2', 'dragon', 'wild', 'ride', 'mounts', 'era/foebeasts'].map(n => loadImage(`${root}assets/${n}.png`)));
-    a.sheets = { pets, divine, divine2, dragon, wild, ride, mounts, foebeasts };
+    const [pets, divine, divine2, dragon, wild, ride, mounts, relics, foebeasts] = await Promise.all(['pets', 'divine', 'divine2', 'dragon', 'wild', 'ride', 'mounts', 'relics', 'era/foebeasts'].map(n => loadImage(`${root}assets/${n}.png`)));
+    a.sheets = { pets, divine, divine2, dragon, wild, ride, mounts, relics, foebeasts };
     for (let i = 0; i < foebeasts.height / 146; i++) for (const f of [0, 1]) a.manifest.sprites[`foebeast_${i}_${f}`] = { sheet: 'foebeasts', x: f * 180, y: i * 146, w: 180, h: 146, fw: 180, fh: 142, ox: 0, oy: 0 };
     a.cutPets();
     a.cutDivine();
+    a.cutRelics();
     a.castBeasts();
     for (const [who, from, col, glow] of OWN_LOOKS) a.dress(who, from, col, glow);
     return a;
@@ -77,6 +79,10 @@ export class Assets {
       ['idle_0', 'idle_1', 'atk_0'].forEach((n, f) => put(`pet_${id}_${stage}_${n}`, (s * 3 + f) * W, r * H, W, H, 4));
       for (const f of [0, 1]) put(`petmap_${id}_${stage}_${f}`, W * 9 + (s * 2 + f) * M, r * H, M, M, 2);
     }));
+  }
+  /** Thần khí do tools/relics.py vẽ: mỗi hàng một món, năm dáng cỡ lớn, cỡ bay sau lưng, cỡ biểu tượng. Tâm của món ở giữa ô. */
+  cutRelics() {
+    RELIC_IDS.forEach((id, r) => { for (let i = 0; i < 5; i++) for (const [kind, x, w, h] of [['relic', i * 116, 116, 146], ['relicmid', 580 + i * 60, 60, 76], ['relicmap', 880 + i * 34, 34, 42]]) this.manifest.sprites[`${kind}_${id}_${i}`] = { sheet: 'relics', x, y: r * 146, w, h, fw: w, fh: h, ox: 0, oy: 0 }; });
   }
   /** Hai tấm thần thú do tools/divine.py vẽ (tấm sau là ba con của Phần 2), rồi rồng mới của Accor do tools/dragon.py vẽ và chín con dữ do tools/wild.py vẽ, đè lên con cũ: mỗi hàng một con, năm thời đại x hai nhịp, hình lớn rồi hình bản đồ. */
   cutDivine() {

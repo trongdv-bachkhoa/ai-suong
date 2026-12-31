@@ -3,6 +3,7 @@
 import * as F from './fx.js';
 import { ULT, ACTING } from './late.js';
 import { ACT, ROYAL } from './acts.js';
+import { RELIC } from './relic.js';
 import { combo } from './combos.js';
 
 const { S, W, H, GY, FR, clamp, min, max, abs, floor, rnd, pick, PI } = F;
@@ -55,8 +56,11 @@ export class Stage {
     const king = hero === 'young' && ['battle_era5_accor_up', 'battle_era5_accor'].find(k => assets.has(`${k}_idle_0`));   // chính mình của mười năm sau
     S.kingImg = king ? { frames: this.frames(king), flip: false } : null;
     S.foeImg = { frames: this.frames(foeSet, true), flip: true, tone: foeTone };
+    // vẽ thần khí giữa hoạt cảnh: tâm (x, y), góc quay, phóng; ghost là màu phủ
+    S.relic = (x, y, rot = 0, k = 1, a = 1, ghost = null) => { const { ctx } = this.engine; ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingEnabled = false; ctx.translate(floor(x), floor(y)); ctx.rotate(rot); ctx.scale(k, k); assets.draw(ctx, `relic_${hero}_${show.relic?.form || 0}`, -58, -73, { mode: ghost }); ctx.restore(); };
+    S.relicCol = show.relic?.col;
     this.words = [];
-    const plan = show.kind === 'ult' ? ULT[hero][era].dmg : show.kind === 'combo' ? 100 : show.stance ? 30 : ACT_TOTAL[hero][era], share = show.kind === 'act' ? 1 : .62;
+    const plan = show.kind === 'ult' ? ULT[hero][era].dmg : show.kind === 'combo' ? 100 : show.kind === 'relic' ? 60 : show.stance ? 30 : ACT_TOTAL[hero][era], share = show.kind === 'act' ? 1 : .62;
     let seen = 0, dealt = 0;
     S.onHit = (n, big) => {
       if (miss) { S.foe.white = S.foe.shake = 0; if (!seen++) onHit(0, false); return; }
@@ -69,7 +73,7 @@ export class Stage {
     F.use(this.engine.ctx, this.actor.bind(this));
     this.on = true;
     F.at(10, () => {
-      const d = show.kind === 'ult' ? ULT[hero][era].run() : show.kind === 'combo' ? combo(show.stance, show.element) : show.stance ? ROYAL[show.stance]() : ACT[hero][era]();
+      const d = show.kind === 'ult' ? ULT[hero][era].run() : show.kind === 'combo' ? combo(show.stance, show.element) : show.kind === 'relic' ? RELIC[hero]() : show.stance ? ROYAL[show.stance]() : ACT[hero][era]();
       if (show.kind === 'ult') for (const [t, n, ms] of ACTING[hero][era]) F.at(t, () => F.pose(n, ms));
       F.at(d + 120, () => { if (dealt < total && !miss) onHit(total - dealt, false); this.on = S.busy = false; this.done(); });
     });

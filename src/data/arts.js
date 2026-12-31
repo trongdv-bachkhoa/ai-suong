@@ -1,6 +1,7 @@
 // Sáu chiêu của mỗi môn phái. Chiêu đầu là luật gốc của phái (data/sects.js), năm chiêu sau mở dần theo số lần làm nhiệm vụ.
 // Ba loại: pass (tự có tác dụng), hit (đòn đánh, bật bằng Q khi ngắm), field (nút trên bản đồ).
 // note tối đa 70 chữ. Người theo phái phụ chỉ dùng được hai chiêu đầu.
+import { RELICS } from './relics.js';
 import { DIVINE } from './divine.js';
 import { FUSIONS } from './fusions.js';
 export const UNLOCK = [0, 2, 6, 11, 18, 26];
@@ -178,5 +179,5 @@ export const ARTS = {
     field('SƯƠNG NUỐT', 'Địch trong 3 ô mất máu, bị chậm và TRÚNG -20.', { r: 3, foe: { hurt: 0.5, chill: true, boon: { hit: -20 } } }, 1),
   ],
 };
-/** Chiêu theo mã 'phái:số', 'divine:tướng', 'fuse:tướng', 'ride:tướng' (chiêu khi đang cưỡi thần thú), hoặc null. */
-export const artOf = id => { const [sect, i] = String(id).split(':'); if (sect === 'divine' && DIVINE[i]) return { kind: 'field', uses: 1, ...DIVINE[i].art, id, col: DIVINE[i].col, divine: i }; if (sect === 'ride' && DIVINE[i]?.ride) return { kind: 'field', uses: 1, ...DIVINE[i].ride, id, ride: i }; if (sect === 'fuse' && FUSIONS[i]) return { ...FUSIONS[i].art, id, col: DIVINE[i].col, fuse: i }; const a = i && ARTS[sect]?.[i]; return a ? { ...a, id, sect, i: +i } : null; };
+/** Chiêu theo mã 'phái:số', 'divine:tướng', 'fuse:tướng', 'ride:tướng' (chiêu khi đang cưỡi thần thú), 'relic:tướng' (chiêu thần khí), hoặc null. */
+export const artOf = id => { const [sect, i] = String(id).split(':'); if (sect === 'divine' && DIVINE[i]) return { kind: 'field', uses: 1, ...DIVINE[i].art, id, col: DIVINE[i].col, divine: i }; if (sect === 'ride' && DIVINE[i]?.ride) return { kind: 'field', uses: 1, ...DIVINE[i].ride, id, ride: i }; if (sect === 'fuse' && FUSIONS[i]) return { ...FUSIONS[i].art, id, col: DIVINE[i].col, fuse: i }; if (sect === 'relic' && RELICS[i]) return { ...RELICS[i].art, id, col: RELICS[i].col, relic: i }; const a = i && ARTS[sect]?.[i]; return a ? { ...a, id, sect, i: +i } : null; };

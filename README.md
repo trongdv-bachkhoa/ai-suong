@@ -35,6 +35,7 @@ src/data/drills.js         chiêu của từng loại lính
 src/data/foes.js           quân địch và vũ khí của các chương sau
 src/data/endings.js        bảy cái kết: ba của Phần 1, hai của Phần 2, hai của Phần 3
 src/data/divine.js         mười thần thú, năm hình dạng theo thời đại (ba tướng Phần 2 lớn theo màn, xem `grow`); hình ở assets/divine.png và divine2.png do tools/divine.py vẽ, chín con dữ ở wild.png do tools/wild.py, rồng chở Accor (`ride`: bay, phun lửa) ở ride.png do tools/ride.py, rồng của Accor ở dragon.png do tools/dragon.py vẽ; cảnh ở states/VowState.js, DescendState.js, DivineState.js
+src/data/relics.js         mười thần khí, năm dáng, sức cộng, chiêu; hình ở assets/relics.png do tools/relics.py vẽ, hoạt cảnh ở src/show/relic.js
 src/data/fusions.js        hợp thể tướng với thần thú trong ba lượt, chiêu riêng; hình ở assets/era/f1..f5.png do tools/era/fusesheet.py vẽ, của ba tướng Phần 2 ở late_*.png do tools/era/late.py vẽ (gồm cả áo thăng bậc); cảnh ở states/FuseState.js
 src/data/duels.js          thú khổng lồ của trùm (hình ở assets/era/foebeasts.png do tools/foebeasts.py vẽ); luật đấu ở core/Duel.js, cảnh ở states/DuelState.js
 src/data/allies.js         trợ tướng: chín trùm thu nhận được, sức riêng, chuyện trò; trại dùng states/AllyState.js
@@ -82,6 +83,7 @@ Cảnh `scene_chapel`, `scene_ship` đã sửa tay sau khi cắt; chạy `slice_
 
 - Truyện 40 chương, 9 phần; chương 21 tới 30 là Phần 2 (`maps/part6.js`, `part7.js`): năm thời đại trộn vào nhau, thêm Accor trẻ, Mai, Varkas trẻ, trận cuối đánh khổng lồ `titan6`. Chương 31 tới 40 là Phần 3 (`maps/part8.js`, `part9.js`): bầy thú hóa dại, chín thần thú tổ, trận cuối đánh `titan7`; hình địch mượn từ thần thú và thú của trùm, khai ở `BEAST_LOOKS`, `PACK_LOOKS` trong Assets.js. Xong chương 20, 30 thì chọn kết rồi đi tiếp luôn. Đầu các chương 6, 10, 13, 17 là thời đại mới: cả đội đổi hình, lò rèn tự đổi vũ khí (`reforge`), chiếu bằng `EraState`.
 - Cưỡi thần thú: mỗi con khai ở `ride` trong `data/divine.js` (kiểu đi `move` ở cuối `data/terrain.js`, chiêu, sức cộng); hình ở assets/ride.png (rồng, `tools/ride.py`) và mounts.png (chín con kia, `tools/mounts.py`), chỗ ngồi ở `SEATS` trong Assets.js, hoạt cảnh `RIDE_...` trong `show/acts.js`.
+- Thần khí: mỗi tướng một nhiệm vụ riêng (`data/maps/trials.js`, vào và về trại ở `core/Trial.js`, màn hình `RelicState.js`). Mở khi thần thú đã quy phục, đi ba người, thua không mất gì. Chiêu thần khí nghỉ `RELIC_REST` lượt. Hai kiểu thắng thêm: `hold`, `gather`.
 - Sức địch từng chương nằm ở `FORCE` trong `maps/kit.js`, chỉnh theo máy tự chơi; địch còn tự nhích theo cấp trung bình của đội.
 - `choice` sau trận ghi vào `state.story`; `when` của người chơi và `endingsOf` đọc từ đó. Tha cả ba người thì mở kết ẩn; kết GIỮ ẤN mở vòng lặp 2.
 - Thăng bậc: mỗi thời đại 2 đến 5 dùng Thuyết Ấn được một lần (`RISE_LEVEL`, `RISE_GAIN`, `RISE_TITLES` trong `data/eras.js`), ghi vào `u.rise`. Nút THĂNG BẬC ở trại lấy ấn có sẵn hoặc mua luôn (`World.rise`). Sang thời mới, người tụt cấp được kéo lên (`catchUp`).

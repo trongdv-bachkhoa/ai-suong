@@ -1,6 +1,7 @@
 // Tạo và thay đổi nhân vật. Không đụng tới màn hình nên chạy được trong Node.
 import { PETS, stageOf } from '../data/pets.js';
 import { DIVINE, beastOf } from '../data/divine.js';
+import { relicVal } from '../data/relics.js';
 import { fuseOf, fuseVal } from '../data/fusions.js';
 import { CLASSES, MAX_LEVEL, PROMOTE_LEVEL, BAG_SIZE } from '../data/classes.js';
 import { UNITS } from '../data/units.js';
@@ -64,9 +65,9 @@ const CASES = {
 /** Pet của u đang cộng bao nhiêu cho `key`. */
 export const petVal = (u, key) => (u.pet && u.team === 'player' && !u.guest ? PETS[u.pet.id].p[key]?.[stageOf(u.pet) - 1] || 0 : 0);
 const divineVal = (u, key) => { const b = beastOf(u); return b?.p[key]?.[b.form] || 0; };
-/** Tổng số cộng thêm từ nội công của phái, thần thú, hợp thể, pet, đồ mặc và trợ lực tạm thời (u.boon). */
+/** Tổng số cộng thêm từ nội công của phái, thần thú, thần khí, hợp thể, pet, đồ mặc và trợ lực tạm thời (u.boon). */
 export function perk(u, key, foe = null, first = false) {
-  let n = (u.boon?.[key] || 0) + (u.edge?.[key] || 0) + petVal(u, key) + divineVal(u, key) + fuseVal(fuseOf(u), key) + gearVal(u, key) + (u.ride && DIVINE[u.defId].ride.p?.[key] || 0);
+  let n = (u.boon?.[key] || 0) + (u.edge?.[key] || 0) + petVal(u, key) + divineVal(u, key) + fuseVal(fuseOf(u), key) + gearVal(u, key) + relicVal(u, key) + (u.ride && DIVINE[u.defId].ride.p?.[key] || 0);
   if (u.team !== 'player' || u.guest || !(u.sect || u.sect2)) return n;
   for (const id of artsOf(u)) { const a = artOf(id); if (a.kind === 'pass' && a.p[key] && (!a.when || CASES[a.when](u, foe, first))) n += a.p[key]; }
   return n;
@@ -271,7 +272,7 @@ export function gainExp(u, amount, rng) {
 }
 
 /** Xóa mọi trạng thái chỉ có trong một trận. */
-export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'fused', 'summoned', 'used', 'venom', 'watch', 'leap', 'ghost', 'boon', 'edge', 'reborn', 'ride', 'breath']) delete u[k]; return u; }
+export function settle(u) { for (const k of ['chill', 'frozen', 'iced', 'fought', 'mounted', 'dash', 'demon', 'fused', 'summoned', 'used', 'venom', 'watch', 'leap', 'ghost', 'boon', 'edge', 'reborn', 'ride', 'breath', 'cool']) delete u[k]; return u; }
 /** Món đồ của thời đại `era` cho từng tướng; đồ cũ cùng loại được đem ra lò rèn đổi lấy. */
 export function reforge(u, era) {
   const kit = (ERA_ARMS[u.defId] || [])[era - 2] || [], old = new Set((ERA_ARMS[u.defId] || []).flat()), out = [], swaps = [];

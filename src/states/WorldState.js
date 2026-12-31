@@ -25,6 +25,8 @@ import { Choice } from './Choice.js';
 import { ascend, faceOf, titleOf, nextRise } from '../core/Unit.js';
 import { GearState } from './GearState.js';
 import { HuntState } from './HuntState.js';
+import { RelicState } from './RelicState.js';
+import { questsOf, questReady, setOut } from '../core/Trial.js';
 import { World } from '../core/World.js';
 import { depart, preyOf } from '../core/Titan.js';
 import { TitleState } from './TitleState.js';
@@ -34,7 +36,7 @@ const PANEL_Y = 233;
 /** Màn hình đúng với chỗ ván chơi đang dừng: ở trại hay trong trận. */
 export function resume(world) {
   const { hunting } = world.state;
-  if (hunting) {   // đang đánh dở trận săn khổng lồ
+  if (hunting) {   // đang đánh dở trận săn khổng lồ hoặc nhiệm vụ thần khí
     delete world.state.hunting;
     const h = new World(hunting);
     h.home = world.state;
@@ -92,6 +94,7 @@ export class WorldState {
     this.menu = new Menu(engine.assets, [
       ...(ready ? [{ label: `THĂNG BẬC (${ready})`, value: 'rise' }] : []),
       { label: 'TIẾN QUÂN', value: 'march' }, { label: 'CỬA HÀNG', value: 'shop' }, { label: 'TÚI & KHO', value: 'bag' }, { label: `TRANG BỊ${world.state.fresh_gear ? ' (!)' : ''}`, value: 'gear' }, { label: 'LÒ RÈN', value: 'forge' }, ...(world.state.chapter !== 'chapter1' ? [{ label: `KHỔNG LỒ${preyOf(world).some(p => p.open && !p.kills) ? ' (!)' : ''}`, value: 'hunt' }] : []),
+      ...(questsOf(world).some(q => q.open || q.done) ? [{ label: `THẦN KHÍ${questReady(world) ? ' (!)' : ''}`, value: 'relic' }] : []),
       ...(this.friends().length ? [{ label: `ĐỒNG HÀNH${world.untold().length ? ` (${world.untold().length})` : ''}`, value: 'friends' }] : []),
       { label: 'HỆ & PHÁI', value: 'element' }, ...(world.hasTown() ? [{ label: 'KINH THÀNH', value: 'town' }] : []),
       { label: 'CÁCH CHƠI', value: 'help' }, { label: 'MÀN HÌNH ĐẦU', value: 'title' },
@@ -148,6 +151,7 @@ export class WorldState {
     if (v === 'friends') { this.menu = new Menu(engine.assets, [...this.friends(), { label: 'QUAY LẠI', value: 'back' }], 136, 233, { width: 102 }); this.menu.sub = true; return; }
     if (v === 'back') return this.openMenu();
     if (v === 'hunt') return engine.open(new HuntState(world)).then(id => { if (id) { world.state.camp = 'set'; engine.reset(new MapState(depart(world, id, World))); } else this.openMenu(); });
+    if (v === 'relic') return engine.open(new RelicState(world)).then(id => { if (id) { world.state.camp = 'set'; engine.reset(new MapState(setOut(world, id, World))); } else this.openMenu(); });
     if (v === 'gear') return engine.open(new GearState(world, () => this.save())).then(() => { this.save(); this.openMenu(); });
     if (v === 'forge') return engine.open(new ForgeState(world, () => this.save()));
     if (v === 'town') return engine.open(new TownState(world, () => this.save()));

@@ -103,6 +103,16 @@ export function comeHome(h, won, World) {
   const home = h.home, id = h.chapter.hunt;
   delete home.hunting;
   if (!won) return { world: new World(home), prize: null };
+  bringBack(h, home);
+  const kills = home.slain?.[id] || 0, prize = PRIZE[Math.min(1, kills)];
+  Object.assign(home, { gold: h.state.gold + prize.gold, ore: h.state.ore + prize.ore });
+  (home.hunted = home.hunted || {})[id] = home.chapter;
+  (home.slain = home.slain || {})[id] = kills + 1;
+  const world = new World(home), gear = dropOf(world, id);
+  return { world, prize: { ...prize, first: !kills, gear } };
+}
+/** Đi đánh riêng về: kinh nghiệm, đồ đạc và tình đồng đội của những người đã đi. */
+export function bringBack(h, home) {
   const us = [...h.state.units, ...(h.state.fallen || [])].filter(u => u.team === 'player' && !u.guest && !u.summoned);
   for (const u of us) {
     const old = home.units.find(o => o.defId === u.defId && o.team === 'player');
@@ -111,11 +121,6 @@ export function comeHome(h, won, World) {
     for (const k of ['level', 'exp', 'stats', 'lore', 'bag', 'pet', 'news']) if (u[k] !== undefined) old[k] = u[k];
     old.hp = old.stats.hp;
   }
-  const kills = home.slain?.[id] || 0, prize = PRIZE[Math.min(1, kills)];
-  Object.assign(home, { stash: h.state.stash, bonds: h.state.bonds, told: h.state.told, gold: h.state.gold + prize.gold, ore: h.state.ore + prize.ore });
-  (home.hunted = home.hunted || {})[id] = home.chapter;
-  (home.slain = home.slain || {})[id] = kills + 1;
+  Object.assign(home, { stash: h.state.stash, bonds: h.state.bonds, told: h.state.told });
   delete home.warmed;
-  const world = new World(home), gear = dropOf(world, id);
-  return { world, prize: { ...prize, first: !kills, gear } };
 }

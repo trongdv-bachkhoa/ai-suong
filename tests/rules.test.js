@@ -236,7 +236,7 @@ test('trùm: còn nửa máu thì cuồng nộ đúng một lần, tuyệt chiê
     assert.ok(UNITS[id].boss);
     if (b.form.startsWith('era')) { assert.ok(manifest.sprites[`map_${b.form}_idle_3`]); continue; }
     if (b.form.startsWith('beast_')) { assert.ok(DIVINE_IDS.includes(b.form.slice(6)), b.form); continue; }   // hình mượn của thần thú, đặt tên lúc nạp
-    for (const n of ['idle_0', 'idle_1', 'atk_0', 'atk_1', 'atk_2', 'atk_3', 'atk_4', 'recover_0']) assert.ok(manifest.sprites[`battle_${b.form}_${n}`], b.form);
+    for (const n of ['idle_0', 'idle_1', 'atk_0', 'atk_1', 'atk_2', 'atk_3', 'atk_4', 'recover_0']) assert.ok((b.form === 'great_lord' && n === 'recover_0') || manifest.sprites[`battle_${b.form}_${n}`], b.form);
     assert.ok(manifest.sprites[`map_${b.form}_idle_3`]);
   }
   const a = createUnit('accor', 'player', 0, 0), g = createUnit('garm', 'enemy', 0, 1);

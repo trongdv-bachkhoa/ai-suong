@@ -4,6 +4,8 @@ import { guard, breakArms, regrow, threaten, strike, inQuake } from './Titan.js'
 import { STAGES, nextChapter } from '../data/maps/index.js';
 import { floorStage } from '../data/maps/tower.js';
 import { realmStage } from '../data/maps/realm.js';
+import { trialStage } from '../data/maps/trials.js';
+import { RELIC_REST, relicOf } from '../data/relics.js';
 import { HARD } from '../data/bosses.js';
 import { UNITS } from '../data/units.js';
 import { ITEMS } from '../data/weapons.js';
@@ -51,7 +53,7 @@ const FIELD_LORE = 1;
 export class World {
   constructor(state) {
     this.state = state;
-    this.chapter = state.realm ? realmStage(state.realm) : state.tower ? floorStage(state.tower.floor, state.tower.seed) : STAGES[state.chapter];
+    this.chapter = state.trial ? trialStage(state.trial) : state.realm ? realmStage(state.realm) : state.tower ? floorStage(state.tower.floor, state.tower.seed) : STAGES[state.chapter];
     this.mapGrid();
     state.story = state.story || {};
     state.ore = state.ore ?? (this.chapter.gate ? 0 : ORE_PER_WIN * ORDER.indexOf(state.chapter));   // vào giữa truyện hoặc ván lưu cũ: coi như đã nhặt đủ
@@ -208,8 +210,8 @@ export class World {
     if (u.bag.length < BAG_SIZE && !(state.away || []).includes(u)) u.bag.push(newItem('sky_staff')); else (state.stash = state.stash || []).push(newItem('sky_staff'));
   }
   /** Dựng một màn. party: quân ta mang từ màn trước; bỏ trống thì tạo đội hình đủ cấp cho màn đó. */
-  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null, allies = null, town = null, tower = null, ore = null, bonds = null, told = null, realm = null } = {}) {
-    const free = !!(tower || realm), c = realm ? realmStage(realm) : tower ? floorStage(tower.floor, tower.seed) : STAGES[id], tale = !c.gate || free, units = [], used = new Set(), box = [...stash], forged = [];
+  static create(id = 'chapter1', seed = Date.now() >>> 0, { party = null, gold, hard = false, stash = [], story = {}, sects = null, loop = 0, kennel = null, allies = null, town = null, tower = null, ore = null, bonds = null, told = null, realm = null, trial = null } = {}) {
+    const free = !!(tower || realm), c = trial ? trialStage(trial) : realm ? realmStage(realm) : tower ? floorStage(tower.floor, tower.seed) : STAGES[id], tale = !c.gate || free, units = [], used = new Set(), box = [...stash], forged = [];
     let missing = 0;
     c.players.forEach((p, i) => {
       if (p.when && !p.when(story)) { missing++; return; }
@@ -253,9 +255,14 @@ export class World {
       const soft = units.filter(u => u.team === 'player' && !isPromoted(u)).length / (c.players.length - missing);
       for (const u of units) if (u.team === 'enemy') { const k = u.stats; k.atk = Math.round(k.atk - SOFT.atk * soft); k.def = Math.round(k.def - SOFT.def * soft); k.res = Math.round(k.res - SOFT.res * soft); k.skl = Math.round(k.skl - SOFT.skl * soft); u.hp = k.hp = Math.round(k.hp * (1 - SOFT.hp * soft)); }
     }
-    (c.guests || []).forEach(p => units.push({ ...createUnit(p.unit, 'player', p.x, p.y), uid: `guest:${p.unit}`, guest: true, still: true, acted: true, sect: null, element: null }));
+    (c.guests || []).forEach(p => {
+      const g = { ...createUnit(p.unit, 'player', p.x, p.y, trial ? c.partyLevel : 1), uid: `guest:${p.unit}`, guest: true, still: true, acted: true, sect: null, element: null };
+      for (const k in c.shelter || {}) g.stats[k] += c.shelter[k];
+      g.hp = g.stats.hp;
+      units.push(g);
+    });
     const state = { version: 2, chapter: id, seed, turn: 1, phase: 'player', gold: gold ?? c.gold, hard, done: {}, flags: {}, fallen: [], stash: box, elements: true, tome: true, ...(party ? { sky: true } : {}), beasts: true, camp: c.gate ? null : 'new', fresh: true, units,   // camp: đang ở bản đồ thế giới ('new' là chưa hành quân tới)
-      story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(allies ? { allies } : {}), ...(town ? { town } : {}), ...(tower ? { tower } : {}), ...(realm ? { realm } : {}), ...(ore === null ? {} : { ore }), ...(bonds ? { bonds, told: told || {} } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
+      story, sects: sects || learnedBy(id), away, extra, ...(kennel ? { kennel: spare } : {}), ...(allies ? { allies } : {}), ...(town ? { town } : {}), ...(tower ? { tower } : {}), ...(realm ? { realm } : {}), ...(trial ? { trial } : {}), ...(ore === null ? {} : { ore }), ...(bonds ? { bonds, told: told || {} } : {}), ...(loop ? { loop } : {}), ...(forged.length ? { forged } : {}) };
     state.land = stock(c, units);
     if (c.hunt) {
       state.armory = JSON.stringify(units.filter(u => ['left', 'right'].includes(u.titan)));
@@ -411,6 +418,8 @@ export class World {
     if (!this.team('player').length) return 'lose';
     if (win.type === 'defeat' && !this.find(win.unit)) return 'win';
     if (win.type === 'rout' && !this.team('enemy').length) return 'win';
+    if (win.type === 'gather' && Object.keys(this.chapter.events).every(k => this.state.done[k])) return 'win';
+    if (win.type === 'hold' && this.state.turn > win.turns) return 'win';
     if (win.type === 'seize') {
       const lord = this.find(lose.unit);
       if (lord?.acted && this.canSeize(lord)) return 'win';
@@ -426,7 +435,7 @@ export class World {
   /** Đổi phe; trả về danh sách quân được hồi máu nhờ địa hình. */
   nextPhase() {
     const s = this.state;
-    for (const u of this.team(s.phase)) for (const k of ['chill', 'frozen', 'demon', 'fused', 'breath']) if (u[k] && --u[k] <= 0) delete u[k];
+    for (const u of this.team(s.phase)) for (const k of ['chill', 'frozen', 'demon', 'fused', 'breath', 'cool']) if (u[k] && --u[k] <= 0) delete u[k];
     this.shots = [];   // trụ, độc, lửa, pháo kích: MapState diễn lại
     if (s.phase === 'player') this.endOfTurn(); else season(this);
     s.phase = s.phase === 'player' ? 'enemy' : 'player';
@@ -629,6 +638,7 @@ export class World {
     const art = artOf(id);
     if (art?.divine) return +(beastOf(u)?.id === art.divine && !u.fused) - (u.used?.[id] || 0);   // đang hợp thể thì thần thú ở trong người
     if (art?.ride) return +(!!u.ride && !u.breath);
+    if (art?.relic) return +(relicOf(u)?.id === art.relic && !u.cool);   // thần khí: nghỉ vài lượt rồi dùng lại
     if (art?.fuse) return +(fuseOf(u)?.id === art.fuse) - (u.used?.[id] || 0);
     if (art) return artsOf(u).includes(id) ? art.uses - (u.used?.[id] || 0) : 0;
     const max = { turret: ['coquan', 'turret'], trap: ['coquan', 'traps'], decoy: ['anhmon', 'decoy'], freeze: ['nguhanh', 'land'], blaze: ['nguhanh', 'land'], song: ['nhacphuong', 'song'], raise: ['vonghon', 'raise'], rewind: ['thienco', 'back'], hack: ['madao', 'hack'], swap: ['suongmon', 'swap'] }[id];
@@ -636,8 +646,8 @@ export class World {
     return n - (u.used?.[id === 'blaze' ? 'freeze' : id] || 0);
   }
   /** Chiêu đánh của phái còn dùng được: bật khi ngắm mục tiêu. */
-  strikes(u) { return [`fuse:${u.defId}`, ...artsOf(u)].map(artOf).filter(a => a?.kind === 'hit' && this.left(u, a.id) > 0); }
-  spend(u, id) { (u.used = u.used || {})[id] = (u.used[id] || 0) + 1; train(u, artOf(id).sect); }
+  strikes(u) { return [`relic:${u.defId}`, `fuse:${u.defId}`, ...artsOf(u)].map(artOf).filter(a => a?.kind === 'hit' && this.left(u, a.id) > 0); }
+  spend(u, id) { if (artOf(id).relic) { u.cool = RELIC_REST; return; } (u.used = u.used || {})[id] = (u.used[id] || 0) + 1; train(u, artOf(id).sect); }
   bless(u, boon, t = 1) { u.boon = { ...u.boon, ...boon, t: Math.max(t, u.boon?.t || 0) }; }
   /** Chiêu của lính địch còn dùng được: đòn đánh khi có mục tiêu, thế thủ khi quân ta lại gần mà chưa với tới. */
   drill(u, kind = 'hit') {
@@ -880,6 +890,7 @@ export class World {
       if (turn) for (const u of this.team('enemy')) if (u.classId === 'turret') Object.assign(u, { team: 'player', guest: true, still: true, acted: true, tone: 'light#8ae8ff' });
       return { ok: true, event: e, text: e.done };
     }
+    if (e.done) return { ok: true, event: e, text: e.done };
     return { ok: true, event: e, text: item ? `Nhận được ${ITEMS[item].name}!${kept === 'stash' ? ' Túi đầy nên đã cất vào kho.' : ''}` : `Nhận được ${gold} vàng!` };
   }
   bounty(foe) {

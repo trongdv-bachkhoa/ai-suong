@@ -52,6 +52,9 @@ import { LootState } from './GearState.js';
 import { GEAR_SLOTS } from '../data/gear.js';
 import { TITANS } from '../data/titans.js';
 import { comeHome } from '../core/Titan.js';
+import { comeBack } from '../core/Trial.js';
+import { RELICS } from '../data/relics.js';
+import { RelicGainState } from './RelicState.js';
 import { EvolveState } from './EvolveState.js';
 import { stageOf } from '../data/pets.js';
 
@@ -531,7 +534,7 @@ export class MapState {
       if (v === 'tips') this.tips.toggle();
       if (v === 'yield') return this.finishRealm(false);
       if (v === 'help') engine.open(new HelpState());
-      if (v === 'flee') { const { world } = comeHome(this.world, false, World); Save.write(world.state); return engine.reset(resume(world)); }
+      if (v === 'flee') { const world = this.world.state.trial ? comeBack(this.world, false, World) : comeHome(this.world, false, World).world; Save.write(world.state); return engine.reset(resume(world)); }
       if (v === 'title') engine.reset(new TitleState());
     }, () => { this.mode = 'idle'; });
   }
@@ -855,6 +858,18 @@ export class MapState {
     if (prize) await engine.open(new LootState(prize.gear, GEAR_SLOTS.filter(k => [...home.units, ...(home.state.away || [])].some(u => u.gear?.[k] === `${world.chapter.hunt}_${k}`) || home.state.vault?.[`${world.chapter.hunt}_${k}`]).length));
     engine.reset(resume(home));
   }
+  /** Xong nhiệm vụ thần khí: thắng thì tướng cầm món của mình về, thua thì về trại y như lúc đi. */
+  async finishTrial(win) {
+    const { engine, world } = this, { id } = world.state.trial;
+    engine.audio.music(null);
+    engine.audio.play(win ? 'win' : 'lose');
+    await this.showBanner(win ? 'TÌM THẤY RỒI!' : 'RÚT LUI', win ? 'blue' : 'red');
+    await this.talk(win ? 'win' : 'lose');
+    const home = comeBack(world, win, World), hero = home.find(id);
+    Save.write(home.state);
+    if (win) { await engine.assets.loadEra(hero.era || 1); await engine.open(new RelicGainState(hero)); } else await this.notice(`${hero.name} chưa lấy được ${RELICS[id].name}. Đội về trại, không mất gì, lúc nào cũng đi lại được.`, { life: 320 });
+    engine.reset(resume(home));
+  }
   /** Khổng lồ sụp xuống từng mảng. */
   async collapse(u) {
     const { engine } = this, x = (u.x + 1.5) * TILE, y = u.y * TILE;
@@ -925,7 +940,7 @@ export class MapState {
     this.mode = 'busy';
     if (world.state.tower) return this.finishFloor(win);
     if (world.state.realm) return this.finishRealm(win);
-    if (world.home) return this.finishHunt(win);
+    if (world.home) return world.state.trial ? this.finishTrial(win) : this.finishHunt(win);
     if (gate) { if (win) Save.passGate(world.chapter.id); } else if (!win) Save.write(world.restart().state);
     engine.audio.music(null);
     if (win && world.chapter.hunt && this.core) await this.collapse(this.core);
@@ -1345,6 +1360,7 @@ export class MapState {
   /** Mũi tên chỉ ô phải chiếm. */
   drawGoal(ctx) {
     const { win } = this.world.chapter;
+    if (win.type === 'gather') for (const k of Object.keys(this.world.chapter.events)) if (!this.world.state.done[k]) { const [x, y] = k.split(','); this.engine.assets.text(ctx, '▼', x * TILE + 8, y * TILE - 9 + Math.round(Math.sin(this.engine.tick / 12) * 2), { align: 'center', color: YELLOW, shadow: 'outline' }); }
     if (win.type !== 'seize') return;
     const y = win.y * TILE - 9 + Math.round(Math.sin(this.engine.tick / 12) * 2);
     this.engine.assets.text(ctx, '▼', win.x * TILE + 8, y, { align: 'center', color: YELLOW, shadow: 'outline' });
@@ -1418,9 +1434,10 @@ export class MapState {
     const { assets } = this.engine, { world, cursor } = this, two = n => String(n).padStart(2, '0');
     const put = (t, x, y, opt) => assets.text(ctx, t, x, y, { bold: true, shadow: INK, ...opt });
     panel(ctx, 2, 2, 76, 34);
-    put(`LƯỢT ${two(world.state.turn)}`, 9, 6);
+    const { win, events } = world.chapter, all = Object.keys(events);
+    put(`LƯỢT ${two(world.state.turn)}${win.type === 'hold' ? `/${two(win.turns)}` : ''}`, 9, 6);
     if (world.state.hard) put('KHÓ', 72, 6, { align: 'right', color: '#ff8a7a' });
-    put(`ĐỊCH: ${two(world.team('enemy').length)}`, 9, 19);
+    put(win.type === 'gather' ? `XONG: ${all.filter(k => world.state.done[k]).length}/${all.length}` : `ĐỊCH: ${two(world.team('enemy').length)}`, 9, 19);
     if (!world.state.united) {   // thanh TỔNG LỰC
       const full = world.canUnite(), k = Math.min(1, (world.state.force || 0) / FORCE_MAX), { tick } = this.engine;
       if (full) { panel(ctx, 2, 37, 76, 18, 'red'); put('TỔNG LỰC!', 40, 40, { align: 'center', color: tick % 24 < 12 ? '#ffe14a' : '#ffffff' }); }

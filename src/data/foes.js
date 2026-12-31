@@ -2,7 +2,7 @@
 // look: mượn hình tướng của thời đại `era`, nhuộm màu tone. size: chiếm size x size ô.
 import { TITAN_UNITS, TITAN_ITEMS } from './titans.js';
 const g = (hp, atk, skl, spd, lck, def, res) => ({ hp, atk, skl, spd, lck, def, res });
-const RED = 'light#e8a0a0', SAND = 'light#f0c878', ICE = 'light#a8d0ff', VOID = 'light#8a70c8', PRIMAL = 'light#c8a0c0';
+const RED = 'light#e8a0a0', SAND = 'light#f0c878', ICE = 'light#a8d0ff', VOID = 'light#8a70c8', PRIMAL = 'light#c8a0c0', GHOST = 'light#a8d8ff';
 const foe = (name, cls, element, growth, bag, ai, extra = {}) => ({ name, class: cls, level: 8, element, face: null, growth, bag, ai, ...extra });
 const boss = (name, cls, element, growth, bag, bonus, extra = {}) => foe(name, cls, element, growth, bag, 'hold', { boss: true, bonus, ...extra });
 const era = (look, n, tone = RED) => ({ look, era: n, tone });
@@ -101,6 +101,24 @@ export const FOE_UNITS = {
   packmist: foe('NHỆN SƯƠNG', 'cultist', 'shadow', CASTER, ['shadow'], 'advance', {}),
   trapper: foe('THỢ BẪY', 'archer', 'shadow', MAN, ['silver_bow'], 'guard', { look: 'dean', era: 3, tone: SAND, face: 'face_ranger_0' }),
   netter: foe('KẺ LƯỚI', 'halberdier', null, HEAVY, ['beamlance'], 'guard', { look: 'boren', era: 3, tone: SAND, face: 'face_knight_0' }),
+
+  // Nhiệm vụ thần khí (data/maps/trials.js): bóng người xưa và thần linh giữ món đồ
+  ghostguard: foe('VỆ BINH XƯA', 'halberdier', null, HEAVY, ['steel_lance'], 'guard', { tone: GHOST }),
+  ghostbow: foe('CUNG THỦ XƯA', 'archer', null, MAN, ['steel_bow'], 'guard', { tone: GHOST }),
+  ghostmage: foe('PHÁP SƯ XƯA', 'mage', null, CASTER, ['fire'], 'guard', { tone: GHOST }),
+  ghostrider: foe('KỴ BINH XƯA', 'cavalier', null, MAN, ['steel_lance'], 'advance', { tone: GHOST }),
+  fatherking: boss('VUA CHA', 'lord', 'holy', CHIEF, ['silver_sword', 'javelin'], { hp: 14, def: 4, res: 5, skl: 3 }, { tone: GHOST, face: 'face_era2_accor_0' }),
+  goldturtle: boss('KIM QUY', 'primal', 'holy', CHIEF, ['primal_claw'], { hp: 16, def: 5, res: 5, skl: 3 }, { size: 2 }),
+  echosage: boss('NGƯỜI GIỮ SÁCH', 'mage', 'shadow', CHIEF, ['shadow', 'thunder'], { hp: 14, def: 5, res: 3, skl: 3 }, { tone: 'light#c0a0ff', face: 'face_era1_silke_0' }),
+  anking: boss('ÂN VƯƠNG', 'general', 'demon', CHIEF, ['steel_axe', 'hand_axe'], { hp: 12, skl: 4, res: 5 }, { tone: 'light#ffb090', face: 'face_blackknight_0' }),
+  eldersister: boss('NỮ TƯỚNG CHỊ', 'swordsman', 'holy', CHIEF, ['silver_sword'], { hp: 8, def: 5, res: 5 }, { ...era('rina', 2, 'light#ffe0a0'), face: 'face_era2_rina_0' }),
+  youngersister: boss('NỮ TƯỚNG EM', 'swordsman', 'demon', CHIEF, ['silver_sword'], { hp: 8, def: 5, res: 5 }, { ...era('rina', 2, 'light#ffa0a0'), face: 'face_era1_rina_0' }),
+  ogre: boss('CHẰN TINH', 'primal', 'demon', CHIEF, ['primal_breath'], { hp: 18, def: 5, res: 5, skl: 3 }, { size: 2, tone: 'light#b0c080' }),
+  waterlord: boss('THẦN NƯỚC', 'mage', 'frost', CHIEF, ['ice', 'thunder'], { hp: 16, def: 6, res: 4, skl: 3 }, { tone: 'light#70d0ff', face: 'face_sage_0' }),
+  warlord12: boss('SỨ QUÂN', 'cavalier', null, CHIEF, ['silver_lance', 'javelin'], { hp: 14, def: 2, res: 6, skl: 3 }, { tone: 'light#ffe0a0', face: 'face_wolf_0' }),
+  nightbird: boss('HẮC PHỤNG', 'primal', 'shadow', CHIEF, ['primal_breath'], { hp: 14, def: 4, res: 5, skl: 3 }, { size: 2, tone: 'light#7060a8' }),
+  oldvarkas: boss('VARKAS XƯA', 'warlock', 'shadow', CHIEF, ['shadow', 'thunder'], { hp: 18, def: 5, res: 4, skl: 3 }, { face: 'face_prince_0' }),
+  oldmother: { name: 'BÀ MẸ', class: 'cleric', level: 5, face: 'face_cleric_0', bonus: { hp: 14, def: 4 }, growth: g(80, 0, 0, 20, 40, 30, 40), bag: [], ai: 'hold', tone: 'light#e8d0b0' },
 };
 export const FOE_ITEMS = {
   ...TITAN_ITEMS,

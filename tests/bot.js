@@ -60,7 +60,7 @@ export function autoplay(w) {
           if (!done && u.hp < u.stats.hp * 0.5) { resolveHeal(u, u, staffFor(u, u), w.rng); done = true; }   // tự chữa cho mình
           if (done) continue;
           if (!weaponsOf(u).length) {   // chỉ có trượng: theo sau Accor, không chắn cổng
-            const lord = w.find('accor'), near = n => distance(n, lord) + (w.grid.at(n.x, n.y).id === 'gate' ? 50 : 0);
+            const lord = w.find(w.chapter.lose.unit), near = n => distance(n, lord) + (w.grid.at(n.x, n.y).id === 'gate' ? 50 : 0);
             const n = reach.sort((a, b) => near(a) - near(b))[0];
             u.x = n.x; u.y = n.y; u.acted = true;
             continue;
@@ -77,8 +77,20 @@ export function autoplay(w) {
             if (n.x === x && n.y === y) { w.claim(u); continue; }
           }
         }
+        // Phải ghé đủ mọi ô: ai gần ô nào nhất thì tới ô đó
+        if (win.type === 'gather') {
+          const left = Object.keys(w.chapter.events).filter(k => !w.state.done[k]).map(k => k.split(',').map(Number)), mine = left.find(([x, y]) => zone.get(w.grid.key(x, y))?.stop || (u.x === x && u.y === y));
+          if (mine) { [u.x, u.y] = mine; w.claim(u); continue; }
+          const mates = w.team('player').filter(o => !o.guest), at = left[mates.indexOf(u) % left.length];
+          if (at && !w.team('enemy').some(o => distance(o, u) <= 4)) {
+            const flood = w.grid.reach({ ...u, x: at[0], y: at[1] }, [], 200), far = n => flood.get(w.grid.key(n.x, n.y))?.cost ?? Infinity;
+            const n = [...zone.values()].filter(n => n.stop).sort((a, b) => far(a) - far(b))[0];
+            u.x = n.x; u.y = n.y; u.acted = true;
+            continue;
+          }
+        }
         // Trùm đã ngã: Accor đi chiếm ô mục tiêu
-        if (win.type === 'seize' && u.defId === 'accor' && !w.find(leader)) {
+        if (win.type === 'seize' && u.defId === w.chapter.lose.unit && !w.find(leader)) {
           const flood = w.grid.reach({ ...u, x: win.x, y: win.y }, [], 200);
           const far = n => flood.get(w.grid.key(n.x, n.y))?.cost ?? Infinity;
           const n = [...zone.values()].filter(n => n.stop).sort((a, b) => far(a) - far(b))[0];
@@ -86,7 +98,7 @@ export function autoplay(w) {
           continue;
         }
       }
-      const p = planTurn(w, u, u.team === 'player' ? leader : 'accor');
+      const p = planTurn(w, u, u.team === 'player' ? leader : w.chapter.lose.unit);
       const bomb = tempting(w, u, p);
       if (bomb) { blast(w, u, bomb); w.sweep(); continue; }
       const go = w.approach(u, p), end = go.path[go.path.length - 1];
@@ -94,7 +106,7 @@ export function autoplay(w) {
       if (!p.target && u.team === 'player' && tryAct(w, u)) continue;
       // Đầy nộ mà còn nhiều địch hoặc gặp trùm thì hợp thể, không thì để dành cho tuyệt chiêu
       if (p.target && w.canFuse(u) && (p.target.boss || w.team('enemy').filter(o => distance(o, u) <= 6).length > 1)) w.fuse(u);
-      if (p.target) { applyWeapon(u, p); w.aftermath(u, p.target, resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, skillReady(u) || w.strikes(u).find(a => a.fuse) || w.strikes(u).pop() || w.drill(u) || false)); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
+      if (p.target) { applyWeapon(u, p); w.aftermath(u, p.target, resolveBattle(u, p.target, w.ground(u), w.ground(p.target), distance(u, p.target), w.rng, skillReady(u) || w.strikes(u).find(a => a.relic) || w.strikes(u).find(a => a.fuse) || w.strikes(u).pop() || w.drill(u) || false)); for (const o of [u, p.target]) if (o.team === 'enemy' && o.hp <= 0) w.bounty(o); }
       else if (u.team === 'enemy') w.brace(u);
       w.sweep();
       const keys = w.units.map(o => w.grid.key(o.x, o.y));

@@ -7,6 +7,7 @@ import { STAT } from '../data/text.js';
 import { panel, mix, hpBar, glyph, INK, GOLD, CREAM, YELLOW } from '../core/UI.js';
 import { Fx, PALETTES } from '../core/Fx.js';
 import { PETS, stageOf } from '../data/pets.js';
+import { relicOf } from '../data/relics.js';
 import { beastOf } from '../data/divine.js';
 import { fuseOf } from '../data/fusions.js';
 import { damageText } from '../core/Combat.js';
@@ -107,6 +108,7 @@ export class BattleState {
     const { u } = f, hero = u.defId;
     if (u.team !== 'player' || !ULT[hero] || this.kind === 'heal') return null;
     const era = u.era || (isPromoted(u) ? 1 : 0);
+    if (s.skill?.relic) return { kind: 'relic', hero, era, relic: relicOf(u) };
     if (s.skill?.sect || s.skill?.fuse) return null;   // chiêu môn phái và chiêu hợp thể diễn bằng playSkill với màu riêng
     if (u.ride && !s.skill) return { kind: 'act', hero, era, stance: `RIDE_${hero}` };
     if (LATE_SKILLS[hero]) return s.skill && isRisen(u) && !fuseOf(u) ? { kind: 'ult', hero, era } : null;   // ba tướng Phần 2: tuyệt chiêu riêng mở khi thăng bậc
@@ -383,6 +385,17 @@ export class BattleState {
     const name = `divine_${b.id}_${b.form}_${Math.floor(tick / 22) % 2}`, x = f.home - f.dir * 26 + (f.x - f.home) * 0.25, y = FLOOR - 32 + Math.round(Math.sin(tick / 26) * 2) - Math.round(f.flare * 8), opt = { flip: !f.left };
     assets.stand(ctx, name, x, y, { ...opt, alpha: Math.min(1, 0.62 + f.flare * 0.7) });
     if (f.flare > 0) assets.stand(ctx, name, x, y, { ...opt, mode: b.col, alpha: f.flare * 0.35 });
+  }
+  /** Thần khí lơ lửng chếch trên vai chủ; lúc tung chiêu của nó thì món đồ nằm trong hoạt cảnh. */
+  drawRelic(ctx, assets, f, tick) {
+    const r = relicOf(f.u);
+    if (!r || f.gone || f.fade) return;
+    const x = Math.round(f.x - f.dir * 38), y = FLOOR - 96 + Math.round(Math.sin(tick / 20 + 1) * 3), name = `relicmid_${r.id}_${r.form}`, beat = 0.5 + 0.5 * Math.sin(tick / 14);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 34);
+    g.addColorStop(0, r.col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 0.16 + 0.16 * beat + (f.flare || 0) * 0.3; ctx.fillStyle = g; ctx.fillRect(x - 34, y - 34, 68, 68);
+    ctx.restore();
+    assets.draw(ctx, name, x - 30, y - 38, { alpha: f.u.cool && !this.log?.art?.relic ? 0.6 : 1 });
   }
   drawPet(ctx, assets, f, tick) {
     const { pet } = f.u;
@@ -900,7 +913,7 @@ export class BattleState {
     for (const g of this.ghosts) assets.stand(ctx, g.name, g.x, FLOOR, { flip: g.flip, mode: g.mode, alpha: g.life / 12 * 0.45 });
     if (this.beam) this.drawBeam(ctx);
     this.fx.draw(ctx, true);
-    for (const f of [this.fighters.d, this.fighters.a]) if (f) this.drawBeast(ctx, assets, f, tick);
+    for (const f of [this.fighters.d, this.fighters.a]) if (f) { this.drawBeast(ctx, assets, f, tick); this.drawRelic(ctx, assets, f, tick); }
     for (const f of [this.fighters.d, this.fighters.a]) {
       if (!f) continue;
       if (f.gone) continue;

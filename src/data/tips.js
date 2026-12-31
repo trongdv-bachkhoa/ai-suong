@@ -1,5 +1,6 @@
 // Lời nhắc cho người mới, hiện ngay trên bản đồ. Mỗi lời hiện một lần, xong một hành động là không nhắc lại.
 // Thứ tự là độ ưu tiên. when(m): m là MapState; at(m): ô cần chỉ mũi tên; text tối đa 3 dòng, 36 chữ mỗi dòng.
+import { UNITS } from './units.js';
 import { distance } from '../core/Grid.js';
 import { forecast } from '../core/Combat.js';
 import { sealOf, staffOf } from '../core/Unit.js';
@@ -51,7 +52,7 @@ export const TIPS = [
   // Nhịp của một lượt
   { id: 'next', when: idle, at: waiting, text: () => 'Mỗi lượt ai cũng được đi một lần, đi rồi thì xám màu. Bấm Q (TAB) để tới người kế tiếp.' },
   { id: 'end', when: idle, text: () => 'Bấm vào ô trống để mở menu: HẾT LƯỢT, xem vùng nguy hiểm, tua nhanh, tắt tiếng.' },
-  { id: 'goal', when: m => idle(m) && m.world.state.turn > 1, text: m => `Mục tiêu: ${m.world.chapter.win.text}. ACCOR ngã là thua, đừng để đi một mình!` },
+  { id: 'goal', when: m => idle(m) && m.world.state.turn > 1, text: m => `Mục tiêu: ${m.world.chapter.win.text}. ${UNITS[m.world.chapter.lose.unit]?.name || 'ACCOR'} ngã là thua, đừng để đi một mình!` },
   { id: 'inspect', when: m => idle(m) && m.world.state.turn > 1, text: () => 'Bấm vào một tên địch để xem nó đi và đánh tới đâu. Bấm lần nữa để xem chỉ số.' },
   { id: 'village', when: m => idle(m) && m.world.state.turn > 1 && house(m), at: house, text: () => 'Đưa một người vào đứng trên ô này rồi chọn GHÉ THĂM, sẽ có quà.' },
 ];
